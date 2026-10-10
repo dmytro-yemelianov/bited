@@ -25,11 +25,12 @@ cargo xtask test
 cargo xtask verify
 cargo xtask mutations
 cargo xtask evidence
+cargo xtask review-status
 ```
 
 The bootstrap copies the toolchain into an ignored local directory. It never depends on the Downloader repository. `python3 tools/bootstrap.py --check` validates existing prerequisites. For upstream build instructions, use [the pinned Aeneas README](https://github.com/AeneasVerif/aeneas/tree/d119a474f852781f8ae88a85424f2f8ba8407b82).
 
-`extract` regenerates the committed Lean model. `verify` extracts into a temporary directory, compares complete file contents and membership, rebuilds the project proofs, audits imports and transitive axioms, checks shared fixture freshness, and requires the named theorem coverage. `mutations` tests rejection in disposable copies. `evidence` runs tests, verification and mutations together, then records source/configuration hashes and actual outcomes.
+`extract` regenerates the committed Lean model. `verify` extracts into a temporary directory, compares complete file contents and membership, rebuilds the project proofs, audits imports and transitive axioms, checks shared fixture freshness, and requires the named theorem coverage. The rebuild includes [Contract.lean](formal/VerifiedDiff/Contract.lean), which requires each claimed theorem to prove its reviewed statement in [Statements.lean](formal/VerifiedDiff/Statements.lean), so a weakened claim fails to build. `mutations` tests rejection in disposable copies. `evidence` runs tests, verification and mutations together, then records source/configuration hashes and actual outcomes. `review-status` compares the reviewed statements, definitions and gates with [the review pin](evidence/m0-review-pin.json); evidence claims milestone closure only while that review is current.
 
 ## Proof boundary
 
@@ -37,4 +38,4 @@ The public theorems in [Public.lean](formal/VerifiedDiff/Public.lean) establish 
 
 The claim assumes the Lean kernel, pinned translation tools, Aeneas's scalar/slice/result models, and runtime compiler/code generation. It does not cover diff optimality, VDP1 decoding, digests, filesystem publication, resumable resource budgets, or other build targets. Native fixtures complement the proofs; they are not the Rust-to-Lean correspondence argument.
 
-Read [the implementation report](evidence/m0-review.md), [proof map](evidence/proof-map.json), [machine-readable evidence](evidence/m0.json), and [development plan](first-tool-plan.md). Independent review is a separate milestone-closure requirement.
+Read [the implementation report](evidence/m0-review.md), [independent review](evidence/m0-independent-review.md), [proof map](evidence/proof-map.json), [machine-readable evidence](evidence/m0.json), and [development plan](first-tool-plan.md).

@@ -1,2 +1,4 @@
 import VerifiedDiff.Public
+import VerifiedDiff.Contract
 import VerifiedDiff.Fixtures
+import VerifiedDiff.PublicFixtures

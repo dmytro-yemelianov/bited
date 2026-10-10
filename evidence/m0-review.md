@@ -18,7 +18,7 @@ The author reviewed the following potential gaps:
 
 Four semantic mutations change Rust KEEP copying, DELETE cursor movement, final consumption checking, and success to an error. Each must extract successfully, then fail the Lean refinement build. Separate mutations challenge stale content, file membership, module imports, transitive axioms and required proof coverage. A clean source snapshot is verified first with pinned dependency caches and no project build cache. Logs and actual exit codes are recorded under `evidence/`.
 
-This is the author's review, not an independent review. Independent theorem-statement and gate review remains pending; M0 is not declared closed until that review is recorded. No M1 features are claimed.
+This is the author's review, not an independent review. The independent theorem-statement and gate review is recorded separately in `m0-independent-review.md`, which also lists the changes made in response. No M1 features are claimed.
 
 ## Executed technical gates
 

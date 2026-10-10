@@ -1,0 +1,28 @@
+{
+  "milestone": "M0",
+  "record": "evidence/m0-independent-review.md",
+  "files_sha256": {
+    "formal/VerifiedDiff/Spec/Edit.lean": "91633eb7e3a8498513d214c467a3a6bb9c3ceec414d0e786327e346ecee6d764",
+    "formal/VerifiedDiff/Spec/Cost.lean": "b65f4cf5590c3a2cf131bd51dc247bb8b10f104a7c8c5dfc81ef636573947679",
+    "formal/VerifiedDiff/Spec/Patch.lean": "1d0c5605d927425bd292ab0703cee786ae3f4f6114dd5a303b66f252bcc56430",
+    "formal/VerifiedDiff/Refinement/Abstraction.lean": "5eab4c02fb2e01cda5861def6a0c84e7ba3de8413a7515bc18d5ea7eae8221bc",
+    "formal/VerifiedDiff/Statements.lean": "a31314142c19db9940927b96abc402c9f184b80c20ce02f9d9a1f72d7737d83f",
+    "formal/VerifiedDiff/Contract.lean": "f6394ba8f3bd17623f3e065a8ee1e19923cc750ad96419fa42876466ce55ecbd",
+    "crates/vdiff-contracts/src/patch.rs": "841cf5a73099746c763c43618a0003cd5586d56d8094a98d8669b67a1c0afd2c",
+    "crates/vdiff-check/tests/conformance.rs": "aa2f5fe6dbf8dd43ba1288089984bc78bc084e4bdc902f84f0116ee76021696a",
+    "conformance/apply.tsv": "5ee734ff4891acb658698bb79ee595585f108f5763b7827242127e4d70ddfe5f",
+    "evidence/proof-map.json": "f27daccac4cb74968dc11b191b47cfa324d5a0ff112a513547e0a93789f9ddf8",
+    "evidence/m0-independent-review.md": "fa2a4071cee55642bffa48f52570e5d943d3188b81daa2e210d73edd4769b433",
+    "formal/VerifiedDiff.lean": "7d0c4240dd9ccdba387e73f96b1c4bb8a8181a9ce2baac8a31db6ac763d92730",
+    "formal/VerifiedDiffAudit.lean": "d7b2aeb097514a03f2e25936c417969a82d0e2352fe2891c0bc92ead12bfbae6",
+    "formal/VerifiedDiff/Audit.lean": "bd45bd2d19d635d44eb77b98507a7ddda40becfa2cf99a02516c3464c6f33d53",
+    "tools/verify.py": "b9692f8cb0c65d5a7dd5be92e50327073683bf3faa8580280012baef142e8608",
+    "tools/mutations.py": "d347e66b57c002cc19b268d6b80d960b212140be50240d2260cf7cafc145fabd",
+    "tools/fixtures.py": "3d1c4a54c0a8852de36c8b6034e62a1c124fe64792245bdd49ea49830d3514cd",
+    "tools/toolchain.env": "4c9cc1addda64b91bf7e8aaec52c8d3ff392b9222d6dc2fe0d01f4566fdb27c7",
+    "xtask/src/main.rs": "47d80e22accec23da6267cd447dbbe319ca35ba63bc8bf68bf8602e816674b2b",
+    ".cargo/config.toml": "470d789b0b63b2a32096007ea7d329dcc4e9a2c421b69cb9a1fa6c8ab7007608",
+    "lakefile.toml": "5c80c917b40fba581ad43fd2e827803f30fc84fad6cab16d51e6b7e00036cec1",
+    "lake-manifest.json": "08470913ec8311034148e0b856313a9e4b33592a918aa0055c78872211bf409f"
+  }
+}

@@ -1,2 +1,2 @@
 formal/VerifiedDiffAudit.lean:4:0: error: unimported project module: VerifiedDiff.Unimported
-axiom audit: 504 project declarations; allowed [propext, Classical.choice, Quot.sound]
+axiom audit: 588 project declarations; allowed [propext, Classical.choice, Quot.sound]

@@ -60,6 +60,10 @@ theorem empty_incomplete_outcome : (Spec.apply ([65] : List Nat) [] [] (List.rep
 
 theorem partial_error_outcome : (Spec.apply ([65, 66] : List Nat) [] [.keep 1, .keep 2] (List.replicate 4 204)).1 = .error .sourceRange := by decide
 
+theorem first_error_capacity_outcome : (Spec.apply ([65] : List Nat) [] [.keep 1, .delete 0] (List.replicate 0 204)).1 = .error .outputCapacity := by decide
+
+theorem first_error_zero_outcome : (Spec.apply ([65] : List Nat) [] [.keep 1, .delete 0] (List.replicate 1 204)).1 = .error .zeroLength := by decide
+
 theorem max_count_outcome : (Spec.apply ([65] : List Nat) [] [.keep 18446744073709551615] (List.replicate 1 204)).1 = .error .sourceRange := by decide
 
 theorem max_offset_outcome : (Spec.apply ([] : List Nat) [65] [.insert 18446744073709551615 1] (List.replicate 1 204)).1 = .error .literalRange := by decide

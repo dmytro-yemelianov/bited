@@ -2,7 +2,7 @@
 
 Start `vdiff` with a complete Lean 4 and Rust correspondence cycle for byte patch application. The first milestone succeeds when a small production Rust loop is extracted and proved against an independently defined Lean contract. That establishes the development method before implementing the diff engines and native CLI.
 
-This plan follows [Verified Diff/Patch](verified-diff-patch-spec.md), especially sections 3, 10, 11 and 17. It concerns the development approach. M0 implementation and technical gates are now implemented; independent milestone-closure review remains pending. See `evidence/m0-review.md` and the executed evidence in `evidence/m0.json`.
+This plan follows [Verified Diff/Patch](verified-diff-patch-spec.md), especially sections 3, 10, 11 and 17. It concerns the development approach. M0 implementation and technical gates are implemented, and the independent theorem-statement and gate review is recorded. See `evidence/m0-review.md`, `evidence/m0-independent-review.md` and the executed evidence in `evidence/m0.json`.
 
 ## Lean 4 and Rust development cycle
 
@@ -121,7 +121,7 @@ M0 covers byte edit semantics and one checked patch execution loop. Its output i
 - [x] Produce a function-to-model-to-theorem map, toolchain/configuration identities, commands, actual results and trust assumptions.
 - [x] Implement the initial `cargo xtask test` and `cargo xtask evidence` paths. Missing proof-map entries or failed checks cannot produce a successful verification report.
 - [x] Record M0's implementation outcome and author theorem-statement review.
-- [ ] Obtain independent theorem-statement and gate review before milestone closure.
+- [x] Obtain independent theorem-statement and gate review before milestone closure. See `evidence/m0-independent-review.md`.
 
 **Gate:** A clean checkout reproduces extraction and proof checking, and the mutations provide observed evidence that the checks reject broken claims. M0 claims only the covered patch execution slice.
 

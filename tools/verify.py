@@ -10,12 +10,24 @@ import subprocess
 import sys
 import tempfile
 from datetime import datetime, timezone
-from fixtures import render
+from fixtures import cases, modules
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = dict(line.split("=", 1) for line in (ROOT / "tools/toolchain.env").read_text().splitlines() if line and not line.startswith("#"))
 TOOL = ROOT / ".toolchains/aeneas"
 GENERATED = ROOT / "formal/VerifiedDiff/Generated"
+REVIEW_PIN = ROOT / "evidence/m0-review-pin.json"
+# Theorem statements, the definitions they read, and the gates that check them.
+# Any change makes the recorded independent review stale.
+REVIEWED = [
+    "formal/VerifiedDiff/Spec/Edit.lean", "formal/VerifiedDiff/Spec/Cost.lean",
+    "formal/VerifiedDiff/Spec/Patch.lean", "formal/VerifiedDiff/Refinement/Abstraction.lean",
+    "formal/VerifiedDiff/Statements.lean", "formal/VerifiedDiff/Contract.lean",
+    "crates/vdiff-contracts/src/patch.rs", "crates/vdiff-check/tests/conformance.rs",
+    "conformance/apply.tsv", "evidence/proof-map.json", "evidence/m0-independent-review.md",
+    "formal/VerifiedDiff.lean", "formal/VerifiedDiffAudit.lean", "formal/VerifiedDiff/Audit.lean",
+    "tools/verify.py", "tools/mutations.py", "tools/fixtures.py", "tools/toolchain.env",
+    "xtask/src/main.rs", ".cargo/config.toml", "lakefile.toml", "lake-manifest.json"]
 
 
 def run(args, **kwargs):
@@ -120,8 +132,9 @@ def verify():
             if re.search(r"\b(cfg|cfg_attr)\s*[!(]", path.read_text()):
                 raise RuntimeError("conditional covered code needs correspondence review")
     fresh()
-    if (ROOT / "formal/VerifiedDiff/Fixtures.lean").read_text() != render(ROOT):
-        raise RuntimeError("Lean fixture module is stale")
+    for path, text in modules(ROOT).items():
+        if (ROOT / path).read_text() != text:
+            raise RuntimeError(f"Lean fixture module is stale: {path}")
     # Do not allow a previously built project proof to stand in for rebuilding.
     for path in [ROOT / ".lake/build/lib/lean/VerifiedDiff", ROOT / ".lake/build/ir/VerifiedDiff"]:
         shutil.rmtree(path, ignore_errors=True)
@@ -144,14 +157,35 @@ def input_hashes():
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
 
 
+def reviewed_hashes():
+    return {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in REVIEWED}
+
+
+def review_status():
+    """Compare reviewed statements, definitions and gates with the recorded review."""
+    if not REVIEW_PIN.is_file():
+        return {"status": "pending", "record": None, "changed": sorted(REVIEWED)}
+    pin = json.loads(REVIEW_PIN.read_text())
+    try:
+        record, pinned = pin["record"], dict(pin["files_sha256"])
+    except (KeyError, TypeError) as e:
+        raise RuntimeError(f"malformed review pin: {e}")
+    current = reviewed_hashes()
+    changed = sorted(name for name in current.keys() | pinned.keys() if current.get(name) != pinned.get(name))
+    return {"status": "stale" if changed else "current", "record": record, "changed": changed}
+
+
 def evidence():
     before = input_hashes()
+    review_status()  # Fail early on a malformed pin or a missing reviewed file.
     tests()
     verify()
     from mutations import run_mutations
     records = run_mutations(ROOT)
     if before != input_hashes():
         raise RuntimeError("proof inputs changed while producing evidence")
+    review = review_status()
+    fixtures = list(cases(ROOT))
     cfg = {}
     for name, version in [("runtime", PINS["RUNTIME_RUST"]), ("extraction", PINS["EXTRACTION_RUST"])]:
         cfg[name] = {
@@ -159,9 +193,10 @@ def evidence():
             "cfg": capture(["rustc", "+" + version, "--print", "cfg", "--target", PINS["TARGET"],
                             "-C", "overflow-checks=yes"]).splitlines()}
     report = {
-        "schema": 1, "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "schema": 2, "generated_utc": datetime.now(timezone.utc).isoformat(),
         "scope": "M0 in-memory byte patch application only",
-        "technical_gates": "passed", "independent_review": "pending", "milestone_closed": False,
+        "technical_gates": "passed", "independent_review": review,
+        "milestone_closed": review["status"] == "current",
         "inputs_sha256": before, "pins": PINS, "effective_configuration": cfg,
         "features": [], "profile": "dev/test; explicit overflow checks enabled",
         "code_selection": "No cfg/cfg_attr/cfg! or build.rs or feature declarations in covered crates; both use the same path dependency and target.",
@@ -172,7 +207,9 @@ def evidence():
         "standard_models_sha256": {str(p.relative_to(TOOL)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted((TOOL / "backends/lean/Aeneas/Std").rglob("*.lean"))},
         "proof_map": json.loads((ROOT / "evidence/proof-map.json").read_text()),
-        "fixtures": {"shared_cases": 20, "rust_tests": 2, "lean_proofs": "outcomes plus valid-case admission/capacity"},
+        "fixtures": {"shared_cases": len(fixtures), "rust_tests": 2,
+                     "lean_proofs": "outcomes plus valid-case admission/capacity",
+                     "public_success_instances": sum(case[5] == "ok" for case in fixtures)},
         "mutations": records,
         "assumptions": ["Lean kernel and the allowed axioms propext, Classical.choice, Quot.sound",
             "Pinned Charon, its extraction rustc, and Aeneas faithfully translate the covered safe Rust",
@@ -182,7 +219,7 @@ def evidence():
             "digests", "filesystem publication", "budgeted/resumable kernel", "other target/build configurations"]}
     (ROOT / "evidence/m0.json").write_text(json.dumps(report, indent=2) + "\n")
     (ROOT / "evidence/mutations.json").write_text(json.dumps(records, indent=2) + "\n")
-    print("M0 technical evidence written; independent review remains pending.")
+    print(f"M0 technical evidence written; independent review {review['status']}.")
 
 
 def main():
@@ -204,8 +241,20 @@ def main():
         (ROOT / "evidence/mutations.json").write_text(json.dumps(records, indent=2) + "\n")
     elif command == "evidence":
         evidence()
+    elif command == "review-status":
+        review = review_status()
+        print(json.dumps(review, indent=2))
+        if review["status"] != "current":
+            raise RuntimeError(f"independent review is {review['status']}")
+    elif command == "review-pin":
+        # Run by the independent reviewer after reviewing the REVIEWED files.
+        record = "evidence/m0-independent-review.md"
+        if not (ROOT / record).is_file():
+            raise RuntimeError(f"missing review record {record}")
+        REVIEW_PIN.write_text(json.dumps({"milestone": "M0", "record": record,
+                                          "files_sha256": reviewed_hashes()}, indent=2) + "\n")
     else:
-        raise RuntimeError("usage: cargo xtask extract|verify|test|mutations|evidence")
+        raise RuntimeError("usage: cargo xtask extract|verify|test|mutations|evidence|review-status|review-pin")
 
 
 if __name__ == "__main__":

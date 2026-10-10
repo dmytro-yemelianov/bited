@@ -17,5 +17,7 @@ insert_capacity - 41 I:0:1 0 outputCapacity -
 incomplete 4142 - K:1 3 incompleteSource -
 empty_incomplete 41 - - 0 incompleteSource -
 partial_error 4142 - K:1,K:2 4 sourceRange -
+first_error_capacity 41 - K:1,D:0 0 outputCapacity -
+first_error_zero 41 - K:1,D:0 1 zeroLength -
 max_count 41 - K:18446744073709551615 1 sourceRange -
 max_offset - 41 I:18446744073709551615:1 1 literalRange -

@@ -1,5 +1,6 @@
 import VerifiedDiff.Generated.VdiffCheck
 import VerifiedDiff.Proofs.Apply
+import VerifiedDiff.Refinement.Abstraction
 
 open Aeneas Aeneas.Std Result WP
 open VerifiedDiffRust
@@ -60,22 +61,6 @@ decreasing_by all_goals scalar_decr_tac
           ((input.val.drop start.val).take count.val) ⦄ := by
   unfold apply.copy_bytes
   step*
-
-def absOp : vdiff_contracts.patch.Op → Spec.Op
-  | .Keep n => .keep n.val
-  | .Delete n => .delete n.val
-  | .Insert offset n => .insert offset.val n.val
-
-def absError : vdiff_contracts.patch.ApplyError → Spec.Error
-  | .ZeroLength => .zeroLength
-  | .SourceRange => .sourceRange
-  | .LiteralRange => .literalRange
-  | .OutputCapacity => .outputCapacity
-  | .IncompleteSource => .incompleteSource
-
-def absResult {α β} (f : α → β) : core.result.Result α vdiff_contracts.patch.ApplyError → Except Spec.Error β
-  | .Ok x => .ok (f x)
-  | .Err e => .error (absError e)
 
 theorem operation_eq (source literals : Slice U8)
     (op : vdiff_contracts.patch.Op) (s d : Usize) (out : Slice U8) :

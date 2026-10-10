@@ -8,7 +8,7 @@
     ],
     "exit_code": 0,
     "expected_success": true,
-    "log_sha256": "a15b159f28a682676b2763b82fb51df77b123ca8a21b82812be1e338df979668"
+    "log_sha256": "c30f5ce2a8bb66047030de59bd31e0e4a7353f5896ca5441e0601782569bd8ad"
   },
   {
     "name": "clean-control",
@@ -19,7 +19,7 @@
     ],
     "exit_code": 0,
     "expected_success": true,
-    "log_sha256": "53c4e3971e2798607d340eea6234fa725a184329194117595e2f7c87966088e4"
+    "log_sha256": "8cc0752247e1b9b8209845de739c2d19f3c7b0a4372d61b97b8bc53a3e627562"
   },
   {
     "name": "keep-copy-extract",
@@ -30,7 +30,7 @@
     ],
     "exit_code": 0,
     "expected_success": true,
-    "log_sha256": "41e5ce19cfbca28d1ad5fe5d0592cd9484be6c8b3c950a12d8da43e0cae9151c"
+    "log_sha256": "88423ecee67a75d469d5b2fd9a8c0648b027af3ee563767017e8c6de3ba63bed"
   },
   {
     "name": "keep-copy-proof",
@@ -41,7 +41,7 @@
     ],
     "exit_code": 1,
     "expected_success": false,
-    "log_sha256": "ab2b29558513408f4343e15e8896c5e9d50e859374e4d6681cb3943ffb6adff0"
+    "log_sha256": "6584c6c0e7860306d9e1161cae5a65c73e032a94d6ab023f7a3a4eca53dc78ba"
   },
   {
     "name": "delete-cursor-extract",
@@ -52,7 +52,7 @@
     ],
     "exit_code": 0,
     "expected_success": true,
-    "log_sha256": "eb88ff4406264adba8e46ecd2ae21b6db5b742968936254b1f0a97b12247ee30"
+    "log_sha256": "ccfbe498f109411aad3980e038ce187dc22d869383d172a068a32bfd72007f55"
   },
   {
     "name": "delete-cursor-proof",
@@ -63,7 +63,7 @@
     ],
     "exit_code": 1,
     "expected_success": false,
-    "log_sha256": "9c6b91f0a9c0e167cb521d6e4bd633698fe5c63026df2b0c6cbd4329249f1785"
+    "log_sha256": "e240563f75fd25e385c6220e01411df72dd0a7d6da09b7081f5e108fbcd522d3"
   },
   {
     "name": "final-consumption-extract",
@@ -74,7 +74,7 @@
     ],
     "exit_code": 0,
     "expected_success": true,
-    "log_sha256": "f3bbe6c202ef3a414d444cb3632fc04032082741121ffa1c277a1d8a49495eca"
+    "log_sha256": "ae1a000a125bb56c6c8b50609ed7494484f697d97338cfd84f548fe903b0c714"
   },
   {
     "name": "final-consumption-proof",
@@ -85,7 +85,7 @@
     ],
     "exit_code": 1,
     "expected_success": false,
-    "log_sha256": "d39acea54ffdcf994888a8a5116d2f083c6c016295b06afe90e24b89cf907478"
+    "log_sha256": "84b84b5b1ab9db4a59a9359e10cddba10a6d8ce191a629897431bb753ebd5e7c"
   },
   {
     "name": "always-error-extract",
@@ -96,7 +96,7 @@
     ],
     "exit_code": 0,
     "expected_success": true,
-    "log_sha256": "b088f4345b8b032fab0defd875a3265a2206c1a6da811e8eab7629ad46cad257"
+    "log_sha256": "4b994f924850f74b4c88e8526685086d6b079c050a8373fa8af7cfb1ba6c4eaf"
   },
   {
     "name": "always-error-proof",
@@ -107,7 +107,40 @@
     ],
     "exit_code": 1,
     "expected_success": false,
-    "log_sha256": "7a39d6384025d7b441ab38f6aec22cd3d3f66b28b0f06a6f043b400394d146cc"
+    "log_sha256": "9936a60cfb11a202ef099a70fb809d11be671dfaf32e7b175e645e4c55d374fb"
+  },
+  {
+    "name": "spec-always-error-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "f9c18307606bce8062589cecc45da50d3824b9c37767f2b419e4e762db02510e"
+  },
+  {
+    "name": "spec-always-error-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "8dd675e557bab4debfcab46195420c7bac6a52d9325ce27c8102aef66172dfc9"
+  },
+  {
+    "name": "spec-always-error-refines",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Apply"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "38ef5e568e4b6412ff82e98c6f9bfa481fdbd74bc96dc76ac9207b723edb6c17"
   },
   {
     "name": "restore-extract",
@@ -118,7 +151,7 @@
     ],
     "exit_code": 0,
     "expected_success": true,
-    "log_sha256": "529a77f8659386b8db5e5719f94b554be9a2b3a95f50a8a0d99abaf70958538f"
+    "log_sha256": "dad7efb2fef04e4dea51fce26b11a73fb9d4ac39bb7877ad2cbed4db31a3e4a3"
   },
   {
     "name": "restore-proofs",
@@ -128,7 +161,60 @@
     ],
     "exit_code": 0,
     "expected_success": true,
-    "log_sha256": "db9420c8e121e79854ff81eda93b2227dcfa6db4dba1ea1f5e9c356a30c5a335"
+    "log_sha256": "e99e03c5550193b562e7ef537bab3aa535f180751539f5d286d9d2cb49f88128"
+  },
+  {
+    "name": "weakened-statement",
+    "command": [
+      "lake",
+      "build"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "198ab4f97387caaea65194e7c9b4ac10490f4c4043df2d05479642ae4df8b64e"
+  },
+  {
+    "name": "restore-statement",
+    "command": [
+      "lake",
+      "build"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "04c9a05faeb366eda666fb8ae8bedbebbf446e833d9493066b8c6e79d707d4ef"
+  },
+  {
+    "name": "review-pin-control",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "review-pin"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "review-current-control",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "review-status"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "a9ab60bc22d83970d2407e4984e2b2a63b65a5eaddb14b0dcc4dcaa931683481"
+  },
+  {
+    "name": "contract-drift",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "review-status"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "108af790eef3d2db0eae5298c8f2b193fef4754f94a90d828537139ef74feb73"
   },
   {
     "name": "stale-generated",
@@ -139,7 +225,7 @@
     ],
     "exit_code": 1,
     "expected_success": false,
-    "log_sha256": "00fb118eeb3d9d0b3a26a7a5ea028bea600a32ae795e09d8fde0e0f5106c3372"
+    "log_sha256": "8c48fb68b73bb4c1b07d200941f8c8d2f134c0189ada242f3d243296618dce46"
   },
   {
     "name": "extra-generated-file",
@@ -150,7 +236,7 @@
     ],
     "exit_code": 1,
     "expected_success": false,
-    "log_sha256": "70a2013cf1a164a3896861766b6bd8c8adc2ccd287d5bfdae2a0bb2cb53c0027"
+    "log_sha256": "c08c7e21bf9d8a98aead83b14e20c7712a46b407b6f8aa120b82ea438c37aab8"
   },
   {
     "name": "unimported-module",
@@ -162,7 +248,7 @@
     ],
     "exit_code": 1,
     "expected_success": false,
-    "log_sha256": "e7a26ec9180240a8d2f27bf8c6620554db04660cd2fda08dae7a49781f48f4dc"
+    "log_sha256": "5301a98f1c67096f1c1d93687ce155dc591eb045e900baf44898a8ea60e629cb"
   },
   {
     "name": "forbidden-axiom",
@@ -174,7 +260,7 @@
     ],
     "exit_code": 1,
     "expected_success": false,
-    "log_sha256": "149b4c649bd17c67b8cccd876974b4465a0b4f4362d6f58829bf540f0ad68dc4"
+    "log_sha256": "3d034b87d3220595586d55b91a4168ced21eba9735b32311456661d38f4cdfcf"
   },
   {
     "name": "missing-proof-map",
@@ -185,6 +271,6 @@
     ],
     "exit_code": 1,
     "expected_success": false,
-    "log_sha256": "0684b93a86ec9f28f9d4ab1a0728b62bca0c7acbf4bcb7d838631e4c11698ca0"
+    "log_sha256": "df92be704248fd796af047fff03657885012bdf1a35694cf8524394bd65b8034"
   }
 ]
