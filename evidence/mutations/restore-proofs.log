@@ -1,0 +1,6 @@
+✔ [1726/1732] Built VerifiedDiff.Generated.VdiffCheck (1.3s)
+✔ [1727/1732] Built VerifiedDiff.Refinement.Apply (2.5s)
+ℹ [1731/1732] Replayed VerifiedDiffAudit
+info: formal/VerifiedDiffAudit.lean:4:0: module audit: all 9 project modules imported
+info: formal/VerifiedDiffAudit.lean:5:0: axiom audit: 504 project declarations; allowed [propext, Classical.choice, Quot.sound]
+Build completed successfully (1732 jobs).

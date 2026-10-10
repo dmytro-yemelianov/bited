@@ -1,0 +1,9 @@
+[
+  {"obligation":"range","rust":"vdiff_check::apply::fits","model":"VerifiedDiffRust.apply.fits","contract":"start + count <= limit over natural numbers","theorem":"VerifiedDiff.Refinement.fits_spec"},
+  {"obligation":"copy","rust":"vdiff_check::apply::copy_bytes","model":"VerifiedDiffRust.apply.copy_bytes","contract":"VerifiedDiff.Spec.write","theorem":"VerifiedDiff.Refinement.copy_spec"},
+  {"obligation":"operation","rust":"vdiff_check::apply::apply_op","model":"VerifiedDiffRust.apply.apply_op","contract":"VerifiedDiff.Spec.step","theorem":"VerifiedDiff.Refinement.operation_spec"},
+  {"obligation":"apply","rust":"vdiff_check::apply::apply","model":"VerifiedDiffRust.apply.apply","contract":"VerifiedDiff.Spec.apply","theorem":"VerifiedDiff.Refinement.apply_refines"},
+  {"obligation":"success","rust":"vdiff_check::apply::apply","model":"VerifiedDiffRust.apply.apply","contract":"VerifiedDiff.Spec.ProgramValid / meaning","theorem":"VerifiedDiff.apply_success"},
+  {"obligation":"frame","rust":"vdiff_check::apply::apply","model":"VerifiedDiffRust.apply.apply","contract":"successful prefix has meaning; unused suffix and capacity preserved","theorem":"VerifiedDiff.apply_sound"},
+  {"obligation":"termination","rust":"vdiff_check::apply::apply","model":"VerifiedDiffRust.apply.apply","contract":"total for every represented input; inner typed Err is normal termination","theorem":"VerifiedDiff.apply_terminates"}
+]

@@ -1,0 +1,192 @@
+# First tool development plan
+
+Start `vdiff` with a complete Lean 4 and Rust correspondence cycle for byte patch application. The first milestone succeeds when a small production Rust loop is extracted and proved against an independently defined Lean contract. That establishes the development method before implementing the diff engines and native CLI.
+
+This plan follows [Verified Diff/Patch](verified-diff-patch-spec.md), especially sections 3, 10, 11 and 17. It concerns the development approach. M0 implementation and technical gates are now implemented; independent milestone-closure review remains pending. See `evidence/m0-review.md` and the executed evidence in `evidence/m0.json`.
+
+## Lean 4 and Rust development cycle
+
+The two directions serve different purposes:
+
+- **Lean to Rust:** Define semantics, invariants, preconditions, errors and theorem statements first. These determine the Rust representation and implementation obligations.
+- **Rust to Lean:** Translate the actual covered Rust through Charon and Aeneas, then prove that the resulting model satisfies those contracts.
+
+```text
+Handwritten Lean semantics and property theorems
+                         |
+                  guide Rust design
+                         v
+              Pure sequential Rust source
+                         |
+                 Charon -> LLBC -> Aeneas
+                         v
+                 Generated Lean model
+                         |
+                implementation refinement
+                         v
+        Covered Rust function satisfies Lean contract
+```
+
+The handwritten specification and the generated model are separate artifacts. A proof of the former becomes a claim about the Rust function only through the latter and a correspondence theorem. Lean does not generate the production Rust in this approach.
+
+For each function, the evidence record identifies its Rust symbol and source configuration, generated Lean declaration, handwritten contract, refinement theorem, property theorems and assumptions. Changes to Rust require regeneration and proof checking in the same task.
+
+## Lessons from the reference projects
+
+| Project | Development approach | Consequence for vdiff |
+| --- | --- | --- |
+| Downloader | Pure Rust is extracted with pinned Charon/Aeneas; handwritten Lean specifications and refinement proofs remain separate. Runtime trace checking covers a different layer. | Follow this correspondence cycle from the first computational function. Keep extraction and runtime compiler versions explicit. |
+| maked | Executable Lean semantics accompany Rust; differential fuzzing and decision replay check observed behavior. Its README explicitly limits the proofs to the model. | Use executable specifications and differential checks for feedback, while retaining a separate refinement gate for Rust claims. |
+| DEFLATE | Its bridge ADR records a failed toolchain spike and a decision to use differential tests. Its verification boundary states that Rust correspondence is not proved. | Resolve extraction compatibility at M0. A toolchain problem cannot silently change the meaning of a verified release. |
+| Barvinca | Specifications, acceptance cases, implementation and verification gates structure delivery. Its tool registry makes policy explicit. | Turn each semantic claim into a named acceptance gate, and keep policy, implementation and evidence aligned. This is a delivery-process example rather than evidence of a Lean-to-Rust refinement bridge. |
+| Grasida/onepass | Its operating rules require gates that demonstrably fail under mutation; its README distinguishes shipped behavior from incomplete or unsupported milestone claims. | Review theorem statements and derive completion claims from executed gates. Test totals alone cannot establish completion. |
+
+Downloader's `Allocator.shrink` is a useful proof-design example: its current refinement statement includes the returned tail and preservation of other fields, in addition to the intended segment transformation. The original spike report explains why proving only the main list transformation missed a meaningful obligation.
+
+## First milestone
+
+M0 covers byte edit semantics and one checked patch execution loop. Its output is a proved implementation slice, with explicit coverage. Diff optimality, the VDP1 parser, cryptographic checks and filesystem publication enter later milestones.
+
+### Task 0 Establish the workspace
+
+- [x] Create root Cargo and Lake manifests, lockfiles, toolchain pins and `formal/` as the Lean source directory.
+- [x] Add only `vdiff-contracts`, `vdiff-check` and `xtask`, plus the initial Lean module imports needed by Task 1.
+- [x] Confirm both language toolchains can build this workspace. Compilation at this step carries no implementation-proof claim.
+
+**Gate:** A clean checkout with the pinned prerequisites can build the initial Rust and Lean modules. This precedes Task 1's Lean proof checks.
+
+### Task 1 Define the contract
+
+- [x] Define Lean `Keep`, `Delete` and `Insert` semantics, edit cost and complete source consumption.
+- [x] Specify nonempty operations, checked source ranges, output capacity and the valid-program predicate.
+- [x] Define successful output independently of a particular Rust loop.
+- [x] State both directions of the execution contract: valid inputs with enough capacity succeed with the specified output, and successful output is correct. Fix deterministic typed-error precedence for the M0 executor so its Rust and Lean outcomes can be compared exactly.
+- [x] State determinism, exact reconstruction, progress and the output-buffer frame property.
+- [x] Establish a small shared fixture set: empty identity, nonempty identity, insert-only, delete-only and `ABC -> AXC`, plus zero lengths, incomplete consumption and invalid ranges.
+- [x] Prove that the valid fixtures satisfy the theorem preconditions with explicit capacities, so the success theorem cannot be discharged through an impossible admission predicate.
+- [x] Record policy and format ADRs for `bytes-v1`, the three representations, canonical operations and VDP1. Pin `dp-delete-first-v1` for the subsequent reference solver.
+
+**Files:** `formal/VerifiedDiff/Spec/Edit.lean`, `Spec/Cost.lean`, `Spec/Patch.lean`, `Proofs/Apply.lean`, `spec/` ADRs and `conformance/` fixtures.
+
+**Gate:** Lean checks the semantic definitions and initial theorems. The contracts define errors and complete consumption before implementation details are introduced.
+
+### Task 2 Pin and demonstrate extraction
+
+- [x] Wire the separately pinned runtime and extraction compilers into the Task 0 workspace, and pin the matching Aeneas Lean dependency.
+- [x] Record effective features, conditional compilation, dependency revisions, target/pointer width and arithmetic configuration for both builds; require identical covered code selection or an explicit correspondence argument.
+- [x] Translate the concrete operation types and a checked cursor/range primitive immediately.
+- [x] Implement `cargo xtask extract` and `cargo xtask verify` with failure propagation.
+- [x] Make `verify` combine fresh extraction comparison, rebuilding project proof modules, module/axiom audits and required proof-map coverage. Task 2 establishes extraction/compilation; missing M0 theorems remain incomplete until Task 4.
+- [x] Make regeneration compare temporary extraction output with the recorded generated files. Detect added and removed files as well as changed content; verification should also work before a task is committed.
+- [x] Reject unexpected generated axioms and unapproved external models. Record standard-library models as part of the trust boundary.
+
+**Starting pins:** Rust `1.88.0`; Aeneas `d119a474f852781f8ae88a85424f2f8ba8407b82`; Charon `798016509139eb51f0d764645f76d068d34ba5f6`; extraction Rust `nightly-2026-09-17`; Lean `v4.31.0`; OCaml `5.3.0`. Downloader's local toolchain establishes a working starting combination. The vdiff extraction still needs its own gate.
+
+**Gate:** Actual Rust produces generated Lean with reproducible configuration, and Lean builds against the matching library. No generated body is edited by hand.
+
+### Task 3 Implement the patch execution loop
+
+- [x] Implement safe sequential application with explicit loops, checked arithmetic, immutable input and caller-provided output storage.
+- [x] Keep semantic scripts, input-bound diff plans and self-contained patch programs as distinct types. Only the byte patch program is needed by this initial executor.
+- [x] Probe the intended slice and enum representation before expanding the implementation. Keep loop helpers small enough that extraction exposes manageable state.
+- [x] Return typed errors for malformed operations, source/literal-range failure, insufficient output capacity and incomplete source consumption. M0 uses native-width indices, so wire integer-conversion errors belong to M1b (see `spec/0001-m0-representation.md`).
+- [x] Specify that partial output after an error is invalid staging data, consistent with spec section 11.3.
+- [x] Run shared fixtures against the handwritten Lean executor and Rust executor, and regenerate after each implementation change.
+
+**Files:** `crates/vdiff-contracts/src/patch.rs`, `crates/vdiff-check/src/apply.rs`, scoped Rust tests, and `formal/VerifiedDiff/Generated/`.
+
+**Gate:** Both executors agree on the fixtures, including error outcomes, and the actual Rust loop extracts. Fixture agreement provides test evidence while the refinement proof is developed.
+
+### Task 4 Prove the implementation contract
+
+- [x] Prove that the extracted loop implements the handwritten operation semantics.
+- [x] Prove success for every valid program with sufficient output capacity; a theorem conditional only on success cannot close M0.
+- [x] Prove successful execution consumes exactly the source and returns the expected output prefix and output length.
+- [x] Prove termination and absence of translation-level panic, overflow and indexing failures for every represented input admitted by limits, including invalid operations that require an error return.
+- [x] Cover invalid inputs with typed Rust error returns, distinguishing those returns from failure in the extracted execution model.
+- [x] Prove preservation of the unused output-buffer region and relevant state fields.
+- [x] Define the abstraction relation and justify every representation precondition through checked construction or the public API contract. Distinguish the successful output frame from permitted partial writes on error.
+- [x] Expose stable theorem names through `formal/VerifiedDiff/Public.lean`.
+
+**Files:** `formal/VerifiedDiff/Refinement/Apply.lean`, supporting loop lemmas and `Public.lean`.
+
+**Gate:** The actual generated function satisfies the contract. The theorem's preconditions match the public API, and its postcondition covers returned values and state changes.
+
+### Task 5 Demonstrate that the gates fail
+
+- [x] Mutate a KEEP copy, a DROP cursor update and final source-consumption validation in disposable copies; include an implementation that always returns an error to challenge the success theorem.
+- [x] Regenerate the semantic mutations and observe refinement failures. Test-only rejection does not demonstrate the implementation-to-proof connection.
+- [x] Demonstrate rejection of a stale generated file, an unimported proof module and a forbidden axiom dependency.
+- [x] Audit transitive theorem axioms against `propext`, `Classical.choice` and `Quot.sound`. Reject `sorryAx` and undeclared compiler/native-evaluation trust.
+- [x] Produce a function-to-model-to-theorem map, toolchain/configuration identities, commands, actual results and trust assumptions.
+- [x] Implement the initial `cargo xtask test` and `cargo xtask evidence` paths. Missing proof-map entries or failed checks cannot produce a successful verification report.
+- [x] Record M0's implementation outcome and author theorem-statement review.
+- [ ] Obtain independent theorem-statement and gate review before milestone closure.
+
+**Gate:** A clean checkout reproduces extraction and proof checking, and the mutations provide observed evidence that the checks reject broken claims. M0 claims only the covered patch execution slice.
+
+If the bridge fails, first reduce or reshape the Rust representation while preserving the contract. Record the failing construct and proposed resolution. A separately handwritten executable model remains useful, but does not satisfy this specification's implementation-verification gate.
+
+## Continue by proved vertical slices
+
+| Order | Slice | Required evidence |
+| --- | --- | --- |
+| M1a | Canonical operations and normalization | Meaning/cost preservation, idempotence and Rust refinement |
+| M1b | VDP1 structural codec and streaming byte application | Checked lengths and bounds, strict rejection, canonical round trips, bounded buffers and slicing/refinement; digest provider assumptions stated separately |
+| M1c | Bounded reference DP diff | Reconstruction, minimum insertion/deletion cost, deterministic `dp-delete-first-v1` traceback and refinement |
+| M1d | Diff-plan validation and lowering | Exact byte comparison, coverage and reconstruction preservation; reconstruction checking alone carries no optimality claim |
+| M1e | Pure kernel and native CLI | Allocation-free transitions after initialization, implementation-linked lifecycle/capability invariants, budget failures and private staging; supported file publication behavior checked |
+| M2 | Trace-based Myers and the planned first byte release | Frontier and traceback invariants, optimality, termination, slicing equivalence, checked workspace/fuel behavior, refinement and source-package evidence |
+| M3 onward | Lossless lines, isolated host, optimizations and distribution | Each feature earns its own correspondence and configuration-specific evidence |
+
+M1 closes with all 65,025 pairs of binary sequences of length at most seven, parser/checker hostile-input fixtures, and an end-to-end byte diff/apply demonstration. Check DP's minimum cost against an independent exhaustive-subsequence LCS oracle; subsequently use DP to check Myers. Add policy-specific golden scripts. These tests complement the proofs.
+
+Keep optional trimming disabled until its proof covers the pinned policy's normalized script, or introduce a separate policy ID. Retain `ab -> bb` as a suffix-trimming regression: full DP chooses `Delete, Keep, Insert`, while suffix-first trimming chooses `Delete, Insert, Keep`. Equal minimum cost alone cannot validate that optimization under `dp-delete-first-v1`.
+
+M1b's streaming proof connects arbitrary chunk partitions to the semantic `PatchDocument`; large ADD literals never require a matching in-memory allocation. Test truncation and boundaries inside headers, length fields and literals. M1e distinguishes tentative header/plan admission from final artifact validation. Test cancellation before and after the single-use commit authorization, duplicate commit events and generation exhaustion.
+
+Basic safe publication belongs to the first file-producing CLI slice. Spec section 9's no-clobber, staging and ambiguous-outcome requirements cannot wait until M4; that later milestone expands host hardening and isolation. Unsupported platform/filesystem modes return an explicit error.
+
+M1 is the development vertical slice. Before the planned M2 byte release, implement `cargo xtask release-check`, create the actual source packages and detached evidence, and verify operation-level `--require-proof` coverage for the running build. Broader registry distribution at M5 does not defer these release obligations. An earlier release using bounded DP would need the same section 17.3 gates.
+
+## Working discipline
+
+Each task moves through contract and acceptance cases, Rust implementation, regeneration, refinement, semantic checks and review. Plan the next implementation slice around the proof obligation that is understood, rather than building the whole engine before attempting correspondence.
+
+Keep the verified core sequential and free of ambient I/O, clocks, randomness and hidden state. The kernel takes external observations as events. Slices expose explicit fuel and capacity; scans, copying, traceback, codec work and cleanup also need accounting. Rust implementation choices must respect both extraction support and the runtime resource contract.
+
+Completion and error returns report consumed work through the same slice report. The kernel reserves each grant from the remaining job allowance before dispatch; per-call fuel never resets that allowance. Include zero-fuel behavior, progress under the minimum useful grant, exhaustion when that grant is no longer affordable, and reserved cleanup work in the resource contract before implementing bounded execution.
+
+The four result fields in spec section 11.4 remain independent: exact/heuristic quality, reconstruction check, implementation evidence and optimality evidence. Successful tests, accepted runtime traces and kernel-checked model theorems each have a useful role without being interchangeable.
+
+The release manifest eventually binds theorem coverage to the actual packaged source, dependency configuration and target. Host I/O, digest providers, extraction tools and compiler/code generation remain explicit assumptions or separately tested boundaries.
+
+## Reference checks on 2026 10 10
+
+Downloader was checked at HEAD `74b4d93b4a8bec39290a0ad5d57760f84c021614` with existing uncommitted host/kernel/facade changes. The following scoped commands passed:
+
+```text
+cargo test -p dl-core --quiet
+  80 tests passed across five integration-test groups; 0 failed
+
+lake env lean DlAudit.lean
+  #audit_modules: all 26 modules under Dl/ are imported
+  #audit_axioms: 5297 declarations use only [propext, Classical.choice, Quot.sound]
+
+bash tools/no-axioms.sh lean/Dl/Extracted
+  exit 0
+```
+
+The tool binaries reported Aeneas `d119a474`, Charon `0.1.281` at the revision above, Lean `4.31.0` and runtime Rust `1.88.0`. These checks establish the scoped baseline; they do not constitute fresh extraction or full repository CI. The older Phase 5c handover is superseded in parts by later code and commit history.
+
+## Sources for the approach
+
+- [Downloader verification architecture and pipeline](/Users/dmytro/github/downloader/docs/superpowers/specs/2026-10-09-foundation-http-design.md)
+- [Downloader extraction spike and theorem review](/Users/dmytro/github/downloader/docs/spikes/2026-10-aeneas-spike.md)
+- [Current allocator refinement](/Users/dmytro/github/downloader/lean/Dl/Refines/Alloc.lean)
+- [maked model and Rust boundary](/Users/dmytro/github/maked/README.md)
+- [DEFLATE bridge decision](/Users/dmytro/github/deflated/docs/adr/0003-rust-lean-bridge.md)
+- [DEFLATE verification boundary](/Users/dmytro/github/deflated/docs/verification-boundary.md)
+- [Barvinca operating process](/Users/dmytro/github/barvinca/AGENTS.md)
+- [Grasida gate and claim discipline](/Users/dmytro/github/onepass/AGENTS.md)
+- [Aeneas official documentation](https://github.com/AeneasVerif/aeneas): Rust through Charon/LLBC to Lean, matching Lean dependencies, supported safe Rust and explicit external models. Repository-specific coding restrictions above come from the pinned Downloader experiments.

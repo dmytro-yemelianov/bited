@@ -1,0 +1,7 @@
+/target/
+/.lake/
+/.toolchains/
+/.work/
+*.olean
+*.ilean
+__pycache__/

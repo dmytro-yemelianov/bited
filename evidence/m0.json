@@ -1,0 +1,542 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-10-10T21:21:44.606383+00:00",
+  "scope": "M0 in-memory byte patch application only",
+  "technical_gates": "passed",
+  "independent_review": "pending",
+  "milestone_closed": false,
+  "inputs_sha256": {
+    ".cargo/config.toml": "470d789b0b63b2a32096007ea7d329dcc4e9a2c421b69cb9a1fa6c8ab7007608",
+    "Cargo.lock": "0e08d1f8d6fe86d99eec9ddd3d583cf33bf7c0f79a9aad9fb10f63624f4261c7",
+    "Cargo.toml": "ac966515cb5138d7142a3bbe1416f2bc52126868f574439db2b8487d870b280d",
+    "conformance/apply.tsv": "19d8b0d1a80750a5f8a10adc2875299eb4d84b5bbc24dad0ffd8176e1d4bdb7c",
+    "crates/vdiff-check/Cargo.toml": "9ecf2ff67641bf58ba8e4f7a20fa28727b1b4625044bd3f5f207c5449d5ac777",
+    "crates/vdiff-check/src/apply.rs": "2c95a501d3dd049c8e96edb7ce5f87e095e5071a6bf9f2f022d5ab275bb08446",
+    "crates/vdiff-check/src/lib.rs": "1df4ea4f753ac590e0597a7c2ec6eec4d992c6e7f35184fad2fdfc2db8b24b34",
+    "crates/vdiff-check/tests/conformance.rs": "aa2f5fe6dbf8dd43ba1288089984bc78bc084e4bdc902f84f0116ee76021696a",
+    "crates/vdiff-contracts/Cargo.toml": "3fb2f19fd71c6b7f7068558d9d4a498c3cf9363dedb0e9e419f287d69f35d02e",
+    "crates/vdiff-contracts/src/lib.rs": "2f5fe86d67fc642fe053ceefc910634e0d5ef526fd87e6a5f27a2bac2812fce7",
+    "crates/vdiff-contracts/src/patch.rs": "841cf5a73099746c763c43618a0003cd5586d56d8094a98d8669b67a1c0afd2c",
+    "evidence/proof-map.json": "f27daccac4cb74968dc11b191b47cfa324d5a0ff112a513547e0a93789f9ddf8",
+    "formal/VerifiedDiff/Audit.lean": "bd45bd2d19d635d44eb77b98507a7ddda40becfa2cf99a02516c3464c6f33d53",
+    "formal/VerifiedDiff/Fixtures.lean": "039c799ba5d33b09f6396b9cf66fb7239900a76b25f29f71f862ddaeddea655b",
+    "formal/VerifiedDiff/Generated/VdiffCheck.lean": "f42727480c6a232241a8ac85d438ac5d9cb1b7f9c665a87026df43ae5229d9d2",
+    "formal/VerifiedDiff/Proofs/Apply.lean": "25edbc5572e224a4451e129aa12d98409c3c83d00ac9dfcc7e7cf5fec0ee8df6",
+    "formal/VerifiedDiff/Public.lean": "695e01016f75a597afa3ccdf9b325b504541c8bd5a220b7383911bacf4ab07ae",
+    "formal/VerifiedDiff/Refinement/Apply.lean": "c4551079d7b763bc667722f55fc07bc115a0b3ddabf54eaa0f4151f720a50c2b",
+    "formal/VerifiedDiff/Spec/Cost.lean": "b65f4cf5590c3a2cf131bd51dc247bb8b10f104a7c8c5dfc81ef636573947679",
+    "formal/VerifiedDiff/Spec/Edit.lean": "91633eb7e3a8498513d214c467a3a6bb9c3ceec414d0e786327e346ecee6d764",
+    "formal/VerifiedDiff/Spec/Patch.lean": "1d0c5605d927425bd292ab0703cee786ae3f4f6114dd5a303b66f252bcc56430",
+    "formal/VerifiedDiff.lean": "d5e53be5f445700ba614db9e0e661057825376a9367b894d6184fdb6eeee05a7",
+    "formal/VerifiedDiffAudit.lean": "d7b2aeb097514a03f2e25936c417969a82d0e2352fe2891c0bc92ead12bfbae6",
+    "lake-manifest.json": "08470913ec8311034148e0b856313a9e4b33592a918aa0055c78872211bf409f",
+    "lakefile.toml": "5c80c917b40fba581ad43fd2e827803f30fc84fad6cab16d51e6b7e00036cec1",
+    "lean-toolchain": "efac0b94923b2d8b6840cd35be9177ad0fc5ab2332f4f4311c98712cee92fdee",
+    "rust-toolchain.toml": "f551701b35d5a41f19bfed8c68b13a03a703590ba30bfa4cf820b193db0ee103",
+    "tools/bootstrap.py": "c6ce65b71bfe32d8b167660b6e98a84a3c27430532066940a40b159b327424d6",
+    "tools/fixtures.py": "d5fcdd33fca44b87449e4efda1feea10bdd4f56a3f69817ac588d98df5f0b181",
+    "tools/mutations.py": "20e7eb180a51af9bd34a7032613a4601564b1b951ec0213353e5bf3522e539c4",
+    "tools/toolchain.env": "4c9cc1addda64b91bf7e8aaec52c8d3ff392b9222d6dc2fe0d01f4566fdb27c7",
+    "tools/verify.py": "8ef9f2ab22e74a1bdbe8abd1d35dab414fae1fac67319493964225e61a91f156",
+    "xtask/Cargo.toml": "85b458ab2531f3feb0c65ca79f0e63b78275f888f4b1754bc88e892ea9a54623",
+    "xtask/src/main.rs": "47d80e22accec23da6267cd447dbbe319ca35ba63bc8bf68bf8602e816674b2b"
+  },
+  "pins": {
+    "AENEAS_REPO": "https://github.com/AeneasVerif/aeneas",
+    "AENEAS_REV": "d119a474f852781f8ae88a85424f2f8ba8407b82",
+    "CHARON_REV": "798016509139eb51f0d764645f76d068d34ba5f6",
+    "EXTRACTION_RUST": "nightly-2026-09-17",
+    "RUNTIME_RUST": "1.88.0",
+    "LEAN_TOOLCHAIN": "leanprover/lean4:v4.31.0",
+    "TARGET": "aarch64-apple-darwin"
+  },
+  "effective_configuration": {
+    "runtime": {
+      "compiler": "rustc 1.88.0 (6b00bc388 2025-06-23)\nbinary: rustc\ncommit-hash: 6b00bc3880198600130e1cf62b8f8a93494488cc\ncommit-date: 2025-06-23\nhost: aarch64-apple-darwin\nrelease: 1.88.0\nLLVM version: 20.1.5",
+      "cfg": [
+        "debug_assertions",
+        "panic=\"unwind\"",
+        "target_abi=\"\"",
+        "target_arch=\"aarch64\"",
+        "target_endian=\"little\"",
+        "target_env=\"\"",
+        "target_family=\"unix\"",
+        "target_feature=\"aes\"",
+        "target_feature=\"crc\"",
+        "target_feature=\"dit\"",
+        "target_feature=\"dotprod\"",
+        "target_feature=\"dpb\"",
+        "target_feature=\"dpb2\"",
+        "target_feature=\"fcma\"",
+        "target_feature=\"fhm\"",
+        "target_feature=\"flagm\"",
+        "target_feature=\"fp16\"",
+        "target_feature=\"frintts\"",
+        "target_feature=\"jsconv\"",
+        "target_feature=\"lor\"",
+        "target_feature=\"lse\"",
+        "target_feature=\"neon\"",
+        "target_feature=\"paca\"",
+        "target_feature=\"pacg\"",
+        "target_feature=\"pan\"",
+        "target_feature=\"pmuv3\"",
+        "target_feature=\"ras\"",
+        "target_feature=\"rcpc\"",
+        "target_feature=\"rcpc2\"",
+        "target_feature=\"rdm\"",
+        "target_feature=\"sb\"",
+        "target_feature=\"sha2\"",
+        "target_feature=\"sha3\"",
+        "target_feature=\"ssbs\"",
+        "target_feature=\"vh\"",
+        "target_has_atomic=\"128\"",
+        "target_has_atomic=\"16\"",
+        "target_has_atomic=\"32\"",
+        "target_has_atomic=\"64\"",
+        "target_has_atomic=\"8\"",
+        "target_has_atomic=\"ptr\"",
+        "target_os=\"macos\"",
+        "target_pointer_width=\"64\"",
+        "target_vendor=\"apple\"",
+        "unix"
+      ]
+    },
+    "extraction": {
+      "compiler": "rustc 1.100.0-nightly (923c95cdf 2026-09-16)\nbinary: rustc\ncommit-hash: 923c95cdf5ba65cea505aa2ea829f578e1506ed8\ncommit-date: 2026-09-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.1",
+      "cfg": [
+        "debug_assertions",
+        "fmt_debug=\"full\"",
+        "overflow_checks",
+        "panic=\"unwind\"",
+        "relocation_model=\"pic\"",
+        "target_abi=\"\"",
+        "target_arch=\"aarch64\"",
+        "target_endian=\"little\"",
+        "target_env=\"\"",
+        "target_family=\"unix\"",
+        "target_feature=\"aes\"",
+        "target_feature=\"crc\"",
+        "target_feature=\"dit\"",
+        "target_feature=\"dotprod\"",
+        "target_feature=\"dpb\"",
+        "target_feature=\"dpb2\"",
+        "target_feature=\"fcma\"",
+        "target_feature=\"fhm\"",
+        "target_feature=\"flagm\"",
+        "target_feature=\"flagm2\"",
+        "target_feature=\"fp16\"",
+        "target_feature=\"frintts\"",
+        "target_feature=\"jsconv\"",
+        "target_feature=\"lor\"",
+        "target_feature=\"lse\"",
+        "target_feature=\"lse2\"",
+        "target_feature=\"neon\"",
+        "target_feature=\"paca\"",
+        "target_feature=\"pacg\"",
+        "target_feature=\"pan\"",
+        "target_feature=\"pmuv3\"",
+        "target_feature=\"ras\"",
+        "target_feature=\"rcpc\"",
+        "target_feature=\"rcpc2\"",
+        "target_feature=\"rdm\"",
+        "target_feature=\"sb\"",
+        "target_feature=\"sha2\"",
+        "target_feature=\"sha3\"",
+        "target_feature=\"ssbs\"",
+        "target_feature=\"v8.1a\"",
+        "target_feature=\"v8.2a\"",
+        "target_feature=\"v8.3a\"",
+        "target_feature=\"v8.4a\"",
+        "target_feature=\"vh\"",
+        "target_has_atomic",
+        "target_has_atomic=\"128\"",
+        "target_has_atomic=\"16\"",
+        "target_has_atomic=\"32\"",
+        "target_has_atomic=\"64\"",
+        "target_has_atomic=\"8\"",
+        "target_has_atomic=\"ptr\"",
+        "target_has_atomic_load_store",
+        "target_has_atomic_load_store=\"128\"",
+        "target_has_atomic_load_store=\"16\"",
+        "target_has_atomic_load_store=\"32\"",
+        "target_has_atomic_load_store=\"64\"",
+        "target_has_atomic_load_store=\"8\"",
+        "target_has_atomic_load_store=\"ptr\"",
+        "target_has_atomic_primitive_alignment=\"128\"",
+        "target_has_atomic_primitive_alignment=\"16\"",
+        "target_has_atomic_primitive_alignment=\"32\"",
+        "target_has_atomic_primitive_alignment=\"64\"",
+        "target_has_atomic_primitive_alignment=\"8\"",
+        "target_has_atomic_primitive_alignment=\"ptr\"",
+        "target_has_reliable_f128",
+        "target_has_reliable_f16",
+        "target_has_reliable_f16_math",
+        "target_has_threads",
+        "target_object_format=\"mach-o\"",
+        "target_os=\"macos\"",
+        "target_pointer_width=\"64\"",
+        "target_thread_local",
+        "target_vendor=\"apple\"",
+        "ub_checks",
+        "unix"
+      ]
+    }
+  },
+  "features": [],
+  "profile": "dev/test; explicit overflow checks enabled",
+  "code_selection": "No cfg/cfg_attr/cfg! or build.rs or feature declarations in covered crates; both use the same path dependency and target.",
+  "lean": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
+  "aeneas_binary_sha256": "b1c06145610f88b87d561dfbd32cc247f79b63af8cb39105dd93ea7d0cea6a2b",
+  "charon_binary_sha256": "05b74e9ba817db8f2e7cac185f858073e20071a5d8181111a96954cee30c6713",
+  "llbc_sha256": "35cd33ee48981c0bb13cf452f1e4244389343e4310545ed2ad2bd8e7f996d044",
+  "standard_models_sha256": {
+    "backends/lean/Aeneas/Std/Alloc.lean": "124ef5f551ecb4d95db12df8a96a053809faacf64fbd5fa22a13e5a2e3efa36b",
+    "backends/lean/Aeneas/Std/Array/Array.lean": "c771d7763437f281658fb948b5cb24caa2cacba72c6ed342bd2c07ed13038b76",
+    "backends/lean/Aeneas/Std/Array/ArrayDebug.lean": "8fb93a3357ec04d56701182eaa7ae0edc6bf2dca372843a79a92aaab9e8a2677",
+    "backends/lean/Aeneas/Std/Array/ArraySlice.lean": "516b3b718acb35de67b71050bf8cf803db15cc21650c49272ced71b13a23fc27",
+    "backends/lean/Aeneas/Std/Array/Core.lean": "26a12c64d6f42a1a4b69ad4855f778be54c8c537737b098d2cde15f69a0c785c",
+    "backends/lean/Aeneas/Std/Array.lean": "72ca0af06b3168ff66bd2f8c1d483f05571190bd46ea39a4a795029691de11d9",
+    "backends/lean/Aeneas/Std/Core/Atomic.lean": "c4fe634f15bde4ef86e9397b8288e7090edf582dcc8e7d43e3ae8a015091d20f",
+    "backends/lean/Aeneas/Std/Core/Cmp.lean": "0465b34027abb71d0a0402ad7edfbdd953a5a0a6ecc9626c3cb51223a3246c2c",
+    "backends/lean/Aeneas/Std/Core/Convert.lean": "44e8c10648e38a915b456f712305329119dfc14f60d01c030d8a8b52608cdaef",
+    "backends/lean/Aeneas/Std/Core/Core.lean": "aaebcf44267c37475ba2a5b8e215021a7a4deecae4dd10577445924bb8370686",
+    "backends/lean/Aeneas/Std/Core/CoreOption.lean": "eaa3b90b3ce966f6ad755c17d1662b2a47530f77575d79cf1689928dfe4180f0",
+    "backends/lean/Aeneas/Std/Core/CoreResult.lean": "425cb05dbe9621faae69bca5fcc53d897fa0f5075a72d27d0a4e2ba8187f6f0d",
+    "backends/lean/Aeneas/Std/Core/Default.lean": "d8178c6ff0d70bf3308704cec8fa48de6649ba18f55fc2c235bbe07636bcddd2",
+    "backends/lean/Aeneas/Std/Core/Discriminant.lean": "4332939c0c2e6faa6bda27ca6292eb43e481e6f94574892d2bff2f1d18aa7861",
+    "backends/lean/Aeneas/Std/Core/Error.lean": "3c58fe91b4678e2fb7bf82246a04d1cb62ba8172c6e2099f4c0fa3657a0950e5",
+    "backends/lean/Aeneas/Std/Core/Fmt.lean": "6ff042974a574ccd92d7308f52a56c74573da02b4bb4acbcb776546a23d00b2c",
+    "backends/lean/Aeneas/Std/Core/FmtWithSlice.lean": "495a577f61c13684baf6a9ef89dda7ca9c3490e45addf01ace75dc692fabdad3",
+    "backends/lean/Aeneas/Std/Core/Hash.lean": "26f9fd746131c6f027839b5d2a52b024c4c424678c0f8e21a328b5da807acc1e",
+    "backends/lean/Aeneas/Std/Core/Iter.lean": "217d948452df9ccd6d48b43b01718913274f06bed2d7eb1b144ab258a99f2865",
+    "backends/lean/Aeneas/Std/Core/Marker.lean": "3711218fbcc0f202d21ad96500f846797ea7fa9c24580e707177ac960e69a689",
+    "backends/lean/Aeneas/Std/Core/Ops.lean": "142e4fd24e4e4f12ea3c5c8fe5ceb4d84254a4edba60cb884aaca5cf2428f433",
+    "backends/lean/Aeneas/Std/Core/Panic.lean": "aaa2c96971abdb5171cace09f2f8f55ae5fb65b1d09f174a5dedaf3e48ac99ab",
+    "backends/lean/Aeneas/Std/Core/Pin.lean": "c6fe571665ab7c3f918f150a023fd72562ce6357e66ef4105d5a91a45eef2612",
+    "backends/lean/Aeneas/Std/Core/Ptr.lean": "631c4b2b32820004e258aa40c3f118971720e0d27864138d3b5a4decc5a557ab",
+    "backends/lean/Aeneas/Std/Core/Result.lean": "c83608531bc60b9089c3eba8e993e27e5e6c56c189e79b78f0c95f73b64b67e4",
+    "backends/lean/Aeneas/Std/Core.lean": "852d92e77dadc03d0292035c3aea5151e2b65e988b8b4def75bec0b565d161ac",
+    "backends/lean/Aeneas/Std/Delab.lean": "a14f4383fa9ef89f1d62f93b21500cafca3ed34808770554f725c35c9d353ef7",
+    "backends/lean/Aeneas/Std/Global.lean": "5fc3343595697e11f881c38a1a4aea2408acac8fd3191da104dc151cc4b1cfc9",
+    "backends/lean/Aeneas/Std/Primitives.lean": "6662ae4680462b60827bb6e0bd96369ce2c351e35cfa463a4bd4a59a12037703",
+    "backends/lean/Aeneas/Std/PrimitivesLemmas.lean": "959dccf0ee2b259eaf055f3b7f4e214d7397dfee25b5a3c153c3ef58c8b5f8fb",
+    "backends/lean/Aeneas/Std/Range.lean": "af680d2b756b1031507922132f28ab0bdaf423d58439656444f74dc0a12afa36",
+    "backends/lean/Aeneas/Std/RangeIter.lean": "47d072d86f855d77580e9286ab012a9c9825458ae8a825af2a452f8c116f1cf2",
+    "backends/lean/Aeneas/Std/RawPtr.lean": "d7f716e0fa7dbcd6e9d4ad611e4f1db89cade90ae70cc20bf5b98adc36887f4b",
+    "backends/lean/Aeneas/Std/Scalar/Bitwise.lean": "f98e5b854fb353dfe08a7121d93c7867243a17ef41e92d2d95736abc1f9fdfb5",
+    "backends/lean/Aeneas/Std/Scalar/BvComp.lean": "638adcee0ca54b1ab99d678d7b411367dd241d4f2e80c654175f54fca7ed6c8d",
+    "backends/lean/Aeneas/Std/Scalar/Casts.lean": "73d693b3d8edd183fdf5221126480e1205c450fda831ee05e1178edcaf3281be",
+    "backends/lean/Aeneas/Std/Scalar/CheckedOps/Add.lean": "8382a567fd959ebe75d6c6db7f79bccb72510bf79b6e24e4073a39ee187a74d3",
+    "backends/lean/Aeneas/Std/Scalar/CheckedOps/Div.lean": "fd60e38bee92dbb2170c26641f50bba442ba6bf074cd6ea05cbdbe1e8f327061",
+    "backends/lean/Aeneas/Std/Scalar/CheckedOps/Mul.lean": "944a4ec2d35a48be21da4d1c27f62e38111ceb59bfeca4d3642fc4cb20e3dd45",
+    "backends/lean/Aeneas/Std/Scalar/CheckedOps/Rem.lean": "d5916b33294ecef2dcc0019af9a96e0d2b5f17198ed0ec418160d4a1cb668363",
+    "backends/lean/Aeneas/Std/Scalar/CheckedOps/Sub.lean": "570a2ce40b9c14dfda208f9afcdc2fbadd0f727e45c5ef4c5a9fa54e4ca198cd",
+    "backends/lean/Aeneas/Std/Scalar/CheckedOps.lean": "cfa894436ec45707085c1c6c0396ac8ffd2e63eaf0bf082d050e1d401b046835",
+    "backends/lean/Aeneas/Std/Scalar/CloneCopy.lean": "0ca8e06b1a72850bc0617e123bbbb63965615f33c825675f777e4d40cfed853e",
+    "backends/lean/Aeneas/Std/Scalar/Core.lean": "d4e2aa0ac62e46959465abc12b648dee77d52c8368070f31d47fe8ecbb89f291",
+    "backends/lean/Aeneas/Std/Scalar/CoreConvertNum.lean": "fa5ee445bca249a854906badfc18314537acb8b2a87a5eb009d0bc82891f6aea",
+    "backends/lean/Aeneas/Std/Scalar/Default.lean": "4f752dfc3e06ea6ae054e4e6171b81e427851c7d702f8ca9c77a474924deca51",
+    "backends/lean/Aeneas/Std/Scalar/Display.lean": "d430b7a8da1ab1c59dd0fba744887ee694fa9c9e45fb789b79a15f84257f9146",
+    "backends/lean/Aeneas/Std/Scalar/Elab.lean": "d2a7391ac99ea16c61f9e3355a048717d0b11d3b8718e0563aee1525f82abaa8",
+    "backends/lean/Aeneas/Std/Scalar/EqOrd.lean": "6a9f3bd0e4d6346067f0fe4cd16f27d027e10d5c72ccd246d7fea1d4fc545a50",
+    "backends/lean/Aeneas/Std/Scalar/Fmt.lean": "e69416b50f8698acfbf0e60380740e2dd040ea3f1e23032f5db0c7ef2a1db114",
+    "backends/lean/Aeneas/Std/Scalar/LeadingZeros.lean": "8c22137340b694167f2e5b8883e06fe4a79ebc51f1a6a6505ad71a1f3ccf0450",
+    "backends/lean/Aeneas/Std/Scalar/Misc.lean": "2ec99cc9636370d6bff529b48b8ed54a6275c72352f442e16281b69cffc761a9",
+    "backends/lean/Aeneas/Std/Scalar/Notations.lean": "12a1b8c2c19178173ceb83a1727bfee9e6d756ca6feb708050b763843140faa3",
+    "backends/lean/Aeneas/Std/Scalar/Ops/Add.lean": "bd5915db05c863f60143f304c1348c60f0e653df52b32e568ab85add80749d4d",
+    "backends/lean/Aeneas/Std/Scalar/Ops/Div.lean": "c418c99f4748214463f64d977dd818e06f8068e43321db5c40025ffc8e9965a3",
+    "backends/lean/Aeneas/Std/Scalar/Ops/Mul.lean": "4b6c854d06840b84115e5a27d7ee15a77979b08f40fc8e99b2db34228fcec294",
+    "backends/lean/Aeneas/Std/Scalar/Ops/Neg.lean": "d4f0c75ffce03a907c3730ee186d34a2032afcd01d90e58948b41ccb5684831f",
+    "backends/lean/Aeneas/Std/Scalar/Ops/Rem.lean": "92f08a1b0feeae38e36d2d93c0eda41cc66247fda02ae302cedfab374cdfe03f",
+    "backends/lean/Aeneas/Std/Scalar/Ops/Sub.lean": "5aea864a8583cb470be2ea2d7f0a754d20a5ce990907f0899fa3068e12ac966a",
+    "backends/lean/Aeneas/Std/Scalar/Ops.lean": "2251a03bdba1db08c641fdef7e1cb1bca0bc4592c657848308fb3289f15852f6",
+    "backends/lean/Aeneas/Std/Scalar/OverflowingOps/Add.lean": "e6a624f51f74dc616db6a285aee0694828267dabca972baa81ab1b09be0cd75f",
+    "backends/lean/Aeneas/Std/Scalar/OverflowingOps/Div.lean": "25fca68dddfc4b9f4cbd0b5beb7aa1f285f5dda942f4d7ea0ce9e5adb0f2f57b",
+    "backends/lean/Aeneas/Std/Scalar/OverflowingOps/Mul.lean": "6d21ca59738471391783b493bff8dda9e05cf05ba7cc7ec5daee59e324f44a3e",
+    "backends/lean/Aeneas/Std/Scalar/OverflowingOps/Sub.lean": "62ef0bf2a96f1d202750cd442746c7cb1697a7c1db12ae83cd403256a59a2189",
+    "backends/lean/Aeneas/Std/Scalar/OverflowingOps.lean": "968ca70f09e78db5b5d4a550d73b2555bcf77c371644467f5bebcb558de54102",
+    "backends/lean/Aeneas/Std/Scalar/Pow.lean": "46f53cc61d4b331632084975ccfb1f9676c19adf0f60e64fa7481960159712a9",
+    "backends/lean/Aeneas/Std/Scalar/Rotate.lean": "b52b895168b2997bbf4ddac10aba5e0f90ba95856806e65b3f6449574bd3331c",
+    "backends/lean/Aeneas/Std/Scalar/SaturatingOps.lean": "da2e4d1af30c65c4bf62817e20efbbe4f8d5107089fa270a39fc115aef5335f1",
+    "backends/lean/Aeneas/Std/Scalar/WrappingOps/Add.lean": "ebf381af683d915afd10eb24e043888217b76469e8426ddbb212ae61e2645fc2",
+    "backends/lean/Aeneas/Std/Scalar/WrappingOps/Mul.lean": "146795dd9b3866df4b540ee710e04ff18eaa74d70bd6acf3daf428e2352e650b",
+    "backends/lean/Aeneas/Std/Scalar/WrappingOps/Shl.lean": "176402a9b429a92e8606e0c215e2ad4d190defcc404fc39a1d82da3581763645",
+    "backends/lean/Aeneas/Std/Scalar/WrappingOps/Shr.lean": "94c3be9ed97ce7938f730da913ea8079c445aeeffcac0c2967d9e0a9d7aa8c89",
+    "backends/lean/Aeneas/Std/Scalar/WrappingOps/Sub.lean": "1e203ec4fd128eaee0a4ebc3d72377ff6cf4b17cf10823646a4fde5ff12ab869",
+    "backends/lean/Aeneas/Std/Scalar/WrappingOps.lean": "9647140ae66f42a3cce9e06a595c04f2d24055f0d80b43829749aa87f1efe138",
+    "backends/lean/Aeneas/Std/Scalar.lean": "2fefff932c7bc9a908d35e80d4641818dc1709f571b499de34f706090bbc6da5",
+    "backends/lean/Aeneas/Std/Slice.lean": "e080ac7cc255c2ea9f6ca6966335f8198e6c7bfe61c95943db1af4972e1d0a5a",
+    "backends/lean/Aeneas/Std/SliceDef.lean": "4382fbc1bee71083ba8c33655d9c1a475436a25458454f088f4825d606368469",
+    "backends/lean/Aeneas/Std/SliceIter.lean": "8b1e1af921630ab6a38169eee4005512466c47bff7132fc297afd1f90b384f6e",
+    "backends/lean/Aeneas/Std/Spec.lean": "75e9243d2b8869992dc215b8f9a3409e71d3527c0df6c5f4c0afac7c2de4999b",
+    "backends/lean/Aeneas/Std/Std/Io.lean": "e5178422534b230cae0afa740eaf81f4418705c406c34dffe4f5aeebaff13bb5",
+    "backends/lean/Aeneas/Std/Std.lean": "1e4e4ba784b85d7b609922d20aade4c8ad686fde9c06e3c8231af35a57ac16d5",
+    "backends/lean/Aeneas/Std/String.lean": "3c3d107fb312cfc6c4ef6aa0c664a07408824501a12dbaf673d55a25cbb91f86",
+    "backends/lean/Aeneas/Std/StringDef.lean": "7eecfc116e259c3a02f1b9b65dd2ecbe8fb8475c5ae43fe553e9c82773dcf61a",
+    "backends/lean/Aeneas/Std/StringIter.lean": "429f38e0bf21eb19b3f5493938950676993622fdfadae77ab9df6c8f31616c88",
+    "backends/lean/Aeneas/Std/Target.lean": "9f8899a4e143d722a49e7b6d9a10c099216359d5f345ac46ddc64605468efa26",
+    "backends/lean/Aeneas/Std/Vec.lean": "4d20461282792fc6ff18cdc23dfe9a7f0f0de82520729a3a4b44defcbf16b628",
+    "backends/lean/Aeneas/Std/VecIter.lean": "e9fe6e116aba65931f1ad0d73312f89910f3c072e8b38945221bb1f1d6e8c835",
+    "backends/lean/Aeneas/Std/WP.lean": "4d116a7f804d9a12f85a85dfdb52b132c3c0c275b46d08aac63c50f3d5653c27"
+  },
+  "proof_map": [
+    {
+      "obligation": "range",
+      "rust": "vdiff_check::apply::fits",
+      "model": "VerifiedDiffRust.apply.fits",
+      "contract": "start + count <= limit over natural numbers",
+      "theorem": "VerifiedDiff.Refinement.fits_spec"
+    },
+    {
+      "obligation": "copy",
+      "rust": "vdiff_check::apply::copy_bytes",
+      "model": "VerifiedDiffRust.apply.copy_bytes",
+      "contract": "VerifiedDiff.Spec.write",
+      "theorem": "VerifiedDiff.Refinement.copy_spec"
+    },
+    {
+      "obligation": "operation",
+      "rust": "vdiff_check::apply::apply_op",
+      "model": "VerifiedDiffRust.apply.apply_op",
+      "contract": "VerifiedDiff.Spec.step",
+      "theorem": "VerifiedDiff.Refinement.operation_spec"
+    },
+    {
+      "obligation": "apply",
+      "rust": "vdiff_check::apply::apply",
+      "model": "VerifiedDiffRust.apply.apply",
+      "contract": "VerifiedDiff.Spec.apply",
+      "theorem": "VerifiedDiff.Refinement.apply_refines"
+    },
+    {
+      "obligation": "success",
+      "rust": "vdiff_check::apply::apply",
+      "model": "VerifiedDiffRust.apply.apply",
+      "contract": "VerifiedDiff.Spec.ProgramValid / meaning",
+      "theorem": "VerifiedDiff.apply_success"
+    },
+    {
+      "obligation": "frame",
+      "rust": "vdiff_check::apply::apply",
+      "model": "VerifiedDiffRust.apply.apply",
+      "contract": "successful prefix has meaning; unused suffix and capacity preserved",
+      "theorem": "VerifiedDiff.apply_sound"
+    },
+    {
+      "obligation": "termination",
+      "rust": "vdiff_check::apply::apply",
+      "model": "VerifiedDiffRust.apply.apply",
+      "contract": "total for every represented input; inner typed Err is normal termination",
+      "theorem": "VerifiedDiff.apply_terminates"
+    }
+  ],
+  "fixtures": {
+    "shared_cases": 20,
+    "rust_tests": 2,
+    "lean_proofs": "outcomes plus valid-case admission/capacity"
+  },
+  "mutations": [
+    {
+      "name": "clean-control-runtime",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "a15b159f28a682676b2763b82fb51df77b123ca8a21b82812be1e338df979668"
+    },
+    {
+      "name": "clean-control",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "verify"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "53c4e3971e2798607d340eea6234fa725a184329194117595e2f7c87966088e4"
+    },
+    {
+      "name": "keep-copy-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "41e5ce19cfbca28d1ad5fe5d0592cd9484be6c8b3c950a12d8da43e0cae9151c"
+    },
+    {
+      "name": "keep-copy-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "ab2b29558513408f4343e15e8896c5e9d50e859374e4d6681cb3943ffb6adff0"
+    },
+    {
+      "name": "delete-cursor-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "eb88ff4406264adba8e46ecd2ae21b6db5b742968936254b1f0a97b12247ee30"
+    },
+    {
+      "name": "delete-cursor-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "9c6b91f0a9c0e167cb521d6e4bd633698fe5c63026df2b0c6cbd4329249f1785"
+    },
+    {
+      "name": "final-consumption-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "f3bbe6c202ef3a414d444cb3632fc04032082741121ffa1c277a1d8a49495eca"
+    },
+    {
+      "name": "final-consumption-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "d39acea54ffdcf994888a8a5116d2f083c6c016295b06afe90e24b89cf907478"
+    },
+    {
+      "name": "always-error-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "b088f4345b8b032fab0defd875a3265a2206c1a6da811e8eab7629ad46cad257"
+    },
+    {
+      "name": "always-error-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "7a39d6384025d7b441ab38f6aec22cd3d3f66b28b0f06a6f043b400394d146cc"
+    },
+    {
+      "name": "restore-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "529a77f8659386b8db5e5719f94b554be9a2b3a95f50a8a0d99abaf70958538f"
+    },
+    {
+      "name": "restore-proofs",
+      "command": [
+        "lake",
+        "build"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "db9420c8e121e79854ff81eda93b2227dcfa6db4dba1ea1f5e9c356a30c5a335"
+    },
+    {
+      "name": "stale-generated",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "verify"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "00fb118eeb3d9d0b3a26a7a5ea028bea600a32ae795e09d8fde0e0f5106c3372"
+    },
+    {
+      "name": "extra-generated-file",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "verify"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "70a2013cf1a164a3896861766b6bd8c8adc2ccd287d5bfdae2a0bb2cb53c0027"
+    },
+    {
+      "name": "unimported-module",
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "formal/VerifiedDiffAudit.lean"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "e7a26ec9180240a8d2f27bf8c6620554db04660cd2fda08dae7a49781f48f4dc"
+    },
+    {
+      "name": "forbidden-axiom",
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "formal/VerifiedDiffAudit.lean"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "149b4c649bd17c67b8cccd876974b4465a0b4f4362d6f58829bf540f0ad68dc4"
+    },
+    {
+      "name": "missing-proof-map",
+      "command": [
+        "python3",
+        "-c",
+        "import sys; sys.path.insert(0,'tools'); import verify; verify.coverage()"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "0684b93a86ec9f28f9d4ab1a0728b62bca0c7acbf4bcb7d838631e4c11698ca0"
+    }
+  ],
+  "assumptions": [
+    "Lean kernel and the allowed axioms propext, Classical.choice, Quot.sound",
+    "Pinned Charon, its extraction rustc, and Aeneas faithfully translate the covered safe Rust",
+    "Pinned Aeneas scalar, result, and slice models correspond to Rust standard-library behavior",
+    "Runtime rustc/code generation and the target execute Rust as specified"
+  ],
+  "excluded": [
+    "diff generation/optimality",
+    "VDP1 parsing/serialization and wire integer conversion",
+    "digests",
+    "filesystem publication",
+    "budgeted/resumable kernel",
+    "other target/build configurations"
+  ]
+}

@@ -1,0 +1,190 @@
+[
+  {
+    "name": "clean-control-runtime",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "a15b159f28a682676b2763b82fb51df77b123ca8a21b82812be1e338df979668"
+  },
+  {
+    "name": "clean-control",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "verify"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "53c4e3971e2798607d340eea6234fa725a184329194117595e2f7c87966088e4"
+  },
+  {
+    "name": "keep-copy-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "41e5ce19cfbca28d1ad5fe5d0592cd9484be6c8b3c950a12d8da43e0cae9151c"
+  },
+  {
+    "name": "keep-copy-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "ab2b29558513408f4343e15e8896c5e9d50e859374e4d6681cb3943ffb6adff0"
+  },
+  {
+    "name": "delete-cursor-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "eb88ff4406264adba8e46ecd2ae21b6db5b742968936254b1f0a97b12247ee30"
+  },
+  {
+    "name": "delete-cursor-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "9c6b91f0a9c0e167cb521d6e4bd633698fe5c63026df2b0c6cbd4329249f1785"
+  },
+  {
+    "name": "final-consumption-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "f3bbe6c202ef3a414d444cb3632fc04032082741121ffa1c277a1d8a49495eca"
+  },
+  {
+    "name": "final-consumption-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "d39acea54ffdcf994888a8a5116d2f083c6c016295b06afe90e24b89cf907478"
+  },
+  {
+    "name": "always-error-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "b088f4345b8b032fab0defd875a3265a2206c1a6da811e8eab7629ad46cad257"
+  },
+  {
+    "name": "always-error-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "7a39d6384025d7b441ab38f6aec22cd3d3f66b28b0f06a6f043b400394d146cc"
+  },
+  {
+    "name": "restore-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "529a77f8659386b8db5e5719f94b554be9a2b3a95f50a8a0d99abaf70958538f"
+  },
+  {
+    "name": "restore-proofs",
+    "command": [
+      "lake",
+      "build"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "db9420c8e121e79854ff81eda93b2227dcfa6db4dba1ea1f5e9c356a30c5a335"
+  },
+  {
+    "name": "stale-generated",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "verify"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "00fb118eeb3d9d0b3a26a7a5ea028bea600a32ae795e09d8fde0e0f5106c3372"
+  },
+  {
+    "name": "extra-generated-file",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "verify"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "70a2013cf1a164a3896861766b6bd8c8adc2ccd287d5bfdae2a0bb2cb53c0027"
+  },
+  {
+    "name": "unimported-module",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      "formal/VerifiedDiffAudit.lean"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "e7a26ec9180240a8d2f27bf8c6620554db04660cd2fda08dae7a49781f48f4dc"
+  },
+  {
+    "name": "forbidden-axiom",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      "formal/VerifiedDiffAudit.lean"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "149b4c649bd17c67b8cccd876974b4465a0b4f4362d6f58829bf540f0ad68dc4"
+  },
+  {
+    "name": "missing-proof-map",
+    "command": [
+      "python3",
+      "-c",
+      "import sys; sys.path.insert(0,'tools'); import verify; verify.coverage()"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "0684b93a86ec9f28f9d4ab1a0728b62bca0c7acbf4bcb7d838631e4c11698ca0"
+  }
+]

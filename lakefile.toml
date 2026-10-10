@@ -1,0 +1,13 @@
+name = "verifiedDiff"
+defaultTargets = ["VerifiedDiff", "VerifiedDiffAudit"]
+srcDir = "formal"
+
+[[require]]
+name = "aeneas"
+path = ".toolchains/aeneas/backends/lean"
+
+[[lean_lib]]
+name = "VerifiedDiff"
+
+[[lean_lib]]
+name = "VerifiedDiffAudit"

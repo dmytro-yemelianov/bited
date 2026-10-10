@@ -1,0 +1,21 @@
+# name source_hex literals_hex ops capacity expected output_hex
+empty - - - 0 ok -
+empty_spare - - - 3 ok -
+identity 414243 - K:3 5 ok 414243
+insert_only - 414243 I:0:3 4 ok 414243
+delete_only 414243 - D:3 0 ok -
+replace_middle 414243 58 K:1,D:1,I:0:1,K:1 5 ok 415843
+literal_offset - ff4100 I:1:2 3 ok 4100
+zero_keep 41 - K:0 1 zeroLength -
+zero_delete 41 - D:0 1 zeroLength -
+zero_insert - - I:999:0 0 zeroLength -
+source_range 41 - K:2 0 sourceRange -
+delete_range 41 - D:2 0 sourceRange -
+literal_range - 41 I:1:1 0 literalRange -
+output_capacity 41 - K:1 0 outputCapacity -
+insert_capacity - 41 I:0:1 0 outputCapacity -
+incomplete 4142 - K:1 3 incompleteSource -
+empty_incomplete 41 - - 0 incompleteSource -
+partial_error 4142 - K:1,K:2 4 sourceRange -
+max_count 41 - K:18446744073709551615 1 sourceRange -
+max_offset - 41 I:18446744073709551615:1 1 literalRange -
