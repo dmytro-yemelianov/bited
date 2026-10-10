@@ -4,8 +4,8 @@
    Compiling vdiff-contracts v0.0.0 (/private$DISPOSABLE/crates/vdiff-contracts)
    Compiling vdiff-check v0.0.0 (/private$DISPOSABLE/crates/vdiff-check)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s
-+ /private$DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /private$DISPOSABLE/.work/fresh-pfb2h7ff /private$DISPOSABLE/.work/vdiff_check.llbc
++ /private$DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /private$DISPOSABLE/.work/fresh-40zc3kjg /private$DISPOSABLE/.work/vdiff_check.llbc
 [[92mInfo[39m ] Imported: /private$DISPOSABLE/.work/vdiff_check.llbc
-[[92mInfo[39m ] Generated: /private$DISPOSABLE/.work/fresh-pfb2h7ff/VdiffCheck.lean
-[[92mInfo[39m ] Total execution time: 0.352497 seconds
+[[92mInfo[39m ] Generated: /private$DISPOSABLE/.work/fresh-40zc3kjg/VdiffCheck.lean
+[[92mInfo[39m ] Total execution time: 0.363302 seconds
 gate failed: generated Lean differs from fresh extraction (content or file membership)

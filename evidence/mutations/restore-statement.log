@@ -1,6 +1,6 @@
-✔ [1730/1736] Built VerifiedDiff.Public (1.5s)
-✔ [1731/1736] Built VerifiedDiff.Contract (1.7s)
-✔ [1732/1736] Built VerifiedDiff.PublicFixtures (1.9s)
+✔ [1730/1736] Built VerifiedDiff.Public (1.6s)
+✔ [1731/1736] Built VerifiedDiff.Contract (1.8s)
+✔ [1732/1736] Built VerifiedDiff.PublicFixtures (1.0s)
 ℹ [1735/1736] Replayed VerifiedDiffAudit
 info: formal/VerifiedDiffAudit.lean:4:0: module audit: all 13 project modules imported
 info: formal/VerifiedDiffAudit.lean:5:0: axiom audit: 588 project declarations; allowed [propext, Classical.choice, Quot.sound]

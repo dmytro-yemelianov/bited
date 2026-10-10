@@ -1,8 +1,8 @@
-✔ [1723/1736] Built VerifiedDiff.Spec.Patch (893ms)
-✔ [1725/1736] Built VerifiedDiff.Generated.VdiffCheck (1.4s)
-✔ [1726/1736] Built VerifiedDiff.Proofs.Apply (1.4s)
+✔ [1723/1736] Built VerifiedDiff.Spec.Patch (977ms)
+✔ [1725/1736] Built VerifiedDiff.Generated.VdiffCheck (1.5s)
+✔ [1726/1736] Built VerifiedDiff.Proofs.Apply (1.5s)
 ✔ [1727/1736] Built VerifiedDiff.Refinement.Abstraction (1.5s)
-✔ [1729/1736] Built VerifiedDiff.Refinement.Apply (2.3s)
+✔ [1729/1736] Built VerifiedDiff.Refinement.Apply (2.5s)
 ℹ [1735/1736] Replayed VerifiedDiffAudit
 info: formal/VerifiedDiffAudit.lean:4:0: module audit: all 13 project modules imported
 info: formal/VerifiedDiffAudit.lean:5:0: axiom audit: 588 project declarations; allowed [propext, Classical.choice, Quot.sound]
