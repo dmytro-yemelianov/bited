@@ -40,4 +40,16 @@ theorem vdp1_next_refines : VerifiedDiff.Statements.Vdp1NextRefines :=
   VerifiedDiff.Refinement.next_refines
 theorem vdp1_finish_refines : VerifiedDiff.Statements.Vdp1FinishRefines :=
   VerifiedDiff.Refinement.finish_refines
+theorem vdp1_apply_patch_refines : VerifiedDiff.Statements.Vdp1ApplyPatchRefines :=
+  VerifiedDiff.Refinement.apply_patch_spec
+theorem vdp1_apply_patch_terminates : VerifiedDiff.Statements.Vdp1ApplyPatchTerminates :=
+  VerifiedDiff.apply_patch_terminates
+theorem vdp1_apply_patch_success : VerifiedDiff.Statements.Vdp1ApplyPatchSuccess :=
+  VerifiedDiff.apply_patch_success
+theorem vdp1_apply_patch_sound : VerifiedDiff.Statements.Vdp1ApplyPatchSound :=
+  VerifiedDiff.apply_patch_sound
+theorem vdp1_apply_patch_decode_error : VerifiedDiff.Statements.Vdp1ApplyPatchDecodeError :=
+  VerifiedDiff.apply_patch_decode_error
+theorem vdp1_apply_document : VerifiedDiff.Statements.Vdp1ApplyDocument :=
+  fun _ _ src buffer hv hs hb => VerifiedDiff.Spec.Vdp1.apply_document hv src buffer hs hb
 end VerifiedDiff.Contract

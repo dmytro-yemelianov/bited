@@ -719,19 +719,27 @@ theorem step_header_event {limits : Spec.Vdp1.Limits} {c c' : Spec.Vdp1.Control}
     repeat' split at hs
     all_goals simp at hs
 
+/-- Where a reported event sits: a header completes the header, and a literal
+    range ends at the returned index. -/
+def EventShape (i k : Nat) (d' : vdp1.Decoder) : Option vdiff_contracts.vdp1.Event → Prop
+  | some (.Header _) => d'.header_len.val = 144
+  | some (.Literal start len) => i ≤ start.val ∧ start.val + len.val = k
+  | _ => True
+
 theorem next_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (i : Usize) (wf : Wf d)
     (hi : i.val ≤ chunk.length) :
-    vdp1.next_loop d chunk i ⦃ r d' => d'.limits = d.limits ∧
+    vdp1.next_at_loop d chunk i ⦃ r d' => d'.limits = d.limits ∧
       match r with
       | .Ok (k, ev) => Wf d' ∧ i.val ≤ k.val ∧ k.val ≤ chunk.length ∧
           (i.val < chunk.length → i.val < k.val) ∧ (ev = none → k.val = chunk.length) ∧
+          EventShape i.val k.val d' ev ∧
           Spec.Vdp1.run (absLimits d.limits) (absControl d)
               (((chunk.val.drop i.val).take (k.val - i.val)).map (·.val)) =
             .ok (absControl d', absEvents chunk.val d' ev)
       | .Err e => ∃ k, i.val ≤ k ∧ k ≤ chunk.length ∧
           Spec.Vdp1.run (absLimits d.limits) (absControl d)
               (((chunk.val.drop i.val).take (k - i.val)).map (·.val)) = .error (absDecodeError e) ⦄ := by
-  unfold vdp1.next_loop
+  unfold vdp1.next_at_loop
   dsimp only
   split
   · rename_i hlt
@@ -761,8 +769,13 @@ theorem next_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (i : Usize) (wf : W
         refine ⟨by rw [hlim2, hlim1], ?_⟩
         rw [hlim1] at hres2
         rcases res2 with ⟨k, ev⟩ | e
-        · obtain ⟨hwf', hk1, hk2, -, hnone, hrun⟩ := hres2
-          refine ⟨hwf', by scalar_tac, hk2, fun _ => by scalar_tac, hnone, ?_⟩
+        · obtain ⟨hwf', hk1, hk2, -, hnone, hshape, hrun⟩ := hres2
+          refine ⟨hwf', by scalar_tac, hk2, fun _ => by scalar_tac, hnone, ?_, ?_⟩
+          · rcases ev with _ | ⟨_⟩ | ⟨_⟩ | ⟨start, len⟩
+            · trivial
+            · exact hshape
+            · trivial
+            · exact ⟨by simp only [EventShape] at hshape; scalar_tac, hshape.2⟩
           rw [i3_post] at hrun
           rw [take_drop_succ _ _ _ hlt' (by scalar_tac), List.map_cons, ← x_post,
             run_cons_ok _ hstep, hrun]
@@ -774,18 +787,19 @@ theorem next_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (i : Usize) (wf : W
             run_cons_ok _ hstep, hrun]
       | Header h =>
         step*
-        refine ⟨hlim1, hwf1, by scalar_tac, by scalar_tac, fun _ => by scalar_tac, by simp, ?_⟩
+        have h144 : d1.header_len.val = 144 := by
+          have := step_header_event (c' := absControl d1) (h := (absControl d1).header) (by rw [hstep]; rfl)
+          rw [absControl_headerBytes_length d1 hwf1] at this
+          exact this
+        refine ⟨hlim1, hwf1, by scalar_tac, by scalar_tac, fun _ => by scalar_tac, by simp, h144, ?_⟩
         rw [hone _ (by scalar_tac)]
         have hst := hstep
-        rw [absStep_header x d1 h (by
-          have := step_header_event (c' := absControl d1) (h := (absControl d1).header) (by rw [hst]; rfl)
-          rw [absControl_headerBytes_length d1 hwf1] at this
-          exact this)] at hst
+        rw [absStep_header x d1 h h144] at hst
         rw [run_cons_ok _ hst]
         simp [Spec.Vdp1.run, absEvents, absEvent]
       | Span sp =>
         step*
-        refine ⟨hlim1, hwf1, by scalar_tac, by scalar_tac, fun _ => by scalar_tac, by simp, ?_⟩
+        refine ⟨hlim1, hwf1, by scalar_tac, by scalar_tac, fun _ => by scalar_tac, by simp, trivial, ?_⟩
         rw [hone _ (by scalar_tac), run_cons_ok _ hstep]
         simp [Spec.Vdp1.run, absStep, absEvents, absEvent]
       | Literal =>
@@ -797,7 +811,8 @@ theorem next_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (i : Usize) (wf : W
         rw [hlim1] at hres2
         rcases res2 with ⟨k, ev⟩ | e
         · obtain ⟨hwf', hk1, hk2, ⟨len, rfl, hlen⟩, hrun⟩ := hres2
-          refine ⟨hwf', by scalar_tac, hk2, fun _ => by scalar_tac, by simp, ?_⟩
+          refine ⟨hwf', by scalar_tac, hk2, fun _ => by scalar_tac, by simp,
+            ⟨le_refl _, by scalar_tac⟩, ?_⟩
           rw [i3_post] at hrun
           rw [take_drop_succ _ _ _ hlt' (by scalar_tac), List.map_cons, ← x_post,
             run_cons_ok _ hstep, hrun]
@@ -810,7 +825,7 @@ theorem next_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (i : Usize) (wf : W
           rw [take_drop_succ _ _ _ hlt' (by scalar_tac), List.map_cons, ← x_post,
             run_cons_ok _ hstep, hrun]
   · step*
-    refine ⟨wf, le_refl _, hi, fun h => by scalar_tac, fun _ => by scalar_tac, ?_⟩
+    refine ⟨wf, le_refl _, hi, fun h => by scalar_tac, fun _ => by scalar_tac, trivial, ?_⟩
     simp [Spec.Vdp1.run, absEvents]
 termination_by chunk.length - i.val
 decreasing_by all_goals scalar_decr_tac
@@ -829,13 +844,13 @@ decreasing_by all_goals scalar_decr_tac
       | .Err e => ∃ k, k ≤ chunk.length ∧
           Spec.Vdp1.run (absLimits d.limits) (absControl d) ((chunk.val.take k).map (·.val)) =
             .error (absDecodeError e) ⦄ := by
-  unfold vdp1.next
+  unfold vdp1.next vdp1.next_at
   apply spec_mono (next_loop_spec d chunk 0#usize wf (by simp))
   rintro ⟨r, d'⟩ ⟨hlim, hr⟩
   refine ⟨hlim, ?_⟩
   have h0 : (0#usize : Usize).val = 0 := rfl
   rcases r with ⟨k, ev⟩ | e
-  · obtain ⟨hwf, -, hk, hpos, hnone, hrun⟩ := hr
+  · obtain ⟨hwf, -, hk, hpos, hnone, -, hrun⟩ := hr
     simp only [h0, List.drop_zero, Nat.sub_zero] at hpos hrun
     exact ⟨hwf, hk, hpos, hnone, hrun⟩
   · obtain ⟨k, -, hk, hrun⟩ := hr

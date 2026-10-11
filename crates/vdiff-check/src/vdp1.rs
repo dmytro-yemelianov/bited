@@ -1,5 +1,6 @@
+use crate::apply::{copy_bytes, fits};
 use vdiff_contracts::span::{Kind, Span};
-use vdiff_contracts::vdp1::{DecodeError, Event, Header, Limits, Phase};
+use vdiff_contracts::vdp1::{ApplyError, DecodeError, Event, Header, Limits, PatchError, Phase};
 
 /// Magic `VDPATCH` and NUL, version 1, flags 0, digest algorithm 1, reserved.
 const FIXED: [u8; 16] = [
@@ -294,7 +295,17 @@ fn literal_run(
 /// Returns the number of bytes consumed and the event, if any. Literal
 /// events are ranges of `chunk`. A chunk boundary may fall anywhere.
 pub fn next(d: &mut Decoder, chunk: &[u8]) -> Result<(usize, Option<Event>), DecodeError> {
-    let mut i = 0;
+    next_at(d, chunk, 0)
+}
+
+/// Like `next`, starting at `chunk[at]`; returns the index after the bytes
+/// consumed.
+pub fn next_at(
+    d: &mut Decoder,
+    chunk: &[u8],
+    at: usize,
+) -> Result<(usize, Option<Event>), DecodeError> {
+    let mut i = at;
     while i < chunk.len() {
         match step(d, chunk[i]) {
             Ok(Step::Nothing) => i += 1,
@@ -325,4 +336,131 @@ pub fn finish(d: &Decoder) -> Result<(), DecodeError> {
         return Err(DecodeError::TargetLength);
     }
     Ok(())
+}
+
+/// Positions in the source and in the staging buffer.
+pub struct Applier {
+    source: usize,
+    target: usize,
+}
+
+pub fn applier() -> Applier {
+    Applier {
+        source: 0,
+        target: 0,
+    }
+}
+
+/// Bytes written to staging so far.
+pub fn written(a: &Applier) -> usize {
+    a.target
+}
+
+/// Call on the header event: the declared lengths must fit the supplied
+/// source and staging buffer.
+pub fn check_header(d: &Decoder, source: &[u8], out: &[u8]) -> Result<(), ApplyError> {
+    if d.header.source_length != source.len() as u64 {
+        return Err(ApplyError::SourceLength);
+    }
+    if d.header.target_length > out.len() as u64 {
+        return Err(ApplyError::OutputCapacity);
+    }
+    Ok(())
+}
+
+fn apply_span(a: &mut Applier, source: &[u8], out: &mut [u8], s: Span) -> Result<(), ApplyError> {
+    match s.kind {
+        Kind::Keep => {
+            if !fits(a.source, s.len, source.len()) || !fits(a.target, s.len, out.len()) {
+                return Err(ApplyError::Range);
+            }
+            copy_bytes(source, a.source, s.len, out, a.target);
+            a.source += s.len;
+            a.target += s.len;
+            Ok(())
+        }
+        Kind::Delete => {
+            if !fits(a.source, s.len, source.len()) {
+                return Err(ApplyError::Range);
+            }
+            a.source += s.len;
+            Ok(())
+        }
+        Kind::Insert => Ok(()),
+    }
+}
+
+fn apply_literal(
+    a: &mut Applier,
+    out: &mut [u8],
+    chunk: &[u8],
+    start: usize,
+    len: usize,
+) -> Result<(), ApplyError> {
+    if !fits(start, len, chunk.len()) || !fits(a.target, len, out.len()) {
+        return Err(ApplyError::Range);
+    }
+    copy_bytes(chunk, start, len, out, a.target);
+    a.target += len;
+    Ok(())
+}
+
+/// Applies one event from `next` on `chunk`. Header events are checked with
+/// `check_header`. Partial output on error is invalid staging data.
+pub fn apply_event(
+    a: &mut Applier,
+    d: &Decoder,
+    source: &[u8],
+    out: &mut [u8],
+    chunk: &[u8],
+    ev: Event,
+) -> Result<(), ApplyError> {
+    match ev {
+        Event::Header(_) => check_header(d, source, out),
+        Event::Span(s) => apply_span(a, source, out, s),
+        Event::Literal { start, len } => apply_literal(a, out, chunk, start, len),
+    }
+}
+
+/// Decodes one event at `patch[at]` and applies it; returns the next index.
+fn patch_step(
+    d: &mut Decoder,
+    a: &mut Applier,
+    source: &[u8],
+    out: &mut [u8],
+    patch: &[u8],
+    at: usize,
+) -> Result<usize, PatchError> {
+    match next_at(d, patch, at) {
+        Err(e) => Err(PatchError::Decode(e)),
+        Ok((k, None)) => Ok(k),
+        Ok((k, Some(ev))) => match apply_event(a, d, source, out, patch, ev) {
+            Ok(()) => Ok(k),
+            Err(e) => Err(PatchError::Apply(e)),
+        },
+    }
+}
+
+/// Applies a complete in-memory VDP1 patch to `source`, writing the target to
+/// the start of `out`. Success returns the target length; the rest of `out` is
+/// unchanged. On error `out` is invalid staging data. Digests are not checked.
+pub fn apply_patch(
+    source: &[u8],
+    patch: &[u8],
+    out: &mut [u8],
+    limits: Limits,
+) -> Result<usize, PatchError> {
+    let mut d = decoder(limits);
+    let mut a = applier();
+    let mut i = 0;
+    while i < patch.len() {
+        match patch_step(&mut d, &mut a, source, out, patch, i) {
+            Ok(k) => i = k,
+            Err(e) => return Err(e),
+        }
+    }
+    match finish(&d) {
+        Ok(()) => Ok(a.target),
+        Err(e) => Err(PatchError::Decode(e)),
+    }
 }

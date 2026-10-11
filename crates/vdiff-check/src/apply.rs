@@ -6,7 +6,7 @@ pub fn fits(start: usize, count: usize, limit: usize) -> bool {
 }
 
 /// Called only after both complete ranges have been checked.
-fn copy_bytes(input: &[u8], start: usize, count: usize, out: &mut [u8], dest: usize) {
+pub(crate) fn copy_bytes(input: &[u8], start: usize, count: usize, out: &mut [u8], dest: usize) {
     let mut i = 0;
     while i < count {
         out[dest + i] = input[start + i];

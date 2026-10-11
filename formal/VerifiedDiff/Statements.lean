@@ -155,4 +155,54 @@ def Vdp1FinishRefines : Prop :=
       | .Ok () => .ok ()
       | .Err e => .error (absDecodeError e)) = VerifiedDiff.Spec.Vdp1.finish (absControl d) ⦄
 
+def Vdp1ApplyPatchRefines : Prop :=
+  ∀ (source patch out : Slice U8) (limits : vdiff_contracts.vdp1.Limits),
+    vdp1.apply_patch source patch out limits ⦃ r out' =>
+      DriverPost (absLimits limits) (source.val.map (·.val)) (out.val.map (·.val))
+        (patch.val.map (·.val)) r out' ⦄
+
+def Vdp1ApplyPatchTerminates : Prop :=
+  ∀ (source patch out : Slice U8) (limits : vdiff_contracts.vdp1.Limits),
+    vdp1.apply_patch source patch out limits ⦃ _ _ => True ⦄
+
+def Vdp1ApplyPatchSuccess : Prop :=
+  ∀ (source patch out : Slice U8) (limits : vdiff_contracts.vdp1.Limits)
+    (doc : VerifiedDiff.Spec.Vdp1.Document),
+    VerifiedDiff.Spec.Vdp1.Valid (absLimits limits) doc →
+    doc.encode = patch.val.map (·.val) →
+    source.length = doc.header.sourceLength →
+    doc.header.targetLength ≤ out.length →
+    vdp1.apply_patch source patch out limits ⦃ r out' => ∃ target : List Nat,
+      VerifiedDiff.Spec.meaning (source.val.map (·.val))
+          (VerifiedDiff.Spec.edits doc.literals doc.spans) = some target ∧
+      (∃ n : Usize, r = .Ok n ∧ n.val = target.length) ∧
+      out'.val.map (·.val) = target ++ (out.val.map (·.val)).drop target.length ⦄
+
+def Vdp1ApplyPatchSound : Prop :=
+  ∀ (source patch out : Slice U8) (limits : vdiff_contracts.vdp1.Limits),
+    vdp1.apply_patch source patch out limits ⦃ r out' => ∀ n, r = .Ok n →
+      ∃ doc, VerifiedDiff.Spec.Vdp1.decode (absLimits limits) (patch.val.map (·.val)) = .ok doc ∧
+        n.val = doc.header.targetLength ∧
+        VerifiedDiff.Spec.meaning (source.val.map (·.val))
+            (VerifiedDiff.Spec.edits doc.literals doc.spans) =
+          some ((out'.val.map (·.val)).take n.val) ∧
+        (out'.val.map (·.val)).drop n.val = (out.val.map (·.val)).drop n.val ⦄
+
+def Vdp1ApplyPatchDecodeError : Prop :=
+  ∀ (source patch out : Slice U8) (limits : vdiff_contracts.vdp1.Limits),
+    vdp1.apply_patch source patch out limits ⦃ r _ => ∀ e, r = .Err (.Decode e) →
+      VerifiedDiff.Spec.Vdp1.decode (absLimits limits) (patch.val.map (·.val)) =
+        .error (absDecodeError e) ⦄
+
+/-- Applying a valid document's events writes exactly its byte meaning. -/
+def Vdp1ApplyDocument : Prop :=
+  ∀ (limits : VerifiedDiff.Spec.Vdp1.Limits) (d : VerifiedDiff.Spec.Vdp1.Document)
+    (src buffer : List Nat),
+    VerifiedDiff.Spec.Vdp1.Valid limits d → src.length = d.header.sourceLength →
+    d.header.targetLength ≤ buffer.length →
+    ∃ target, VerifiedDiff.Spec.meaning src (VerifiedDiff.Spec.edits d.literals d.spans) = some target ∧
+      target.length = d.header.targetLength ∧
+      VerifiedDiff.Spec.Vdp1.applyEvents src (0, 0, buffer) d.events =
+        .ok (src.length, target.length, VerifiedDiff.Spec.write buffer 0 target)
+
 end VerifiedDiff.Statements

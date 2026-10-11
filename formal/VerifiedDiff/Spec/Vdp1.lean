@@ -1,4 +1,5 @@
 import VerifiedDiff.Spec.Normalization
+import VerifiedDiff.Spec.Patch
 
 /-! VDP1 version 1 (section 8). Bytes are natural numbers; valid documents and
     decoded input use values below 256. -/
@@ -238,5 +239,45 @@ def strictDecode (digest : List Nat → List Nat) (limits : Limits) (bytes : Lis
   | .error e => .error (some e)
   | .ok d =>
       if d.header.payloadDigest = digest (payload d.literals d.spans) then .ok d else .error none
+
+/-! Streaming application of decoded events to a source and staging buffer. -/
+
+inductive ApplyError where
+  | sourceLength | outputCapacity | range
+  deriving DecidableEq, Repr
+
+/-- Source position, output position and the staging buffer. -/
+abbrev ApplyState := Nat × Nat × List Nat
+
+def applyEvent (src : List Nat) : ApplyState → Event → Except ApplyError ApplyState
+  | (s, d, buffer), .header h =>
+      if h.sourceLength ≠ src.length then .error .sourceLength
+      else if buffer.length < h.targetLength then .error .outputCapacity
+      else .ok (s, d, buffer)
+  | (s, d, buffer), .span ⟨.keep, n⟩ =>
+      if src.length < s + n ∨ buffer.length < d + n then .error .range
+      else .ok (s + n, d + n, write buffer d ((src.drop s).take n))
+  | (s, d, buffer), .span ⟨.delete, n⟩ =>
+      if src.length < s + n then .error .range else .ok (s + n, d, buffer)
+  | st, .span ⟨.insert, _⟩ => .ok st
+  | (s, d, buffer), .literal b =>
+      if buffer.length < d + 1 then .error .range else .ok (s, d + 1, write buffer d [b])
+
+def applyEvents (src : List Nat) : ApplyState → List Event → Except ApplyError ApplyState
+  | st, [] => .ok st
+  | st, e :: rest =>
+      match applyEvent src st e with
+      | .error err => .error err
+      | .ok st' => applyEvents src st' rest
+
+/-- The events a valid document's encoding produces: the header, then each
+    span, with an ADD span followed by its literal bytes. -/
+def opEvents : List Nat → List Span → List Event
+  | _, [] => []
+  | literals, ⟨.insert, n⟩ :: rest =>
+      .span ⟨.insert, n⟩ :: (literals.take n).map .literal ++ opEvents (literals.drop n) rest
+  | literals, s :: rest => .span s :: opEvents literals rest
+
+def Document.events (d : Document) : List Event := .header d.header :: opEvents d.literals d.spans
 
 end VerifiedDiff.Spec.Vdp1

@@ -134,7 +134,15 @@ def coverage():
         "vdp1-step": "VerifiedDiff.Refinement.step_spec",
         "vdp1-decoder": "VerifiedDiff.Refinement.decoder_spec",
         "vdp1-next": "VerifiedDiff.Refinement.next_refines",
-        "vdp1-finish": "VerifiedDiff.Refinement.finish_refines"}
+        "vdp1-finish": "VerifiedDiff.Refinement.finish_refines",
+        "vdp1-check-header": "VerifiedDiff.Refinement.check_header_spec",
+        "vdp1-apply-event": "VerifiedDiff.Refinement.apply_event_spec",
+        "vdp1-apply-patch": "VerifiedDiff.Refinement.apply_patch_spec",
+        "vdp1-apply-success": "VerifiedDiff.apply_patch_success",
+        "vdp1-apply-sound": "VerifiedDiff.apply_patch_sound",
+        "vdp1-apply-termination": "VerifiedDiff.apply_patch_terminates",
+        "vdp1-apply-decode-error": "VerifiedDiff.apply_patch_decode_error",
+        "vdp1-apply-document": "VerifiedDiff.Spec.Vdp1.apply_document"}
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):

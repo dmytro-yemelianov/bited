@@ -1,6 +1,10 @@
-use vdiff_check::vdp1::{decoder, finish, header_bytes, next};
+use vdiff_check::apply;
+use vdiff_check::vdp1::{
+    applier, apply_event, apply_patch, decoder, finish, header_bytes, next, written,
+};
+use vdiff_contracts::patch::{Op, PatchProgram};
 use vdiff_contracts::span::Kind;
-use vdiff_contracts::vdp1::{DecodeError, Event, Limits};
+use vdiff_contracts::vdp1::{ApplyError, DecodeError, Event, Limits, PatchError};
 
 fn error(e: DecodeError) -> &'static str {
     match e {
@@ -126,5 +130,134 @@ fn shared_fixtures_split_everywhere() {
         for cut in 0..=n {
             check(&row, &[cut]);
         }
+    }
+}
+
+/// Applies the fixture's expected program with the verified M0 executor.
+fn reference(source: &[u8], spans: &str, literals: &[u8]) -> Vec<u8> {
+    let mut offset = 0;
+    let operations: Vec<Op> = if spans == "-" {
+        vec![]
+    } else {
+        spans
+            .split(',')
+            .map(|s| {
+                let (k, n) = s.split_once(':').unwrap();
+                let n: usize = n.parse().unwrap();
+                match k {
+                    "K" => Op::Keep(n),
+                    "D" => Op::Delete(n),
+                    _ => {
+                        offset += n;
+                        Op::Insert {
+                            offset: offset - n,
+                            len: n,
+                        }
+                    }
+                }
+            })
+            .collect()
+    };
+    let mut out = vec![0; source.len() + literals.len()];
+    let program = PatchProgram {
+        operations: &operations,
+        literals,
+    };
+    let Ok(n) = apply(source, program, &mut out) else {
+        panic!("reference program rejected");
+    };
+    out.truncate(n);
+    out
+}
+
+fn declared(bytes: &[u8], at: usize) -> usize {
+    u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap()) as usize
+}
+
+fn apply_error(e: PatchError) -> String {
+    match e {
+        PatchError::Decode(e) => error(e).to_string(),
+        PatchError::Apply(ApplyError::SourceLength) => "sourceLengthMismatch".to_string(),
+        PatchError::Apply(ApplyError::OutputCapacity) => "outputCapacity".to_string(),
+        PatchError::Apply(ApplyError::Range) => "range".to_string(),
+    }
+}
+
+/// The streaming API driven by hand over fixed-size chunks.
+fn stream(
+    source: &[u8],
+    patch: &[u8],
+    out: &mut [u8],
+    limits: Limits,
+    size: usize,
+) -> Result<usize, PatchError> {
+    let mut d = decoder(limits);
+    let mut a = applier();
+    for chunk in patch.chunks(size.max(1)) {
+        let mut at = 0;
+        while at < chunk.len() {
+            let (k, ev) = next(&mut d, &chunk[at..]).map_err(PatchError::Decode)?;
+            if let Some(ev) = ev {
+                apply_event(&mut a, &d, source, out, &chunk[at..], ev)
+                    .map_err(PatchError::Apply)?;
+            }
+            at += k;
+        }
+    }
+    finish(&d).map_err(PatchError::Decode)?;
+    Ok(written(&a))
+}
+
+#[test]
+fn shared_fixtures_apply() {
+    for row in rows() {
+        let patch = hex(row[2]);
+        let limits = limits(row[1]);
+        if row[3] != "ok" {
+            let mut out = vec![0; 64];
+            let r = apply_patch(&[], &patch, &mut out, limits);
+            // Decode errors that precede the header check are reported as such.
+            if let Err(PatchError::Decode(e)) = r {
+                assert_eq!(error(e), row[3], "{}", row[0]);
+            }
+            continue;
+        }
+        let source: Vec<u8> = (0..declared(&patch, 16))
+            .map(|i| (i * 7 + 3) as u8)
+            .collect();
+        let target = reference(&source, row[4], &hex(row[5]));
+        assert_eq!(target.len(), declared(&patch, 24), "{}", row[0]);
+        for spare in [0, 3] {
+            let mut out = vec![0xcc; target.len() + spare];
+            let n = apply_patch(&source, &patch, &mut out, limits)
+                .unwrap_or_else(|e| panic!("{}: {}", row[0], apply_error(e)));
+            assert_eq!(&out[..n], &target[..], "{}", row[0]);
+            assert!(out[n..].iter().all(|b| *b == 0xcc), "{} frame", row[0]);
+            for size in [1, 2, 5, 64] {
+                let mut streamed = vec![0xcc; target.len() + spare];
+                let m = stream(&source, &patch, &mut streamed, limits, size)
+                    .unwrap_or_else(|e| panic!("{} stream: {}", row[0], apply_error(e)));
+                assert_eq!(m, n, "{}", row[0]);
+                assert_eq!(streamed, out, "{} stream", row[0]);
+            }
+        }
+        if !target.is_empty() {
+            let mut short = vec![0; target.len() - 1];
+            let r = apply_patch(&source, &patch, &mut short, limits);
+            assert!(
+                matches!(r, Err(PatchError::Apply(ApplyError::OutputCapacity))),
+                "{}",
+                row[0]
+            );
+        }
+        let mut longer = source.clone();
+        longer.push(0);
+        let mut out = vec![0; target.len()];
+        let r = apply_patch(&longer, &patch, &mut out, limits);
+        assert!(
+            matches!(r, Err(PatchError::Apply(ApplyError::SourceLength))),
+            "{}",
+            row[0]
+        );
     }
 }

@@ -61,3 +61,20 @@ pub enum Phase {
         remaining: u64,
     },
 }
+
+/// Errors from applying decoded events to a source and staging buffer.
+#[derive(Clone, Copy)]
+pub enum ApplyError {
+    /// The declared source length differs from the supplied source.
+    SourceLength,
+    /// The declared target length exceeds the staging buffer.
+    OutputCapacity,
+    /// An event refers outside the source, staging or chunk.
+    Range,
+}
+
+#[derive(Clone, Copy)]
+pub enum PatchError {
+    Decode(DecodeError),
+    Apply(ApplyError),
+}

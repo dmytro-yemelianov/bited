@@ -1,5 +1,6 @@
 import VerifiedDiff.Refinement.Apply
 import VerifiedDiff.Refinement.Normalization
+import VerifiedDiff.Refinement.Vdp1Apply
 import VerifiedDiff.Spec.Cost
 
 open Aeneas Aeneas.Std Result WP VerifiedDiffRust
@@ -181,5 +182,104 @@ theorem normalize_rejects (spans : Slice vdiff_contracts.span.Span) :
     cases result with
     | Ok start => simp [absNormalized] at h
     | Err e => cases e <;> simp_all [absNormalized, absNormalizeError]
+
+/-! VDP1 in-memory application. -/
+
+theorem u8_bytes_lt (bytes : List U8) : ∀ b ∈ bytes.map (·.val), b < 256 := by
+  intro b hb
+  obtain ⟨x, -, rfl⟩ := List.mem_map.mp hb
+  have := x.hBounds
+  simp at this ⊢
+  omega
+
+/-- Applying a patch always terminates with a target length or a typed error. -/
+theorem apply_patch_terminates (source patch out : Slice U8) (limits : vdiff_contracts.vdp1.Limits) :
+    vdp1.apply_patch source patch out limits ⦃ _ _ => True ⦄ := by
+  apply spec_mono (apply_patch_spec source patch out limits)
+  simp
+
+/-- Nonvacuous success: the encoding of a valid document, applied to a source
+    of the declared length with enough staging, yields exactly the document's
+    byte meaning and leaves the rest of the staging buffer unchanged. -/
+theorem apply_patch_success (source patch out : Slice U8) (limits : vdiff_contracts.vdp1.Limits)
+    (doc : Spec.Vdp1.Document) (valid : Spec.Vdp1.Valid (absLimits limits) doc)
+    (encoded : doc.encode = patch.val.map (·.val))
+    (sourceLength : source.length = doc.header.sourceLength)
+    (capacity : doc.header.targetLength ≤ out.length) :
+    vdp1.apply_patch source patch out limits ⦃ r out' => ∃ target : List Nat,
+      Spec.meaning (source.val.map (·.val)) (Spec.edits doc.literals doc.spans) = some target ∧
+      (∃ n : Usize, r = .Ok n ∧ n.val = target.length) ∧
+      out'.val.map (·.val) = target ++ (out.val.map (·.val)).drop target.length ⦄ := by
+  apply spec_mono (apply_patch_spec source patch out limits)
+  rintro ⟨r, out'⟩ hpost
+  obtain ⟨c0, hrun0, -⟩ := Spec.Vdp1.run_encode_events valid
+  rw [encoded] at hrun0
+  obtain ⟨target, hmeaning, -, happ⟩ := Spec.Vdp1.apply_document valid (source.val.map (·.val))
+    (out.val.map (·.val)) (by simpa using sourceLength) (by simpa using capacity)
+  refine ⟨target, hmeaning, ?_⟩
+  rcases r with n | (e | e)
+  · obtain ⟨c, evs, hrun, -, s, happ'⟩ := hpost
+    rw [hrun0] at hrun
+    simp only [Except.ok.injEq, Prod.mk.injEq] at hrun
+    obtain ⟨-, rfl⟩ := hrun
+    rw [happ] at happ'
+    simp only [Except.ok.injEq, Prod.mk.injEq] at happ'
+    obtain ⟨-, hn, hout⟩ := happ'
+    refine ⟨⟨n, rfl, hn.symm⟩, ?_⟩
+    rw [← hout]
+    simp [Spec.write]
+  · have := Spec.Vdp1.decode_complete valid
+    rw [encoded] at this
+    simp only [DriverPost] at hpost
+    rw [this] at hpost
+    cases hpost
+  · obtain ⟨k, c, evs, hrunk, happk⟩ := hpost
+    rw [← List.take_append_drop k (patch.val.map (·.val))] at hrun0
+    obtain ⟨e₂, -, hev⟩ := Spec.Vdp1.run_prefix hrunk hrun0
+    rw [hev, Spec.Vdp1.applyEvents_append, happk] at happ
+    cases happ
+
+/-- Success is sound without a precondition: the patch decodes to a document
+    whose byte meaning on the source is the returned prefix, whose declared
+    target length is the returned length, and the rest of staging is unchanged. -/
+theorem apply_patch_sound (source patch out : Slice U8) (limits : vdiff_contracts.vdp1.Limits) :
+    vdp1.apply_patch source patch out limits ⦃ r out' => ∀ n, r = .Ok n →
+      ∃ doc, Spec.Vdp1.decode (absLimits limits) (patch.val.map (·.val)) = .ok doc ∧
+        n.val = doc.header.targetLength ∧
+        Spec.meaning (source.val.map (·.val)) (Spec.edits doc.literals doc.spans) =
+          some ((out'.val.map (·.val)).take n.val) ∧
+        (out'.val.map (·.val)).drop n.val = (out.val.map (·.val)).drop n.val ⦄ := by
+  apply spec_mono (apply_patch_spec source patch out limits)
+  rintro ⟨r, out'⟩ hpost n rfl
+  obtain ⟨c, evs, hrun, hfin, s, happ⟩ := hpost
+  have hdecode : Spec.Vdp1.decode (absLimits limits) (patch.val.map (·.val)) =
+      .ok ⟨c.header, Spec.Vdp1.spansOf evs, Spec.Vdp1.literalsOf evs⟩ := by
+    simp only [Spec.Vdp1.decode, hrun, hfin]
+  set doc : Spec.Vdp1.Document := ⟨c.header, Spec.Vdp1.spansOf evs, Spec.Vdp1.literalsOf evs⟩
+  obtain ⟨valid, encoded⟩ := Spec.Vdp1.decode_sound (u8_bytes_lt patch.val) hdecode
+  obtain ⟨c0, hrun0, -⟩ := Spec.Vdp1.run_encode_events valid
+  rw [encoded, hrun] at hrun0
+  simp only [Except.ok.injEq, Prod.mk.injEq] at hrun0
+  obtain ⟨-, hev⟩ := hrun0
+  rw [hev] at happ
+  have hhdr := Spec.Vdp1.applyEvents_header_ok (by simpa [Spec.Vdp1.Document.events] using happ)
+  obtain ⟨target, hmeaning, htlen, happ2⟩ := Spec.Vdp1.apply_document valid (source.val.map (·.val))
+    (out.val.map (·.val)) hhdr.1.symm hhdr.2
+  rw [happ2] at happ
+  simp only [Except.ok.injEq, Prod.mk.injEq] at happ
+  obtain ⟨-, hn, hout⟩ := happ
+  refine ⟨doc, hdecode, by omega, ?_, ?_⟩
+  · rw [← hout, ← hn]
+    simpa [Spec.write] using hmeaning
+  · rw [← hout, ← hn]
+    simp [Spec.write]
+
+/-- A decoding error is the error of decoding the complete patch. -/
+theorem apply_patch_decode_error (source patch out : Slice U8) (limits : vdiff_contracts.vdp1.Limits) :
+    vdp1.apply_patch source patch out limits ⦃ r _ => ∀ e, r = .Err (.Decode e) →
+      Spec.Vdp1.decode (absLimits limits) (patch.val.map (·.val)) = .error (absDecodeError e) ⦄ := by
+  apply spec_mono (apply_patch_spec source patch out limits)
+  rintro ⟨r, out'⟩ hpost e rfl
+  exact hpost
 
 end VerifiedDiff

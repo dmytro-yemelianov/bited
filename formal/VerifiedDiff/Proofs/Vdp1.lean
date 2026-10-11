@@ -1,6 +1,7 @@
 import VerifiedDiff.Spec.Vdp1
 import VerifiedDiff.Proofs.Normalization
 import Mathlib.Data.List.Induction
+import VerifiedDiff.Proofs.Apply
 
 namespace VerifiedDiff.Spec.Vdp1
 
@@ -678,6 +679,7 @@ theorem run_op (limits : Limits) (c : Control) (k : Kind) (n : Nat) (lits : List
     (hpay : c.payload + 9 + lits.length ≤ c.header.payloadLength) :
     ∃ c' events, run limits c (opcode k :: u64 n ++ lits) = .ok (c', events) ∧
       spansOf events = [⟨k, n⟩] ∧ literalsOf events = lits ∧
+      events = .span ⟨k, n⟩ :: lits.map Event.literal ∧
       c'.headerBytes = c.headerBytes ∧ c'.header = c.header ∧ c'.phase = .opcode ∧
       c'.previous = some k ∧ c'.operations = c.operations + 1 ∧
       c'.source = (if k = .insert then c.source else c.source + n) ∧
@@ -770,7 +772,7 @@ theorem run_payload (limits : Limits) (S : List Span) : ∀ (c : Control) (L : L
     c.payload + (payload L S).length ≤ c.header.payloadLength →
     c.header.sourceLength < 2 ^ 64 → c.header.targetLength < 2 ^ 64 →
     ∃ c' events, run limits c (payload L S) = .ok (c', events) ∧
-      spansOf events = S ∧ literalsOf events = L ∧
+      spansOf events = S ∧ literalsOf events = L ∧ events = opEvents L S ∧
       c'.headerBytes = c.headerBytes ∧ c'.header = c.header ∧ c'.phase = .opcode ∧
       c'.operations = c.operations + S.length ∧ c'.source = c.source + sourceCount S ∧
       c'.target = c.target + targetCount S ∧ c'.payload = c.payload + (payload L S).length := by
@@ -779,7 +781,7 @@ theorem run_payload (limits : Limits) (S : List Span) : ∀ (c : Control) (L : L
     intro c L _ hphase _ _ hL _ _ _ _ _ _
     have : L = [] := List.eq_nil_of_length_eq_zero (by simp [insertLength] at hL; omega)
     subst this
-    exact ⟨c, [], rfl, rfl, rfl, rfl, rfl, hphase, by simp, by simp [sourceCount],
+    exact ⟨c, [], rfl, rfl, rfl, rfl, rfl, rfl, hphase, by simp, by simp [sourceCount],
       by simp [targetCount], by simp [payload]⟩
   | cons s rest ih =>
     intro c L hhb hphase hcanon hhead hL hops hsrc htgt hpay hs ht
@@ -798,7 +800,7 @@ theorem run_payload (limits : Limits) (S : List Span) : ∀ (c : Control) (L : L
       by_cases hk : k = .insert
       · subst hk; simp at htgt; omega
       · simp [hk] at hsrc; omega
-    obtain ⟨c₁, e₁, hrun₁, hs₁, hl₁, hb₁, hh₁, hp₁, hprev₁, ho₁, hsrc₁, htgt₁, hpay₁⟩ :=
+    obtain ⟨c₁, e₁, hrun₁, hs₁, hl₁, hev₁, hb₁, hh₁, hp₁, hprev₁, ho₁, hsrc₁, htgt₁, hpay₁⟩ :=
       run_op limits c k n (if k = .insert then L.take n else []) hhb hphase (by simp at hops; omega)
         (hhead ⟨k, n⟩ (by simp)) hn0 hn
         (fun hk => by simp [hk] at hsrc; omega) (fun hk => by simp [hk] at htgt; omega) hlits
@@ -811,7 +813,7 @@ theorem run_payload (limits : Limits) (S : List Span) : ∀ (c : Control) (L : L
         subst ht
         rw [hprev₁]
         exact fun e => hcanon.2.1 (Option.some.inj e)
-    obtain ⟨c₂, e₂, hrun₂, hs₂, hl₂, hb₂, hh₂, hp₂, ho₂, hsrc₂, htgt₂, hpay₂⟩ :=
+    obtain ⟨c₂, e₂, hrun₂, hs₂, hl₂, hev₂, hb₂, hh₂, hp₂, ho₂, hsrc₂, htgt₂, hpay₂⟩ :=
       ih c₁ (if k = .insert then L.drop n else L) (by rw [hb₁]; exact hhb) hp₁ hcanon.tail hhead'
         (by split <;> simp_all; all_goals omega)
         (by rw [ho₁, hh₁]; simp at hops; omega)
@@ -819,12 +821,13 @@ theorem run_payload (limits : Limits) (S : List Span) : ∀ (c : Control) (L : L
         (by rw [htgt₁, hh₁]; split <;> simp_all; all_goals omega)
         (by rw [hpay₁, hh₁, hlits]; omega)
         (by rw [hh₁]; exact hs) (by rw [hh₁]; exact ht)
-    refine ⟨c₂, e₁ ++ e₂, ?_, ?_, ?_, by rw [hb₂, hb₁], by rw [hh₂, hh₁], hp₂, ?_, ?_, ?_, ?_⟩
+    refine ⟨c₂, e₁ ++ e₂, ?_, ?_, ?_, ?_, by rw [hb₂, hb₁], by rw [hh₂, hh₁], hp₂, ?_, ?_, ?_, ?_⟩
     · rw [run_append, hrun₁]
       simp only
       rw [hrun₂]
     · rw [spansOf_append, hs₁, hs₂]; rfl
     · rw [literalsOf_append, hl₁, hl₂]; split <;> simp
+    · rw [hev₁, hev₂]; cases k <;> simp [opEvents]
     · rw [ho₂, ho₁]; simp; omega
     · rw [hsrc₂, hsrc₁, sourceCount_cons]; split <;> omega
     · rw [htgt₂, htgt₁, targetCount_cons]; split <;> omega
@@ -876,7 +879,7 @@ theorem decode_complete {limits : Limits} {d : Document} (hv : Valid limits d) :
   unfold decode Document.encode
   rw [run_append, run_header limits _ hhl hfix hadmit]
   simp only
-  obtain ⟨c', events, hrun, hs, hl, hb', hh', hp', ho', hsrc', htgt', hpay'⟩ :=
+  obtain ⟨c', events, hrun, hs, hl, -, hb', hh', hp', ho', hsrc', htgt', hpay'⟩ :=
     run_payload limits d.spans
       { Control.initial with headerBytes := d.header.encode, header := Header.decode d.header.encode }
       d.literals hhl rfl hcanon (by simp [Control.initial])
@@ -900,5 +903,290 @@ theorem decode_eq_ok_iff {limits : Limits} {bytes : List Nat} (hbytes : ∀ b �
   · exact decode_sound hbytes
   · rintro ⟨hv, rfl⟩
     exact decode_complete hv
+
+/-! Application of a valid document's events. -/
+
+theorem applyEvents_append (src : List Nat) (st : ApplyState) (xs ys : List Event) :
+    applyEvents src st (xs ++ ys) =
+      match applyEvents src st xs with
+      | .error e => .error e
+      | .ok st' => applyEvents src st' ys := by
+  induction xs generalizing st with
+  | nil => rfl
+  | cons e rest ih =>
+    simp only [List.cons_append, applyEvents]
+    rcases applyEvent src st e with _ | st' <;> simp [ih]
+
+theorem applyEvents_literals (src : List Nat) (s d : Nat) (buffer bytes : List Nat)
+    (h : d + bytes.length ≤ buffer.length) :
+    applyEvents src (s, d, buffer) (bytes.map Event.literal) =
+      .ok (s, d + bytes.length, write buffer d bytes) := by
+  induction bytes generalizing d buffer with
+  | nil => simp [applyEvents, write]
+  | cons b rest ih =>
+    simp only [List.map_cons, List.length_cons] at h ⊢
+    simp only [applyEvents, applyEvent]
+    rw [if_neg (by omega)]
+    simp only
+    have hlen : (write buffer d [b]).length = buffer.length := write_length _ _ _ (by simp; omega)
+    rw [ih (d + 1) _ (by rw [hlen]; omega)]
+    have := write_append buffer [b] rest d (by simp; omega)
+    simp only [List.length_singleton, List.singleton_append] at this
+    rw [this, show d + 1 + rest.length = d + (rest.length + 1) by omega]
+
+theorem applyEvents_literals_error (src : List Nat) (s d : Nat) (buffer bytes : List Nat)
+    (hd : d ≤ buffer.length) (h : buffer.length < d + bytes.length) :
+    applyEvents src (s, d, buffer) (bytes.map Event.literal) = .error .range := by
+  induction bytes generalizing d buffer with
+  | nil => simp at h; omega
+  | cons b rest ih =>
+    simp only [List.map_cons, applyEvents, applyEvent]
+    by_cases hlt : buffer.length < d + 1
+    · rw [if_pos hlt]
+    · rw [if_neg hlt]
+      simp only
+      have := write_length buffer [b] d (by simp; omega)
+      simp only [List.length_cons] at h
+      exact ih (d + 1) _ (by rw [this]; omega) (by rw [this]; omega)
+
+theorem applyEvents_bounds (src : List Nat) (evs : List Event) :
+    ∀ (s d : Nat) (buffer : List Nat) (st : ApplyState), d ≤ buffer.length →
+      applyEvents src (s, d, buffer) evs = .ok st → st.2.1 ≤ st.2.2.length ∧ st.2.2.length = buffer.length := by
+  induction evs with
+  | nil => intro s d buffer st hd h; simp [applyEvents] at h; subst h; exact ⟨hd, rfl⟩
+  | cons e rest ih =>
+    intro s d buffer st hd h
+    simp only [applyEvents] at h
+    split at h
+    · simp at h
+    · rename_i st' he
+      rcases st' with ⟨s', d', buf'⟩
+      have : d' ≤ buf'.length ∧ buf'.length = buffer.length := by
+        cases e with
+        | header hh =>
+          simp only [applyEvent] at he
+          split at he <;> (try split at he) <;> simp_all
+        | span sp =>
+          rcases sp with ⟨k, n⟩
+          cases k with
+          | keep =>
+            simp only [applyEvent] at he
+            split at he
+            · simp at he
+            · rename_i hr
+              simp only [Except.ok.injEq, Prod.mk.injEq] at he
+              obtain ⟨rfl, rfl, rfl⟩ := he
+              rw [write_length _ _ _ (by simp; omega)]
+              omega
+          | delete =>
+            simp only [applyEvent] at he
+            split at he
+            · simp at he
+            · simp only [Except.ok.injEq, Prod.mk.injEq] at he
+              obtain ⟨rfl, rfl, rfl⟩ := he
+              exact ⟨hd, rfl⟩
+          | insert =>
+            simp only [applyEvent, Except.ok.injEq, Prod.mk.injEq] at he
+            obtain ⟨rfl, rfl, rfl⟩ := he
+            exact ⟨hd, rfl⟩
+        | literal b =>
+          simp only [applyEvent] at he
+          split at he
+          · simp at he
+          · simp only [Except.ok.injEq, Prod.mk.injEq] at he
+            obtain ⟨rfl, rfl, rfl⟩ := he
+            rw [write_length _ _ _ (by simp; omega)]
+            omega
+      obtain ⟨h1, h2⟩ := ih s' d' buf' st this.1 h
+      exact ⟨h1, by rw [h2, this.2]⟩
+
+/-- Applying the events of a program to the rest of the source reproduces its
+    byte meaning in the buffer. -/
+theorem applyEvents_ops (src : List Nat) (S : List Span) :
+    ∀ (L : List Nat) (s d : Nat) (buffer t : List Nat), s ≤ src.length →
+      insertLength S ≤ L.length →
+      meaning (src.drop s) (edits L S) = some t → d + t.length ≤ buffer.length →
+      applyEvents src (s, d, buffer) (opEvents L S) =
+        .ok (src.length, d + t.length, write buffer d t) := by
+  induction S with
+  | nil =>
+    intro L s d buffer t hs _ hm _
+    simp only [edits, meaning] at hm
+    split at hm
+    · rename_i hrest
+      simp only [Option.some.injEq] at hm
+      subst hm
+      have : src.length ≤ s := by simpa using hrest
+      simp [opEvents, applyEvents, write, Nat.le_antisymm hs this]
+    · simp at hm
+  | cons sp rest ih =>
+    intro L s d buffer t hs hL hm hb
+    rcases sp with ⟨k, n⟩
+    cases k with
+    | keep =>
+      simp only [edits, meaning] at hm
+      split at hm
+      · simp at hm
+      · rename_i hn
+        obtain ⟨t', ht', rfl⟩ := Option.map_eq_some_iff.mp hm
+        have hn' : n ≤ src.length - s := by simp at hn; omega
+        have hlen : ((src.drop s).take n).length = n := by simp; omega
+        simp only [List.length_append, hlen] at hb
+        simp only [opEvents, applyEvents, applyEvent]
+        rw [if_neg (by omega)]
+        simp only
+        have hw : (write buffer d ((src.drop s).take n)).length = buffer.length :=
+          write_length _ _ _ (by rw [hlen]; omega)
+        rw [ih L (s + n) (d + n) _ t' (by omega) (by simpa [insertLength] using hL)
+          (by simpa [List.drop_drop] using ht') (by rw [hw]; omega)]
+        have := write_append buffer ((src.drop s).take n) t' d (by rw [hlen]; omega)
+        rw [hlen] at this
+        rw [this]
+        simp [hlen]
+        omega
+    | delete =>
+      simp only [edits, meaning] at hm
+      split at hm
+      · simp at hm
+      · rename_i hn
+        have hn' : n ≤ src.length - s := by simp at hn; omega
+        simp only [opEvents, applyEvents, applyEvent]
+        rw [if_neg (by omega)]
+        simp only
+        exact ih L (s + n) d buffer t (by omega) (by simpa [insertLength] using hL)
+          (by simpa [List.drop_drop] using hm) hb
+    | insert =>
+      simp only [edits, meaning] at hm
+      split at hm
+      · simp at hm
+      · obtain ⟨t', ht', rfl⟩ := Option.map_eq_some_iff.mp hm
+        simp only [insertLength] at hL
+        have hlen : (L.take n).length = n := by simp; omega
+        simp only [List.length_append, hlen] at hb
+        simp only [opEvents, List.cons_append, applyEvents, applyEvent]
+        rw [applyEvents_append, applyEvents_literals src s d buffer (L.take n) (by rw [hlen]; omega)]
+        simp only
+        have hw : (write buffer d (L.take n)).length = buffer.length :=
+          write_length _ _ _ (by rw [hlen]; omega)
+        rw [ih (L.drop n) s (d + (L.take n).length) _ t' hs (by simp; omega) ht'
+          (by rw [hw, hlen]; omega)]
+        have := write_append buffer (L.take n) t' d (by rw [hlen]; omega)
+        rw [this]
+        simp [hlen]
+        omega
+
+theorem meaning_exists (S : List Span) : ∀ (src L : List Nat), (∀ s ∈ S, s.count ≠ 0) →
+    insertLength S ≤ L.length → sourceCount S = src.length →
+    ∃ t, meaning src (edits L S) = some t ∧ t.length = targetCount S := by
+  induction S with
+  | nil =>
+    intro src L _ _ h
+    have : src = [] := List.eq_nil_of_length_eq_zero (by simp [sourceCount] at h; omega)
+    subst this
+    exact ⟨[], by simp [edits, meaning], rfl⟩
+  | cons sp rest ih =>
+    intro src L hc hL hs
+    rcases sp with ⟨k, n⟩
+    have hn : n ≠ 0 := hc ⟨k, n⟩ List.mem_cons_self
+    have hc' : ∀ s ∈ rest, s.count ≠ 0 := fun s h => hc s (List.mem_cons_of_mem _ h)
+    cases k with
+    | keep =>
+      simp only [sourceCount, insertLength, targetCount] at hs hL ⊢
+      obtain ⟨t, ht, hl⟩ := ih (src.drop n) L hc' hL (by simp; omega)
+      refine ⟨src.take n ++ t, ?_, by simp [hl]; omega⟩
+      simp only [edits, meaning]
+      rw [if_neg (by omega), ht]
+      rfl
+    | delete =>
+      simp only [sourceCount, insertLength, targetCount] at hs hL ⊢
+      obtain ⟨t, ht, hl⟩ := ih (src.drop n) L hc' hL (by simp; omega)
+      refine ⟨t, ?_, hl⟩
+      simp only [edits, meaning]
+      rw [if_neg (by omega), ht]
+    | insert =>
+      simp only [sourceCount, insertLength, targetCount] at hs hL ⊢
+      obtain ⟨t, ht, hl⟩ := ih src (L.drop n) hc' (by simp; omega) hs
+      refine ⟨L.take n ++ t, ?_, by simp [hl]; omega⟩
+      simp only [edits, meaning]
+      rw [if_neg (List.ne_nil_of_length_pos (by simp; omega)), ht]
+      rfl
+
+/-- Decoding a valid document's encoding produces exactly its events. -/
+theorem run_encode_events {limits : Limits} {d : Document} (hv : Valid limits d) :
+    ∃ c, run limits Control.initial d.encode = .ok (c, d.events) ∧ finish c = .ok () := by
+  obtain ⟨hcanon, hins, hlits, hsd, htd, hpd, hdig, hsrc, htgt, hops, hpay, hs64, ht64, ho64,
+    hp64, hls, hlt, hlo, hlp⟩ := hv
+  have hhl : d.header.encode.length = 144 := Header.encode_length _ hsd htd hpd
+  have hdec : Header.decode d.header.encode = d.header :=
+    Header.decode_encode _ hsd htd hpd hs64 ht64 ho64 hp64
+  have hfix : d.header.encode.take 16 = fixed := by simp [Header.encode, fixed_length]
+  have hadmit : withinLimits limits (Header.decode d.header.encode) = true := by
+    rw [hdec]; simp [withinLimits, hls, hlt, hlo, hlp]
+  obtain ⟨c', events, hrun, -, -, hev, hb', hh', hp', ho', hsrc', htgt', hpay'⟩ :=
+    run_payload limits d.spans
+      { Control.initial with headerBytes := d.header.encode, header := Header.decode d.header.encode }
+      d.literals hhl rfl hcanon (by simp [Control.initial])
+      hins (by simp [Control.initial, hdec, hops]) (by simp [Control.initial, hdec, hsrc])
+      (by simp [Control.initial, hdec, htgt]) (by simp [Control.initial, hdec, hpay])
+      (by simpa [hdec] using hs64) (by simpa [hdec] using ht64)
+  refine ⟨c', ?_, ?_⟩
+  · unfold Document.encode Document.events
+    rw [run_append, run_header limits _ hhl hfix hadmit]
+    simp only
+    rw [hrun, hev, hdec]
+    rfl
+  · simp only [Control.initial] at hb' hh' ho' hsrc' htgt' hpay'
+    simp [finish, hb', hhl, hp', hh', hdec, ho', hsrc', htgt', hpay', hops, hsrc, htgt, hpay]
+
+/-- Applying the events of a valid document to a source of the declared length,
+    with enough staging, writes exactly the document's byte meaning. -/
+theorem apply_document {limits : Limits} {d : Document} (hv : Valid limits d)
+    (src buffer : List Nat) (hs : src.length = d.header.sourceLength)
+    (hb : d.header.targetLength ≤ buffer.length) :
+    ∃ target, meaning src (edits d.literals d.spans) = some target ∧
+      target.length = d.header.targetLength ∧
+      applyEvents src (0, 0, buffer) d.events = .ok (src.length, target.length, write buffer 0 target) := by
+  have hv' := hv
+  obtain ⟨hcanon, hins, -, -, -, -, -, hsrc, htgt, -, -, -, -, -, -, -, -, -, -⟩ := hv'
+  obtain ⟨t, ht, hl⟩ := meaning_exists d.spans src d.literals hcanon.counts (by omega) (by omega)
+  refine ⟨t, ht, by omega, ?_⟩
+  simp only [Document.events, applyEvents, applyEvent]
+  rw [if_neg (by omega), if_neg (by omega)]
+  simp only
+  rw [applyEvents_ops src d.spans d.literals 0 0 buffer t (by omega) (by omega)
+    (by simpa using ht) (by omega)]
+  simp
+
+theorem run_prefix {limits : Limits} {c c₁ c₂ : Control} {xs ys : List Nat} {e₁ e : List Event}
+    (h₁ : run limits c xs = .ok (c₁, e₁)) (h : run limits c (xs ++ ys) = .ok (c₂, e)) :
+    ∃ e₂, run limits c₁ ys = .ok (c₂, e₂) ∧ e = e₁ ++ e₂ := by
+  rw [run_append, h₁] at h
+  simp only at h
+  rcases hr : run limits c₁ ys with _ | ⟨c₃, e₂⟩
+  · rw [hr] at h; cases h
+  · rw [hr] at h
+    simp only [Except.ok.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact ⟨e₂, rfl, rfl⟩
+
+theorem run_prefix_error {limits : Limits} {c : Control} {xs ys : List Nat} {err : Error}
+    (h : run limits c xs = .error err) : run limits c (xs ++ ys) = .error err := by
+  rw [run_append, h]
+
+theorem bytes_lt_of_u8 (bytes : List Nat) (h : ∀ b ∈ bytes, b < 256) : ∀ b ∈ bytes, b < 256 := h
+
+theorem applyEvents_header_ok {src : List Nat} {s d : Nat} {buffer : List Nat} {h : Header}
+    {rest : List Event} {st : ApplyState} (happ : applyEvents src (s, d, buffer) (.header h :: rest) = .ok st) :
+    h.sourceLength = src.length ∧ h.targetLength ≤ buffer.length := by
+  simp only [applyEvents, applyEvent] at happ
+  split at happ
+  · simp at happ
+  · rename_i st' he
+    split at he
+    · simp at he
+    · split at he
+      · simp at he
+      · rename_i h1 h2
+        exact ⟨by simpa using h1, by omega⟩
 
 end VerifiedDiff.Spec.Vdp1

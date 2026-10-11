@@ -112,4 +112,22 @@ def absEvents (chunk : List U8) (d' : vdp1.Decoder) :
   | none => []
   | some e => absEvent chunk d'.header_bytes e
 
+def absApplyError : vdiff_contracts.vdp1.ApplyError → Spec.Vdp1.ApplyError
+  | .SourceLength => .sourceLength
+  | .OutputCapacity => .outputCapacity
+  | .Range => .range
+
+/-- The specification application state of an applier and its staging buffer. -/
+def absApply (a : vdp1.Applier) (out : Slice U8) : Spec.Vdp1.ApplyState :=
+  (a.source.val, a.target.val, out.val.map (·.val))
+
+/-- Outcome of the in-memory driver, in specification terms. -/
+def DriverPost (lim : Spec.Vdp1.Limits) (src O0 P : List Nat) :
+    core.result.Result Usize vdiff_contracts.vdp1.PatchError → Slice U8 → Prop
+  | .Ok n, out' => ∃ c evs, Spec.Vdp1.run lim .initial P = .ok (c, evs) ∧ Spec.Vdp1.finish c = .ok () ∧
+      ∃ s, Spec.Vdp1.applyEvents src (0, 0, O0) evs = .ok (s, n.val, out'.val.map (·.val))
+  | .Err (.Decode e), _ => Spec.Vdp1.decode lim P = .error (absDecodeError e)
+  | .Err (.Apply e), _ => ∃ k c evs, Spec.Vdp1.run lim .initial (P.take k) = .ok (c, evs) ∧
+      Spec.Vdp1.applyEvents src (0, 0, O0) evs = .error (absApplyError e)
+
 end VerifiedDiff.Refinement
