@@ -1,5 +1,6 @@
 import VerifiedDiff.Statements
 import VerifiedDiff.Public
+import VerifiedDiff.Proofs.Vdp1
 
 /-! Each claimed theorem must prove its reviewed statement from
     `Statements.lean`, so weakening or otherwise changing a claim fails this
@@ -31,4 +32,6 @@ theorem canonical_unique : VerifiedDiff.Statements.CanonicalUnique :=
   fun _ _ => VerifiedDiff.Spec.canonical_unique
 theorem normalize_of_valid : VerifiedDiff.Statements.NormalizeOfValid :=
   fun _ _ _ _ => VerifiedDiff.Spec.normalize_of_valid
+theorem vdp1_decode_characterized : VerifiedDiff.Statements.Vdp1DecodeCharacterized :=
+  fun _ _ d hbytes => VerifiedDiff.Spec.Vdp1.decode_eq_ok_iff hbytes d
 end VerifiedDiff.Contract

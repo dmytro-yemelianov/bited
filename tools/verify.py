@@ -19,8 +19,8 @@ GENERATED = ROOT / "formal/VerifiedDiff/Generated"
 # The milestone whose evidence and review this tree produces. Closed
 # milestones keep their records under evidence/ and are reproducible from
 # their tags (M0: tag m0).
-MILESTONE = "M1a"
-SCOPE = "M0 in-memory byte patch application and M1a span normalization"
+MILESTONE = "M1b"
+SCOPE = "M0 in-memory byte patch application, M1a span normalization and M1b VDP1 codec (in progress)"
 REVIEW_PIN = ROOT / f"evidence/{MILESTONE.lower()}-review-pin.json"
 REVIEW_RECORD = f"evidence/{MILESTONE.lower()}-independent-review.md"
 MUTATION_RECORDS = ROOT / f"evidence/{MILESTONE.lower()}-mutations.json"
@@ -30,9 +30,10 @@ MUTATION_LOGS = ROOT / f"evidence/{MILESTONE.lower()}-mutations"
 REVIEWED = [
     "formal/VerifiedDiff/Spec/Edit.lean", "formal/VerifiedDiff/Spec/Cost.lean",
     "formal/VerifiedDiff/Spec/Patch.lean", "formal/VerifiedDiff/Spec/Normalization.lean",
+    "formal/VerifiedDiff/Spec/Vdp1.lean",
     "formal/VerifiedDiff/Refinement/Abstraction.lean",
     "formal/VerifiedDiff/Statements.lean", "formal/VerifiedDiff/Contract.lean",
-    "spec/0001-m0-representation.md", "spec/0002-m1a-normalization.md",
+    "spec/0001-m0-representation.md", "spec/0002-m1a-normalization.md", "spec/0003-m1b-vdp1.md",
     "crates/vdiff-contracts/src/patch.rs", "crates/vdiff-contracts/src/span.rs",
     "crates/vdiff-check/tests/conformance.rs", "crates/vdiff-check/tests/normalize.rs",
     "conformance/apply.tsv", "conformance/normalize.tsv", "evidence/proof-map.json", REVIEW_RECORD,
@@ -127,7 +128,8 @@ def coverage():
         "normalize-rejects": "VerifiedDiff.normalize_rejects",
         "normalize-characterized": "VerifiedDiff.Spec.normalize_eq_some_iff",
         "canonical-unique": "VerifiedDiff.Spec.canonical_unique",
-        "normalize-of-valid": "VerifiedDiff.Spec.normalize_of_valid"}
+        "normalize-of-valid": "VerifiedDiff.Spec.normalize_of_valid",
+        "vdp1-decode": "VerifiedDiff.Spec.Vdp1.decode_eq_ok_iff"}
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):

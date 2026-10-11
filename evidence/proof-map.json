@@ -17,5 +17,6 @@
   {"obligation":"normalize-rejects","rust":"vdiff_check::normalize::normalize","model":"VerifiedDiffRust.normalize.normalize","contract":"empty span yields Err; without empty spans an over-long canonical span yields LengthOverflow","theorem":"VerifiedDiff.normalize_rejects"},
   {"obligation":"normalize-characterized","rust":"-","model":"-","contract":"VerifiedDiff.Spec.normalize is the canonical program with the same expansion","theorem":"VerifiedDiff.Spec.normalize_eq_some_iff"},
   {"obligation":"canonical-unique","rust":"-","model":"-","contract":"canonical programs with equal expansions are equal","theorem":"VerifiedDiff.Spec.canonical_unique"},
-  {"obligation":"normalize-of-valid","rust":"-","model":"-","contract":"every span program with a byte meaning normalizes","theorem":"VerifiedDiff.Spec.normalize_of_valid"}
+  {"obligation":"normalize-of-valid","rust":"-","model":"-","contract":"every span program with a byte meaning normalizes","theorem":"VerifiedDiff.Spec.normalize_of_valid"},
+  {"obligation":"vdp1-decode","rust":"-","model":"-","contract":"VDP1 decode accepts exactly the encodings of valid documents (both round trips, strict rejection)","theorem":"VerifiedDiff.Spec.Vdp1.decode_eq_ok_iff"}
 ]

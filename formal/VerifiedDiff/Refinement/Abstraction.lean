@@ -1,6 +1,7 @@
 import VerifiedDiff.Generated.VdiffCheck
 import VerifiedDiff.Spec.Patch
 import VerifiedDiff.Spec.Normalization
+import VerifiedDiff.Spec.Vdp1
 
 open Aeneas Aeneas.Std
 open VerifiedDiffRust

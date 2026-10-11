@@ -1,6 +1,6 @@
 import VerifiedDiff.Refinement.Abstraction
 
-/-! The reviewed M0 and M1a claims as propositions. This module imports only
+/-! The reviewed M0, M1a and M1b claims as propositions. This module imports only
     the generated model, the specification and the abstraction functions, so
     later project modules cannot change how these statements elaborate. -/
 
@@ -122,5 +122,13 @@ def NormalizeOfValid : Prop :=
   ∀ (Byte : Type) (source literals : List Byte) (spans : List VerifiedDiff.Spec.Span),
     VerifiedDiff.Spec.Valid source (VerifiedDiff.Spec.edits literals spans) →
     ∃ canonical, VerifiedDiff.Spec.normalize spans = some canonical
+
+/-- VDP1: the decoder accepts exactly the encodings of valid documents, for
+    input bytes below 256. This gives both round trips and strict rejection. -/
+def Vdp1DecodeCharacterized : Prop :=
+  ∀ (limits : VerifiedDiff.Spec.Vdp1.Limits) (bytes : List Nat) (d : VerifiedDiff.Spec.Vdp1.Document),
+    (∀ b ∈ bytes, b < 256) →
+    (VerifiedDiff.Spec.Vdp1.decode limits bytes = .ok d ↔
+      VerifiedDiff.Spec.Vdp1.Valid limits d ∧ d.encode = bytes)
 
 end VerifiedDiff.Statements
