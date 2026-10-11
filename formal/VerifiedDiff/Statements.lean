@@ -367,6 +367,14 @@ def DiffPolicy : Prop :=
 def DiffCanonical : Prop :=
   ∀ {α : Type} [DecidableEq α] (a b : List α), VerifiedDiff.Spec.Canonical (VerifiedDiff.Spec.diff a b)
 
+/-- The spans consume exactly the source and produce exactly the target. -/
+def DiffCovers : Prop :=
+  ∀ {α : Type} [DecidableEq α] (a b : List α),
+    (VerifiedDiff.Spec.expand (VerifiedDiff.Spec.diff a b)).count .keep +
+        (VerifiedDiff.Spec.expand (VerifiedDiff.Spec.diff a b)).count .delete = a.length ∧
+      (VerifiedDiff.Spec.expand (VerifiedDiff.Spec.diff a b)).count .keep +
+        (VerifiedDiff.Spec.expand (VerifiedDiff.Spec.diff a b)).count .insert = b.length
+
 /-- `n + m` spans always suffice. -/
 def DiffLength : Prop :=
   ∀ {α : Type} [DecidableEq α] (a b : List α),

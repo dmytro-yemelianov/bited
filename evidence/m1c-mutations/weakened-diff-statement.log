@@ -1,0 +1,302 @@
+⚠ [1742/1751] Built VerifiedDiff.Public (2.1s)
+warning: formal/VerifiedDiff/Public.lean:306:72: Variable name `vacuous` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✖ [1743/1751] Building VerifiedDiff.Contract (2.8s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Contract.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Contract.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Contract.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Contract.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Contract.setup.json --json
+error: formal/VerifiedDiff/Contract.lean:74:62: Type mismatch
+  VerifiedDiff.diff_success
+has type
+  ∀ (source target : Aeneas.Std.Slice Aeneas.Std.U8) (table : Aeneas.Std.Slice Aeneas.Std.Usize)
+    (out : Aeneas.Std.Slice VerifiedDiffRust.vdiff_contracts.span.Span),
+    Spec.cells source.length target.length ≤ table.length →
+      (Spec.diff ↑source ↑target).length ≤ out.length →
+        False →
+          Aeneas.Std.WP.spec (VerifiedDiffRust.dp.diff source target table out)
+            (Aeneas.Std.WP.uncurry' fun r =>
+              Aeneas.Std.WP.uncurry' fun x out' =>
+                ∃ k,
+                  r = Aeneas.Std.core.result.Result.Ok k ∧
+                    List.map Refinement.absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧
+                      List.drop ↑k ↑out' = List.drop ↑k ↑out)
+but is expected to have type
+  Statements.DiffSuccess
+error: Lean exited with code 1
+✔ [1744/1751] Built VerifiedDiff.NormalizeFixtures (3.1s)
+✔ [1745/1751] Built VerifiedDiff.PublicFixtures (3.2s)
+✖ [1746/1751] Building VerifiedDiff.DiffPublicFixtures (3.8s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/DiffPublicFixtures.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/DiffPublicFixtures.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/DiffPublicFixtures.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/DiffPublicFixtures.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/DiffPublicFixtures.setup.json --json
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:17:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:30:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:43:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:56:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:69:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:82:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:95:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:108:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:121:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:134:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:147:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:160:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:173:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:186:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:199:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:212:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:225:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:238:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:251:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: Lean exited with code 1
+✔ [1747/1751] Built VerifiedDiff.Vdp1PublicFixtures (8.2s)
+Some required targets logged failures:
+- VerifiedDiff.Contract
+- VerifiedDiff.DiffPublicFixtures
+error: build failed

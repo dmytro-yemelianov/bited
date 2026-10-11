@@ -56,5 +56,6 @@
   {"obligation":"dp-lcs","rust":"-","model":"-","contract":"dist a b = n + m - 2 * LCS(a, b)","theorem":"VerifiedDiff.Spec.dist_lcs"},
   {"obligation":"dp-policy","rust":"-","model":"-","contract":"dp-delete-first-v1: keep equal symbols, else the cheaper successor, deletion on ties","theorem":"VerifiedDiff.Spec.trace_cons_cons"},
   {"obligation":"dp-canonical","rust":"-","model":"-","contract":"the policy script is canonical","theorem":"VerifiedDiff.Spec.diff_canonical"},
+  {"obligation":"dp-covers","rust":"-","model":"-","contract":"the spans consume exactly the source and produce exactly the target","theorem":"VerifiedDiff.Spec.diff_covers"},
   {"obligation":"dp-length","rust":"-","model":"-","contract":"n + m spans suffice","theorem":"VerifiedDiff.Spec.diff_length_le"}
 ]

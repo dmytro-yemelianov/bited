@@ -1,0 +1,33 @@
+✔ [1728/1731] Built VerifiedDiff.Generated.VdiffCheck (2.3s)
+✔ [1729/1731] Built VerifiedDiff.Refinement.Abstraction (1.5s)
+✔ [1730/1731] Built VerifiedDiff.Refinement.Normalization (3.2s)
+✖ [1731/1731] Building VerifiedDiff.Refinement.Diff (14s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Diff.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Diff.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Diff.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Diff.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Diff.setup.json --json
+error: formal/VerifiedDiff/Refinement/Diff.lean:403:2: unsolved goals
+case hmax
+i j row width : Usize
+hrow : ↑row = ↑i * ↑width
+hw : 0 < ↑width
+hi : ↑i * ↑width ≤ Usize.max
+hj : ↑j + 1 ≤ Usize.max
+i1 : Usize
+_ : [> let i1 ← j + 1#usize <]
+i1_post : ↑i1 = ↑j + 1
+⊢ ↑row + ↑width ≤ Usize.max
+
+i j row width : Usize
+hrow : ↑row = ↑i * ↑width
+hw : 0 < ↑width
+hi : ↑i * ↑width ≤ Usize.max
+hj : ↑j + 1 ≤ Usize.max
+i1 : Usize
+_✝ : [> let i1 ← j + 1#usize <]
+i1_post : ↑i1 = ↑j + 1
+i2 : Usize
+_ : [> let i2 ← row + width <]
+i2_post : ↑i2 = ↑row + ↑width
+⊢ ↑i1 = ↑j + 1 ∧ ↑i2 = ↑i * ↑width
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Diff
+error: build failed

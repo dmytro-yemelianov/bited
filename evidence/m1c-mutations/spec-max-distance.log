@@ -1,0 +1,45 @@
+✔ [461/462] Built VerifiedDiff.Spec.Diff (776ms)
+✖ [462/462] Building VerifiedDiff.Proofs.Diff (1.2s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Proofs/Diff.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Proofs/Diff.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Proofs/Diff.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Proofs/Diff.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Proofs/Diff.setup.json --json
+error: formal/VerifiedDiff/Proofs/Diff.lean:50:6: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  d ≥ 0
+  d - e ≥ 1
+  c ≥ 0
+  c - d ≥ -1
+where
+ c := ↑(dist a b)
+ d := if ↑(dist a (y :: b)) ≤ ↑(dist (x :: a) b) then ↑(dist (x :: a) b) else ↑(dist a (y :: b))
+ e := ↑(dist a (y :: b))
+error: formal/VerifiedDiff/Proofs/Diff.lean:87:6: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  c - d ≥ -1
+  c - e ≤ -1
+where
+ c := ↑(dist (x :: a) b)
+ d := ↑(dist a b)
+ e := ↑(dist a (y :: b))
+error: formal/VerifiedDiff/Proofs/Diff.lean:210:71: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  c - d ≤ -1
+where
+ c := ↑(dist a (y :: b))
+ d := if ↑(dist a (y :: b)) ≤ ↑(dist (x :: a) b) then ↑(dist (x :: a) b) else ↑(dist a (y :: b))
+error: formal/VerifiedDiff/Proofs/Diff.lean:211:51: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  c - d ≤ -1
+where
+ c := ↑(dist (x :: a) b)
+ d := if ↑(dist a (y :: b)) ≤ ↑(dist (x :: a) b) then ↑(dist (x :: a) b) else ↑(dist a (y :: b))
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Proofs.Diff
+error: build failed

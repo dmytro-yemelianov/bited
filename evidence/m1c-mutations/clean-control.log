@@ -1,0 +1,49 @@
++ git -C /private$DISPOSABLE/.toolchains/aeneas diff --exit-code HEAD --
++ git -C /private$DISPOSABLE/.toolchains/aeneas/charon diff --exit-code HEAD --
++ /private$DISPOSABLE/.toolchains/aeneas/charon/bin/charon cargo --preset=aeneas --error-on-warnings --include vdiff_contracts --dest-file /private$DISPOSABLE/.work/vdiff_check.llbc -- --package vdiff-check --lib --target aarch64-apple-darwin --no-default-features --locked
+   Compiling vdiff-contracts v0.0.0 (/private$DISPOSABLE/crates/vdiff-contracts)
+   Compiling vdiff-check v0.0.0 (/private$DISPOSABLE/crates/vdiff-check)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.57s
++ /private$DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /private$DISPOSABLE/.work/fresh-9kobt2m6 /private$DISPOSABLE/.work/vdiff_check.llbc
+[[92mInfo[39m ] Imported: /private$DISPOSABLE/.work/vdiff_check.llbc
+[[92mInfo[39m ] Generated: /private$DISPOSABLE/.work/fresh-9kobt2m6/VdiffCheck.lean
+[[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
+[[92mInfo[39m ] Total execution time: 1.118238 seconds
++ lake build
+✔ [1720/1751] Built VerifiedDiff.Audit (957ms)
+✔ [1721/1751] Built VerifiedDiff.Spec.Edit (1.0s)
+✔ [1722/1751] Built VerifiedDiff.Spec.Patch (991ms)
+✔ [1723/1751] Built VerifiedDiff.Spec.Cost (918ms)
+✔ [1724/1751] Built VerifiedDiff.Generated.VdiffCheck (2.8s)
+✔ [1725/1751] Built VerifiedDiff.Spec.Normalization (1.1s)
+✔ [1726/1751] Built VerifiedDiff.Fixtures (1.2s)
+✔ [1727/1751] Built VerifiedDiff.Proofs.Apply (1.8s)
+✔ [1728/1751] Built VerifiedDiff.Spec.Diff (1.2s)
+✔ [1729/1751] Built VerifiedDiff.Proofs.Normalization (1.6s)
+✔ [1730/1751] Built VerifiedDiff.Spec.Vdp1 (1.7s)
+✔ [1731/1751] Built VerifiedDiff.DiffFixtures (1.1s)
+✔ [1732/1751] Built VerifiedDiff.Proofs.Diff (2.3s)
+✔ [1733/1751] Built VerifiedDiff.Refinement.Abstraction (2.9s)
+✔ [1734/1751] Built VerifiedDiff.Statements (3.7s)
+✔ [1735/1751] Built VerifiedDiff.Refinement.Apply (5.1s)
+✔ [1736/1751] Built VerifiedDiff.Refinement.Normalization (5.3s)
+✔ [1737/1751] Built VerifiedDiff.Proofs.Vdp1 (11s)
+✔ [1738/1751] Built VerifiedDiff.Refinement.Diff (10s)
+✔ [1739/1751] Built VerifiedDiff.Refinement.Vdp1 (10s)
+✔ [1740/1751] Built VerifiedDiff.Refinement.Vdp1Apply (2.4s)
+✔ [1741/1751] Built VerifiedDiff.Vdp1Fixtures (25s)
+✔ [1742/1751] Built VerifiedDiff.Public (1.8s)
+✔ [1743/1751] Built VerifiedDiff.Contract (2.7s)
+✔ [1744/1751] Built VerifiedDiff.PublicFixtures (2.0s)
+✔ [1745/1751] Built VerifiedDiff.NormalizeFixtures (2.0s)
+✔ [1746/1751] Built VerifiedDiff.DiffPublicFixtures (3.6s)
+✔ [1747/1751] Built VerifiedDiff.Vdp1PublicFixtures (7.4s)
+✔ [1748/1751] Built VerifiedDiff (1.4s)
+ℹ [1750/1751] Built VerifiedDiffAudit (1.6s)
+info: formal/VerifiedDiffAudit.lean:4:0: module audit: all 28 project modules imported
+info: formal/VerifiedDiffAudit.lean:5:0: axiom audit: 4064 project declarations; allowed [propext, Classical.choice, Quot.sound]
+Build completed successfully (1751 jobs).
++ lake env lean formal/VerifiedDiffAudit.lean
+module audit: all 28 project modules imported
+axiom audit: 4064 project declarations; allowed [propext, Classical.choice, Quot.sound]
++ lake env lean /private$DISPOSABLE/.work/tmpwu8yig6d.lean

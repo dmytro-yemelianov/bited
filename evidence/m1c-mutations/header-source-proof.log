@@ -1,0 +1,68 @@
+✔ [1729/1734] Built VerifiedDiff.Generated.VdiffCheck (2.8s)
+✔ [1730/1734] Built VerifiedDiff.Refinement.Abstraction (1.8s)
+✔ [1731/1734] Built VerifiedDiff.Refinement.Apply (3.6s)
+✔ [1732/1734] Built VerifiedDiff.Refinement.Normalization (3.7s)
+✔ [1733/1734] Built VerifiedDiff.Refinement.Vdp1 (11s)
+✖ [1734/1734] Building VerifiedDiff.Refinement.Vdp1Apply (2.4s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Vdp1Apply.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1Apply.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1Apply.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1Apply.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1Apply.setup.json --json
+error: formal/VerifiedDiff/Refinement/Vdp1Apply.lean:24:50: unsolved goals
+case h1
+d : vdp1.Decoder
+a : vdp1.Applier
+source out : Slice U8
+wf : Wf d
+hfull : ↑d.header_len = 144
+hs : (absControl d).header.sourceLength = ↑d.header.source_length
+ht : (absControl d).header.targetLength = ↑d.header.target_length
+i1 : U64
+_ : [> let i1 ← lift (UScalar.cast UScalarTy.U64 source.len) <]
+i1_post : i1 = UScalar.cast UScalarTy.U64 source.len
+h✝ : (↑source).length < ↑d.header.source_length
+⊢ ↑d.header.source_length = (↑source).length →
+    (if (↑out).length < ↑d.header.target_length then Except.error Spec.Vdp1.ApplyError.outputCapacity
+      else Except.ok (↑a.source, ↑a.target, List.map (fun x => ↑x) ↑out)) =
+      Except.error Spec.Vdp1.ApplyError.sourceLength
+
+case h1
+d : vdp1.Decoder
+a : vdp1.Applier
+source out : Slice U8
+wf : Wf d
+hfull : ↑d.header_len = 144
+hs : (absControl d).header.sourceLength = ↑d.header.source_length
+ht : (absControl d).header.targetLength = ↑d.header.target_length
+i1 : U64
+_✝ : [> let i1 ← lift (UScalar.cast UScalarTy.U64 source.len) <]
+i1_post : i1 = UScalar.cast UScalarTy.U64 source.len
+i3 : U64
+_ : [> let i3 ← lift (UScalar.cast UScalarTy.U64 out.len) <]
+h✝¹ : ↑d.header.source_length ≤ (↑source).length
+i3_post : i3 = UScalar.cast UScalarTy.U64 out.len
+h✝ : (↑out).length < ↑d.header.target_length
+⊢ ↑d.header.source_length = (↑source).length
+
+case h2
+d : vdp1.Decoder
+a : vdp1.Applier
+source out : Slice U8
+wf : Wf d
+hfull : ↑d.header_len = 144
+hs : (absControl d).header.sourceLength = ↑d.header.source_length
+ht : (absControl d).header.targetLength = ↑d.header.target_length
+i1 : U64
+_✝ : [> let i1 ← lift (UScalar.cast UScalarTy.U64 source.len) <]
+i1_post : i1 = UScalar.cast UScalarTy.U64 source.len
+i3 : U64
+_ : [> let i3 ← lift (UScalar.cast UScalarTy.U64 out.len) <]
+h✝¹ : ↑d.header.source_length ≤ (↑source).length
+i3_post : i3 = UScalar.cast UScalarTy.U64 out.len
+h✝ : ↑d.header.target_length ≤ (↑out).length
+⊢ (if ↑d.header.source_length = (↑source).length then
+      if (↑out).length < ↑d.header.target_length then Except.error Spec.Vdp1.ApplyError.outputCapacity
+      else Except.ok (↑a.source, ↑a.target, List.map (fun x => ↑x) ↑out)
+    else Except.error Spec.Vdp1.ApplyError.sourceLength) =
+    Except.ok (↑a.source, ↑a.target, List.map (fun x => ↑x) ↑out)
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Vdp1Apply
+error: build failed

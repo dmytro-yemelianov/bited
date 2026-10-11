@@ -1,0 +1,14 @@
+✔ [1729/1734] Built VerifiedDiff.Generated.VdiffCheck (2.2s)
+✔ [1730/1734] Built VerifiedDiff.Refinement.Abstraction (1.6s)
+✔ [1731/1734] Built VerifiedDiff.Refinement.Apply (2.9s)
+✔ [1732/1734] Built VerifiedDiff.Refinement.Normalization (3.0s)
+✖ [1733/1734] Building VerifiedDiff.Refinement.Vdp1 (10s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Vdp1.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1.setup.json --json
+error: formal/VerifiedDiff/Refinement/Vdp1.lean:77:93: unsolved goals
+case none
+k : vdiff_contracts.span.Kind
+⊢ False
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Vdp1
+error: build failed

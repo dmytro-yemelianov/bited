@@ -171,6 +171,7 @@ def coverage():
         "dp-lcs": "VerifiedDiff.Spec.dist_lcs",
         "dp-policy": "VerifiedDiff.Spec.trace_cons_cons",
         "dp-canonical": "VerifiedDiff.Spec.diff_canonical",
+        "dp-covers": "VerifiedDiff.Spec.diff_covers",
         "dp-length": "VerifiedDiff.Spec.diff_length_le"}
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
@@ -212,8 +213,10 @@ def verify():
 
 def tests():
     run(["cargo", "fmt", "--all", "--", "--check"], env=compiler_env(PINS["RUNTIME_RUST"]))
-    run(["cargo", "test", "--workspace", "--locked", "--target", PINS["TARGET"], "--no-default-features"],
-        env=compiler_env(PINS["RUNTIME_RUST"]))
+    # Run every test target, so a mutant's failures are all visible even when an
+    # earlier target fails (the solver shares `same_kind` with the normalizer).
+    run(["cargo", "test", "--workspace", "--locked", "--no-fail-fast", "--target", PINS["TARGET"],
+         "--no-default-features"], env=compiler_env(PINS["RUNTIME_RUST"]))
 
 
 def input_hashes():
@@ -301,8 +304,9 @@ def evidence():
             "Pinned Aeneas scalar, result, and slice models correspond to Rust standard-library behavior",
             "Runtime rustc/code generation and the target execute Rust as specified"],
         "excluded": ["Myers and other diff engines (M2)", "fuel accounting and sliced execution of the reference diff (M1e)",
-            "lowering diff spans to VDP1 or the M0 patch program (M1d; tests only)", "Rust VDP1 encoding (specified and proved at the specification level; Rust encoder in M1d)",
-            "lowering spans to the M0 patch program (tests only)", "SHA-256 provider and digest checks (host)",
+            "configured cell/workspace limit enforcement and allocation of the reference diff's table (caller; M1e admission)",
+            "lowering spans to VDP1 or the M0 patch program (M1d; tests only)", "Rust VDP1 encoding (specified and proved at the specification level; Rust encoder in M1d)",
+            "SHA-256 provider and digest checks (host)",
             "filesystem publication", "budgeted/resumable kernel", "other target/build configurations"]}
     (ROOT / f"evidence/{MILESTONE.lower()}.json").write_text(json.dumps(report, indent=2) + "\n")
     MUTATION_RECORDS.write_text(json.dumps(records, indent=2) + "\n")

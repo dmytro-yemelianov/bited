@@ -1,0 +1,8 @@
+✔ [1724/1729] Built VerifiedDiff.Spec.Diff (3.1s)
+⚠ [1725/1729] Built VerifiedDiff.Proofs.Normalization (3.8s)
+warning: formal/VerifiedDiff/Proofs/Normalization.lean:445:8: declaration uses `sorry`
+✔ [1726/1729] Built VerifiedDiff.Spec.Vdp1 (4.0s)
+✔ [1727/1729] Built VerifiedDiff.Generated.VdiffCheck (8.7s)
+✔ [1728/1729] Built VerifiedDiff.Refinement.Abstraction (3.4s)
+✔ [1729/1729] Built VerifiedDiff.Refinement.Normalization (2.7s)
+Build completed successfully (1729 jobs).

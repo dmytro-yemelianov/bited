@@ -1,0 +1,20 @@
+✔ [461/462] Built VerifiedDiff.Spec.Diff (947ms)
+✖ [462/462] Building VerifiedDiff.Proofs.Diff (1.4s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Proofs/Diff.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Proofs/Diff.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Proofs/Diff.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Proofs/Diff.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Proofs/Diff.setup.json --json
+error: formal/VerifiedDiff/Proofs/Diff.lean:26:0: Not a definitional equality: the left-hand side
+  trace (x :: a) (y :: b)
+is not definitionally equal to the right-hand side
+  if x = y then Kind.keep :: trace a b
+  else if dist a (y :: b) ≤ dist (x :: a) b then Kind.delete :: trace a (y :: b) else Kind.insert :: trace (x :: a) b
+error: formal/VerifiedDiff/Proofs/Diff.lean:30:42: Type mismatch
+  rfl
+has type
+  ?m.34 = ?m.34
+but is expected to have type
+  trace (x :: a) (y :: b) =
+    if x = y then Kind.keep :: trace a b
+    else if dist a (y :: b) ≤ dist (x :: a) b then Kind.delete :: trace a (y :: b) else Kind.insert :: trace (x :: a) b
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Proofs.Diff
+error: build failed

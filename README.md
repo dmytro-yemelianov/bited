@@ -21,7 +21,7 @@ Rust -> Charon LLBC -> Aeneas-generated Lean -> refinement proof
 
 The decoder keeps bounded state and never collects operations or literals. A caller driving `next` and `apply_event` passes each event's chunk and the returned decoder to `apply_event`, and the same staging buffer to every call. Digests are not checked; the host checks them with its SHA-256 provider. See [the M1b ADR](spec/0003-m1b-vdp1.md).
 
-`vdiff-check::dp::diff` computes the `dp-delete-first-v1` reference diff between two byte slices as canonical spans. INSERT spans take their bytes from the target. The caller provides a distance table of `cells(n, m) = (n + 1)(m + 1)` entries, which is the cell limit, and the output slice. A short table is rejected before any work, and `n + m` spans always suffice. See [the M1c ADR](spec/0004-m1c-reference-diff.md).
+`vdiff-check::dp::diff` computes the `dp-delete-first-v1` reference diff between two byte slices as canonical spans. INSERT spans take their bytes from the target. The caller provides a distance table of `cells(n, m) = (n + 1)(m + 1)` entries and the output slice, and checks `cells` against its configured limit before allocating the table. A short table is rejected before any work, and `n + m` spans always suffice. See [the M1c ADR](spec/0004-m1c-reference-diff.md).
 
 ## Check it
 
@@ -48,7 +48,7 @@ The bootstrap copies the toolchain into an ignored local directory. It never dep
 
 The public theorems in [Public.lean](formal/VerifiedDiff/Public.lean) establish totality, success for valid programs with enough capacity, and soundness/frame preservation for every success. The full refinement theorem also covers deterministic typed errors. For normalization they establish totality and success whenever no span is empty and every merged length fits `usize`. Every success is canonical and keeps the byte meaning and edit cost. A canonical slice is returned unchanged.
 
-For the reference diff, every success is the policy's script. It is canonical, reconstructs the target from the source, and costs no more than any script that does. The cost equals `n + m - 2·LCS`. With a large enough table and output, the solver always succeeds, and it never panics. Errors are exactly a short table or a short output.
+For the reference diff, every success is the policy's script. It is canonical, consumes exactly the source and produces exactly the target, reconstructs the target from the source, and costs no more than any script that does. The cost equals `n + m - 2·LCS`. With a large enough table and output, the solver always succeeds, and it never panics. Errors are exactly a short table or a short output.
 
 For VDP1, the specification decoder accepts exactly the encodings of valid documents within the caller's limits. This gives both round trips and strict rejection. The Rust decoder refines it for every chunk partition. Each event `next` reports, applied with `apply_event`, is the specification's event application. `apply_patch` succeeds on every valid encoding with a source of the declared length and enough staging, and writes exactly the document's byte meaning. Every success is such a case, and a decoding error is the error of decoding the whole patch. The logical axiom allowlist is `propext`, `Classical.choice`, and `Quot.sound`; there are no admitted project proofs or custom external models.
 

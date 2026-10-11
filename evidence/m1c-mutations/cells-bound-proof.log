@@ -1,0 +1,34 @@
+✔ [1728/1731] Built VerifiedDiff.Generated.VdiffCheck (2.9s)
+✔ [1729/1731] Built VerifiedDiff.Refinement.Abstraction (3.9s)
+✔ [1730/1731] Built VerifiedDiff.Refinement.Normalization (3.0s)
+✖ [1731/1731] Building VerifiedDiff.Refinement.Diff (8.7s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Diff.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Diff.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Diff.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Diff.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Diff.setup.json --json
+error: formal/VerifiedDiff/Refinement/Diff.lean:715:42: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+n m : Usize
+hmax : ↑core.num.Usize.MAX = Usize.max
+hn : ¬n = core.num.Usize.MAX
+hm : ¬m = core.num.Usize.MAX
+hn' : ↑n < Usize.max
+hm' : ↑m < Usize.max
+rows : Usize
+_✝¹ : [> let rows ← n + 1#usize <]
+rows_post : ↑rows = ↑n + 1
+width : Usize
+_✝ : [> let width ← m + 1#usize <]
+width_post : ↑width = ↑m + 1
+q : Usize
+_ : [> let q ← core.num.Usize.MAX / width <]
+q_post : ↑q = Usize.max / ↑width
+hgt : rows ≥ q
+e : vdiff_contracts.diff.DiffError
+he : core.result.Result.Err vdiff_contracts.diff.DiffError.Workspace = core.result.Result.Err e
+⊢ ↑q < ↑rows
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Diff
+error: build failed

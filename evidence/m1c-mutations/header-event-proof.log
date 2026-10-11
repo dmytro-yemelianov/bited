@@ -1,0 +1,49 @@
+✔ [1729/1734] Built VerifiedDiff.Generated.VdiffCheck (2.3s)
+✔ [1730/1734] Built VerifiedDiff.Refinement.Abstraction (1.8s)
+✔ [1731/1734] Built VerifiedDiff.Refinement.Normalization (3.8s)
+✔ [1732/1734] Built VerifiedDiff.Refinement.Apply (3.8s)
+✖ [1733/1734] Building VerifiedDiff.Refinement.Vdp1 (10s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Vdp1.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1.setup.json --json
+error: formal/VerifiedDiff/Refinement/Vdp1.lean:802:99: Application type mismatch: The argument
+  hhdr
+has type
+  headerOf h d1.header_bytes = (absControl d1).header
+but is expected to have type
+  headerOf
+      { source_length := h.target_length, target_length := h.source_length, operations := h.operations,
+        payload_length := h.payload_length }
+      d1.header_bytes =
+    (absControl d1).header
+in the application
+  ⟨h144, hhdr⟩
+error: formal/VerifiedDiff/Refinement/Vdp1.lean:797:17: unsolved goals
+d : vdp1.Decoder
+chunk : Slice U8
+i : Usize
+wf : Wf d
+hi : ↑i ≤ chunk.length
+hlt : i < chunk.len
+hlt' : ↑i < (↑chunk).length
+x : U8
+x_post : x = (↑chunk)[↑i]
+d1 : vdp1.Decoder
+hlim1 : d1.limits = d.limits
+hwf1 : Wf d1
+hone : ∀ (k : ℕ), k = ↑i + 1 → List.map (fun x => ↑x) (List.take (k - ↑i) (List.drop ↑i ↑chunk)) = [↑x]
+h : vdiff_contracts.vdp1.Header
+hstep :
+  Spec.Vdp1.step (absLimits d.limits) (absControl d) ↑x = Except.ok (absControl d1, absStep x d1 (vdp1.Step.Header h))
+i3 : Usize
+_ : [> let i3 ← i + 1#usize <]
+i3_post : ↑i3 = ↑i + 1
+h144 : ↑d1.header_len = 144
+hhdr : headerOf h d1.header_bytes = (absControl d1).header
+⊢ headerOf h d1.header_bytes =
+    headerOf
+      { source_length := h.target_length, target_length := h.source_length, operations := h.operations,
+        payload_length := h.payload_length }
+      d1.header_bytes
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Vdp1
+error: build failed

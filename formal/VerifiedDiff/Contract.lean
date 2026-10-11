@@ -86,6 +86,8 @@ theorem diff_policy : VerifiedDiff.Statements.DiffPolicy :=
   fun x y a b => VerifiedDiff.Spec.trace_cons_cons x y a b
 theorem diff_canonical : VerifiedDiff.Statements.DiffCanonical :=
   fun a b => VerifiedDiff.Spec.diff_canonical a b
+theorem diff_covers : VerifiedDiff.Statements.DiffCovers :=
+  fun a b => VerifiedDiff.Spec.diff_covers a b
 theorem diff_length : VerifiedDiff.Statements.DiffLength :=
   fun a b => VerifiedDiff.Spec.diff_length_le a b
 end VerifiedDiff.Contract

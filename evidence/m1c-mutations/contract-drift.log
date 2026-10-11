@@ -1,0 +1,8 @@
+gate failed: independent review is stale
+{
+  "status": "stale",
+  "record": "evidence/m1c-independent-review.md",
+  "changed": [
+    "formal/VerifiedDiff/Spec/Edit.lean"
+  ]
+}

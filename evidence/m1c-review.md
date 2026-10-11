@@ -39,9 +39,9 @@ The public theorems:
 
   A mutation that changes only the specification's tie-break keeps the cost and is rejected by `trace_cons_cons` and the golden scripts.
 - **Keeping equal symbols.** Section 7.1 says to keep equal symbols "when that transition is optimal". Keeping equal heads is always optimal, so the policy keeps whenever heads are equal. The ADR records this, and `dist_minimal` with `dist (x :: a) (x :: b) = dist a b` proves it.
-- **Diff plan semantics.** `planEdits` is new. A KEEP's bytes come from the source, so reconstruction implies that the kept source and target bytes agree. M1d's plan checker and lowering will use the same reading.
+- **Diff plan semantics.** `planEdits` is new. A KEEP's bytes come from the source, so reconstruction implies that the kept source and target bytes agree. It is the meaning of a plan that already covers its inputs, not a validity check, because an overlong final INSERT is truncated. `diff_covers` therefore states exact coverage separately. M1d's plan checker needs a strict reading (F1).
 - **Crate layout.** The solver is module `dp` of `vdiff-check`, not a separate `vdiff-engine` crate, because two models that share a contract enum cannot be loaded into one Lean environment with the pinned Aeneas. The probe and the reason are in the ADR.
-- **Resources.** The table is caller-provided and its length is the cell limit. `cells` lets a caller check a configured limit before allocating. Fuel accounting and sliced execution are not part of M1c.
+- **Resources.** The table is caller-provided, and `cells` returns its size. Enforcing a configured limit before allocating is a caller obligation that M1c does not cover; M1e's admission carries it (F2). Fuel accounting and sliced execution are not part of M1c.
 
 ## Mutations
 
@@ -61,4 +61,43 @@ The public theorems:
 - **Specification recurrence:** `max` instead of `min`, with the recurrence's equation lemma restated to match. It must be rejected by `trace_fits`. Without the restatement, the `rfl` equation lemma rejects it first. A witness shows the mutated script for `[0] -> [1, 1, 0]` costs four while a script of cost two exists; unmutated, the reference script costs two.
 - **Weakened statement:** weakening `diff_success` must fail `Contract.lean`.
 
-This is the author's review. The independent statement and gate review will be recorded in `m1c-independent-review.md`.
+## Independent review findings
+
+The independent review accepted the statements and the gates, subject to three findings:
+- **F1, coverage.** `planEdits` truncates an INSERT that runs past the target, so a function whose spans are not a valid plan could satisfy every statement. `diff_covers` (`DiffCovers`, in the reviewer's text) now states that the spans consume exactly the source and produce exactly the target. It is bound in `Contract.lean`, the proof map and `coverage()`. The ADR describes `planEdits` as the meaning of a covering plan, not a validity check.
+- **F2, the configured cell limit.** Enforcing a configured limit before allocation is recorded as a caller obligation in the ADR, the plan's M1e row and the evidence `excluded` list.
+- **F3, the crate layout.** The plan's M1e row carries settling multi-crate extraction and moving `dp` to an engine crate before the kernel depends on `vdiff-check`.
+
+Of the observations:
+- O5 is applied: on `OutputCapacity` the ADR now says "partial spans, which callers discard".
+- O7 is applied: the overlapping `excluded` entries are merged.
+- The others need no change. O4, a policy-identifier constant, will be needed when M1d or M1e emit artifacts.
+
+During the first evidence run, the M1a `merge-any-kind` mutant failed `tests/dp.rs` first, because the solver shares `same_kind`. `cargo test` then stopped before `tests/normalize.rs`, so the gate's marker for that mutant was missing. The test gate now passes `--no-fail-fast`, so every test target runs.
+
+This is the author's review. The independent statement and gate review is recorded in `m1c-independent-review.md`.
+
+## Executed technical gates
+
+On 2026-10-11, `cargo xtask evidence` completed successfully on the recorded macOS ARM64 configuration, after the independent review was pinned. `evidence/m1c.json` records the review as current and the milestone as closed.
+
+- All 13 Rust tests passed, with every test target run. The four solver tests cover:
+  - the 19 golden scripts with exact and spare output;
+  - exact output capacity;
+  - the precedence of the workspace check;
+  - all 65,025 binary pairs of length at most seven against the exhaustive-subsequence LCS oracle and the M0 applier.
+- Lean checked all 28 project modules and audited 4,064 project declarations, which use only the allowed axioms. All 59 proof-map theorems resolve. The 19 golden scripts and 19 `diff_success` instances are kernel-checked.
+- A clean source copy passed the runtime tests and verification.
+- Every Rust mutant extracted successfully and then failed:
+  - the four M0 mutants failed their refinement;
+  - each of the six normalizer mutants failed its refinement and the Rust tests;
+  - each of the 11 decoder and applier mutants failed its refinement with an unproved semantic obligation and failed the VDP1 Rust tests;
+  - each of the nine solver mutants failed `Refinement/Diff.lean` with an unproved semantic obligation and failed the solver tests.
+- The specification mutations behaved as required:
+  - the earlier co-mutations and the no-merge and opcode witnesses;
+  - the M1c tie-break, rejected by `trace_cons_cons` and the golden scripts, with its same-cost witness;
+  - the M1c `max` recurrence, rejected by `trace_fits`, with its non-optimality witness and the unmutated control.
+- All four weakened statements, contract drift and the five audit mutations were rejected.
+- `evidence/m1c-mutations.json` records 124 steps, 73 of them required rejections.
+
+The evidence input hashes were checked against the final working sources.

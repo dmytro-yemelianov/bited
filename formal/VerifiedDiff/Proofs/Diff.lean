@@ -381,6 +381,44 @@ theorem diff_canonical (a b : List α) : Canonical (diff a b) := runs_canonical 
 theorem diff_length_le (a b : List α) : (diff a b).length ≤ a.length + b.length :=
   Nat.le_trans (runs_length _) (trace_length a b)
 
+omit [DecidableEq α] in
+/-- Fitting transitions consume exactly the source and produce exactly the target. -/
+theorem fits_count {a b : List α} {ks : List Kind} (h : Fits a b ks) :
+    ks.count .keep + ks.count .delete = a.length ∧ ks.count .keep + ks.count .insert = b.length := by
+  induction ks generalizing a b with
+  | nil =>
+    rcases a with _ | ⟨x, a⟩ <;> rcases b with _ | ⟨y, b⟩ <;> simp_all [Fits]
+  | cons k ks ih =>
+    cases k with
+    | keep =>
+      rcases a with _ | ⟨x, a⟩ <;> rcases b with _ | ⟨y, b⟩ <;> simp only [Fits] at h
+      obtain ⟨h1, h2⟩ := ih h.2
+      simp only [List.count_cons, List.length_cons]
+      simp; omega
+    | delete =>
+      rcases a with _ | ⟨x, a⟩
+      · rcases b with _ | ⟨y, b⟩ <;> simp [Fits] at h
+      · simp only [Fits] at h
+        obtain ⟨h1, h2⟩ := ih h
+        simp only [List.count_cons, List.length_cons]
+        simp; omega
+    | insert =>
+      rcases b with _ | ⟨y, b⟩
+      · rcases a with _ | ⟨x, a⟩ <;> simp [Fits] at h
+      · have h' : Fits a b ks := by rcases a with _ | ⟨x, a⟩ <;> simpa [Fits] using h
+        obtain ⟨h1, h2⟩ := ih h'
+        simp only [List.count_cons, List.length_cons]
+        simp; omega
+
+/-- The spans consume exactly the source and produce exactly the target, so
+    no INSERT or KEEP runs past the target. -/
+theorem diff_covers (a b : List α) :
+    (expand (diff a b)).count .keep + (expand (diff a b)).count .delete = a.length ∧
+      (expand (diff a b)).count .keep + (expand (diff a b)).count .insert = b.length := by
+  unfold diff
+  rw [expand_runs]
+  exact fits_count (trace_fits a b).1
+
 /-! The longest-common-subsequence identity (section 3.3). -/
 
 /-- Every common subsequence bounds the distance from above. -/
