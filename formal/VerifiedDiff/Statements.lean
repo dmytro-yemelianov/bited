@@ -489,4 +489,68 @@ def ValidatedAccessors : Prop :=
     (plan.ValidatedPlan.impl.spans p ⦃ r => r = p.spans ⦄) ∧
     (plan.ValidatedPlan.impl.policy p ⦃ r => r = p.policy ⦄)
 
+/-! M1d encoder storage admission, independent of later byte emission. -/
+
+def StorageRefines : Prop :=
+  ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits),
+    encoding.storage p limits ⦃ r => absEncodeResult absStorage r =
+      VerifiedDiff.Spec.Encoding.storage Usize.max (absLimits limits) p.source.length p.target.length
+        (p.spans.val.map absSpan) ⦄
+
+def PreflightRefines : Prop :=
+  ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (capacity : Usize),
+    encoding.preflight p limits capacity ⦃ r => absEncodeResult absStorage r =
+      VerifiedDiff.Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length p.target.length
+        (p.spans.val.map absSpan) capacity.val ⦄
+
+def StorageTerminates : Prop :=
+  ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits),
+    encoding.storage p limits ⦃ _ => True ⦄
+
+def PreflightTerminates : Prop :=
+  ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (capacity : Usize),
+    encoding.preflight p limits capacity ⦃ _ => True ⦄
+
+def PreflightSuccess : Prop :=
+  ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (capacity : Usize),
+    p.source.length ≤ limits.source.val → p.target.length ≤ limits.target.val →
+    p.spans.length ≤ limits.operations.val →
+    VerifiedDiff.Spec.Plan.payloadSize (p.spans.val.map absSpan) ≤ limits.payload.val →
+    144 + VerifiedDiff.Spec.Plan.payloadSize (p.spans.val.map absSpan) ≤ capacity.val →
+    encoding.preflight p limits capacity ⦃ r => ∃ sizes, r = .Ok sizes ∧
+      sizes.payload.val = VerifiedDiff.Spec.Plan.payloadSize (p.spans.val.map absSpan) ∧
+      sizes.total.val = 144 + VerifiedDiff.Spec.Plan.payloadSize (p.spans.val.map absSpan) ⦄
+
+def PreflightSound : Prop :=
+  ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (capacity : Usize),
+    encoding.preflight p limits capacity ⦃ r => ∀ sizes, r = .Ok sizes →
+      sizes.payload.val = VerifiedDiff.Spec.Plan.payloadSize (p.spans.val.map absSpan) ∧
+      sizes.total.val = 144 + VerifiedDiff.Spec.Plan.payloadSize (p.spans.val.map absSpan) ∧
+      sizes.total.val ≤ capacity.val ∧
+      VerifiedDiff.Spec.Plan.Admitted (absLimits limits) p.source.val p.target.val
+        (p.spans.val.map absSpan) ⦄
+
+def EncodingLength : Prop :=
+  ∀ (digest : List Nat → List Nat), VerifiedDiff.Spec.Plan.DigestShape digest →
+    ∀ (a b : List Nat) (spans : List VerifiedDiff.Spec.Span),
+      VerifiedDiff.Spec.Plan.Valid a b spans →
+      (VerifiedDiff.Spec.Plan.lower digest a b spans).encode.length =
+        144 + VerifiedDiff.Spec.Plan.payloadSize spans
+
+def StorageCharacterized : Prop :=
+  ∀ (max : Nat) (limits : VerifiedDiff.Spec.Vdp1.Limits) (source target : Nat)
+    (spans : List VerifiedDiff.Spec.Span) (sizes : VerifiedDiff.Spec.Encoding.Storage),
+    VerifiedDiff.Spec.Encoding.storage max limits source target spans = .ok sizes ↔
+      source ≤ limits.source ∧ target ≤ limits.target ∧ spans.length ≤ limits.operations ∧
+      144 + VerifiedDiff.Spec.Plan.payloadSize spans ≤ max ∧
+      VerifiedDiff.Spec.Plan.payloadSize spans ≤ limits.payload ∧
+      sizes = ⟨VerifiedDiff.Spec.Plan.payloadSize spans, 144 + VerifiedDiff.Spec.Plan.payloadSize spans⟩
+
+def PreflightCharacterized : Prop :=
+  ∀ (max : Nat) (limits : VerifiedDiff.Spec.Vdp1.Limits) (source target : Nat)
+    (spans : List VerifiedDiff.Spec.Span) (capacity : Nat) (sizes : VerifiedDiff.Spec.Encoding.Storage),
+    VerifiedDiff.Spec.Encoding.preflight max limits source target spans capacity = .ok sizes ↔
+      VerifiedDiff.Spec.Encoding.storage max limits source target spans = .ok sizes ∧
+      sizes.total ≤ capacity
+
 end VerifiedDiff.Statements

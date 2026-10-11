@@ -5,6 +5,7 @@ import VerifiedDiff.Refinement.Vdp1Apply
 import VerifiedDiff.Spec.Cost
 import VerifiedDiff.Proofs.Plan
 import VerifiedDiff.Refinement.Plan
+import VerifiedDiff.Refinement.Encoding
 
 open Aeneas Aeneas.Std Result WP VerifiedDiffRust
 open VerifiedDiff.Refinement
@@ -429,5 +430,67 @@ theorem validate_plan_rejects (source target : Slice U8)
   rw [he] at h
   cases hc : Spec.Plan.check source.val target.val (spans.val.map absSpan) <;>
     simp_all [absPlanResult, Except.map]
+
+
+/-! Encoder storage admission. These claims do not claim encoded output. -/
+
+theorem storage_terminates (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) :
+    encoding.storage p limits ⦃ _ => True ⦄ := by
+  apply spec_mono (storage_refines p limits)
+  simp
+
+theorem preflight_terminates (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits)
+    (capacity : Usize) : encoding.preflight p limits capacity ⦃ _ => True ⦄ := by
+  apply spec_mono (preflight_refines p limits capacity)
+  simp
+
+/-- Exact success without a validity precondition: the Rust type binds the
+    inputs, while storage admission is independent of plan semantics. -/
+theorem preflight_success (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits)
+    (capacity : Usize)
+    (hs : p.source.length ≤ limits.source.val) (ht : p.target.length ≤ limits.target.val)
+    (ho : p.spans.length ≤ limits.operations.val)
+    (hp : Spec.Plan.payloadSize (p.spans.val.map absSpan) ≤ limits.payload.val)
+    (hc : 144 + Spec.Plan.payloadSize (p.spans.val.map absSpan) ≤ capacity.val) :
+    encoding.preflight p limits capacity ⦃ r => ∃ sizes, r = .Ok sizes ∧
+      sizes.payload.val = Spec.Plan.payloadSize (p.spans.val.map absSpan) ∧
+      sizes.total.val = 144 + Spec.Plan.payloadSize (p.spans.val.map absSpan) ⦄ := by
+  apply spec_mono (preflight_refines p limits capacity)
+  intro r h
+  have hstorage : Spec.Encoding.storage Usize.max (absLimits limits) p.source.length
+      p.target.length (p.spans.val.map absSpan) =
+        .ok ⟨Spec.Plan.payloadSize (p.spans.val.map absSpan),
+          144 + Spec.Plan.payloadSize (p.spans.val.map absSpan)⟩ := by
+    apply (Spec.Encoding.storage_ok_iff _ _ _ _ _ _).mpr
+    exact ⟨hs, ht, by simpa [Slice.length, absLimits] using ho, by scalar_tac, hp, rfl⟩
+  have hflight := (Spec.Encoding.preflight_ok_iff _ _ _ _ _ capacity.val _).mpr ⟨hstorage, hc⟩
+  rw [hflight] at h
+  cases r with
+  | Err e => simp [absEncodeResult] at h
+  | Ok sizes =>
+    simp only [absEncodeResult, Except.ok.injEq, absStorage, Spec.Encoding.Storage.mk.injEq] at h
+    exact ⟨sizes, rfl, h⟩
+
+/-- Every accepted capacity covers the complete header and payload; all VDP1
+    representability constraints and caller quotas hold for the bound inputs. -/
+theorem preflight_sound (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits)
+    (capacity : Usize) : encoding.preflight p limits capacity ⦃ r => ∀ sizes, r = .Ok sizes →
+      sizes.payload.val = Spec.Plan.payloadSize (p.spans.val.map absSpan) ∧
+      sizes.total.val = 144 + Spec.Plan.payloadSize (p.spans.val.map absSpan) ∧
+      sizes.total.val ≤ capacity.val ∧
+      Spec.Plan.Admitted (absLimits limits) p.source.val p.target.val (p.spans.val.map absSpan) ⦄ := by
+  apply spec_mono (preflight_refines p limits capacity)
+  intro r h sizes he
+  rw [he] at h
+  simp only [absEncodeResult] at h
+  obtain ⟨hst, hcap⟩ := (Spec.Encoding.preflight_ok_iff _ _ _ _ _ _ _).mp h.symm
+  obtain ⟨hs, ht, ho, hm, hp, heq⟩ := (Spec.Encoding.storage_ok_iff _ _ _ _ _ _).mp hst
+  simp only [absStorage, Spec.Encoding.Storage.mk.injEq] at heq
+  refine ⟨heq.1, heq.2, hcap, ?_⟩
+  have hmax : Usize.max < 2^64 := by
+    rcases Usize.bounds_eq with h32 | h64 <;> simp_all [U32.max_eq, U64.max_eq]
+  refine ⟨?_, ?_, ?_, by omega, hs, ht, ho, hp⟩
+  all_goals try simp only [List.length_map]
+  all_goals scalar_tac
 
 end VerifiedDiff

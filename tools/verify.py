@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 from datetime import datetime, timezone
-from fixtures import cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
+from fixtures import encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = dict(line.split("=", 1) for line in (ROOT / "tools/toolchain.env").read_text().splitlines() if line and not line.startswith("#"))
@@ -22,13 +22,13 @@ GENERATED = ROOT / "formal/VerifiedDiff/Generated"
 MILESTONE = "M1d"
 SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming "
          "application, M1c bounded reference diff (dp-delete-first-v1), "
-         "M1d strict Rust plan validation and specification-level VDP1 document lowering")
+         "M1d strict Rust plan validation, proved encoder storage admission and specification-level VDP1 document lowering")
 # Technical gates cover the implemented foundation, not the unfinished milestone.
 # Clear each item only when its implementation and evidence are present.
 PENDING_OBLIGATIONS = [
     "Rust plan lowering and refinement",
     "Rust VDP1 encoder, bounded payload spool, header/digest finalization and refinement",
-    "Rust encoder conformance and mutation evidence",
+    "Rust byte-encoding conformance and mutation evidence (storage admission is covered)",
     "Detached result metadata (the policy-ID type and constant are present)",
 ]
 REVIEW_PIN = ROOT / f"evidence/{MILESTONE.lower()}-review-pin.json"
@@ -41,13 +41,14 @@ REVIEWED = [
     "formal/VerifiedDiff/Spec/Edit.lean", "formal/VerifiedDiff/Spec/Cost.lean",
     "formal/VerifiedDiff/Spec/Patch.lean", "formal/VerifiedDiff/Spec/Normalization.lean",
     "formal/VerifiedDiff/Spec/Vdp1.lean", "formal/VerifiedDiff/Spec/Diff.lean",
-    "formal/VerifiedDiff/Spec/Plan.lean",
+    "formal/VerifiedDiff/Spec/Plan.lean", "formal/VerifiedDiff/Spec/Encoding.lean",
     "formal/VerifiedDiff/Refinement/Abstraction.lean",
     "formal/VerifiedDiff/Statements.lean", "formal/VerifiedDiff/Contract.lean",
     "spec/0001-m0-representation.md", "spec/0002-m1a-normalization.md", "spec/0003-m1b-vdp1.md",
     "spec/0004-m1c-reference-diff.md",
     "spec/0005-m1d-plan-lowering.md", "conformance/plan.tsv",
-    "crates/vdiff-contracts/src/plan.rs", "crates/vdiff-check/tests/plan.rs",
+    "crates/vdiff-contracts/src/encoding.rs", "crates/vdiff-check/tests/encoding.rs",
+    "conformance/encoding.tsv", "crates/vdiff-contracts/src/plan.rs", "crates/vdiff-check/tests/plan.rs",
     "crates/vdiff-contracts/src/patch.rs", "crates/vdiff-contracts/src/span.rs",
     "crates/vdiff-contracts/src/vdp1.rs", "crates/vdiff-check/tests/vdp1.rs", "conformance/vdp1.tsv",
     "crates/vdiff-contracts/src/diff.rs", "crates/vdiff-check/tests/dp.rs", "conformance/diff.tsv",
@@ -205,7 +206,18 @@ def coverage():
         "plan-validate-success": "VerifiedDiff.validate_plan_success",
         "plan-validate-sound": "VerifiedDiff.validate_plan_sound",
         "plan-validate-rejects": "VerifiedDiff.validate_plan_rejects",
-        "plan-validated-accessors": "VerifiedDiff.Refinement.validated_plan_accessors"}
+        "plan-validated-accessors": "VerifiedDiff.Refinement.validated_plan_accessors",
+        "encoding-size-loop": "VerifiedDiff.Refinement.framed_size_loop_spec",
+        "encoding-size": "VerifiedDiff.Refinement.framed_size_eq",
+        "encoding-storage": "VerifiedDiff.Refinement.storage_refines",
+        "encoding-preflight": "VerifiedDiff.Refinement.preflight_refines",
+        "encoding-storage-termination": "VerifiedDiff.storage_terminates",
+        "encoding-preflight-termination": "VerifiedDiff.preflight_terminates",
+        "encoding-preflight-success": "VerifiedDiff.preflight_success",
+        "encoding-preflight-sound": "VerifiedDiff.preflight_sound",
+        "encoding-storage-characterized": "VerifiedDiff.Spec.Encoding.storage_ok_iff",
+        "encoding-preflight-characterized": "VerifiedDiff.Spec.Encoding.preflight_ok_iff",
+        "encoding-document-length": "VerifiedDiff.Spec.Encoding.lower_encode_length"}
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):
@@ -332,6 +344,8 @@ def evidence():
                      "diff_golden_scripts": len(diff_fixtures),
                      "diff_public_success_instances": modules(ROOT)["formal/VerifiedDiff/DiffPublicFixtures.lean"].count("theorem success"),
                      "plan_specification_cases": len(list(plan_cases(ROOT))),
+                     "encoding_storage_cases": len(list(encoding_cases(ROOT))),
+                     "encoding_native_arithmetic_cases": 2700,
                      "plan_public_success_instances": modules(ROOT)["formal/VerifiedDiff/PlanPublicFixtures.lean"].count("theorem success"),
                      "plan_public_error_instances": modules(ROOT)["formal/VerifiedDiff/PlanPublicFixtures.lean"].count("theorem rejection"),
                      "plan_exhaustive_candidates": "184500 candidate/input triples against an independent one-symbol iterator oracle; all 65025 binary reference-diff pairs also pass validation",

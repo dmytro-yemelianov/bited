@@ -1,0 +1,20 @@
+# name plan source_limit target_limit operation_limit payload_limit capacity expected payload total
+empty_exact	empty	0	0	0	0	144	ok	0	144
+empty_short	empty	0	0	0	0	143	outputCapacity	0	144
+empty_no_storage	empty	0	0	0	0	0	outputCapacity	0	144
+identity_exact	identity	3	3	1	9	153	ok	9	153
+insert_exact	insert_only	0	2	1	11	155	ok	11	155
+delete_exact	delete_only	2	0	1	9	153	ok	9	153
+replacement_exact	abc_axc	3	3	4	37	181	ok	37	181
+replacement_extra	abc_axc	8	9	10	100	256	ok	37	181
+nonoptimal_allowed	nonoptimal_identity	1	1	2	19	163	ok	19	163
+insert_after_keep	insert_after_keep	2	4	2	20	164	ok	20	164
+source_limit	abc_axc	2	3	4	37	181	sourceLimit	37	181
+target_limit	abc_axc	3	2	4	37	181	targetLimit	37	181
+operation_limit	abc_axc	3	3	3	37	181	operationLimit	37	181
+payload_limit	abc_axc	3	3	4	36	181	payloadLimit	37	181
+capacity_short	abc_axc	3	3	4	37	180	outputCapacity	37	181
+source_first	abc_axc	0	0	0	0	0	sourceLimit	37	181
+target_before_operations	abc_axc	3	0	0	0	0	targetLimit	37	181
+operations_before_payload	abc_axc	3	3	0	0	0	operationLimit	37	181
+payload_before_capacity	abc_axc	3	3	4	0	0	payloadLimit	37	181

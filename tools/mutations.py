@@ -106,6 +106,80 @@ def plan_rust_mutations(dest, command):
     command("plan-rust-restore-tests", ["python3", "tools/verify.py", "test"], True)
 
 
+def encoding_rust_mutations(dest, command):
+    """Storage admission: exact arithmetic, quotas, equality boundaries and
+    nonvacuous success. Every Rust mutant extracts and fails both proof/tests."""
+    rust = dest / "crates/vdiff-check/src/encoding.rs"
+    original = rust.read_text()
+    cases = [
+        ("encoding-header-size", "let mut size = 144;", "let mut size = 143;"),
+        ("encoding-framing-size", "size += 9;", "size += 8;"),
+        ("encoding-insert-size", "size += span.len;", "size += 0;"),
+        ("encoding-framing-boundary", "if size > usize::MAX - 9 {", "if size >= usize::MAX - 9 {"),
+        ("encoding-insert-boundary", "if span.len > usize::MAX - size {", "if span.len >= usize::MAX - size {"),
+        ("encoding-source-boundary", "if validated.source().len() > limits.source {", "if validated.source().len() >= limits.source {"),
+        ("encoding-target-boundary", "if validated.target().len() > limits.target {", "if validated.target().len() >= limits.target {"),
+        ("encoding-operations-boundary", "if validated.spans().len() > limits.operations {", "if validated.spans().len() >= limits.operations {"),
+        ("encoding-payload-boundary", "if payload > limits.payload {", "if payload >= limits.payload {"),
+        ("encoding-capacity-boundary", "if sizes.total > capacity {", "if sizes.total >= capacity {"),
+        ("encoding-payload-offset", "let payload = total - 144;", "let payload = total - 143;"),
+    ]
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            rust.write_text(original.replace(old, new))
+            command(name + "-format", ["cargo", "fmt", "--all"], True)
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Encoding"], False,
+                    ("unsolved goals", "omega could not prove", "scalar_tac failed"))
+            command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
+                    "panicked at crates/vdiff-check/tests/encoding.rs")
+    finally:
+        rust.write_text(original)
+    command("encoding-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("encoding-restore-proof", ["lake", "build", "VerifiedDiff.Refinement.Encoding"], True)
+    command("encoding-restore-tests", ["python3", "tools/verify.py", "test"], True)
+
+
+def encoding_spec_mutations(dest, command):
+    """Reject weakened admission predicates with witnesses and restored controls."""
+    spec = dest / "formal/VerifiedDiff/Spec/Encoding.lean"
+    original = spec.read_text()
+    cases = [
+        ("encoding-spec-header-overflow", "else if max < 144 + Plan.payloadSize spans then",
+         "else if max < Plan.payloadSize spans then",
+         "Encoding.storage 143 ⟨0, 0, 0, 0⟩ 0 0 []", ".ok ⟨0, 144⟩", ".error .sizeOverflow"),
+        ("encoding-spec-capacity-equality", "if capacity < sizes.total then",
+         "if capacity ≤ sizes.total then",
+         "Encoding.preflight 144 ⟨0, 0, 0, 0⟩ 0 0 [] 144", ".error .outputCapacity", ".ok ⟨0, 144⟩"),
+    ]
+    (dest / ".work").mkdir(exist_ok=True)
+    witness = dest / ".work/EncodingWitness.lean"
+    try:
+        for name, old, new, expr, mutated, control in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            spec.write_text(original.replace(old, new))
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Proofs.Encoding"], False,
+                    ("unsolved goals", "omega could not prove"))
+            witness.write_text("import VerifiedDiff.Spec.Encoding\nopen VerifiedDiff.Spec\n"
+                               f"example : {expr} = {mutated} := by decide\n")
+            command(name + "-witness", ["lake", "env", "lean", ".work/EncodingWitness.lean"], True)
+            spec.write_text(original)
+            command(name + "-restore", ["lake", "build", "VerifiedDiff.Proofs.Encoding"], True)
+            witness.write_text("import VerifiedDiff.Spec.Encoding\nopen VerifiedDiff.Spec\n"
+                               f"example : {expr} = {control} := by decide\n")
+            command(name + "-control", ["lake", "env", "lean", ".work/EncodingWitness.lean"], True)
+    finally:
+        spec.write_text(original)
+
+
+def encoding_mutations(dest, command):
+    encoding_rust_mutations(dest, command)
+    encoding_spec_mutations(dest, command)
+
+
 def run_mutations(root, logs, review_record):
     """Run every mutation, writing logs to `logs`, a milestone-specific directory."""
     records = []
@@ -471,6 +545,7 @@ def run_mutations(root, logs, review_record):
             "example : cost (planEdits [1, 1, 0] (diff [0] [1, 1, 0])) = 2 := by decide\n"))
         command("spec-max-distance-control", ["lake", "env", "lean", ".work/MaxDistanceWitness.lean"], True)
 
+        encoding_mutations(dest, command)
         plan_rust_mutations(dest, command)
         plan_spec_mutations(dest, command)
 

@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 pub mod apply;
 pub mod dp;
+pub mod encoding;
 pub mod normalize;
 pub mod plan;
 pub mod vdp1;

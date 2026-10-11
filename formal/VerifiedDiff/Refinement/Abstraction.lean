@@ -4,6 +4,7 @@ import VerifiedDiff.Spec.Normalization
 import VerifiedDiff.Spec.Vdp1
 import VerifiedDiff.Spec.Diff
 import VerifiedDiff.Spec.Plan
+import VerifiedDiff.Spec.Encoding
 
 open Aeneas Aeneas.Std
 open VerifiedDiffRust
@@ -179,5 +180,21 @@ def absPlanResult {α β} (f : α → β) :
 /-- Private Rust fields bind validation to these immutable slices. -/
 def PlanWf (p : plan.ValidatedPlan) : Prop :=
   Spec.Plan.Valid p.source.val p.target.val (p.spans.val.map absSpan)
+
+def absEncodeError : vdiff_contracts.encoding.EncodeError → Spec.Encoding.Error
+  | .SourceLimit => .sourceLimit
+  | .TargetLimit => .targetLimit
+  | .OperationLimit => .operationLimit
+  | .SizeOverflow => .sizeOverflow
+  | .PayloadLimit => .payloadLimit
+  | .OutputCapacity => .outputCapacity
+
+def absStorage (s : vdiff_contracts.encoding.Storage) : Spec.Encoding.Storage :=
+  ⟨s.payload.val, s.total.val⟩
+
+def absEncodeResult {α β} (f : α → β) :
+    core.result.Result α vdiff_contracts.encoding.EncodeError → Except Spec.Encoding.Error β
+  | .Ok x => .ok (f x)
+  | .Err e => .error (absEncodeError e)
 
 end VerifiedDiff.Refinement

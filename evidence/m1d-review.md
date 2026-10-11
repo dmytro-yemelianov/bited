@@ -1,7 +1,8 @@
-# M1d author report: strict Rust validation and specification lowering
+# M1d author report: plan validation, storage admission, and specification lowering
 
 Status: in progress. This is an author report, not an independent review or a
-milestone-closure record. Rust plan checking is implemented and refined.
+milestone-closure record. Rust plan checking and encoder storage admission are
+implemented and refined.
 Rust lowering, encoding, bounded payload spooling, and finalization refinement
 remain pending.
 
@@ -68,12 +69,13 @@ identity plan. `DP_DELETE_FIRST_V1` pins the label spelling in `vdiff-contracts`
 and is checked by the native fixtures; the Rust refinement preserves the typed
 policy field. Detached result/evidence metadata remains pending.
 
-The Rust slice adds eleven proof-map entries, bringing the total to 80. Its six
+The validation slice added eleven proof-map entries, bringing that checkpoint
+to 80. Its six
 public claims have separate statements and contract bindings. The remaining
 entries cover comparison and traversal helpers. The statement module imports
 only the generated model, specification, and abstraction definitions.
 
-## Executed checks
+## Executed checks at the validation checkpoint
 
 - `cargo xtask test`: passed; 15 Rust tests include the exhaustive 65,025 binary
   input pairs, each now checking acceptance by the strict validator, and
@@ -134,3 +136,77 @@ the full evidence run.
 obligations. Even a current review cannot mark the milestone closed while
 that list is nonempty. The foundation passing technical checks does not earn
 a completed M1d claim.
+
+## Encoder storage admission
+
+`Spec/Encoding.lean` precedes the implementation and specifies storage and
+capacity admission independently of plan validity. `encoding::storage` consumes
+the bound `ValidatedPlan` and checks source, target and operation quotas before
+computing the full document size. It then rejects native-size overflow before
+payload-quota failure. `preflight` checks capacity last. Both functions are
+allocation-free and write nothing; the returned `Storage` values are sizing
+metadata, not reusable authorization for unrelated inputs or buffers.
+
+The private sizing fold starts with the 144-byte header, adds nine framing bytes
+for every operation, and adds literal bytes only for INSERT. Each addition is
+proved safe or returns `SizeOverflow`. Refinement covers every represented span
+slice, including counts too large to allocate corresponding source or target
+buffers. Public theorems bind exact outcomes and termination; success is
+nonvacuous when caller quotas and complete capacity suffice. Soundness establishes
+exact payload/total sizes, capacity, and the existing `Plan.Admitted` predicate,
+including all 64-bit field bounds on either abstract `usize` width. A separate
+specification theorem identifies that total with `Plan.lower(...).encode.length`.
+None of these claims says that Rust emits encoded bytes yet.
+
+This slice adds eleven proof-map entries (91 total) and nine independently
+written statement propositions with contract bindings. Nineteen shared fixtures
+reference the seven valid plan fixtures and pin exact sizes from their existing
+payload bytes, errors, quota precedence and exact-capacity behavior under both
+policy labels. Each has a kernel-checked specification outcome and an
+instantiation of the Rust refinement. The native arithmetic test also checks
+2,700 raw-span/size combinations against `u128`, including `usize::MAX` boundary
+successes and failures. It includes the unchanged source inside the integration
+test to access the private fold, keeping test selection outside the extracted
+library and avoiding an unchecked public sizing API.
+
+The pinned extractor required renaming a Rust parameter from `plan` to
+`validated`: otherwise its generated Lean parameter shadowed namespace `plan`.
+No generated model was edited by hand.
+
+### Executed storage-admission gates
+
+- `cargo xtask test`: all 17 Rust tests pass, including the 19 shared admission
+  fixtures under both policy labels and 2,700 arithmetic cases.
+- `cargo xtask verify`: fresh extraction matches the checked-in model, generated
+  fixtures are current, all proofs rebuild, and all 91 required theorems resolve.
+- Lean audits: all 37 modules imported; 5,078 declarations depend only on
+  `propext`, `Classical.choice`, and `Quot.sound`.
+
+Full historical mutations, complete milestone evidence and independent M1d
+review remain pending. The milestone is open; no M1d review pin, milestone tag,
+or full evidence record has been created.
+
+### Storage mutation evidence
+
+`encoding_rust_mutations` completed all eleven cases: each extracted successfully,
+failed the refinement with a semantic rejection marker, and failed the native
+encoding tests. Clean controls and restored extraction/proof/tests passed (49
+steps, including 22 required rejections). Logs are under
+`.work/m1d-encoding-mutations/`.
+
+`encoding_spec_mutations` passed its separate clean proof and all witness/control
+checks for omitting the header from overflow admission and rejecting exact
+capacity (nine steps, including two required semantic rejections). Logs are under
+`.work/m1d-encoding-spec-mutations/`; the runner is
+`.work/check_encoding_spec_mutations.py`. The integrated mutation command calls
+both sections through `encoding_mutations`.
+
+The first pre-tests found brittle proof applications: the header-size mutant
+initially produced a type mismatch, and the capacity-predicate mutant initially
+failed dependent elimination. Proof scripts were changed to expose arithmetic
+contradictions and follow the specification's actual branch. The statements,
+specification and rejection-marker requirements were not weakened. Both mutants
+now reject semantically; their restored controls pass. The Rust pre-test completed
+before this proof-only capacity-characterization adjustment; that change leaves
+all Rust refinement statements, specification definitions and sizing lemmas
+unchanged. Final fresh verification covers the resulting tree.

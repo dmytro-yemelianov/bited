@@ -1,6 +1,6 @@
 # vdiff
 
-M0 implements byte patch application in safe, allocation-free Rust and proves the extracted implementation against an independent Lean specification. M1a adds canonical normalization of operation spans, M1b adds streaming decoding and application of VDP1 patch files, and M1c adds a bounded reference diff with minimum insertion/deletion cost, all proved the same way. M1d is in progress and adds proved Rust plan validation. This repository does not yet provide a production diff engine, a Rust patch encoder or a command-line patch tool.
+M0 implements byte patch application in safe, allocation-free Rust and proves the extracted implementation against an independent Lean specification. M1a adds canonical normalization of operation spans, M1b adds streaming decoding and application of VDP1 patch files, and M1c adds a bounded reference diff with minimum insertion/deletion cost, all proved the same way. M1d is in progress and adds proved Rust plan validation and encoder storage admission. This repository does not yet provide a production diff engine, a Rust patch encoder or a command-line patch tool.
 
 The correspondence is:
 
@@ -25,7 +25,7 @@ The decoder keeps bounded state and never collects operations or literals. A cal
 
 `vdiff-check::plan::validate(source, target, spans, policy)` compares KEEP bytes exactly, checks both inputs' ranges and complete coverage, and rejects zero or adjacent equal-kind spans. It returns a private `ValidatedPlan` borrowing the original inputs and spans. Its read-only accessors expose the bound fields; no public constructor bypasses checking. The supplied `PolicyId` is a label and grants no optimality evidence. Every valid canonical plan succeeds, and every typed error agrees with the [Lean contract](formal/VerifiedDiff/Spec/Plan.lean), including error precedence. Validation never allocates and is proved to terminate on every represented input. Caller quotas are separate.
 
-The [M1d lowering proofs](formal/VerifiedDiff/Proofs/Plan.lean) establish that the reference diff passes validation and that lowering and digest finalization produce reconstructing VDP1 documents at specification level. Rust lowering, encoding, bounded payload spooling, and their refinement remain pending. See [the M1d ADR](spec/0005-m1d-plan-lowering.md).
+The [M1d lowering proofs](formal/VerifiedDiff/Proofs/Plan.lean) establish that the reference diff passes validation and that lowering and digest finalization produce reconstructing VDP1 documents at specification level. Rust lowering, encoding, bounded payload spooling, and their refinement remain pending. `encoding::storage` and `encoding::preflight` now compute exact document sizes and enforce overflow, quota, and capacity limits before staging. Their Rust refinement covers both success and typed errors; they do not emit patch bytes. See [the M1d ADR](spec/0005-m1d-plan-lowering.md).
 
 ## Check it
 

@@ -28,6 +28,28 @@ inductive vdiff_contracts.diff.DiffError where
 | Workspace : vdiff_contracts.diff.DiffError
 | OutputCapacity : vdiff_contracts.diff.DiffError
 
+/-- [vdiff_contracts::encoding::Storage]
+    Source: 'crates/vdiff-contracts/src/encoding.rs', lines 4:0-4:18
+    Name pattern: [vdiff_contracts::encoding::Storage]
+    Visibility: public -/
+@[rust_type "vdiff_contracts::encoding::Storage"]
+structure vdiff_contracts.encoding.Storage where
+  payload : Std.Usize
+  total : Std.Usize
+
+/-- [vdiff_contracts::encoding::EncodeError]
+    Source: 'crates/vdiff-contracts/src/encoding.rs', lines 10:0-10:20
+    Name pattern: [vdiff_contracts::encoding::EncodeError]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::encoding::EncodeError"]
+inductive vdiff_contracts.encoding.EncodeError where
+| SourceLimit : vdiff_contracts.encoding.EncodeError
+| TargetLimit : vdiff_contracts.encoding.EncodeError
+| OperationLimit : vdiff_contracts.encoding.EncodeError
+| SizeOverflow : vdiff_contracts.encoding.EncodeError
+| PayloadLimit : vdiff_contracts.encoding.EncodeError
+| OutputCapacity : vdiff_contracts.encoding.EncodeError
+
 /-- [vdiff_contracts::patch::Op]
     Source: 'crates/vdiff-contracts/src/patch.rs', lines 4:0-4:11
     Name pattern: [vdiff_contracts::patch::Op]
@@ -664,6 +686,151 @@ def dp.diff
       ok (r1, table1, out1)
   | core.result.Result.Err _ => ok (r, table, out)
 
+/-- [vdiff_check::encoding::framed_size]: loop 0:
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 11:4-26:1 -/
+@[rust_loop]
+def encoding.framed_size_loop
+  (spans : Slice vdiff_contracts.span.Span) (size : Std.Usize) (i : Std.Usize)
+  :
+  Result (core.result.Result Std.Usize vdiff_contracts.encoding.EncodeError)
+  := do
+  let i1 := Slice.len spans
+  if i < i1
+  then
+    let i2 ← core.num.Usize.MAX - 9#usize
+    if size > i2
+    then
+      ok (core.result.Result.Err
+        vdiff_contracts.encoding.EncodeError.SizeOverflow)
+    else
+      let size1 ← size + 9#usize
+      let span ← Slice.index_usize spans i
+      match span.kind with
+      | vdiff_contracts.span.Kind.Keep =>
+        let i3 ← i + 1#usize
+        encoding.framed_size_loop spans size1 i3
+      | vdiff_contracts.span.Kind.Delete =>
+        let i3 ← i + 1#usize
+        encoding.framed_size_loop spans size1 i3
+      | vdiff_contracts.span.Kind.Insert =>
+        let i3 ← core.num.Usize.MAX - size1
+        if span.len > i3
+        then
+          ok (core.result.Result.Err
+            vdiff_contracts.encoding.EncodeError.SizeOverflow)
+        else
+          let size2 ← size1 + span.len
+          let i4 ← i + 1#usize
+          encoding.framed_size_loop spans size2 i4
+  else ok (core.result.Result.Ok size)
+partial_fixpoint
+
+/-- [vdiff_check::encoding::framed_size]:
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 8:0-26:1 -/
+@[reducible]
+def encoding.framed_size
+  (spans : Slice vdiff_contracts.span.Span) :
+  Result (core.result.Result Std.Usize vdiff_contracts.encoding.EncodeError)
+  := do
+  encoding.framed_size_loop spans 144#usize 0#usize
+
+/-- [vdiff_check::plan::ValidatedPlan]
+    Source: 'crates/vdiff-check/src/plan.rs', lines 9:0-14:1
+    Visibility: public -/
+structure plan.ValidatedPlan where
+  source : Slice Std.U8
+  target : Slice Std.U8
+  spans : Slice vdiff_contracts.span.Span
+  policy : vdiff_contracts.plan.PolicyId
+
+/-- [vdiff_check::plan::{vdiff_check::plan::ValidatedPlan<'a>}::spans]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 25:4-27:5
+    Visibility: public -/
+def plan.ValidatedPlan.impl.spans
+  (self : plan.ValidatedPlan) : Result (Slice vdiff_contracts.span.Span) := do
+  ok self.spans
+
+/-- [vdiff_check::plan::{vdiff_check::plan::ValidatedPlan<'a>}::target]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 21:4-23:5
+    Visibility: public -/
+def plan.ValidatedPlan.impl.target
+  (self : plan.ValidatedPlan) : Result (Slice Std.U8) := do
+  ok self.target
+
+/-- [vdiff_check::plan::{vdiff_check::plan::ValidatedPlan<'a>}::source]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 17:4-19:5
+    Visibility: public -/
+def plan.ValidatedPlan.impl.source
+  (self : plan.ValidatedPlan) : Result (Slice Std.U8) := do
+  ok self.source
+
+/-- [vdiff_check::encoding::storage]:
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 31:0-47:1
+    Visibility: public -/
+def encoding.storage
+  (validated : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) :
+  Result (core.result.Result vdiff_contracts.encoding.Storage
+    vdiff_contracts.encoding.EncodeError)
+  := do
+  let s ← plan.ValidatedPlan.impl.source validated
+  let i := Slice.len s
+  if i > limits.source
+  then
+    ok (core.result.Result.Err
+      vdiff_contracts.encoding.EncodeError.SourceLimit)
+  else
+    let s1 ← plan.ValidatedPlan.impl.target validated
+    let i1 := Slice.len s1
+    if i1 > limits.target
+    then
+      ok (core.result.Result.Err
+        vdiff_contracts.encoding.EncodeError.TargetLimit)
+    else
+      let s2 ← plan.ValidatedPlan.impl.spans validated
+      let i2 := Slice.len s2
+      if i2 > limits.operations
+      then
+        ok (core.result.Result.Err
+          vdiff_contracts.encoding.EncodeError.OperationLimit)
+      else
+        let r ← encoding.framed_size s2
+        let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+        match cf with
+        | core.ops.control_flow.ControlFlow.Continue val =>
+          let payload ← val - 144#usize
+          if payload > limits.payload
+          then
+            ok (core.result.Result.Err
+              vdiff_contracts.encoding.EncodeError.PayloadLimit)
+          else ok (core.result.Result.Ok { payload, total := val })
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            vdiff_contracts.encoding.Storage (core.convert.FromSame
+            vdiff_contracts.encoding.EncodeError) residual
+
+/-- [vdiff_check::encoding::preflight]:
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 51:0-61:1
+    Visibility: public -/
+def encoding.preflight
+  (validated : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits)
+  (capacity : Std.Usize) :
+  Result (core.result.Result vdiff_contracts.encoding.Storage
+    vdiff_contracts.encoding.EncodeError)
+  := do
+  let r ← encoding.storage validated limits
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    if val.total > capacity
+    then
+      ok (core.result.Result.Err
+        vdiff_contracts.encoding.EncodeError.OutputCapacity)
+    else ok (core.result.Result.Ok val)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      vdiff_contracts.encoding.Storage (core.convert.FromSame
+      vdiff_contracts.encoding.EncodeError) residual
+
 /-- [vdiff_check::normalize::prepend]:
     Source: 'crates/vdiff-check/src/normalize.rs', lines 14:0-31:1 -/
 def normalize.prepend
@@ -734,36 +901,6 @@ def normalize.normalize
   let head := Slice.len spans
   let i := Slice.len spans
   normalize.normalize_loop spans head i
-
-/-- [vdiff_check::plan::ValidatedPlan]
-    Source: 'crates/vdiff-check/src/plan.rs', lines 9:0-14:1
-    Visibility: public -/
-structure plan.ValidatedPlan where
-  source : Slice Std.U8
-  target : Slice Std.U8
-  spans : Slice vdiff_contracts.span.Span
-  policy : vdiff_contracts.plan.PolicyId
-
-/-- [vdiff_check::plan::{vdiff_check::plan::ValidatedPlan<'a>}::source]:
-    Source: 'crates/vdiff-check/src/plan.rs', lines 17:4-19:5
-    Visibility: public -/
-def plan.ValidatedPlan.impl.source
-  (self : plan.ValidatedPlan) : Result (Slice Std.U8) := do
-  ok self.source
-
-/-- [vdiff_check::plan::{vdiff_check::plan::ValidatedPlan<'a>}::target]:
-    Source: 'crates/vdiff-check/src/plan.rs', lines 21:4-23:5
-    Visibility: public -/
-def plan.ValidatedPlan.impl.target
-  (self : plan.ValidatedPlan) : Result (Slice Std.U8) := do
-  ok self.target
-
-/-- [vdiff_check::plan::{vdiff_check::plan::ValidatedPlan<'a>}::spans]:
-    Source: 'crates/vdiff-check/src/plan.rs', lines 25:4-27:5
-    Visibility: public -/
-def plan.ValidatedPlan.impl.spans
-  (self : plan.ValidatedPlan) : Result (Slice vdiff_contracts.span.Span) := do
-  ok self.spans
 
 /-- [vdiff_check::plan::{vdiff_check::plan::ValidatedPlan<'a>}::policy]:
     Source: 'crates/vdiff-check/src/plan.rs', lines 29:4-31:5

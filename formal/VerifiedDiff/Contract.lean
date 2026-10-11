@@ -122,4 +122,22 @@ theorem validate_rejects : VerifiedDiff.Statements.ValidateRejects :=
   VerifiedDiff.validate_plan_rejects
 theorem validated_accessors : VerifiedDiff.Statements.ValidatedAccessors :=
   VerifiedDiff.Refinement.validated_plan_accessors
+theorem storage_refines : VerifiedDiff.Statements.StorageRefines :=
+  VerifiedDiff.Refinement.storage_refines
+theorem preflight_refines : VerifiedDiff.Statements.PreflightRefines :=
+  VerifiedDiff.Refinement.preflight_refines
+theorem storage_terminates : VerifiedDiff.Statements.StorageTerminates :=
+  VerifiedDiff.storage_terminates
+theorem preflight_terminates : VerifiedDiff.Statements.PreflightTerminates :=
+  VerifiedDiff.preflight_terminates
+theorem preflight_success : VerifiedDiff.Statements.PreflightSuccess :=
+  VerifiedDiff.preflight_success
+theorem preflight_sound : VerifiedDiff.Statements.PreflightSound :=
+  VerifiedDiff.preflight_sound
+theorem encoding_length : VerifiedDiff.Statements.EncodingLength :=
+  fun digest hd _ _ _ hv => VerifiedDiff.Spec.Encoding.lower_encode_length digest hd hv
+theorem storage_characterized : VerifiedDiff.Statements.StorageCharacterized :=
+  VerifiedDiff.Spec.Encoding.storage_ok_iff
+theorem preflight_characterized : VerifiedDiff.Statements.PreflightCharacterized :=
+  VerifiedDiff.Spec.Encoding.preflight_ok_iff
 end VerifiedDiff.Contract

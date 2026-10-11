@@ -1,6 +1,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 pub mod diff;
+pub mod encoding;
 pub mod patch;
 pub mod plan;
 pub mod span;

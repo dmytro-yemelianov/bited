@@ -291,7 +291,7 @@ def plan_cases(root: Path):
 
 
 def render_plan(root: Path) -> str:
-    """Specification-only M1d fixtures; Rust correspondence remains pending.
+    """Specification-level M1d lowering fixtures; Rust byte emission remains pending.
     Successful rows pin literal selection and exact payload bytes independently
     of the encoder. The toy digest makes finalization observable, not secure."""
     lines = ["-- Generated from conformance/plan.tsv by tools/fixtures.py.",
@@ -366,6 +366,47 @@ def render_plan_public(root: Path) -> str:
     return "\n".join(lines)
 
 
+def encoding_cases(root: Path):
+    plans = {row[0]: row for row in plan_cases(root)}
+    for line in (root / "conformance/encoding.tsv").read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        name, plan, src, tgt, ops, pay, cap, expected, payload, total = line.split("\t")
+        if plans[plan][4] != "ok":
+            raise ValueError(f"encoding fixture {name} references an invalid plan")
+        yield name, plans[plan], tuple(map(int, (src, tgt, ops, pay))), int(cap), expected, int(payload), int(total)
+
+
+def render_encoding(root: Path) -> str:
+    lines = ["-- Generated from conformance/encoding.tsv and plan.tsv by tools/fixtures.py.",
+             "import VerifiedDiff.Public", "import VerifiedDiff.PlanPublicFixtures", "",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open VerifiedDiff VerifiedDiff.Refinement", ""]
+    for name, plan_row, limits, capacity, expected, payload, total in encoding_cases(root):
+        plan_name, source, target, spans, _, _, _ = plan_row
+        lim = "⟨" + ", ".join(map(str, limits)) + "⟩"
+        rust_lim = "⟨" + ", ".join(f"{n}#usize" for n in limits) + "⟩"
+        result = f".ok ⟨{payload}, {total}⟩" if expected == "ok" else f".error .{expected}"
+        outcome_proof = (["  decide"] if expected in ("sourceLimit", "targetLimit", "operationLimit") else [
+            f"  have hm : ¬ Usize.max < {total} := by scalar_tac",
+            "  simp [Spec.Encoding.preflight, Spec.Encoding.storage, Spec.Plan.payloadSize, Spec.insertLength, Except.bind, hm]"])
+        lines += [f"namespace VerifiedDiff.EncodingFixtures.{name}",
+                  f"open VerifiedDiff.PlanPublicFixtures.{plan_name}",
+                  "def validated : plan.ValidatedPlan := ⟨source, target, spans, .DpDeleteFirstV1⟩",
+                  "theorem validated_origin : plan.validate source target spans .DpDeleteFirstV1",
+                  f"    ⦃ r => r = .Ok validated ⦄ := VerifiedDiff.PlanPublicFixtures.{plan_name}.success",
+                  f"theorem outcome : Spec.Encoding.preflight Usize.max {lim}",
+                  f"    {len(source)} {len(target)} {spec_spans(spans)} {capacity} = {result} := by",
+                  *outcome_proof,
+                  "theorem rust_outcome : encoding.preflight validated",
+                  f"    {rust_lim} {capacity}#usize ⦃ r => absEncodeResult absStorage r = {result} ⦄ := by",
+                  f"  apply spec_mono (preflight_refines validated {rust_lim} {capacity}#usize)",
+                  "  intro r hr",
+                  "  exact hr.trans outcome",
+                  f"end VerifiedDiff.EncodingFixtures.{name}", ""]
+    return "\n".join(lines)
+
+
 def modules(root: Path) -> dict:
     return {"formal/VerifiedDiff/Fixtures.lean": render(root),
             "formal/VerifiedDiff/PublicFixtures.lean": render_public(root),
@@ -375,7 +416,8 @@ def modules(root: Path) -> dict:
             "formal/VerifiedDiff/DiffFixtures.lean": render_diff(root),
             "formal/VerifiedDiff/DiffPublicFixtures.lean": render_diff_public(root),
             "formal/VerifiedDiff/PlanFixtures.lean": render_plan(root),
-            "formal/VerifiedDiff/PlanPublicFixtures.lean": render_plan_public(root)}
+            "formal/VerifiedDiff/PlanPublicFixtures.lean": render_plan_public(root),
+            "formal/VerifiedDiff/EncodingFixtures.lean": render_encoding(root)}
 
 
 if __name__ == "__main__":

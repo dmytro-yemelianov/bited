@@ -3,8 +3,8 @@
 ## Where things stand
 
 - **Location:** worktree `/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f`, branch `casual-greeting-95b91c5f`. The repository has no remote. Nothing has been pushed, and `main` is untouched.
-- **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice follows it on this branch. The local tags remain `m0`, `m1a`, `m1b` and `m1c`.
-- **Gates:** the active milestone is M1d and its review is `pending`. `evidence/m1c.json` remains the historical closed M1c record; reproduce it from tag `m1c`. The new foundation and Rust checker pass `cargo xtask test` and `cargo xtask verify`, but M1d is not closed. See `evidence/m1d-review.md` for the scope and executed checks.
+- **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice follows it on this branch. The local tags remain `m0`, `m1a`, `m1b` and `m1c`.
+- **Gates:** the active milestone is M1d and its review is `pending`. `evidence/m1c.json` remains the historical closed M1c record; reproduce it from tag `m1c`. The foundation, Rust checker, and encoder storage admission pass `cargo xtask test` and `cargo xtask verify`, but M1d is not closed. See `evidence/m1d-review.md` for the scope and executed checks.
 
 | Milestone | Scope | Records |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 | M1a | Span normalization | `spec/0002`, `evidence/m1a*` |
 | M1b | VDP1 streaming decoder and application | `spec/0003`, `evidence/m1b*` |
 | M1c | Bounded reference diff (`dp-delete-first-v1`) | `spec/0004`, `evidence/m1c*` |
-| M1d (in progress) | Proved Rust plan checking; VDP1 lowering at specification level | `spec/0005`, `evidence/m1d-review.md` |
+| M1d (in progress) | Proved Rust plan checking and encoder storage admission; VDP1 lowering at specification level | `spec/0005`, `evidence/m1d-review.md` |
 
 Final M1c figures:
 - 59 proof-map theorems;
@@ -20,7 +20,8 @@ Final M1c figures:
 - 13 Rust tests;
 - 124 mutation steps, 73 of them required rejections.
 
-The full `cargo xtask evidence` run takes about 16 minutes on this machine.
+The closed M1c `cargo xtask evidence` run took about 16 minutes on this machine.
+M1d adds mutation sections and has not yet had a full evidence run.
 
 ## M1d foundation and Rust checker implemented
 
@@ -30,10 +31,39 @@ The full `cargo xtask evidence` run takes about 16 minutes on this machine.
 - `plan::validate(source, target, spans, policy)` returns a private `ValidatedPlan` borrowing the original slices and preserving the policy label. Its implementation is extracted and refined against `Plan.check`, including exact errors, termination, success for every valid plan, and the bound fields/accessors. It does not allocate, enforce caller quotas, or claim optimality.
 - `vdiff-contracts::plan` contains `PlanError`, `PolicyId::{Unspecified, DpDeleteFirstV1}`, and the `DP_DELETE_FIRST_V1` spelling constant. Policy labels are caller assertions, not proof provenance.
 - `conformance/plan.tsv` has 26 cases, with seven successes pinning literals, payload bytes, headers, reconstruction, and strict round trips in Lean. Rust reads every row for validation under both policy labels, including exact errors and handle binding. `PlanPublicFixtures.lean` instantiates the Rust theorem on 25 cases; the 64-bit MAX count remains covered by the Nat fixture, the native target, and the general refinement theorem because Aeneas leaves `usize` width abstract.
-- The proof map has 80 entries, including eleven new Rust checker obligations. The audits cover 33 modules and 4,712 declarations with the unchanged axiom allowlist. All 15 Rust tests pass: the checker agrees with an independent iterator oracle on 184,500 candidate/input triples and accepts the diff for all 65,025 binary pairs.
+- At the validation checkpoint, the proof map had 80 entries, including eleven Rust checker obligations. Its audits covered 33 modules and 4,712 declarations with the unchanged axiom allowlist. All 15 tests passed: the checker agrees with an independent iterator oracle on 184,500 candidate/input triples and accepts the diff for all 65,025 binary pairs.
 - `tools/mutations.py::plan_spec_mutations` adds five specification mutants, each with a witness and restored control. All 21 isolated pre-test steps passed, including five required semantic rejections; logs are under `.work/m1d-foundation-mutations/`. Full historical mutations and the complete evidence command have not been rerun.
 - `tools/mutations.py::plan_rust_mutations` adds eight Rust mutants with successful extraction, semantic proof rejection, and failures in the plan tests. All 37 isolated steps passed, including 16 required rejections and final restoration/extraction/proof/tests. Its runner is `.work/check_plan_mutations.py`; logs are under `.work/m1d-rust-plan-mutations/`.
 - `tools/verify.py` records pending implementation obligations and prevents milestone closure while they remain. The M1c artifacts are untouched; no M1d review pin or full evidence record was written.
+
+## Encoder storage admission implemented
+
+- `encoding::storage` computes exact payload and document sizes from the bound
+  plan and checks source, target, operation and payload quotas. The complete
+  size, including the 144-byte header, must fit native `usize`.
+- `encoding::preflight` additionally checks staging capacity. Both are pure,
+  allocation-free and fully refined, including errors, precedence, normal
+  termination, success for every fitting request, and the `Plan.Admitted`
+  invariant. They do not write bytes or create a finalized document.
+- The private arithmetic fold is proved for every represented span slice; the
+  document-length bridge is a separate specification theorem. The proof map
+  now has 91 entries and nine new statement/contract bindings.
+- Fresh `cargo xtask verify` passes all 91 required theorem checks. Audits import
+  all 37 modules and check 5,078 declarations against the unchanged axiom allowlist.
+- `conformance/encoding.tsv` has 19 shared cases linked to the seven valid plan
+  fixtures, with Rust and kernel-checked Lean outcomes. The native arithmetic
+  test checks 2,700 combinations against `u128`, including exact `usize::MAX`
+  boundaries without enormous allocations. There are 17 Rust tests total.
+- `tools/mutations.py::encoding_mutations` covers eleven Rust arithmetic/quota/
+  capacity mutants and two specification mutants with witnesses and controls.
+  Its isolated runner is `.work/check_encoding_mutations.py`; logs are under
+  `.work/m1d-encoding-mutations/`. All 49 Rust-section steps passed, with 22
+  required rejections. The separate specification pre-test passed nine steps
+  with two required rejections; its runner is
+  `.work/check_encoding_spec_mutations.py` and its logs are under
+  `.work/m1d-encoding-spec-mutations/`. Both sections are called by the full gate.
+- Avoid naming Rust parameters `plan` when invoking its methods: the pinned
+  extractor lets the generated parameter shadow the Lean `plan` namespace.
 
 ## Next: M1d Rust lowering and encoder
 
@@ -45,7 +75,7 @@ Obligations already recorded for M1d:
 - **Detached result metadata**, using the policy-ID constant now in `vdiff-contracts` (M1c O4, section 3.5).
 - The checker validates plans; it must not infer optimality (section 7.5).
 
-Read `spec/0005-m1d-plan-lowering.md` before implementing. It fixes the representation, error precedence, VDP1-only lowering target, and input binding for the private Rust `ValidatedPlan`. Start with encoder storage/overflow admission and Rust lowering/encoding, then spool/finalization. Keep the functions in the existing extracted crate until M1e settles multi-crate extraction. Clear `PENDING_OBLIGATIONS` entries only as the implementation and evidence land.
+Read `spec/0005-m1d-plan-lowering.md` before implementing. It fixes the representation, error precedence, VDP1-only lowering target, and input binding for the private Rust `ValidatedPlan`. Storage/overflow admission is implemented. Next implement Rust lowering/encoding and spool/finalization, using the exact sizes and preflight contract. The encoder must take the bound validated handle and run preflight against its actual buffer; returned `Storage` metadata alone is not an admission token. Keep the functions in the existing extracted crate until M1e settles multi-crate extraction. Clear `PENDING_OBLIGATIONS` entries only as the implementation and evidence land.
 
 ## Already assigned to M1e
 

@@ -1,6 +1,7 @@
 # M1d strict plans and byte-patch lowering
 
-Status: specification foundation and Rust validation/refinement implemented;
+Status: specification foundation, Rust validation, and encoder storage admission
+implemented and refined;
 Rust lowering, encoding, spooling/finalization, and independent review pending.
 The contract preceded Rust implementation. M1d is not closed.
 
@@ -75,7 +76,7 @@ count, payload length, and three digests. The digest function is a parameter;
 its output must contain 32 bytes. Digest correctness remains a host assumption.
 The document uses the existing VDP1 header without adding policy metadata to
 the wire format. The policy ID belongs in detached result metadata; its Rust
-constant will live in `vdiff-contracts` when that metadata is implemented.
+constant already lives in `vdiff-contracts::plan`.
 
 The Rust encoder must refine `Document.encode`. Payload spooling will write to
 caller-provided staging with a checked capacity, then finalize the header using
@@ -84,6 +85,27 @@ partial staging after an error is discarded. The owning Lean document is a
 semantic model, not permission to allocate an unbounded literal pool. Disk
 spooling, publication, cumulative fuel, and lifecycle admission remain in M1e's
 host/kernel work; the M1d encoder must expose bounded storage requirements.
+
+### Storage admission
+
+`encoding::storage` reads the validated handle and caller VDP1 limits. It returns
+the exact payload and complete document sizes: `9 * operation_count +
+inserted_bytes` and `144 + payload_size`. It allocates and writes nothing.
+Errors have this precedence: source quota, target quota, operation quota,
+native-size overflow including the header, then payload quota. The sizing fold
+checks remaining native range before every addition, including the nine bytes
+of framing for every operation. INSERT contributes its count; KEEP and DELETE
+do not contribute literal bytes. Arithmetic is not allowed to wrap even on a
+host with 32-bit `usize`.
+
+`encoding::preflight` additionally checks an actual staging capacity after
+storage admission. Equality with the required capacity succeeds, including the
+empty plan's 144-byte header. The returned `Storage` is only sizing information,
+not a transferable validation/admission token. The future encoder must consume
+the bound plan and perform preflight against its own buffer before writing.
+Neither function runs a digest provider or represents finalized output. This
+preflight enforces encoder storage quotas; M1e still owns admission before
+solver allocation, cumulative fuel, host spools, and publication.
 
 ## Acceptance and remaining work
 
