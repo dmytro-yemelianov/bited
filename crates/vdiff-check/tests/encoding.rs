@@ -4,6 +4,10 @@ use vdiff_contracts::plan::PolicyId;
 use vdiff_contracts::span::{Kind, Span};
 use vdiff_contracts::vdp1::Limits;
 
+#[allow(dead_code)]
+#[path = "../src/apply.rs"]
+mod apply;
+
 fn hex(s: &str) -> Vec<u8> {
     if s == "-" {
         return vec![];
@@ -101,6 +105,21 @@ fn shared_storage_admission() {
                 payload,
                 total,
             );
+            let mut out = vec![0xa5; row[6].parse().unwrap()];
+            let before = out.clone();
+            check(
+                encoding::spool(&plan, limits, &mut out),
+                row[7],
+                payload,
+                total,
+            );
+            if row[7] == "ok" {
+                assert_eq!(&out[..144], &[0; 144], "{} header", row[0]);
+                assert_eq!(&out[144..total], hex(plan_row[6]), "{} payload", row[0]);
+                assert_eq!(&out[total..], &before[total..], "{} suffix", row[0]);
+            } else {
+                assert_eq!(out, before, "{} error atomicity", row[0]);
+            }
         }
     }
 }
@@ -111,6 +130,19 @@ fn shared_storage_admission() {
 #[allow(dead_code)]
 mod arithmetic_boundaries {
     include!("../src/encoding.rs");
+
+    #[test]
+    fn all_u64_bytes_and_output_boundaries() {
+        for value in [0, 1, 255, 256, 65535, 65536, 0x0123456789abcdef, u64::MAX] {
+            for dest in [0, 1, 7] {
+                let mut out = [0xa5; 17];
+                write_u64(&mut out, dest, value);
+                assert_eq!(&out[..dest], vec![0xa5; dest]);
+                assert_eq!(&out[dest..dest + 8], &value.to_le_bytes());
+                assert_eq!(&out[dest + 8..], vec![0xa5; 17 - dest - 8]);
+            }
+        }
+    }
 
     #[test]
     fn native_overflow_boundaries() {
@@ -163,4 +195,54 @@ mod arithmetic_boundaries {
             }
         }
     }
+}
+
+#[test]
+fn spool_tracks_target_across_multiple_insertions_and_wide_counts() {
+    let source = vec![0x31; 514];
+    let mut target = vec![0x31; 257];
+    target.extend((0..256).map(|i| i as u8));
+    target.extend([0x31; 257]);
+    target.extend([0xff, 0x00]);
+    let spans = [
+        Span {
+            kind: Kind::Keep,
+            len: 257,
+        },
+        Span {
+            kind: Kind::Insert,
+            len: 256,
+        },
+        Span {
+            kind: Kind::Keep,
+            len: 257,
+        },
+        Span {
+            kind: Kind::Insert,
+            len: 2,
+        },
+    ];
+    let validated = validate(&source, &target, &spans, PolicyId::Unspecified)
+        .unwrap_or_else(|_| panic!("valid mixed plan"));
+    // Independent pinned framing, including little-endian carries at 256.
+    let mut expected = hex("000101000000000000020001000000000000");
+    expected.extend(0..=255);
+    expected.extend(hex("000101000000000000020200000000000000ff00"));
+    let limits = Limits {
+        source: 514,
+        target: 772,
+        operations: 4,
+        payload: 294,
+    };
+    let mut out = vec![0x56; 144 + expected.len() + 13];
+    let sizes =
+        encoding::spool(&validated, limits, &mut out).unwrap_or_else(|_| panic!("admitted spool"));
+    assert_eq!(sizes.payload, expected.len());
+    assert_eq!(&out[..144], &[0; 144]);
+    assert_eq!(&out[144..sizes.total], expected);
+    assert_eq!(&out[sizes.total..], &[0x56; 13]);
+    // Reusing a buffer must invalidate the old header again.
+    out[..144].fill(0xff);
+    assert!(encoding::spool(&validated, limits, &mut out).is_ok());
+    assert_eq!(&out[..144], &[0; 144]);
 }

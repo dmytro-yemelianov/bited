@@ -29,4 +29,27 @@ def preflight (max : Nat) (limits : Vdp1.Limits) (source target : Nat)
   (storage max limits source target spans).bind fun sizes =>
     if capacity < sizes.total then .error .outputCapacity else .ok sizes
 
+/-- Target consumption of one plan span. -/
+def advance (s : Span) : Nat := if s.kind = .delete then 0 else s.count
+
+/-- One wire record, with INSERT bytes read directly from the remaining target. -/
+def chunk (target : List Nat) (s : Span) : List Nat :=
+  Vdp1.opcode s.kind :: Vdp1.u64 s.count ++
+    (if s.kind = .insert then target.take s.count else [])
+
+def payloadFrom : List Nat → List Span → List Nat
+  | _, [] => []
+  | target, s :: rest => chunk target s ++ payloadFrom (target.drop (advance s)) rest
+
+/-- Staging has invalid magic until header/digest finalization. -/
+def staged (target : List Nat) (spans : List Span) : List Nat :=
+  List.replicate 144 0 ++ Vdp1.payload (Plan.literals target spans) spans
+
+def spool (max : Nat) (limits : Vdp1.Limits) (sourceLength : Nat)
+    (target : List Nat) (spans : List Span) (out : List Nat) :
+    Except Error Storage × List Nat :=
+  match preflight max limits sourceLength target.length spans out.length with
+  | .error e => (.error e, out)
+  | .ok sizes => (.ok sizes, write out 0 (staged target spans))
+
 end VerifiedDiff.Spec.Encoding

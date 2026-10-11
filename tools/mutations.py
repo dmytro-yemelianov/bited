@@ -175,6 +175,39 @@ def encoding_spec_mutations(dest, command):
         spec.write_text(original)
 
 
+def spool_mutations(dest, command):
+    """Wire bytes, target traversal, and header invalidation must be semantic
+    obligations of the extracted implementation, with native witnesses too."""
+    rust = dest / "crates/vdiff-check/src/encoding.rs"
+    original = rust.read_text()
+    cases = [
+        ("spool-low-byte", "(value % 256) as u8", "(value % 128) as u8"),
+        ("spool-u64-shift", "value /= 256;", "value /= 128;"),
+        ("spool-opcode", "Kind::Insert => 2,", "Kind::Insert => 3,"),
+        ("spool-length-offset", "write_u64(out, dest + 1,", "write_u64(out, dest + 2,"),
+        ("spool-keep-cursor", "Kind::Keep => (t + span.len, next)", "Kind::Keep => (t, next)"),
+        ("spool-literal-offset", "copy_bytes(target, t, span.len, out, next);", "copy_bytes(target, 0, span.len, out, next);"),
+        ("spool-header-byte", "copy_bytes(&[0; 144],", "copy_bytes(&[1; 144],"),
+        ("spool-header-short", "copy_bytes(&[0; 144], 0, 144, out, 0);", "copy_bytes(&[0; 144], 0, 143, out, 0);"),
+    ]
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            rust.write_text(original.replace(old, new))
+            command(name + "-format", ["cargo", "fmt", "--all"], True)
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Spool"], False,
+                    ("unsolved goals", "omega could not prove", "scalar_tac failed"))
+            command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
+                    "panicked at crates/vdiff-check/tests/encoding.rs")
+    finally:
+        rust.write_text(original)
+    command("spool-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("spool-restore-proof", ["lake", "build", "VerifiedDiff.Refinement.Spool"], True)
+    command("spool-restore-tests", ["python3", "tools/verify.py", "test"], True)
+
+
 def encoding_mutations(dest, command):
     encoding_rust_mutations(dest, command)
     encoding_spec_mutations(dest, command)
@@ -546,6 +579,7 @@ def run_mutations(root, logs, review_record):
         command("spec-max-distance-control", ["lake", "env", "lean", ".work/MaxDistanceWitness.lean"], True)
 
         encoding_mutations(dest, command)
+        spool_mutations(dest, command)
         plan_rust_mutations(dest, command)
         plan_spec_mutations(dest, command)
 

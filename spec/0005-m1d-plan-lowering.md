@@ -1,8 +1,8 @@
 # M1d strict plans and byte-patch lowering
 
-Status: specification foundation, Rust validation, and encoder storage admission
-implemented and refined;
-Rust lowering, encoding, spooling/finalization, and independent review pending.
+Status: specification foundation, Rust validation, encoder storage admission,
+and payload spooling implemented and refined; header/digest finalization,
+finalized encoder correspondence, and independent review pending.
 The contract preceded Rust implementation. M1d is not closed.
 
 ## Representation and validity
@@ -107,6 +107,24 @@ Neither function runs a digest provider or represents finalized output. This
 preflight enforces encoder storage quotas; M1e still owns admission before
 solver allocation, cumulative fuel, host spools, and publication.
 
+### Payload staging contract
+
+`encoding::spool` consumes the bound validated handle, caller limits, and the
+actual mutable output slice. It reruns preflight against that slice's length
+before any write. Every admission error leaves the entire slice unchanged.
+Success clears all 144 header bytes and writes exactly the VDP1 payload after
+them, preserving every byte beyond the admitted total length. The cleared
+magic ensures staging cannot be accepted as a finalized document, including
+when a caller reuses a buffer containing an older patch.
+
+Operations retain their order and counts. Counts use eight little-endian bytes;
+INSERT bytes are copied directly from the bound target, with KEEP advancing
+the target cursor and DELETE leaving it alone. There is no allocated literal
+pool. The proof relates this traversal to `Vdp1.payload (Plan.literals target
+spans) spans`, so it uses the existing document format and lowering semantics.
+Returned `Storage` is still only size metadata. Header and provider-digest
+finalization remain a separate obligation; callers must not publish staging.
+
 ## Acceptance and remaining work
 
 The first slice establishes the Lean contract, checker characterization, the
@@ -121,7 +139,7 @@ width abstract. The general refinement theorem covers every represented count.
 All 65,025 reference-diff binary pairs pass validation, and 184,500 small
 candidate/input triples agree with an independent one-symbol iterator oracle.
 
-M1d still requires Rust lowering/encoding, their extraction and refinement,
-encoder fixtures and mutation evidence, payload-spool and header/digest
-finalization coverage, detached result metadata, and independent statement/gate
-review. Validation success alone cannot close the milestone.
+M1d still requires header/digest finalization, complete `Document.encode`
+correspondence, finalized-byte fixtures and mutations, detached result metadata,
+and independent statement/gate review. Payload lowering and spooling now have
+Rust refinement, shared byte fixtures, and mutation coverage. Validation success alone cannot close the milestone.

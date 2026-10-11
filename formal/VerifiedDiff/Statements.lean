@@ -553,4 +553,51 @@ def PreflightCharacterized : Prop :=
       VerifiedDiff.Spec.Encoding.storage max limits source target spans = .ok sizes ∧
       sizes.total ≤ capacity
 
+
+/-! M1d payload staging. Header/digest finalization is a separate obligation. -/
+
+def SpoolRefines : Prop :=
+  ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (out : Slice U8),
+    PlanWf p → encoding.spool p limits out ⦃ r buffer =>
+      (absEncodeResult absStorage r, buffer.val.map (·.val)) =
+        VerifiedDiff.Spec.Encoding.spool Usize.max (absLimits limits) p.source.length
+          (p.target.val.map (·.val)) (p.spans.val.map absSpan) (out.val.map (·.val)) ∧
+      buffer.length = out.length ⦄
+
+def SpoolTerminates : Prop :=
+  ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (out : Slice U8),
+    PlanWf p → encoding.spool p limits out ⦃ _ _ => True ⦄
+
+def SpoolSuccess : Prop :=
+  ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (out : Slice U8)
+    (sizes : VerifiedDiff.Spec.Encoding.Storage), PlanWf p →
+    VerifiedDiff.Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length
+      p.target.length (p.spans.val.map absSpan) out.length = .ok sizes →
+    encoding.spool p limits out ⦃ r buffer => ∃ actual, r = .Ok actual ∧
+      absStorage actual = sizes ∧
+      buffer.val.map (·.val) = List.replicate 144 0 ++
+        VerifiedDiff.Spec.Vdp1.payload
+          (VerifiedDiff.Spec.Plan.literals (p.target.val.map (·.val)) (p.spans.val.map absSpan))
+          (p.spans.val.map absSpan) ++ (out.val.map (·.val)).drop sizes.total ∧
+      buffer.length = out.length ⦄
+
+def SpoolRejects : Prop :=
+  ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (out : Slice U8)
+    (e : VerifiedDiff.Spec.Encoding.Error), PlanWf p →
+    VerifiedDiff.Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length
+      p.target.length (p.spans.val.map absSpan) out.length = .error e →
+    encoding.spool p limits out ⦃ r buffer => absEncodeResult absStorage r = .error e ∧
+      buffer.val.map (·.val) = out.val.map (·.val) ∧ buffer.length = out.length ⦄
+
+def PayloadLowering : Prop :=
+  ∀ (target : List Nat) (spans : List VerifiedDiff.Spec.Span),
+    VerifiedDiff.Spec.Vdp1.targetCount spans ≤ target.length →
+    VerifiedDiff.Spec.Encoding.payloadFrom target spans =
+      VerifiedDiff.Spec.Vdp1.payload (VerifiedDiff.Spec.Plan.literals target spans) spans
+
+def StagingInvalidMagic : Prop :=
+  ∀ (target : List Nat) (spans : List VerifiedDiff.Spec.Span),
+    (VerifiedDiff.Spec.Encoding.staged target spans).head? = some 0 ∧
+      VerifiedDiff.Spec.Vdp1.fixed.head? = some 86
+
 end VerifiedDiff.Statements

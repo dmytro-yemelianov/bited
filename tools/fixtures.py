@@ -381,11 +381,13 @@ def render_encoding(root: Path) -> str:
     lines = ["-- Generated from conformance/encoding.tsv and plan.tsv by tools/fixtures.py.",
              "import VerifiedDiff.Public", "import VerifiedDiff.PlanPublicFixtures", "",
              "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
-             "open VerifiedDiff VerifiedDiff.Refinement", ""]
+             "open VerifiedDiff VerifiedDiff.Refinement", "", "set_option maxRecDepth 4096", ""]
     for name, plan_row, limits, capacity, expected, payload, total in encoding_cases(root):
-        plan_name, source, target, spans, _, _, _ = plan_row
+        plan_name, source, target, spans, _, _, wire = plan_row
         lim = "⟨" + ", ".join(map(str, limits)) + "⟩"
         rust_lim = "⟨" + ", ".join(f"{n}#usize" for n in limits) + "⟩"
+        final = (f"List.replicate 144 0 ++ {wire} ++ List.replicate {capacity-total} 165"
+                 if expected == "ok" else f"List.replicate {capacity} 165")
         result = f".ok ⟨{payload}, {total}⟩" if expected == "ok" else f".error .{expected}"
         outcome_proof = (["  decide"] if expected in ("sourceLimit", "targetLimit", "operationLimit") else [
             f"  have hm : ¬ Usize.max < {total} := by scalar_tac",
@@ -403,6 +405,22 @@ def render_encoding(root: Path) -> str:
                   f"  apply spec_mono (preflight_refines validated {rust_lim} {capacity}#usize)",
                   "  intro r hr",
                   "  exact hr.trans outcome",
+                  f"def out : Slice U8 := Slice.from (List.replicate {capacity} 165#u8) (by scalar_tac)",
+                  "theorem valid : PlanWf validated :=",
+                  "  (Spec.Plan.check_ok_iff _ _ _).mp (by decide)",
+                  "theorem rust_staging : encoding.spool validated",
+                  f"    {rust_lim} out ⦃ r buffer => absEncodeResult absStorage r = {result} ∧",
+                  f"      buffer.val.map (·.val) = {final} ⦄ := by",
+                  f"  apply spec_mono (spool_refines validated {rust_lim} out valid)",
+                  "  rintro ⟨r, buffer⟩ ⟨hr, _⟩",
+                  f"  have hs : Spec.Encoding.spool Usize.max {lim} {len(source)} {target}",
+                  f"      {spec_spans(spans)} (List.replicate {capacity} 165) = ({result}, {final}) := by",
+                  "    unfold Spec.Encoding.spool",
+                  "    simp only [List.length_cons, List.length_nil, List.length_replicate]",
+                  "    rw [show Spec.Encoding.preflight _ _ _ _ _ _ = _ from outcome]",
+                  "    try rfl",
+                  "  simp [validated, source, target, spans, out, absLimits, absSpan, absKind] at hr",
+                  "  exact Prod.mk.inj (hr.trans hs)",
                   f"end VerifiedDiff.EncodingFixtures.{name}", ""]
     return "\n".join(lines)
 

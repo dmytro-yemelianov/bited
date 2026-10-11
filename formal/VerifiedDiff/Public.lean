@@ -6,6 +6,7 @@ import VerifiedDiff.Spec.Cost
 import VerifiedDiff.Proofs.Plan
 import VerifiedDiff.Refinement.Plan
 import VerifiedDiff.Refinement.Encoding
+import VerifiedDiff.Refinement.Spool
 
 open Aeneas Aeneas.Std Result WP VerifiedDiffRust
 open VerifiedDiff.Refinement
@@ -492,5 +493,61 @@ theorem preflight_sound (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.
   refine ⟨?_, ?_, ?_, by omega, hs, ht, ho, hp⟩
   all_goals try simp only [List.length_map]
   all_goals scalar_tac
+
+
+/-- Staging terminates for every handle produced by the strict validator,
+    including all admission errors. -/
+theorem spool_terminates (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits)
+    (out : Slice U8) (wf : PlanWf p) : encoding.spool p limits out ⦃ _ _ => True ⦄ := by
+  apply spec_mono (spool_refines p limits out wf)
+  simp
+
+/-- Exact payload bytes and untouched suffix; the entire header is invalidated.
+    Admission is the independent, already-characterized preflight predicate. -/
+theorem spool_success (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits)
+    (out : Slice U8) (sizes : Spec.Encoding.Storage) (wf : PlanWf p)
+    (ha : Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length
+      p.target.length (p.spans.val.map absSpan) out.length = .ok sizes) :
+    encoding.spool p limits out ⦃ r buffer => ∃ actual, r = .Ok actual ∧
+      absStorage actual = sizes ∧ buffer.val.map (·.val) = List.replicate 144 0 ++
+        Spec.Vdp1.payload
+          (Spec.Plan.literals (p.target.val.map (·.val)) (p.spans.val.map absSpan))
+          (p.spans.val.map absSpan) ++ (out.val.map (·.val)).drop sizes.total ∧
+      buffer.length = out.length ⦄ := by
+  apply spec_mono (spool_refines p limits out wf)
+  rintro ⟨r, buffer⟩ ⟨he, hl⟩
+  have ha' : Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length
+      (p.target.val.map (·.val)).length (p.spans.val.map absSpan)
+      (out.val.map (·.val)).length = .ok sizes := by simpa using ha
+  simp only [Spec.Encoding.spool, ha', Prod.mk.injEq] at he
+  have ht : Spec.Vdp1.targetCount (p.spans.val.map absSpan) ≤ (p.target.val.map (·.val)).length := by
+    simpa using Nat.le_of_eq wf.2.sound.2.1
+  have hs := (Spec.Encoding.preflight_ok_iff _ _ _ _ _ _ _).mp ha
+  have hsize := ((Spec.Encoding.storage_ok_iff _ _ _ _ _ _).mp hs.1).2.2.2.2.2
+  cases r with
+  | Err e => simp [absEncodeResult] at he
+  | Ok actual =>
+    refine ⟨actual, rfl, ?_, ?_, hl⟩
+    · simpa [absEncodeResult] using he.1
+    · rw [he.2]
+      simp only [Spec.write, List.take_zero, List.nil_append, Nat.zero_add,
+        Spec.Encoding.staged_length _ _ ht]
+      rw [hsize]
+      rfl
+
+/-- Every admission error preserves every byte, including any prior header. -/
+theorem spool_rejects (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits)
+    (out : Slice U8) (e : Spec.Encoding.Error) (wf : PlanWf p)
+    (ha : Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length
+      p.target.length (p.spans.val.map absSpan) out.length = .error e) :
+    encoding.spool p limits out ⦃ r buffer => absEncodeResult absStorage r = .error e ∧
+      buffer.val.map (·.val) = out.val.map (·.val) ∧ buffer.length = out.length ⦄ := by
+  apply spec_mono (spool_refines p limits out wf)
+  rintro ⟨r, buffer⟩ ⟨he, hl⟩
+  have ha' : Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length
+      (p.target.val.map (·.val)).length (p.spans.val.map absSpan)
+      (out.val.map (·.val)).length = .error e := by simpa using ha
+  simp only [Spec.Encoding.spool, ha', Prod.mk.injEq] at he
+  exact ⟨he.1, he.2, hl⟩
 
 end VerifiedDiff

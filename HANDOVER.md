@@ -1,10 +1,10 @@
-# Handover, 2026-10-11
+# Handover, 2026-10-12
 
 ## Where things stand
 
 - **Location:** worktree `/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f`, branch `casual-greeting-95b91c5f`. The repository has no remote. Nothing has been pushed, and `main` is untouched.
-- **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice follows it on this branch. The local tags remain `m0`, `m1a`, `m1b` and `m1c`.
-- **Gates:** the active milestone is M1d and its review is `pending`. `evidence/m1c.json` remains the historical closed M1c record; reproduce it from tag `m1c`. The foundation, Rust checker, and encoder storage admission pass `cargo xtask test` and `cargo xtask verify`, but M1d is not closed. See `evidence/m1d-review.md` for the scope and executed checks.
+- **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice is `b3913c1`. The payload-spooling slice follows it on this branch. The local tags remain `m0`, `m1a`, `m1b` and `m1c`.
+- **Gates:** the active milestone is M1d and its review is `pending`. `evidence/m1c.json` remains the historical closed M1c record; reproduce it from tag `m1c`. The foundation, Rust checker, encoder storage admission and payload spooling pass `cargo xtask test` and `cargo xtask verify`, but M1d is not closed. See `evidence/m1d-review.md` for the scope and executed checks.
 
 | Milestone | Scope | Records |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 | M1a | Span normalization | `spec/0002`, `evidence/m1a*` |
 | M1b | VDP1 streaming decoder and application | `spec/0003`, `evidence/m1b*` |
 | M1c | Bounded reference diff (`dp-delete-first-v1`) | `spec/0004`, `evidence/m1c*` |
-| M1d (in progress) | Proved Rust plan checking and encoder storage admission; VDP1 lowering at specification level | `spec/0005`, `evidence/m1d-review.md` |
+| M1d (in progress) | Proved Rust plan checking, storage admission and payload spooling; finalized VDP1 lowering at specification level | `spec/0005`, `evidence/m1d-review.md` |
 
 Final M1c figures:
 - 59 proof-map theorems;
@@ -65,17 +65,56 @@ M1d adds mutation sections and has not yet had a full evidence run.
 - Avoid naming Rust parameters `plan` when invoking its methods: the pinned
   extractor lets the generated parameter shadow the Lean `plan` namespace.
 
-## Next: M1d Rust lowering and encoder
+## Payload lowering and spooling implemented
+
+- `encoding::spool` takes the bound validated handle, limits and actual output
+  slice. It preflights before writes. Errors preserve the whole buffer; success
+  clears the 144-byte header, writes the exact VDP1 payload at offset 144, and
+  preserves the suffix after the admitted total. It allocates no literal pool.
+- `Spec.Encoding.payloadFrom_eq` relates direct target traversal to the existing
+  `Vdp1.payload (Plan.literals target spans) spans`. `Refinement/Spool.lean`
+  proves u64 byte emission, opcode selection, per-span output/cursor advances,
+  payload traversal and the public spool, including termination and errors.
+- The refinement assumes `PlanWf`, which strict validation establishes for the
+  private Rust handle. It does not assume quota or capacity admission. Success,
+  rejection and termination have public statements and contract bindings. A
+  separate specification theorem pins the invalid zero magic before finalization.
+- All 19 shared encoding fixtures now check Rust/Lean staging bytes or complete
+  error atomicity. Rust runs both policy labels. Additional native tests cover
+  24 u64 byte/range combinations, multiple insertions, counts 256/257 and header
+  reuse. There are 19 Rust tests and 103 proof-map obligations.
+- Fresh `cargo xtask verify` passes all 103 obligations, with 38 imported
+  modules and 5,394 declarations under the unchanged axiom allowlist. Logs are
+  `.work/spool-verify.log` and `.work/spool-tests.log`.
+- The integration test includes `apply.rs` as a private module so its included
+  `encoding.rs` can call the same private `copy_bytes`; extracted sources still
+  contain no conditional compilation or public unchecked helpers.
+- `tools/mutations.py::spool_mutations` is wired into the full gate. Its isolated
+  runners are `.work/check_spool_mutations.py`,
+  `.work/check_spool_tail_mutations.py` and `.work/check_spool_header_mutations.py`,
+  with corresponding `.work/m1d-spool*-mutations/` logs. It covers low-byte reduction, u64 division,
+  INSERT opcode, length-field offset, KEEP cursor, literal offset, header byte
+  and header clear length. All eight extract and fail both proof and native
+  tests (16 required rejections). Pre-testing was split into three batches
+  after hardening the proof scripts; all restored controls pass. The selected
+  38 successful steps are in `.work/spool-mutation-summary.json`. The full
+  historical mutation/evidence run and independent review are still pending.
+- A shifted length field now has an explicit arithmetic proof obligation.
+  The staging theorem uses a local `maxRecDepth 4096` so the 143-byte-clear
+  mutation reaches false byte equality instead of an elaborator depth error.
+  Keep semantic rejection markers strict; do not accept mechanical failures.
+
+## Next: M1d header/digest finalization
 
 The plan row (`first-tool-plan.md`): diff-plan validation and lowering; the Rust VDP1 encoder, header and digest finalization, and payload spooling. Gate: exact byte comparison, coverage and reconstruction preservation; the encoder refines `Document.encode`. Reconstruction checking alone carries no optimality claim.
 
 Obligations already recorded for M1d:
-- **Rust lowering** must consume the validated handle and refine the existing `Plan.literals`/`Plan.lower` contract. Strict Rust checking and the M1c strict-reading bridge are already proved; do not regress to using permissive `Spec.planEdits` as validation.
-- **A Rust encoder proved against `Spec.Vdp1.Document.encode`**, plus header and digest finalization and payload spooling (M1b ADR). Digests stay a host provider: `strictDecode` takes the digest as a parameter.
+- **Payload lowering is implemented** against `Vdp1.payload (Plan.literals target spans) spans`, using the bound validated handle. Keep the complete-document proof tied to `Plan.lower`; do not regress to permissive `Spec.planEdits` as validation.
+- **A Rust encoder proved against `Spec.Vdp1.Document.encode`**, plus header and digest finalization (M1b ADR); payload spooling is now proved. Digests stay a host provider: `strictDecode` takes the digest as a parameter.
 - **Detached result metadata**, using the policy-ID constant now in `vdiff-contracts` (M1c O4, section 3.5).
 - The checker validates plans; it must not infer optimality (section 7.5).
 
-Read `spec/0005-m1d-plan-lowering.md` before implementing. It fixes the representation, error precedence, VDP1-only lowering target, and input binding for the private Rust `ValidatedPlan`. Storage/overflow admission is implemented. Next implement Rust lowering/encoding and spool/finalization, using the exact sizes and preflight contract. The encoder must take the bound validated handle and run preflight against its actual buffer; returned `Storage` metadata alone is not an admission token. Keep the functions in the existing extracted crate until M1e settles multi-crate extraction. Clear `PENDING_OBLIGATIONS` entries only as the implementation and evidence land.
+Read `spec/0005-m1d-plan-lowering.md` before implementing. It fixes the representation, error precedence, VDP1-only lowering target, and input binding for the private Rust `ValidatedPlan`. Storage/overflow admission and payload spooling are implemented. Next implement header/digest finalization and complete `Document.encode` correspondence. The finalizer must bind the validated handle and the exact payload/digest inputs; returned `Storage` metadata alone is not an admission token. `spool` already takes the bound handle and preflights its actual buffer; it returns an invalid zero header, not a finalized patch. Keep the functions in the existing extracted crate until M1e settles multi-crate extraction. Clear `PENDING_OBLIGATIONS` entries only as the implementation and evidence land.
 
 ## Already assigned to M1e
 

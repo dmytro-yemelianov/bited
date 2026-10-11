@@ -22,13 +22,12 @@ GENERATED = ROOT / "formal/VerifiedDiff/Generated"
 MILESTONE = "M1d"
 SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming "
          "application, M1c bounded reference diff (dp-delete-first-v1), "
-         "M1d strict Rust plan validation, proved encoder storage admission and specification-level VDP1 document lowering")
+         "M1d strict Rust plan validation, proved encoder storage admission and payload spooling, and specification-level finalized VDP1 document lowering")
 # Technical gates cover the implemented foundation, not the unfinished milestone.
 # Clear each item only when its implementation and evidence are present.
 PENDING_OBLIGATIONS = [
-    "Rust plan lowering and refinement",
-    "Rust VDP1 encoder, bounded payload spool, header/digest finalization and refinement",
-    "Rust byte-encoding conformance and mutation evidence (storage admission is covered)",
+    "Rust finalized VDP1 Document.encode correspondence and header/digest finalization",
+    "Finalized-byte conformance and mutation evidence (storage and payload spooling are covered)",
     "Detached result metadata (the policy-ID type and constant are present)",
 ]
 REVIEW_PIN = ROOT / f"evidence/{MILESTONE.lower()}-review-pin.json"
@@ -217,7 +216,19 @@ def coverage():
         "encoding-preflight-sound": "VerifiedDiff.preflight_sound",
         "encoding-storage-characterized": "VerifiedDiff.Spec.Encoding.storage_ok_iff",
         "encoding-preflight-characterized": "VerifiedDiff.Spec.Encoding.preflight_ok_iff",
-        "encoding-document-length": "VerifiedDiff.Spec.Encoding.lower_encode_length"}
+        "encoding-document-length": "VerifiedDiff.Spec.Encoding.lower_encode_length",
+        "encoding-u64-loop": "VerifiedDiff.Refinement.write_u64_loop_spec",
+        "encoding-u64": "VerifiedDiff.Refinement.write_u64_spec",
+        "encoding-opcode": "VerifiedDiff.Refinement.opcode_spec",
+        "encoding-write-span": "VerifiedDiff.Refinement.write_span_spec",
+        "encoding-payload-loop": "VerifiedDiff.Refinement.write_payload_loop_spec",
+        "encoding-payload": "VerifiedDiff.Refinement.write_payload_spec",
+        "encoding-spool": "VerifiedDiff.Refinement.spool_refines",
+        "encoding-spool-termination": "VerifiedDiff.spool_terminates",
+        "encoding-spool-success": "VerifiedDiff.spool_success",
+        "encoding-spool-rejects": "VerifiedDiff.spool_rejects",
+        "encoding-payload-lowering": "VerifiedDiff.Spec.Encoding.payloadFrom_eq",
+        "encoding-staging-magic": "VerifiedDiff.Spec.Encoding.staged_invalid_magic"}
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):
@@ -346,6 +357,9 @@ def evidence():
                      "plan_specification_cases": len(list(plan_cases(ROOT))),
                      "encoding_storage_cases": len(list(encoding_cases(ROOT))),
                      "encoding_native_arithmetic_cases": 2700,
+                     "encoding_spool_cases": len(list(encoding_cases(ROOT))),
+                     "encoding_spool_instances": modules(ROOT)["formal/VerifiedDiff/EncodingFixtures.lean"].count("theorem rust_staging"),
+                     "encoding_wire_boundaries": "24 u64 byte/range cases; multiple INSERTs separated by KEEP, counts 256/257, header reuse and suffix preservation",
                      "plan_public_success_instances": modules(ROOT)["formal/VerifiedDiff/PlanPublicFixtures.lean"].count("theorem success"),
                      "plan_public_error_instances": modules(ROOT)["formal/VerifiedDiff/PlanPublicFixtures.lean"].count("theorem rejection"),
                      "plan_exhaustive_candidates": "184500 candidate/input triples against an independent one-symbol iterator oracle; all 65025 binary reference-diff pairs also pass validation",
@@ -357,8 +371,7 @@ def evidence():
             "Runtime rustc/code generation and the target execute Rust as specified"],
         "excluded": ["Myers and other diff engines (M2)", "fuel accounting and sliced execution of the reference diff (M1e)",
             "configured cell/workspace limit enforcement and allocation of the reference diff's table (caller; M1e admission)",
-            "Rust plan lowering (M1d; specification-level proof only)",
-            "Rust VDP1 encoding, bounded payload spooling and header/digest finalization (M1d pending)",
+            "Rust finalized VDP1 Document.encode correspondence and header/digest finalization (M1d pending; payload spooling is proved)",
             "SHA-256 provider and digest checks (host)",
             "filesystem publication", "budgeted/resumable kernel", "other target/build configurations"]}
     (ROOT / f"evidence/{MILESTONE.lower()}.json").write_text(json.dumps(report, indent=2) + "\n")

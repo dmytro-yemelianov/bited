@@ -1,10 +1,9 @@
-# M1d author report: plan validation, storage admission, and specification lowering
+# M1d author report: plan validation, storage admission, and payload spooling
 
 Status: in progress. This is an author report, not an independent review or a
-milestone-closure record. Rust plan checking and encoder storage admission are
-implemented and refined.
-Rust lowering, encoding, bounded payload spooling, and finalization refinement
-remain pending.
+milestone-closure record. Rust plan checking, encoder storage admission and
+bounded payload spooling are implemented and refined. Header/digest
+finalization and complete `Document.encode` correspondence remain pending.
 
 ## Contract and proof claims
 
@@ -126,9 +125,9 @@ The previously closed milestones remain reproducible from their tags.
 
 ## Remaining milestone obligations
 
-Implement Rust lowering, the VDP1 encoder, bounded payload spooling, and
-header/digest finalization. Extract and prove those functions, extend the
-shared fixtures to Rust encoding, and add encoder/refinement mutations.
+Implement header/digest finalization and prove the complete Rust encoder
+against `Document.encode`, with finalized-byte fixtures and mutations.
+Payload lowering and spooling are covered by the new slice below.
 Add detached result metadata, then obtain the independent review and execute
 the full evidence run.
 
@@ -210,3 +209,82 @@ now reject semantically; their restored controls pass. The Rust pre-test complet
 before this proof-only capacity-characterization adjustment; that change leaves
 all Rust refinement statements, specification definitions and sizing lemmas
 unchanged. Final fresh verification covers the resulting tree.
+
+## Bounded payload spooling
+
+The staging contract was added to ADR 0005 and the Lean specification before
+Rust implementation. `encoding::spool` takes the private validated handle,
+limits and the actual mutable staging slice. It calls preflight against that
+slice before writing; admission errors preserve every byte. Success clears the
+144-byte header and writes the exact payload at offset 144, preserving every
+byte after the admitted document size. The zero magic makes staging distinct
+from a finalized VDP1 document even when the caller reuses an old patch buffer.
+No literal pool is allocated: KEEP skips target bytes, DELETE leaves the target
+cursor alone, and INSERT copies the bound target range directly.
+
+`Encoding.payloadFrom_eq` proves this traversal equals the existing
+`Vdp1.payload (Plan.literals target spans) spans`. The Rust refinement covers
+all eight little-endian length bytes, opcode selection, per-span target and
+output advances, the remaining payload loop, and the public spool. Its
+precondition is precisely `PlanWf`, already established for the private handle
+by strict validation; it does not assume caller quotas or sufficient capacity.
+The result has the exact preflight error or success and a byte-for-byte buffer
+relation, with unchanged slice length. Public success, rejection and normal
+termination statements are bound in `Contract.lean`. Twelve new proof-map
+obligations bring the total to 103; six new reviewed statement bindings cover
+the API, lowering bridge and invalid staging magic.
+
+The 19 shared storage fixtures now also instantiate `spool_refines` in Lean
+and run `encoding::spool` under both policy labels in Rust. Success compares
+pinned payload bytes, cleared headers and preserved suffixes; every error
+compares the complete buffer with its original contents. Additional native
+tests cover 24 full-u64/output-range combinations, counts 256 and 257,
+multiple INSERTs separated by KEEP, and header invalidation on buffer reuse.
+The integration test includes the same private implementation to exercise
+unallocatable arithmetic and full-width u64 boundaries without changing the extracted
+library's API or adding conditional source compilation.
+
+`tools/mutations.py::spool_mutations` is part of the full mutation gate. It
+changes low-byte reduction, u64 division, the INSERT opcode, the length-field
+offset, KEEP target advance, literal input offset, header fill byte and header
+clear length. Each mutant must extract, fail a semantic proof obligation and
+panic in the native encoding tests, with restored proof and test controls.
+Finalized header/digest bytes, detached result metadata and complete
+`Document.encode` correspondence remain pending, as do the independent review
+and complete milestone evidence run.
+
+Executed payload-spooling gates:
+
+- `cargo xtask test`: all 19 Rust tests pass on the pinned target.
+- `cargo xtask verify`: fresh extraction is byte-identical, generated fixtures
+  are current, and all 103 required theorem declarations resolve after a clean
+  Lean rebuild. The audit imports all 38 project modules and checks 5,394
+  declarations using only `propext`, `Classical.choice` and `Quot.sound`.
+- Logs for these local checks: `.work/spool-tests.log` and
+  `.work/spool-verify.log`. These are checkpoint checks, not a replacement for
+  the final independent review and whole-milestone evidence run.
+
+Mutation pre-testing exposed two proof-script issues: a moved length field
+stopped before the later intermediate value existed, and a 143-byte header
+clear hit Lean's default elaboration recursion cap while comparing buffers.
+The proof now derives the length-field offset explicitly with arithmetic and
+uses a local recursion limit of 4096 for the staging theorem. These changes
+leave the Rust implementation, theorem statements and rejection markers
+unchanged. Mechanical failures are not counted as semantic rejections.
+
+All eight payload-spooling mutants extracted and were rejected by both the
+proof and native tests: 16 required semantic/test rejections. Pre-testing was
+split into three batches after the proof-script hardening above: the first
+three mutants under `.work/m1d-spool-mutations/`, the next four under
+`.work/m1d-spool-tail-mutations/`, and the final short-header mutant under
+`.work/m1d-spool-header-mutations/`. The first two directories retain the
+uncounted mechanical-failure attempts for inspection. The runner scripts are
+`.work/check_spool_mutations.py`, `.work/check_spool_tail_mutations.py` and
+`.work/check_spool_header_mutations.py`. The full historical mutation suite
+and final milestone evidence have not been rerun.
+
+The selected successful pre-test steps total 38, including 16 required
+rejections, three baseline proofs and the final restored extraction/proof/test
+controls. The aggregation is `.work/spool-mutation-summary.json`. Final
+`cargo xtask verify` passes after both proof-script changes, and the restored
+native control passes all 19 tests.

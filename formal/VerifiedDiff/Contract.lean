@@ -140,4 +140,16 @@ theorem storage_characterized : VerifiedDiff.Statements.StorageCharacterized :=
   VerifiedDiff.Spec.Encoding.storage_ok_iff
 theorem preflight_characterized : VerifiedDiff.Statements.PreflightCharacterized :=
   VerifiedDiff.Spec.Encoding.preflight_ok_iff
+theorem spool_refines : VerifiedDiff.Statements.SpoolRefines :=
+  VerifiedDiff.Refinement.spool_refines
+theorem spool_terminates : VerifiedDiff.Statements.SpoolTerminates :=
+  VerifiedDiff.spool_terminates
+theorem spool_success : VerifiedDiff.Statements.SpoolSuccess :=
+  VerifiedDiff.spool_success
+theorem spool_rejects : VerifiedDiff.Statements.SpoolRejects :=
+  VerifiedDiff.spool_rejects
+theorem payload_lowering : VerifiedDiff.Statements.PayloadLowering :=
+  VerifiedDiff.Spec.Encoding.payloadFrom_eq
+theorem staging_invalid_magic : VerifiedDiff.Statements.StagingInvalidMagic :=
+  VerifiedDiff.Spec.Encoding.staged_invalid_magic
 end VerifiedDiff.Contract

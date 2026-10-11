@@ -1,5 +1,6 @@
 // Allocation-free storage admission for encoding an input-bound plan.
 
+use crate::apply::copy_bytes;
 use crate::plan::ValidatedPlan;
 use vdiff_contracts::encoding::{EncodeError, Storage};
 use vdiff_contracts::span::{Kind, Span};
@@ -57,5 +58,63 @@ pub fn preflight(
     if sizes.total > capacity {
         return Err(EncodeError::OutputCapacity);
     }
+    Ok(sizes)
+}
+
+// The caller has admitted the complete eight-byte output range.
+fn write_u64(out: &mut [u8], dest: usize, mut value: u64) {
+    let mut i = 0;
+    while i < 8 {
+        out[dest + i] = (value % 256) as u8;
+        value /= 256;
+        i += 1;
+    }
+}
+
+fn opcode(kind: Kind) -> u8 {
+    match kind {
+        Kind::Keep => 0,
+        Kind::Delete => 1,
+        Kind::Insert => 2,
+    }
+}
+
+// Validated target coverage and preflight admit every range before this call.
+fn write_span(target: &[u8], span: Span, t: usize, out: &mut [u8], dest: usize) -> (usize, usize) {
+    out[dest] = opcode(span.kind);
+    write_u64(out, dest + 1, span.len as u64);
+    let next = dest + 9;
+    match span.kind {
+        Kind::Keep => (t + span.len, next),
+        Kind::Delete => (t, next),
+        Kind::Insert => {
+            copy_bytes(target, t, span.len, out, next);
+            (t + span.len, next + span.len)
+        }
+    }
+}
+
+fn write_payload(target: &[u8], spans: &[Span], out: &mut [u8]) {
+    let mut t = 0;
+    let mut dest = 144;
+    let mut i = 0;
+    while i < spans.len() {
+        (t, dest) = write_span(target, spans[i], t, out, dest);
+        i += 1;
+    }
+}
+
+/// Stage an exact VDP1 payload from this bound plan without allocating literals.
+/// Admission errors leave the entire buffer unchanged. Success clears the
+/// 144-byte header, writes the payload, and preserves bytes after `total`.
+/// Staging has invalid magic until separate header/digest finalization.
+pub fn spool(
+    validated: &ValidatedPlan<'_>,
+    limits: Limits,
+    out: &mut [u8],
+) -> Result<Storage, EncodeError> {
+    let sizes = preflight(validated, limits, out.len())?;
+    copy_bytes(&[0; 144], 0, 144, out, 0);
+    write_payload(validated.target(), validated.spans(), out);
     Ok(sizes)
 }

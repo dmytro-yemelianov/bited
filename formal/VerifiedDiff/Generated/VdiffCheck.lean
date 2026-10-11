@@ -687,7 +687,7 @@ def dp.diff
   | core.result.Result.Err _ => ok (r, table, out)
 
 /-- [vdiff_check::encoding::framed_size]: loop 0:
-    Source: 'crates/vdiff-check/src/encoding.rs', lines 11:4-26:1 -/
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 12:4-27:1 -/
 @[rust_loop]
 def encoding.framed_size_loop
   (spans : Slice vdiff_contracts.span.Span) (size : Std.Usize) (i : Std.Usize)
@@ -726,7 +726,7 @@ def encoding.framed_size_loop
 partial_fixpoint
 
 /-- [vdiff_check::encoding::framed_size]:
-    Source: 'crates/vdiff-check/src/encoding.rs', lines 8:0-26:1 -/
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 9:0-27:1 -/
 @[reducible]
 def encoding.framed_size
   (spans : Slice vdiff_contracts.span.Span) :
@@ -765,7 +765,7 @@ def plan.ValidatedPlan.impl.source
   ok self.source
 
 /-- [vdiff_check::encoding::storage]:
-    Source: 'crates/vdiff-check/src/encoding.rs', lines 31:0-47:1
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 32:0-48:1
     Visibility: public -/
 def encoding.storage
   (validated : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) :
@@ -809,7 +809,7 @@ def encoding.storage
             vdiff_contracts.encoding.EncodeError) residual
 
 /-- [vdiff_check::encoding::preflight]:
-    Source: 'crates/vdiff-check/src/encoding.rs', lines 51:0-61:1
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 52:0-62:1
     Visibility: public -/
 def encoding.preflight
   (validated : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits)
@@ -830,6 +830,122 @@ def encoding.preflight
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
       vdiff_contracts.encoding.Storage (core.convert.FromSame
       vdiff_contracts.encoding.EncodeError) residual
+
+/-- [vdiff_check::encoding::write_u64]: loop 0:
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 67:4-71:5 -/
+@[rust_loop]
+def encoding.write_u64_loop
+  (out : Slice Std.U8) (dest : Std.Usize) (value : Std.U64) (i : Std.Usize) :
+  Result (Slice Std.U8)
+  := do
+  if i < 8#usize
+  then
+    let i1 ← value % 256#u64
+    let i2 ← dest + i
+    let i3 ← lift (UScalar.cast .U8 i1)
+    let s ← Slice.update out i2 i3
+    let value1 ← value / 256#u64
+    let i4 ← i + 1#usize
+    encoding.write_u64_loop s dest value1 i4
+  else ok out
+partial_fixpoint
+
+/-- [vdiff_check::encoding::write_u64]:
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 65:0-72:1 -/
+@[reducible]
+def encoding.write_u64
+  (out : Slice Std.U8) (dest : Std.Usize) (value : Std.U64) :
+  Result (Slice Std.U8)
+  := do
+  encoding.write_u64_loop out dest value 0#usize
+
+/-- [vdiff_check::encoding::opcode]:
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 74:0-80:1 -/
+def encoding.opcode (kind : vdiff_contracts.span.Kind) : Result Std.U8 := do
+  match kind with
+  | vdiff_contracts.span.Kind.Keep => ok 0#u8
+  | vdiff_contracts.span.Kind.Delete => ok 1#u8
+  | vdiff_contracts.span.Kind.Insert => ok 2#u8
+
+/-- [vdiff_check::encoding::write_span]:
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 83:0-95:1 -/
+def encoding.write_span
+  (target : Slice Std.U8) (span : vdiff_contracts.span.Span) (t : Std.Usize)
+  (out : Slice Std.U8) (dest : Std.Usize) :
+  Result ((Std.Usize × Std.Usize) × (Slice Std.U8))
+  := do
+  let i ← encoding.opcode span.kind
+  let out1 ← Slice.update out dest i
+  let i1 ← dest + 1#usize
+  let i2 ← lift (UScalar.cast .U64 span.len)
+  let out2 ← encoding.write_u64 out1 i1 i2
+  let next ← dest + 9#usize
+  match span.kind with
+  | vdiff_contracts.span.Kind.Keep =>
+    let i3 ← t + span.len
+    ok ((i3, next), out2)
+  | vdiff_contracts.span.Kind.Delete => ok ((t, next), out2)
+  | vdiff_contracts.span.Kind.Insert =>
+    let out3 ← apply.copy_bytes target t span.len out2 next
+    let i3 ← t + span.len
+    let i4 ← next + span.len
+    ok ((i3, i4), out3)
+
+/-- [vdiff_check::encoding::write_payload]: loop 0:
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 101:4-104:5 -/
+@[rust_loop]
+def encoding.write_payload_loop
+  (target : Slice Std.U8) (spans : Slice vdiff_contracts.span.Span)
+  (out : Slice Std.U8) (t : Std.Usize) (dest : Std.Usize) (i : Std.Usize) :
+  Result (Slice Std.U8)
+  := do
+  let i1 := Slice.len spans
+  if i < i1
+  then
+    let s ← Slice.index_usize spans i
+    let ((t1, dest1), out1) ← encoding.write_span target s t out dest
+    let i2 ← i + 1#usize
+    encoding.write_payload_loop target spans out1 t1 dest1 i2
+  else ok out
+partial_fixpoint
+
+/-- [vdiff_check::encoding::write_payload]:
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 97:0-105:1 -/
+@[reducible]
+def encoding.write_payload
+  (target : Slice Std.U8) (spans : Slice vdiff_contracts.span.Span)
+  (out : Slice Std.U8) :
+  Result (Slice Std.U8)
+  := do
+  encoding.write_payload_loop target spans out 0#usize 144#usize 0#usize
+
+/-- [vdiff_check::encoding::spool]:
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 111:0-120:1
+    Visibility: public -/
+def encoding.spool
+  (validated : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits)
+  (out : Slice Std.U8) :
+  Result ((core.result.Result vdiff_contracts.encoding.Storage
+    vdiff_contracts.encoding.EncodeError) × (Slice Std.U8))
+  := do
+  let i := Slice.len out
+  let r ← encoding.preflight validated limits i
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let a := Array.repeat 144#usize 0#u8
+    let s ← lift (Array.to_slice a)
+    let out1 ← apply.copy_bytes s 0#usize 144#usize out 0#usize
+    let s1 ← plan.ValidatedPlan.impl.target validated
+    let s2 ← plan.ValidatedPlan.impl.spans validated
+    let out2 ← encoding.write_payload s1 s2 out1
+    ok (core.result.Result.Ok val, out2)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        vdiff_contracts.encoding.Storage (core.convert.FromSame
+        vdiff_contracts.encoding.EncodeError) residual
+    ok (r1, out)
 
 /-- [vdiff_check::normalize::prepend]:
     Source: 'crates/vdiff-check/src/normalize.rs', lines 14:0-31:1 -/
