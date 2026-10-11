@@ -19,6 +19,15 @@ set_option maxRecDepth 2048
 
 namespace VerifiedDiffRust
 
+/-- [vdiff_contracts::diff::DiffError]
+    Source: 'crates/vdiff-contracts/src/diff.rs', lines 4:0-4:18
+    Name pattern: [vdiff_contracts::diff::DiffError]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::diff::DiffError"]
+inductive vdiff_contracts.diff.DiffError where
+| Workspace : vdiff_contracts.diff.DiffError
+| OutputCapacity : vdiff_contracts.diff.DiffError
+
 /-- [vdiff_contracts::patch::Op]
     Source: 'crates/vdiff-contracts/src/patch.rs', lines 4:0-4:11
     Name pattern: [vdiff_contracts::patch::Op]
@@ -323,6 +332,175 @@ def apply.apply
   apply.apply_loop source program.operations program.literals out 0#usize
     0#usize 0#usize
 
+/-- [vdiff_check::dp::cells]:
+    Source: 'crates/vdiff-check/src/dp.rs', lines 15:0-25:1
+    Visibility: public -/
+def dp.cells
+  (n : Std.Usize) (m : Std.Usize) :
+  Result (core.result.Result Std.Usize vdiff_contracts.diff.DiffError)
+  := do
+  if n = core.num.Usize.MAX
+  then ok (core.result.Result.Err vdiff_contracts.diff.DiffError.Workspace)
+  else
+    if m = core.num.Usize.MAX
+    then ok (core.result.Result.Err vdiff_contracts.diff.DiffError.Workspace)
+    else
+      let rows ← n + 1#usize
+      let width ← m + 1#usize
+      let i ← core.num.Usize.MAX / width
+      if rows > i
+      then ok (core.result.Result.Err vdiff_contracts.diff.DiffError.Workspace)
+      else let i1 ← rows * width
+           ok (core.result.Result.Ok i1)
+
+/-- [vdiff_check::dp::cell]:
+    Source: 'crates/vdiff-check/src/dp.rs', lines 29:0-48:1 -/
+def dp.cell
+  (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
+  (i : Std.Usize) (j : Std.Usize) (row : Std.Usize) :
+  Result Std.Usize
+  := do
+  let i1 := Slice.len target
+  let width ← i1 + 1#usize
+  let i2 := Slice.len source
+  if i = i2
+  then let i3 := Slice.len target
+       i3 - j
+  else
+    let i3 := Slice.len target
+    if j = i3
+    then let i4 := Slice.len source
+         i4 - i
+    else
+      let below ← row + width
+      let i4 ← Slice.index_usize source i
+      let i5 ← Slice.index_usize target j
+      if i4 = i5
+      then
+        let i6 ← below + j
+        let i7 ← i6 + 1#usize
+        Slice.index_usize table i7
+      else
+        let i6 ← below + j
+        let delete ← Slice.index_usize table i6
+        let i7 ← row + j
+        let i8 ← i7 + 1#usize
+        let insert ← Slice.index_usize table i8
+        if delete <= insert
+        then delete + 1#usize
+        else insert + 1#usize
+
+/-- [vdiff_check::dp::fill_row]: loop 0:
+    Source: 'crates/vdiff-check/src/dp.rs', lines 53:4-57:5 -/
+@[rust_loop]
+def dp.fill_row_loop
+  (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
+  (i : Std.Usize) (row : Std.Usize) (j : Std.Usize) :
+  Result (Slice Std.Usize)
+  := do
+  if j > 0#usize
+  then
+    let j1 ← j - 1#usize
+    let d ← dp.cell source target table i j1 row
+    let i1 ← row + j1
+    let s ← Slice.update table i1 d
+    dp.fill_row_loop source target s i row j1
+  else ok table
+partial_fixpoint
+
+/-- [vdiff_check::dp::fill_row]:
+    Source: 'crates/vdiff-check/src/dp.rs', lines 51:0-58:1 -/
+def dp.fill_row
+  (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
+  (i : Std.Usize) (row : Std.Usize) :
+  Result (Slice Std.Usize)
+  := do
+  let i1 := Slice.len target
+  let j ← i1 + 1#usize
+  dp.fill_row_loop source target table i row j
+
+/-- [vdiff_check::dp::fill]: loop 0:
+    Source: 'crates/vdiff-check/src/dp.rs', lines 65:4-69:5 -/
+@[rust_loop]
+def dp.fill_loop
+  (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
+  (width : Std.Usize) (i : Std.Usize) (row : Std.Usize) :
+  Result (Slice Std.Usize)
+  := do
+  if i > 0#usize
+  then
+    let i1 ← i - 1#usize
+    let row1 ← row - width
+    let table1 ← dp.fill_row source target table i1 row1
+    dp.fill_loop source target table1 width i1 row1
+  else ok table
+partial_fixpoint
+
+/-- [vdiff_check::dp::fill]:
+    Source: 'crates/vdiff-check/src/dp.rs', lines 61:0-70:1 -/
+def dp.fill
+  (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
+  (size : Std.Usize) :
+  Result (Slice Std.Usize)
+  := do
+  let i := Slice.len target
+  let width ← i + 1#usize
+  let i1 := Slice.len source
+  let i2 ← i1 + 1#usize
+  dp.fill_loop source target table width i2 size
+
+/-- [vdiff_check::dp::choose]:
+    Source: 'crates/vdiff-check/src/dp.rs', lines 75:0-92:1 -/
+def dp.choose
+  (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
+  (i : Std.Usize) (j : Std.Usize) (row : Std.Usize) :
+  Result vdiff_contracts.span.Kind
+  := do
+  let i1 := Slice.len target
+  let width ← i1 + 1#usize
+  let i2 := Slice.len source
+  if i = i2
+  then ok vdiff_contracts.span.Kind.Insert
+  else
+    let i3 := Slice.len target
+    if j = i3
+    then ok vdiff_contracts.span.Kind.Delete
+    else
+      let i4 ← Slice.index_usize source i
+      let i5 ← Slice.index_usize target j
+      if i4 = i5
+      then ok vdiff_contracts.span.Kind.Keep
+      else
+        let below ← row + width
+        let i6 ← below + j
+        let i7 ← Slice.index_usize table i6
+        let i8 ← row + j
+        let i9 ← i8 + 1#usize
+        let i10 ← Slice.index_usize table i9
+        if i7 <= i10
+        then ok vdiff_contracts.span.Kind.Delete
+        else ok vdiff_contracts.span.Kind.Insert
+
+/-- [vdiff_check::dp::advance]:
+    Source: 'crates/vdiff-check/src/dp.rs', lines 95:0-101:1 -/
+def dp.advance
+  (i : Std.Usize) (j : Std.Usize) (row : Std.Usize) (width : Std.Usize)
+  (kind : vdiff_contracts.span.Kind) :
+  Result (Std.Usize × Std.Usize × Std.Usize)
+  := do
+  match kind with
+  | vdiff_contracts.span.Kind.Keep =>
+    let i1 ← i + 1#usize
+    let i2 ← j + 1#usize
+    let i3 ← row + width
+    ok (i1, i2, i3)
+  | vdiff_contracts.span.Kind.Delete =>
+    let i1 ← i + 1#usize
+    let i2 ← row + width
+    ok (i1, j, i2)
+  | vdiff_contracts.span.Kind.Insert => let i1 ← j + 1#usize
+                                        ok (i, i1, row)
+
 /-- [vdiff_check::normalize::same_kind]:
     Source: 'crates/vdiff-check/src/normalize.rs', lines 3:0-9:1 -/
 def normalize.same_kind
@@ -345,6 +523,123 @@ def normalize.same_kind
     | vdiff_contracts.span.Kind.Keep => ok false
     | vdiff_contracts.span.Kind.Delete => ok false
     | vdiff_contracts.span.Kind.Insert => ok true
+
+/-- [vdiff_check::dp::push]:
+    Source: 'crates/vdiff-check/src/dp.rs', lines 105:0-116:1 -/
+def dp.push
+  (out : Slice vdiff_contracts.span.Span) (k : Std.Usize)
+  (kind : vdiff_contracts.span.Kind) :
+  Result ((core.result.Result Std.Usize vdiff_contracts.diff.DiffError) ×
+    (Slice vdiff_contracts.span.Span))
+  := do
+  if k > 0#usize
+  then
+    let i ← k - 1#usize
+    let s ← Slice.index_usize out i
+    let b ← normalize.same_kind s.kind kind
+    if b
+    then
+      let s1 ← Slice.index_usize out i
+      let i1 ← s1.len + 1#usize
+      let out1 ←
+        Slice.update out i ({ kind, len := i1 } : vdiff_contracts.span.Span)
+      ok (core.result.Result.Ok k, out1)
+    else
+      let i1 := Slice.len out
+      if k = i1
+      then
+        ok (core.result.Result.Err
+          vdiff_contracts.diff.DiffError.OutputCapacity, out)
+      else
+        let out1 ←
+          Slice.update out k ({ kind, len := 1#usize } :
+            vdiff_contracts.span.Span)
+        let i2 ← k + 1#usize
+        ok (core.result.Result.Ok i2, out1)
+  else
+    let i := Slice.len out
+    if k = i
+    then
+      ok (core.result.Result.Err vdiff_contracts.diff.DiffError.OutputCapacity,
+        out)
+    else
+      let out1 ←
+        Slice.update out k ({ kind, len := 1#usize } :
+          vdiff_contracts.span.Span)
+      let i1 ← k + 1#usize
+      ok (core.result.Result.Ok i1, out1)
+
+/-- [vdiff_check::dp::trace]: loop 0:
+    Source: 'crates/vdiff-check/src/dp.rs', lines 130:4-142:1 -/
+@[rust_loop]
+def dp.trace_loop
+  (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
+  (out : Slice vdiff_contracts.span.Span) (width : Std.Usize) (i : Std.Usize)
+  (j : Std.Usize) (row : Std.Usize) (k : Std.Usize) :
+  Result ((core.result.Result Std.Usize vdiff_contracts.diff.DiffError) ×
+    (Slice vdiff_contracts.span.Span))
+  := do
+  let i1 := Slice.len source
+  if i < i1
+  then
+    let kind ← dp.choose source target table i j row
+    let (r, out1) ← dp.push out k kind
+    match r with
+    | core.result.Result.Ok next =>
+      let (next_i, next_j, next_row) ← dp.advance i j row width kind
+      dp.trace_loop source target table out1 width next_i next_j next_row next
+    | core.result.Result.Err _ => ok (r, out1)
+  else
+    let i2 := Slice.len target
+    if j < i2
+    then
+      let kind ← dp.choose source target table i j row
+      let (r, out1) ← dp.push out k kind
+      match r with
+      | core.result.Result.Ok next =>
+        let (next_i, next_j, next_row) ← dp.advance i j row width kind
+        dp.trace_loop source target table out1 width next_i next_j next_row
+          next
+      | core.result.Result.Err _ => ok (r, out1)
+    else ok (core.result.Result.Ok k, out)
+partial_fixpoint
+
+/-- [vdiff_check::dp::trace]:
+    Source: 'crates/vdiff-check/src/dp.rs', lines 119:0-142:1 -/
+def dp.trace
+  (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
+  (out : Slice vdiff_contracts.span.Span) :
+  Result ((core.result.Result Std.Usize vdiff_contracts.diff.DiffError) ×
+    (Slice vdiff_contracts.span.Span))
+  := do
+  let i := Slice.len target
+  let width ← i + 1#usize
+  dp.trace_loop source target table out width 0#usize 0#usize 0#usize 0#usize
+
+/-- [vdiff_check::dp::diff]:
+    Source: 'crates/vdiff-check/src/dp.rs', lines 153:0-168:1
+    Visibility: public -/
+def dp.diff
+  (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
+  (out : Slice vdiff_contracts.span.Span) :
+  Result ((core.result.Result Std.Usize vdiff_contracts.diff.DiffError) ×
+    (Slice Std.Usize) × (Slice vdiff_contracts.span.Span))
+  := do
+  let i := Slice.len source
+  let i1 := Slice.len target
+  let r ← dp.cells i i1
+  match r with
+  | core.result.Result.Ok size =>
+    let i2 := Slice.len table
+    if i2 < size
+    then
+      ok (core.result.Result.Err vdiff_contracts.diff.DiffError.Workspace,
+        table, out)
+    else
+      let table1 ← dp.fill source target table size
+      let (r1, out1) ← dp.trace source target table1 out
+      ok (r1, table1, out1)
+  | core.result.Result.Err _ => ok (r, table, out)
 
 /-- [vdiff_check::normalize::prepend]:
     Source: 'crates/vdiff-check/src/normalize.rs', lines 14:0-31:1 -/

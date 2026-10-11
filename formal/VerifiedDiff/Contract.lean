@@ -1,6 +1,7 @@
 import VerifiedDiff.Statements
 import VerifiedDiff.Public
 import VerifiedDiff.Refinement.Vdp1Apply
+import VerifiedDiff.Proofs.Diff
 
 /-! Each claimed theorem must prove its reviewed statement from
     `Statements.lean`, so weakening or otherwise changing a claim fails this
@@ -68,4 +69,23 @@ theorem vdp1_apply_document : VerifiedDiff.Statements.Vdp1ApplyDocument :=
   fun _ _ src buffer hv hs hb => VerifiedDiff.Spec.Vdp1.apply_document hv src buffer hs hb
 theorem vdp1_strict_decode_characterized : VerifiedDiff.Statements.Vdp1StrictDecodeCharacterized :=
   fun digest _ _ d hbytes => VerifiedDiff.Spec.Vdp1.strictDecode_eq_ok_iff digest hbytes d
+theorem diff_refines : VerifiedDiff.Statements.DiffRefines := VerifiedDiff.Refinement.diff_refines
+theorem diff_terminates : VerifiedDiff.Statements.DiffTerminates := VerifiedDiff.diff_terminates
+theorem diff_success : VerifiedDiff.Statements.DiffSuccess := VerifiedDiff.diff_success
+theorem diff_sound : VerifiedDiff.Statements.DiffSound := VerifiedDiff.diff_sound
+theorem diff_rejects : VerifiedDiff.Statements.DiffRejects := VerifiedDiff.diff_rejects
+theorem diff_cells : VerifiedDiff.Statements.DiffCells := VerifiedDiff.cells_count
+theorem diff_reconstructs : VerifiedDiff.Statements.DiffReconstructs :=
+  fun a b => VerifiedDiff.Spec.diff_meaning a b
+theorem diff_optimal : VerifiedDiff.Statements.DiffOptimal :=
+  fun _ _ _ h => VerifiedDiff.Spec.diff_optimal h
+theorem dist_minimal : VerifiedDiff.Statements.DistMinimal :=
+  fun a b => VerifiedDiff.Spec.dist_minimal a b
+theorem dist_lcs : VerifiedDiff.Statements.DistLcs := fun a b => VerifiedDiff.Spec.dist_lcs a b
+theorem diff_policy : VerifiedDiff.Statements.DiffPolicy :=
+  fun x y a b => VerifiedDiff.Spec.trace_cons_cons x y a b
+theorem diff_canonical : VerifiedDiff.Statements.DiffCanonical :=
+  fun a b => VerifiedDiff.Spec.diff_canonical a b
+theorem diff_length : VerifiedDiff.Statements.DiffLength :=
+  fun a b => VerifiedDiff.Spec.diff_length_le a b
 end VerifiedDiff.Contract

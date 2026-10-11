@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 from datetime import datetime, timezone
-from fixtures import cases, modules, normalize_cases, vdp1_cases
+from fixtures import cases, diff_cases, modules, normalize_cases, vdp1_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = dict(line.split("=", 1) for line in (ROOT / "tools/toolchain.env").read_text().splitlines() if line and not line.startswith("#"))
@@ -19,8 +19,9 @@ GENERATED = ROOT / "formal/VerifiedDiff/Generated"
 # The milestone whose evidence and review this tree produces. Closed
 # milestones keep their records under evidence/ and are reproducible from
 # their tags (M0: tag m0).
-MILESTONE = "M1b"
-SCOPE = "M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming application"
+MILESTONE = "M1c"
+SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming "
+         "application, M1c bounded reference diff (dp-delete-first-v1)")
 REVIEW_PIN = ROOT / f"evidence/{MILESTONE.lower()}-review-pin.json"
 REVIEW_RECORD = f"evidence/{MILESTONE.lower()}-independent-review.md"
 MUTATION_RECORDS = ROOT / f"evidence/{MILESTONE.lower()}-mutations.json"
@@ -30,12 +31,14 @@ MUTATION_LOGS = ROOT / f"evidence/{MILESTONE.lower()}-mutations"
 REVIEWED = [
     "formal/VerifiedDiff/Spec/Edit.lean", "formal/VerifiedDiff/Spec/Cost.lean",
     "formal/VerifiedDiff/Spec/Patch.lean", "formal/VerifiedDiff/Spec/Normalization.lean",
-    "formal/VerifiedDiff/Spec/Vdp1.lean",
+    "formal/VerifiedDiff/Spec/Vdp1.lean", "formal/VerifiedDiff/Spec/Diff.lean",
     "formal/VerifiedDiff/Refinement/Abstraction.lean",
     "formal/VerifiedDiff/Statements.lean", "formal/VerifiedDiff/Contract.lean",
     "spec/0001-m0-representation.md", "spec/0002-m1a-normalization.md", "spec/0003-m1b-vdp1.md",
+    "spec/0004-m1c-reference-diff.md",
     "crates/vdiff-contracts/src/patch.rs", "crates/vdiff-contracts/src/span.rs",
     "crates/vdiff-contracts/src/vdp1.rs", "crates/vdiff-check/tests/vdp1.rs", "conformance/vdp1.tsv",
+    "crates/vdiff-contracts/src/diff.rs", "crates/vdiff-check/tests/dp.rs", "conformance/diff.tsv",
     "crates/vdiff-check/tests/conformance.rs", "crates/vdiff-check/tests/normalize.rs",
     "conformance/apply.tsv", "conformance/normalize.tsv", "evidence/proof-map.json", REVIEW_RECORD,
     "formal/VerifiedDiff.lean", "formal/VerifiedDiffAudit.lean", "formal/VerifiedDiff/Audit.lean",
@@ -149,7 +152,26 @@ def coverage():
         "vdp1-apply-termination": "VerifiedDiff.apply_patch_terminates",
         "vdp1-apply-decode-error": "VerifiedDiff.apply_patch_decode_error",
         "vdp1-apply-document": "VerifiedDiff.Spec.Vdp1.apply_document",
-        "vdp1-strict-decode": "VerifiedDiff.Spec.Vdp1.strictDecode_eq_ok_iff"}
+        "vdp1-strict-decode": "VerifiedDiff.Spec.Vdp1.strictDecode_eq_ok_iff",
+        "dp-cells": "VerifiedDiff.Refinement.cells_spec",
+        "dp-cell": "VerifiedDiff.Refinement.cell_spec",
+        "dp-fill": "VerifiedDiff.Refinement.fill_spec",
+        "dp-choose": "VerifiedDiff.Refinement.choose_spec",
+        "dp-push": "VerifiedDiff.Refinement.push_spec",
+        "dp-trace": "VerifiedDiff.Refinement.trace_spec",
+        "dp-diff": "VerifiedDiff.Refinement.diff_refines",
+        "dp-success": "VerifiedDiff.diff_success",
+        "dp-sound": "VerifiedDiff.diff_sound",
+        "dp-termination": "VerifiedDiff.diff_terminates",
+        "dp-rejects": "VerifiedDiff.diff_rejects",
+        "dp-cell-count": "VerifiedDiff.cells_count",
+        "dp-reconstruction": "VerifiedDiff.Spec.diff_meaning",
+        "dp-optimal": "VerifiedDiff.Spec.diff_optimal",
+        "dp-minimal": "VerifiedDiff.Spec.dist_minimal",
+        "dp-lcs": "VerifiedDiff.Spec.dist_lcs",
+        "dp-policy": "VerifiedDiff.Spec.trace_cons_cons",
+        "dp-canonical": "VerifiedDiff.Spec.diff_canonical",
+        "dp-length": "VerifiedDiff.Spec.diff_length_le"}
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):
@@ -236,6 +258,7 @@ def evidence():
     fixtures = list(cases(ROOT))
     normalize_fixtures = list(normalize_cases(ROOT))
     vdp1_fixtures = list(vdp1_cases(ROOT))
+    diff_fixtures = list(diff_cases(ROOT))
     rust_tests = sum(path.read_text().count("#[test]") for path in sorted((ROOT / "crates").rglob("*.rs")))
     cfg = {}
     for name, version in [("runtime", PINS["RUNTIME_RUST"]), ("extraction", PINS["EXTRACTION_RUST"])]:
@@ -268,13 +291,17 @@ def evidence():
                      "normalize_exhaustive_programs": "every span list of length at most 5 over three kinds and lengths 0..2 (66430 programs), against a run-length oracle and the M0 applier",
                      "vdp1_cases": len(vdp1_fixtures),
                      "vdp1_public_success_instances": modules(ROOT)["formal/VerifiedDiff/Vdp1PublicFixtures.lean"].count("theorem success"),
-                     "vdp1_rust_partitions": "every fixture under chunk sizes 1, 2, 3, 7, 64 and whole, and every two-way split; application through apply_patch and chunked streaming compared with the M0 applier"},
+                     "vdp1_rust_partitions": "every fixture under chunk sizes 1, 2, 3, 7, 64 and whole, and every two-way split; application through apply_patch and chunked streaming compared with the M0 applier",
+                     "diff_golden_scripts": len(diff_fixtures),
+                     "diff_public_success_instances": modules(ROOT)["formal/VerifiedDiff/DiffPublicFixtures.lean"].count("theorem success"),
+                     "diff_exhaustive_pairs": "all 65025 pairs of binary sequences of length at most 7: canonical output, reconstruction through the M0 applier, and cost n + m - 2 * LCS against an exhaustive-subsequence oracle"},
         "mutations": records,
         "assumptions": ["Lean kernel and the allowed axioms propext, Classical.choice, Quot.sound",
             "Pinned Charon, its extraction rustc, and Aeneas faithfully translate the covered safe Rust",
             "Pinned Aeneas scalar, result, and slice models correspond to Rust standard-library behavior",
             "Runtime rustc/code generation and the target execute Rust as specified"],
-        "excluded": ["diff generation/optimality", "Rust VDP1 encoding (specified and proved at the specification level; Rust encoder in M1d)",
+        "excluded": ["Myers and other diff engines (M2)", "fuel accounting and sliced execution of the reference diff (M1e)",
+            "lowering diff spans to VDP1 or the M0 patch program (M1d; tests only)", "Rust VDP1 encoding (specified and proved at the specification level; Rust encoder in M1d)",
             "lowering spans to the M0 patch program (tests only)", "SHA-256 provider and digest checks (host)",
             "filesystem publication", "budgeted/resumable kernel", "other target/build configurations"]}
     (ROOT / f"evidence/{MILESTONE.lower()}.json").write_text(json.dumps(report, indent=2) + "\n")

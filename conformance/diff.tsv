@@ -1,0 +1,21 @@
+# name	source_hex	target_hex	dp-delete-first-v1 spans (canonical; INSERT bytes come from the target)
+# Golden scripts of the pinned policy, kernel-checked in Lean and compared by the Rust tests.
+empty	-	-	-
+identity	414243	414243	K:3
+insert_only	-	414243	I:3
+delete_only	414243	-	D:3
+axc	414243	415843	K:1,D:1,I:1,K:1
+ab_bb	6162	6262	D:1,K:1,I:1
+replace_all	4142	5859	D:2,I:2
+trim_suffix	616263	6162	K:2,D:1
+extend_suffix	6162	616263	K:2,I:1
+trim_prefix	616263	6263	D:1,K:2
+extend_prefix	6263	616263	I:1,K:2
+swap	6162	6261	D:1,K:1,I:1
+repeated_shrink	61616161	6161	K:2,D:2
+repeated_grow	6161	61616161	K:2,I:2
+binary	0001000101000100	0100000100010101	I:1,K:1,I:1,K:4,D:1,K:1,D:1
+zero_bytes	00ff00	ff00ff	D:1,K:2,I:1
+kitten	6b697474656e	73697474696e67	D:1,I:1,K:3,D:1,I:1,K:1,I:1
+shifted_block	61626378797a	78797a616263	D:3,K:3,I:3
+alternating	61626162	62616261	D:1,K:3,I:1

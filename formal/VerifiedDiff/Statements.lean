@@ -1,6 +1,6 @@
 import VerifiedDiff.Refinement.Abstraction
 
-/-! The reviewed M0, M1a and M1b claims as propositions. This module imports only
+/-! The reviewed M0, M1a, M1b and M1c claims as propositions. This module imports only
     the generated model, the specification and the abstraction functions, so
     later project modules cannot change how these statements elaborate. -/
 
@@ -274,5 +274,102 @@ def Vdp1StrictDecodeCharacterized : Prop :=
     (VerifiedDiff.Spec.Vdp1.strictDecode digest limits bytes = .ok d ↔
       VerifiedDiff.Spec.Vdp1.Valid limits d ∧ d.encode = bytes ∧
         d.header.payloadDigest = digest (VerifiedDiff.Spec.Vdp1.payload d.literals d.spans))
+
+/-! M1c reference diff. -/
+
+/-- Every represented input terminates normally with the bounded
+    specification's outcome; success leaves the output after the count unchanged. -/
+def DiffRefines : Prop :=
+  ∀ (source target : Slice U8) (table : Slice Usize) (out : Slice vdiff_contracts.span.Span),
+    dp.diff source target table out ⦃ r table' out' =>
+      table'.length = table.length ∧ out'.length = out.length ∧
+      absDiff out' r = VerifiedDiff.Spec.diffBounded table.length out.length source.val target.val ∧
+      (∀ k, r = .Ok k → k.val ≤ out.length ∧ out'.val.drop k.val = out.val.drop k.val) ∧
+      (r = .Err .Workspace → table' = table ∧ out' = out) ⦄
+
+def DiffTerminates : Prop :=
+  ∀ (source target : Slice U8) (table : Slice Usize) (out : Slice vdiff_contracts.span.Span),
+    dp.diff source target table out ⦃ _ _ _ => True ⦄
+
+def DiffSuccess : Prop :=
+  ∀ (source target : Slice U8) (table : Slice Usize) (out : Slice vdiff_contracts.span.Span),
+    VerifiedDiff.Spec.cells source.length target.length ≤ table.length →
+    (VerifiedDiff.Spec.diff source.val target.val).length ≤ out.length →
+    dp.diff source target table out ⦃ r _ out' => ∃ k : Usize, r = .Ok k ∧
+      (out'.val.take k.val).map absSpan = VerifiedDiff.Spec.diff source.val target.val ∧
+      out'.val.drop k.val = out.val.drop k.val ⦄
+
+def DiffSound : Prop :=
+  ∀ (source target : Slice U8) (table : Slice Usize) (out : Slice vdiff_contracts.span.Span),
+    dp.diff source target table out ⦃ r table' out' => ∀ k, r = .Ok k →
+      (out'.val.take k.val).map absSpan = VerifiedDiff.Spec.diff source.val target.val ∧
+      VerifiedDiff.Spec.Canonical ((out'.val.take k.val).map absSpan) ∧
+      VerifiedDiff.Spec.meaning source.val
+        (VerifiedDiff.Spec.planEdits target.val ((out'.val.take k.val).map absSpan)) = some target.val ∧
+      (∀ Q, VerifiedDiff.Spec.meaning source.val Q = some target.val →
+        VerifiedDiff.Spec.cost
+          (VerifiedDiff.Spec.planEdits target.val ((out'.val.take k.val).map absSpan)) ≤
+          VerifiedDiff.Spec.cost Q) ∧
+      k.val ≤ out.length ∧ table'.length = table.length ∧ out'.length = out.length ∧
+      out'.val.drop k.val = out.val.drop k.val ⦄
+
+def DiffRejects : Prop :=
+  ∀ (source target : Slice U8) (table : Slice Usize) (out : Slice vdiff_contracts.span.Span),
+    dp.diff source target table out ⦃ r table' out' => ∀ e, r = .Err e →
+      (e = .Workspace ∧ table.length < VerifiedDiff.Spec.cells source.length target.length ∧
+        table' = table ∧ out' = out) ∨
+      (e = .OutputCapacity ∧ VerifiedDiff.Spec.cells source.length target.length ≤ table.length ∧
+        out.length < (VerifiedDiff.Spec.diff source.val target.val).length) ⦄
+
+/-- The cell count a caller checks against its limit before allocating. -/
+def DiffCells : Prop :=
+  ∀ n m : Usize, dp.cells n m ⦃ r =>
+    (∀ c, r = .Ok c → c.val = VerifiedDiff.Spec.cells n.val m.val) ∧
+    (∀ e, r = .Err e → e = .Workspace ∧ Usize.max < VerifiedDiff.Spec.cells n.val m.val) ⦄
+
+/-- Reconstruction (`P-02`). -/
+def DiffReconstructs : Prop :=
+  ∀ {α : Type} [DecidableEq α] (a b : List α),
+    VerifiedDiff.Spec.meaning a (VerifiedDiff.Spec.planEdits b (VerifiedDiff.Spec.diff a b)) = some b
+
+/-- Minimum insertion/deletion cost (`P-03`): competitors range over every script. -/
+def DiffOptimal : Prop :=
+  ∀ {α : Type} [DecidableEq α] (a b : List α) (Q : List (VerifiedDiff.Spec.Edit α)),
+    VerifiedDiff.Spec.meaning a Q = some b →
+    VerifiedDiff.Spec.cost (VerifiedDiff.Spec.planEdits b (VerifiedDiff.Spec.diff a b)) ≤
+      VerifiedDiff.Spec.cost Q
+
+/-- The recurrence computes the minimum cost, so the policy compares true
+    remaining costs. -/
+def DistMinimal : Prop :=
+  ∀ {α : Type} [DecidableEq α] (a b : List α),
+    (∃ Q, VerifiedDiff.Spec.meaning a Q = some b ∧ VerifiedDiff.Spec.cost Q = VerifiedDiff.Spec.dist a b) ∧
+      ∀ Q, VerifiedDiff.Spec.meaning a Q = some b → VerifiedDiff.Spec.dist a b ≤ VerifiedDiff.Spec.cost Q
+
+/-- `dist a b = n + m - 2 * LCS(a, b)`. -/
+def DistLcs : Prop :=
+  ∀ {α : Type} [DecidableEq α] (a b : List α),
+    (∀ s, List.Sublist s a → List.Sublist s b →
+      2 * s.length + VerifiedDiff.Spec.dist a b ≤ a.length + b.length) ∧
+    ∃ s, List.Sublist s a ∧ List.Sublist s b ∧
+      2 * s.length + VerifiedDiff.Spec.dist a b = a.length + b.length
+
+/-- `dp-delete-first-v1`: keep equal symbols, otherwise take the successor
+    with the smaller remaining distance, preferring deletion on a tie. -/
+def DiffPolicy : Prop :=
+  ∀ {α : Type} [DecidableEq α] (x y : α) (a b : List α),
+    VerifiedDiff.Spec.trace (x :: a) (y :: b) =
+      if x = y then .keep :: VerifiedDiff.Spec.trace a b
+      else if VerifiedDiff.Spec.dist a (y :: b) ≤ VerifiedDiff.Spec.dist (x :: a) b then
+        .delete :: VerifiedDiff.Spec.trace a (y :: b)
+      else .insert :: VerifiedDiff.Spec.trace (x :: a) b
+
+def DiffCanonical : Prop :=
+  ∀ {α : Type} [DecidableEq α] (a b : List α), VerifiedDiff.Spec.Canonical (VerifiedDiff.Spec.diff a b)
+
+/-- `n + m` spans always suffice. -/
+def DiffLength : Prop :=
+  ∀ {α : Type} [DecidableEq α] (a b : List α),
+    (VerifiedDiff.Spec.diff a b).length ≤ a.length + b.length
 
 end VerifiedDiff.Statements

@@ -1,4 +1,5 @@
 import VerifiedDiff.Refinement.Apply
+import VerifiedDiff.Refinement.Diff
 import VerifiedDiff.Refinement.Normalization
 import VerifiedDiff.Refinement.Vdp1Apply
 import VerifiedDiff.Spec.Cost
@@ -286,5 +287,99 @@ theorem apply_patch_decode_error (source patch out : Slice U8) (limits : vdiff_c
   apply spec_mono (apply_patch_spec source patch out limits)
   rintro ⟨r, out'⟩ hpost e rfl
   exact hpost
+
+/-! M1c reference diff. -/
+
+/-- The reference diff terminates normally on every represented input. -/
+theorem diff_terminates (source target : Slice U8) (table : Slice Usize)
+    (out : Slice vdiff_contracts.span.Span) :
+    dp.diff source target table out ⦃ _ _ _ => True ⦄ := by
+  apply spec_mono (diff_refines source target table out)
+  simp
+
+/-- Nonvacuous success: a table of `cells n m` entries and room for the
+    script's spans yield exactly the `dp-delete-first-v1` script, leaving the
+    output after it unchanged. By `Spec.diff_length_le`, `n + m` spans suffice. -/
+theorem diff_success (source target : Slice U8) (table : Slice Usize)
+    (out : Slice vdiff_contracts.span.Span)
+    (workspace : Spec.cells source.length target.length ≤ table.length)
+    (capacity : (Spec.diff source.val target.val).length ≤ out.length) :
+    dp.diff source target table out ⦃ r _ out' => ∃ k : Usize, r = .Ok k ∧
+      (out'.val.take k.val).map absSpan = Spec.diff source.val target.val ∧
+      out'.val.drop k.val = out.val.drop k.val ⦄ := by
+  apply spec_mono (diff_refines source target table out)
+  rintro ⟨r, table', out'⟩ ⟨-, -, h, hframe, -⟩
+  have hb : Spec.diffBounded table.length out.length source.val target.val =
+      .ok (Spec.diff source.val target.val) := by
+    simp only [Spec.diffBounded]
+    rw [if_neg (by simpa using workspace), if_neg (by omega)]
+  rw [hb] at h
+  rcases r with k | e
+  · simp only [absDiff, Except.ok.injEq] at h
+    exact ⟨k, rfl, h, (hframe k rfl).2⟩
+  · simp [absDiff] at h
+
+/-- Success is sound without a precondition: the returned spans are the
+    `dp-delete-first-v1` script; they are canonical, reconstruct the target
+    from the source, and cost no more than any script that does. The count
+    fits the output, whose length and remaining entries are unchanged. -/
+theorem diff_sound (source target : Slice U8) (table : Slice Usize)
+    (out : Slice vdiff_contracts.span.Span) :
+    dp.diff source target table out ⦃ r table' out' => ∀ k, r = .Ok k →
+      (out'.val.take k.val).map absSpan = Spec.diff source.val target.val ∧
+      Spec.Canonical ((out'.val.take k.val).map absSpan) ∧
+      Spec.meaning source.val (Spec.planEdits target.val ((out'.val.take k.val).map absSpan)) =
+        some target.val ∧
+      (∀ Q, Spec.meaning source.val Q = some target.val →
+        Spec.cost (Spec.planEdits target.val ((out'.val.take k.val).map absSpan)) ≤ Spec.cost Q) ∧
+      k.val ≤ out.length ∧ table'.length = table.length ∧ out'.length = out.length ∧
+      out'.val.drop k.val = out.val.drop k.val ⦄ := by
+  apply spec_mono (diff_refines source target table out)
+  rintro ⟨r, table', out'⟩ ⟨ht, ho, h, hframe, -⟩ k rfl
+  have hs : (out'.val.take k.val).map absSpan = Spec.diff source.val target.val := by
+    simp only [absDiff, Spec.diffBounded] at h
+    split at h
+    · cases h
+    · split at h
+      · cases h
+      · simpa using h
+  obtain ⟨hk, hd⟩ := hframe k rfl
+  rw [hs]
+  exact ⟨rfl, Spec.diff_canonical _ _, Spec.diff_meaning _ _, fun _ hq => Spec.diff_optimal hq,
+    hk, ht, ho, hd⟩
+
+/-- Rejection is exact: `Workspace` when the table has fewer than `cells n m`
+    entries, checked first and before any write, and `OutputCapacity` when the
+    table suffices but the script has more spans than the output. -/
+theorem diff_rejects (source target : Slice U8) (table : Slice Usize)
+    (out : Slice vdiff_contracts.span.Span) :
+    dp.diff source target table out ⦃ r table' out' => ∀ e, r = .Err e →
+      (e = .Workspace ∧ table.length < Spec.cells source.length target.length ∧
+        table' = table ∧ out' = out) ∨
+      (e = .OutputCapacity ∧ Spec.cells source.length target.length ≤ table.length ∧
+        out.length < (Spec.diff source.val target.val).length) ⦄ := by
+  apply spec_mono (diff_refines source target table out)
+  rintro ⟨r, table', out'⟩ ⟨-, -, h, -, hw⟩ e rfl
+  simp only [absDiff, Spec.diffBounded] at h
+  split at h
+  · rename_i hlt
+    simp only [Except.error.injEq] at h
+    left
+    cases e
+    · exact ⟨rfl, hlt, hw rfl⟩
+    · simp [absDiffError] at h
+  · split at h
+    · rename_i hge hlt
+      simp only [Except.error.injEq] at h
+      right
+      cases e <;> simp_all [absDiffError]
+    · cases h
+
+/-- The cell count a caller checks against its limit before allocating. -/
+theorem cells_count (n m : Usize) :
+    dp.cells n m ⦃ r =>
+      (∀ c, r = .Ok c → c.val = Spec.cells n.val m.val) ∧
+      (∀ e, r = .Err e → e = .Workspace ∧ Usize.max < Spec.cells n.val m.val) ⦄ :=
+  cells_spec n m
 
 end VerifiedDiff

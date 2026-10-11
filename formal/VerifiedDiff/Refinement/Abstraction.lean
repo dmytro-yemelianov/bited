@@ -2,6 +2,7 @@ import VerifiedDiff.Generated.VdiffCheck
 import VerifiedDiff.Spec.Patch
 import VerifiedDiff.Spec.Normalization
 import VerifiedDiff.Spec.Vdp1
+import VerifiedDiff.Spec.Diff
 
 open Aeneas Aeneas.Std
 open VerifiedDiffRust
@@ -147,5 +148,17 @@ def DriverPost (lim : Spec.Vdp1.Limits) (src O0 P : List Nat) :
   | .Err (.Decode e), _ => Spec.Vdp1.decode lim P = .error (absDecodeError e)
   | .Err (.Apply e), _ => ∃ k c evs, Spec.Vdp1.run lim .initial (P.take k) = .ok (c, evs) ∧
       Spec.Vdp1.applyEvents src (0, 0, O0) evs = .error (absApplyError e)
+
+/-! Reference diff abstraction. -/
+
+def absDiffError : vdiff_contracts.diff.DiffError → Spec.DiffError
+  | .Workspace => .workspace
+  | .OutputCapacity => .outputCapacity
+
+/-- A successful count denotes the spans before it in the final output slice. -/
+def absDiff (out : Slice vdiff_contracts.span.Span) :
+    core.result.Result Usize vdiff_contracts.diff.DiffError → Except Spec.DiffError (List Spec.Span)
+  | .Ok k => .ok ((out.val.take k.val).map absSpan)
+  | .Err e => .error (absDiffError e)
 
 end VerifiedDiff.Refinement

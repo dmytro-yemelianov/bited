@@ -216,12 +216,73 @@ def render_vdp1_public(root: Path) -> str:
     return "\n".join(lines)
 
 
+DIFF_HEADER = "-- Generated from conformance/diff.tsv by tools/fixtures.py."
+
+
+def diff_cases(root: Path):
+    for line in (root / "conformance/diff.tsv").read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        name, source, target, spans = line.split("\t")
+        span_list = [] if spans == "-" else [(s.split(":")[0], int(s.split(":")[1])) for s in spans.split(",")]
+        if any(k not in SPEC_KINDS for k, _ in span_list):
+            raise ValueError(f"malformed span in {name}")
+        yield (name, [] if source == "-" else list(bytes.fromhex(source)),
+               [] if target == "-" else list(bytes.fromhex(target)), span_list)
+
+
+def spec_spans(spans) -> str:
+    return "[" + ", ".join(f"⟨.{SPEC_KINDS[k]}, {n}⟩" for k, n in spans) + "]"
+
+
+def render_diff(root: Path) -> str:
+    """Kernel-check the `dp-delete-first-v1` golden script of every row."""
+    lines = [DIFF_HEADER, "import VerifiedDiff.Spec.Diff", "",
+             "namespace VerifiedDiff.DiffFixtures", "open VerifiedDiff.Spec", ""]
+    for name, source, target, spans in diff_cases(root):
+        lines.append(f"theorem {name} : diff ({source} : List Nat) {target} = {spec_spans(spans)} := by decide")
+        lines.append("")
+    return "\n".join(lines) + "end VerifiedDiff.DiffFixtures\n"
+
+
+def render_diff_public(root: Path) -> str:
+    """Apply `diff_success` to concrete Rust-model slices with an exact-size
+    table and output, so its hypotheses are discharged for actual values."""
+    def u8s(values):
+        return "[" + ", ".join(f"{v}#u8" for v in values) + "]"
+
+    lines = [DIFF_HEADER, "import VerifiedDiff.Public", "",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open VerifiedDiff VerifiedDiff.Refinement", ""]
+    for name, source, target, spans in diff_cases(root):
+        spec = spec_spans(spans)
+        lines += [
+            f"namespace VerifiedDiff.DiffPublicFixtures.{name}",
+            f"def source : Slice U8 := Slice.from {u8s(source)} (by scalar_tac)",
+            f"def target : Slice U8 := Slice.from {u8s(target)} (by scalar_tac)",
+            f"def table : Slice Usize := Slice.from (List.replicate {(len(source) + 1) * (len(target) + 1)} 0#usize)"
+            " (by scalar_tac)",
+            f"def out : Slice vdiff_contracts.span.Span := Slice.from (List.replicate {len(spans)} ⟨.Keep, 0#usize⟩)"
+            " (by scalar_tac)",
+            f"theorem script : Spec.diff source.val target.val = {spec} := by decide",
+            "theorem success : dp.diff source target table out ⦃ r _ out' => ∃ k : Usize, r = .Ok k ∧",
+            f"    (out'.val.take k.val).map absSpan = {spec} ∧",
+            "    out'.val.drop k.val = out.val.drop k.val ⦄ := by",
+            "  rw [← script]",
+            "  exact diff_success source target table out (by decide) (by rw [script]; decide)",
+            f"end VerifiedDiff.DiffPublicFixtures.{name}",
+            ""]
+    return "\n".join(lines)
+
+
 def modules(root: Path) -> dict:
     return {"formal/VerifiedDiff/Fixtures.lean": render(root),
             "formal/VerifiedDiff/PublicFixtures.lean": render_public(root),
             "formal/VerifiedDiff/NormalizeFixtures.lean": render_normalize(root),
             "formal/VerifiedDiff/Vdp1Fixtures.lean": render_vdp1(root),
-            "formal/VerifiedDiff/Vdp1PublicFixtures.lean": render_vdp1_public(root)}
+            "formal/VerifiedDiff/Vdp1PublicFixtures.lean": render_vdp1_public(root),
+            "formal/VerifiedDiff/DiffFixtures.lean": render_diff(root),
+            "formal/VerifiedDiff/DiffPublicFixtures.lean": render_diff_public(root)}
 
 
 if __name__ == "__main__":

@@ -292,6 +292,101 @@ def run_mutations(root, logs, review_record):
             "example : decode ⟨100, 100, 100, 1000⟩ witness.encode = .ok witness := by decide\n"))
         command("spec-opcode-swap-control", ["lake", "env", "lean", ".work/OpcodeSwapWitness.lean"], True)
 
+        # M1c reference diff mutants, under the same three requirements.
+        solver = dest / "crates/vdiff-check/src/dp.rs"
+        original_solver = solver.read_text()
+        # Each keeps the extracted program's shape, so the refinement fails on a
+        # value obligation rather than on a changed control flow.
+        solver_cases = {
+            "tie-break": ("    if table[below + j] <= table[row + j + 1] {",
+                          "    if table[below + j] < table[row + j + 1] {"),
+            "delete-successor": ("    let delete = table[below + j];", "    let delete = table[row + j];"),
+            "merged-kind": ("        out[k - 1] = Span { kind, len: len + 1 };",
+                            "        out[k - 1] = Span {\n            kind: Kind::Keep,\n            len: len + 1,\n        };"),
+            "keep-advance": ("        Kind::Keep => (i + 1, j + 1, row + width),",
+                             "        Kind::Keep => (i + 1, j, row + width),"),
+            "insert-row": ("        Kind::Insert => (i, j + 1, row),", "        Kind::Insert => (i, j + 1, row + width),"),
+            "workspace-check": ("    if table.len() < size {", "    if table.len() <= size {"),
+            "capacity-check": ("    if k == out.len() {", "    if k > out.len() {"),
+            "cells-bound": ("    if rows > usize::MAX / width {", "    if rows >= usize::MAX / width {"),
+            "error-kind": ("        return Err(DiffError::OutputCapacity);", "        return Err(DiffError::Workspace);"),
+        }
+        for name, (old, new) in solver_cases.items():
+            if original_solver.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            solver.write_text(original_solver.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Diff"], False,
+                    "error: formal/VerifiedDiff/Refinement/Diff.lean:")
+            if not any(f in (logs / f"{name}-proof.log").read_text() for f in semantic_failures):
+                raise RuntimeError(f"{name} did not expose an unproved semantic obligation")
+            command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
+                    ("panicked at crates/vdiff-check/tests/dp.rs", "panicked at crates/vdiff-check/src/dp.rs"))
+        solver.write_text(original_solver)
+        command("solver-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+
+        # A different tie-break keeps minimum cost, so only the policy statement
+        # and the golden scripts can reject it.
+        diff_spec = dest / "formal/VerifiedDiff/Spec/Diff.lean"
+        diff_proofs = dest / "formal/VerifiedDiff/Proofs/Diff.lean"
+        original_diff_spec, original_diff_proofs = diff_spec.read_text(), diff_proofs.read_text()
+        tie = "      else if dist a (y :: b) ≤ dist (x :: a) b then .delete :: t (y :: b)\n"
+        minimum = "  | y :: b => if x = y then d b else min (d (y :: b)) (distRow x a d b) + 1\n"
+        policy_span = ("theorem trace_cons_cons", "@[simp] theorem trace_nil_right")
+        optimal_span = ("theorem trace_fits", "theorem fits_keeps")
+        equation = "      if x = y then dist a b else min (dist a (y :: b)) (dist (x :: a) b) + 1 := rfl\n"
+        if (original_diff_spec.count(tie) != 1 or original_diff_spec.count(minimum) != 1
+                or original_diff_proofs.count(equation) != 1
+                or any(original_diff_proofs.count(a) != 1 for a in policy_span + optimal_span)):
+            raise RuntimeError("mutation anchor spec-tie-break or spec-max-distance is ambiguous or missing")
+
+        def diff_rejected_within(name, span):
+            first = original_diff_proofs[:original_diff_proofs.index(span[0])].count("\n") + 1
+            last = original_diff_proofs[:original_diff_proofs.index(span[1])].count("\n")
+            failure = (logs / f"{name}.log").read_text()
+            lines = [int(n) for n in re.findall(r"error: formal/VerifiedDiff/Proofs/Diff\.lean:(\d+):", failure)]
+            if not any(first <= n <= last for n in lines):
+                raise RuntimeError(f"{name} was not rejected by the expected theorem")
+
+        diff_spec.write_text(original_diff_spec.replace(tie, tie.replace(" ≤ ", " < ")))
+        command("spec-tie-break", ["lake", "build", "VerifiedDiff.Proofs.Diff"], False,
+                "error: formal/VerifiedDiff/Proofs/Diff.lean:")
+        diff_rejected_within("spec-tie-break", policy_span)
+        command("spec-tie-break-golden", ["lake", "build", "VerifiedDiff.DiffFixtures"], False,
+                "error: formal/VerifiedDiff/DiffFixtures.lean:")
+        tie_witness = dest / ".work/TieBreakWitness.lean"
+        tie_witness.write_text("import VerifiedDiff.Spec.Diff\nopen VerifiedDiff.Spec\n"
+            "-- The mutated policy changes the section 7.4 script but not its cost.\n"
+            "example : diff [97, 98] [98, 98] = [⟨.insert, 1⟩, ⟨.delete, 1⟩, ⟨.keep, 1⟩] := by decide\n"
+            "example : cost (planEdits [98, 98] (diff [97, 98] [98, 98])) = 2 := by decide\n")
+        command("spec-tie-break-witness", ["lake", "env", "lean", ".work/TieBreakWitness.lean"], True)
+        diff_spec.write_text(original_diff_spec)
+
+        # A recurrence taking the larger successor misguides the policy. With its
+        # equation restated to match, the optimality proofs must reject it, and a
+        # concrete script refutes it.
+        diff_spec.write_text(original_diff_spec.replace(minimum, minimum.replace("min (", "max (")))
+        diff_proofs.write_text(original_diff_proofs.replace(equation, equation.replace("min (", "max (")))
+        command("spec-max-distance", ["lake", "build", "VerifiedDiff.Proofs.Diff"], False,
+                "error: formal/VerifiedDiff/Proofs/Diff.lean:")
+        diff_rejected_within("spec-max-distance", optimal_span)
+        max_witness = dest / ".work/MaxDistanceWitness.lean"
+        max_template = ("import VerifiedDiff.Spec.Diff\nopen VerifiedDiff.Spec\n"
+            "-- Q inserts two bytes and keeps one: it reconstructs [1, 1, 0] from [0] at cost 2.\n"
+            "example : meaning [0] [.insert [1, 1], .keep 1] = some [1, 1, 0] ∧\n"
+            "    cost ([.insert [1, 1], .keep 1] : List (Edit Nat)) = 2 := by decide\n{}")
+        max_witness.write_text(max_template.format(
+            "-- Refutes diff_optimal for the mutated recurrence.\n"
+            "example : cost (planEdits [1, 1, 0] (diff [0] [1, 1, 0])) = 4 := by decide\n"))
+        command("spec-max-distance-witness", ["lake", "env", "lean", ".work/MaxDistanceWitness.lean"], True)
+        diff_spec.write_text(original_diff_spec)
+        diff_proofs.write_text(original_diff_proofs)
+        command("diff-restore-proofs", ["lake", "build", "VerifiedDiff.Proofs.Diff", "VerifiedDiff.DiffFixtures"], True)
+        max_witness.write_text(max_template.format(
+            "-- Control: unmutated, the reference script attains it.\n"
+            "example : cost (planEdits [1, 1, 0] (diff [0] [1, 1, 0])) = 2 := by decide\n"))
+        command("spec-max-distance-control", ["lake", "env", "lean", ".work/MaxDistanceWitness.lean"], True)
+
         public = dest / "formal/VerifiedDiff/Public.lean"
         original_public = public.read_text()
         # An unsatisfiable hypothesis keeps every proof valid but makes the claim vacuous.
@@ -299,7 +394,9 @@ def run_mutations(root, logs, review_record):
                              ("weakened-normalize-statement",
                               "    (fits : ∀ s ∈ canonical, s.count ≤ Usize.max) :\n"),
                              ("weakened-patch-statement",
-                              "    (capacity : doc.header.targetLength ≤ out.length) :\n")]:
+                              "    (capacity : doc.header.targetLength ≤ out.length) :\n"),
+                             ("weakened-diff-statement",
+                              "    (capacity : (Spec.diff source.val target.val).length ≤ out.length) :\n")]:
             if original_public.count(anchor) != 1:
                 raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
             public.write_text(original_public.replace(anchor, anchor[:-3] + " (vacuous : False) :\n"))
