@@ -4,7 +4,7 @@ import VerifiedDiff.Public
 /-! Each claimed theorem must prove its reviewed statement from
     `Statements.lean`, so weakening or otherwise changing a claim fails this
     module. Changing either module, or the definitions they read, makes the
-    recorded independent review stale; see `evidence/m0-review-pin.json`. -/
+    recorded independent review stale; see `cargo xtask review-status`. -/
 
 namespace VerifiedDiff.Contract
 
@@ -13,4 +13,22 @@ theorem terminates : VerifiedDiff.Statements.Terminates := VerifiedDiff.apply_te
 theorem success : VerifiedDiff.Statements.Success := VerifiedDiff.apply_success
 theorem sound : VerifiedDiff.Statements.Sound := VerifiedDiff.apply_sound
 
+theorem normalize_refines : VerifiedDiff.Statements.NormalizeRefines :=
+  VerifiedDiff.Refinement.normalize_refines
+theorem normalize_terminates : VerifiedDiff.Statements.NormalizeTerminates :=
+  VerifiedDiff.normalize_terminates
+theorem normalize_success : VerifiedDiff.Statements.NormalizeSuccess :=
+  VerifiedDiff.normalize_success
+theorem normalize_sound : VerifiedDiff.Statements.NormalizeSound := VerifiedDiff.normalize_sound
+theorem normalize_preserves : VerifiedDiff.Statements.NormalizePreserves :=
+  VerifiedDiff.normalize_preserves
+theorem normalize_fixed : VerifiedDiff.Statements.NormalizeFixed := VerifiedDiff.normalize_fixed
+theorem normalize_rejects : VerifiedDiff.Statements.NormalizeRejects :=
+  VerifiedDiff.normalize_rejects
+theorem normalize_characterized : VerifiedDiff.Statements.NormalizeCharacterized :=
+  VerifiedDiff.Spec.normalize_eq_some_iff
+theorem canonical_unique : VerifiedDiff.Statements.CanonicalUnique :=
+  fun _ _ => VerifiedDiff.Spec.canonical_unique
+theorem normalize_of_valid : VerifiedDiff.Statements.NormalizeOfValid :=
+  fun _ _ _ _ => VerifiedDiff.Spec.normalize_of_valid
 end VerifiedDiff.Contract

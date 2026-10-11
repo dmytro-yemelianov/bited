@@ -50,6 +50,34 @@ inductive vdiff_contracts.patch.ApplyError where
 | OutputCapacity : vdiff_contracts.patch.ApplyError
 | IncompleteSource : vdiff_contracts.patch.ApplyError
 
+/-- [vdiff_contracts::span::Kind]
+    Source: 'crates/vdiff-contracts/src/span.rs', lines 5:0-5:13
+    Name pattern: [vdiff_contracts::span::Kind]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::span::Kind"]
+inductive vdiff_contracts.span.Kind where
+| Keep : vdiff_contracts.span.Kind
+| Delete : vdiff_contracts.span.Kind
+| Insert : vdiff_contracts.span.Kind
+
+/-- [vdiff_contracts::span::Span]
+    Source: 'crates/vdiff-contracts/src/span.rs', lines 14:0-14:15
+    Name pattern: [vdiff_contracts::span::Span]
+    Visibility: public -/
+@[rust_type "vdiff_contracts::span::Span"]
+structure vdiff_contracts.span.Span where
+  kind : vdiff_contracts.span.Kind
+  len : Std.Usize
+
+/-- [vdiff_contracts::span::NormalizeError]
+    Source: 'crates/vdiff-contracts/src/span.rs', lines 20:0-20:23
+    Name pattern: [vdiff_contracts::span::NormalizeError]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::span::NormalizeError"]
+inductive vdiff_contracts.span.NormalizeError where
+| ZeroLength : vdiff_contracts.span.NormalizeError
+| LengthOverflow : vdiff_contracts.span.NormalizeError
+
 /-- [vdiff_check::apply::fits]:
     Source: 'crates/vdiff-check/src/apply.rs', lines 4:0-6:1
     Visibility: public -/
@@ -206,5 +234,99 @@ def apply.apply
   := do
   apply.apply_loop source program.operations program.literals out 0#usize
     0#usize 0#usize
+
+/-- [vdiff_check::normalize::same_kind]:
+    Source: 'crates/vdiff-check/src/normalize.rs', lines 3:0-9:1 -/
+def normalize.same_kind
+  (a : vdiff_contracts.span.Kind) (b : vdiff_contracts.span.Kind) :
+  Result Bool
+  := do
+  match a with
+  | vdiff_contracts.span.Kind.Keep =>
+    match b with
+    | vdiff_contracts.span.Kind.Keep => ok true
+    | vdiff_contracts.span.Kind.Delete => ok false
+    | vdiff_contracts.span.Kind.Insert => ok false
+  | vdiff_contracts.span.Kind.Delete =>
+    match b with
+    | vdiff_contracts.span.Kind.Keep => ok false
+    | vdiff_contracts.span.Kind.Delete => ok true
+    | vdiff_contracts.span.Kind.Insert => ok false
+  | vdiff_contracts.span.Kind.Insert =>
+    match b with
+    | vdiff_contracts.span.Kind.Keep => ok false
+    | vdiff_contracts.span.Kind.Delete => ok false
+    | vdiff_contracts.span.Kind.Insert => ok true
+
+/-- [vdiff_check::normalize::prepend]:
+    Source: 'crates/vdiff-check/src/normalize.rs', lines 14:0-31:1 -/
+def normalize.prepend
+  (spans : Slice vdiff_contracts.span.Span) (head : Std.Usize)
+  (span : vdiff_contracts.span.Span) :
+  Result ((core.result.Result Std.Usize vdiff_contracts.span.NormalizeError) ×
+    (Slice vdiff_contracts.span.Span))
+  := do
+  if span.len = 0#usize
+  then
+    ok (core.result.Result.Err vdiff_contracts.span.NormalizeError.ZeroLength,
+      spans)
+  else
+    let i := Slice.len spans
+    if head < i
+    then
+      let s ← Slice.index_usize spans head
+      let b ← normalize.same_kind span.kind s.kind
+      if b
+      then
+        let i1 ← core.num.Usize.MAX - s.len
+        if span.len > i1
+        then
+          ok (core.result.Result.Err
+            vdiff_contracts.span.NormalizeError.LengthOverflow, spans)
+        else
+          let i2 ← span.len + s.len
+          let spans1 ← Slice.update spans head { span with len := i2 }
+          ok (core.result.Result.Ok head, spans1)
+      else
+        let i1 ← head - 1#usize
+        let spans1 ← Slice.update spans i1 span
+        ok (core.result.Result.Ok i1, spans1)
+    else
+      let i1 ← head - 1#usize
+      let spans1 ← Slice.update spans i1 span
+      ok (core.result.Result.Ok i1, spans1)
+
+/-- [vdiff_check::normalize::normalize]: loop 0:
+    Source: 'crates/vdiff-check/src/normalize.rs', lines 44:4-52:1
+    Visibility: public -/
+@[rust_loop]
+def normalize.normalize_loop
+  (spans : Slice vdiff_contracts.span.Span) (head : Std.Usize) (i : Std.Usize)
+  :
+  Result ((core.result.Result Std.Usize vdiff_contracts.span.NormalizeError) ×
+    (Slice vdiff_contracts.span.Span))
+  := do
+  if i > 0#usize
+  then
+    let i1 ← i - 1#usize
+    let s ← Slice.index_usize spans i1
+    let (r, spans1) ← normalize.prepend spans head s
+    match r with
+    | core.result.Result.Ok next => normalize.normalize_loop spans1 next i1
+    | core.result.Result.Err _ => ok (r, spans1)
+  else ok (core.result.Result.Ok head, spans)
+partial_fixpoint
+
+/-- [vdiff_check::normalize::normalize]:
+    Source: 'crates/vdiff-check/src/normalize.rs', lines 41:0-52:1
+    Visibility: public -/
+def normalize.normalize
+  (spans : Slice vdiff_contracts.span.Span) :
+  Result ((core.result.Result Std.Usize vdiff_contracts.span.NormalizeError) ×
+    (Slice vdiff_contracts.span.Span))
+  := do
+  let head := Slice.len spans
+  let i := Slice.len spans
+  normalize.normalize_loop spans head i
 
 end VerifiedDiffRust

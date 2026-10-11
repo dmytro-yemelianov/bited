@@ -1,0 +1,19 @@
+# name spans expected canonical
+# Spans are K (keep), D (delete), I (insert) with a length; MAX is usize::MAX
+# on the recorded 64-bit target and MAX-n subtracts n. Ok rows list the
+# canonical suffix; every entry before it must be unchanged.
+empty - ok -
+single K:3 ok K:3
+keep_run K:1,K:2,K:3 ok K:6
+mixed K:1,K:2,D:1,I:2,I:1,K:4 ok K:3,D:1,I:3,K:4
+already_canonical K:1,D:1,I:1,K:1 ok K:1,D:1,I:1,K:1
+alternating I:1,D:1,I:1,D:1 ok I:1,D:1,I:1,D:1
+replacement_runs D:1,D:1,I:1,I:1 ok D:2,I:2
+max_fits K:MAX ok K:MAX
+max_merged K:MAX-1,K:1 ok K:MAX
+zero_first K:0,K:1 zeroLength -
+zero_last K:1,D:0 zeroLength -
+zero_only I:0 zeroLength -
+overflow K:MAX,K:1 lengthOverflow -
+overflow_found_first K:0,K:MAX,K:1 lengthOverflow -
+zero_found_first K:MAX,K:1,D:0 zeroLength -

@@ -11,7 +11,7 @@ import tempfile
 def snapshot(root, dest):
     for name in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "lean-toolchain",
                  "lakefile.toml", "lake-manifest.json", ".cargo", "crates", "xtask",
-                 "formal", "tools", "conformance", "evidence"]:
+                 "formal", "tools", "conformance", "evidence", "spec"]:
         source = root / name
         if source.is_dir():
             shutil.copytree(source, dest / name, ignore=shutil.ignore_patterns("__pycache__"))
@@ -22,10 +22,12 @@ def snapshot(root, dest):
     (dest / ".lake/packages").symlink_to(root / ".lake/packages", target_is_directory=True)
 
 
-def run_mutations(root):
+def run_mutations(root, logs, review_record):
+    """Run every mutation, writing logs to `logs`, a milestone-specific directory."""
     records = []
-    logs = root / "evidence/mutations"
-    logs.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(logs, ignore_errors=True)
+    logs.mkdir(parents=True)
+    label = logs.relative_to(root)
     with tempfile.TemporaryDirectory(prefix="vdiff-mutations-") as tmp:
         dest = Path(tmp)
         snapshot(root, dest)
@@ -36,7 +38,7 @@ def run_mutations(root):
             text = completed.stdout.replace(str(dest), "$DISPOSABLE").replace(str(root), "$WORKSPACE")
             (logs / f"{name}.log").write_text(text)
             if (completed.returncode == 0) != expected:
-                raise RuntimeError(f"unexpected mutation result {name}; see evidence/mutations/{name}.log")
+                raise RuntimeError(f"unexpected mutation result {name}; see {label}/{name}.log")
             if marker and marker not in text:
                 raise RuntimeError(f"{name} failed for an unexpected reason; expected {marker!r}")
             records.append({"name": name, "command": args, "exit_code": completed.returncode,
@@ -105,23 +107,118 @@ def run_mutations(root):
         semantic.write_text(original_semantic)
         spec.write_text(original_spec)
         rust.write_text(original)
+
+        # M1a normalizer mutants. Each must extract, fail the normalization
+        # refinement with a semantic obligation, and visibly violate the
+        # contract by failing the Rust tests on the kernel-checked fixtures.
+        normalizer = dest / "crates/vdiff-check/src/normalize.rs"
+        original_normalizer = normalizer.read_text()
+        normalizer_cases = {
+            "merge-any-kind": ("Kind::Keep => matches!(b, Kind::Keep),",
+                               "Kind::Keep => matches!(b, Kind::Keep | Kind::Delete),"),
+            "zero-span": ("    if span.len == 0 {", "    if false {"),
+            "overflow-bound": ("if span.len > usize::MAX - next {", "if span.len >= usize::MAX - next {"),
+            "merged-length": ("len: span.len + next,", "len: next + next,"),
+            "error-kind": ("return Err(NormalizeError::ZeroLength);", "return Err(NormalizeError::LengthOverflow);"),
+            # After the loop, so only the success frame is wrong.
+            "prefix-clobber": ("    }\n    Ok(head)\n}\n", "    }\n    if head > 0 {\n        spans[0] = Span {\n"
+                               "            kind: Kind::Insert,\n            len: 7,\n        };\n    }\n    Ok(head)\n}\n"),
+        }
+        test_markers = {"prefix-clobber": "frame"}
+        semantic_failures = ["unsolved goals", "omega could not prove", "scalar_tac failed"]
+        for name, (old, new) in normalizer_cases.items():
+            if original_normalizer.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            normalizer.write_text(original_normalizer.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Normalization"], False,
+                    "error: formal/VerifiedDiff/Refinement/Normalization.lean:")
+            if not any(f in (logs / f"{name}-proof.log").read_text() for f in semantic_failures):
+                raise RuntimeError(f"{name} did not expose an unproved semantic obligation")
+            command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
+                    "panicked at crates/vdiff-check/tests/normalize.rs")
+            if test_markers.get(name, "") not in (logs / f"{name}-tests.log").read_text():
+                raise RuntimeError(f"{name} did not fail the expected test assertion")
+        normalizer.write_text(original_normalizer)
+
+        # An independent normalization that never merges must fail the
+        # canonical-output theorem, whose statement a concrete witness refutes.
+        normalization = dest / "formal/VerifiedDiff/Spec/Normalization.lean"
+        normalization_proofs = dest / "formal/VerifiedDiff/Proofs/Normalization.lean"
+        original_normalization = normalization.read_text()
+        original_proofs = normalization_proofs.read_text()
+
+        def theorem_span(start, end):
+            first = original_proofs[:original_proofs.index(start)].count("\n") + 1
+            return first, original_proofs[:original_proofs.index(end)].count("\n")
+
+        def rejected_within(name, span):
+            failure = (logs / f"{name}.log").read_text()
+            lines = [int(n) for n in re.findall(r"error: formal/VerifiedDiff/Proofs/Normalization\.lean:(\d+):", failure)]
+            if not any(span[0] <= n <= span[1] for n in lines):
+                raise RuntimeError(f"{name} was not rejected by the expected theorem")
+
+        merging = "  | t :: rest => if s.kind = t.kind then ⟨s.kind, s.count + t.count⟩ :: rest else s :: t :: rest\n"
+        anchors = ["theorem cons_canonical", "theorem normalize_canonical", "theorem normalizeBounded_success",
+                   "theorem normalizeBounded_zeroLength"]
+        if original_normalization.count(merging) != 1 or any(original_proofs.count(a) != 1 for a in anchors):
+            raise RuntimeError("mutation anchor spec-no-merge is ambiguous or missing")
+        normalization.write_text(original_normalization.replace(merging, "  | t :: rest => s :: t :: rest\n"))
+        command("spec-no-merge", ["lake", "build", "VerifiedDiff.Proofs.Normalization"], False,
+                "error: formal/VerifiedDiff/Proofs/Normalization.lean:")
+        rejected_within("spec-no-merge", theorem_span("theorem cons_canonical", "theorem normalize_canonical"))
+        witness = dest / ".work/NoMergeWitness.lean"
+        witness.parent.mkdir(exist_ok=True)
+        witness.write_text("import VerifiedDiff.Spec.Normalization\nopen VerifiedDiff.Spec\n"
+            "-- Refutes cons_canonical for the mutated specification.\n"
+            "example : (⟨.keep, 1⟩ : Span).count ≠ 0 ∧ Canonical [⟨.keep, 1⟩] ∧\n"
+            "    ¬ Canonical (cons ⟨.keep, 1⟩ [⟨.keep, 1⟩]) := by simp [Canonical, cons]\n")
+        command("spec-no-merge-witness", ["lake", "env", "lean", ".work/NoMergeWitness.lean"], True)
+        normalization.write_text(original_normalization)
+
+        # Change the bound consistently in Rust and the bounded specification,
+        # so refinement still holds; the success theorem must reject it.
+        bound = "          if limit < s.count + t.count then .error .lengthOverflow\n"
+        if original_normalization.count(bound) != 1:
+            raise RuntimeError("mutation anchor spec-overflow-bound is ambiguous or missing")
+        normalization.write_text(original_normalization.replace(bound,
+            "          if limit ≤ s.count + t.count then .error .lengthOverflow\n"))
+        normalizer.write_text(original_normalizer.replace(*normalizer_cases["overflow-bound"]))
+        command("spec-overflow-bound-extract", ["python3", "tools/verify.py", "extract"], True)
+        command("spec-overflow-bound-proof", ["lake", "build", "VerifiedDiff.Proofs.Normalization"], False,
+                "error: formal/VerifiedDiff/Proofs/Normalization.lean:")
+        success = theorem_span("theorem normalizeBounded_success", "theorem normalizeBounded_zeroLength")
+        rejected_within("spec-overflow-bound-proof", success)
+        # With the success lemma removed, the refinement of the co-mutated pair must still hold.
+        body = original_proofs.index(":= by\n", original_proofs.index("theorem normalizeBounded_success")) + len(":= by\n")
+        end = original_proofs.index("theorem normalizeBounded_zeroLength")
+        normalization_proofs.write_text(original_proofs[:body] + "  sorry\n\n" + original_proofs[end:])
+        command("spec-overflow-bound-refines", ["lake", "build", "VerifiedDiff.Refinement.Normalization"], True)
+        normalization_proofs.write_text(original_proofs)
+        normalization.write_text(original_normalization)
+        normalizer.write_text(original_normalizer)
         command("restore-extract", ["python3", "tools/verify.py", "extract"], True)
         command("restore-proofs", ["lake", "build"], True)
 
         public = dest / "formal/VerifiedDiff/Public.lean"
         original_public = public.read_text()
-        old_capacity = "    (capacity : target.length ≤ out.length) :\n"
-        if original_public.count(old_capacity) != 1:
-            raise RuntimeError("mutation anchor weakened-statement is ambiguous or missing")
         # An unsatisfiable hypothesis keeps every proof valid but makes the claim vacuous.
-        public.write_text(original_public.replace(old_capacity,
-            "    (capacity : target.length ≤ out.length) (vacuous : False) :\n"))
-        command("weakened-statement", ["lake", "build"], False, "formal/VerifiedDiff/Contract.lean:")
+        for name, anchor in [("weakened-statement", "    (capacity : target.length ≤ out.length) :\n"),
+                             ("weakened-normalize-statement",
+                              "    (fits : ∀ s ∈ canonical, s.count ≤ Usize.max) :\n")]:
+            if original_public.count(anchor) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            public.write_text(original_public.replace(anchor, anchor[:-3] + " (vacuous : False) :\n"))
+            command(name, ["lake", "build"], False, "formal/VerifiedDiff/Contract.lean:")
         public.write_text(original_public)
         # Later audit mutations import the built library.
         command("restore-statement", ["lake", "build"], True)
 
         # Record a review of the unchanged snapshot, then change one reviewed file.
+        # Before the independent review exists, pin a placeholder record in the copy.
+        record = dest / review_record
+        if not record.exists():
+            record.write_text("Placeholder for the disposable review-pin control.\n")
         command("review-pin-control", ["python3", "tools/verify.py", "review-pin"], True)
         command("review-current-control", ["python3", "tools/verify.py", "review-status"], True,
                 '"status": "current"')
@@ -162,6 +259,6 @@ def run_mutations(root):
         original_map = proof_map.read_text()
         proof_map.write_text("[]\n")
         command("missing-proof-map", ["python3", "-c", "import sys; sys.path.insert(0,'tools'); import verify; verify.coverage()"],
-                False, "proof map lacks required M0 obligations")
+                False, "proof map lacks required obligations")
         proof_map.write_text(original_map)
     return records

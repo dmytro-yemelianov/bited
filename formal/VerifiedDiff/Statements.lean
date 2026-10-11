@@ -1,7 +1,7 @@
 import VerifiedDiff.Refinement.Abstraction
 
-/-! The reviewed M0 claims as propositions. This module imports only the
-    generated model, the specification and the abstraction functions, so
+/-! The reviewed M0 and M1a claims as propositions. This module imports only
+    the generated model, the specification and the abstraction functions, so
     later project modules cannot change how these statements elaborate. -/
 
 open Aeneas Aeneas.Std Result WP VerifiedDiffRust
@@ -38,5 +38,89 @@ def Sound : Prop :=
           (program.operations.val.map absOp) (buffer.val.take n.val) ∧
         n.val ≤ out.length ∧ buffer.length = out.length ∧
         buffer.val.drop n.val = out.val.drop n.val ⦄
+
+def NormalizeRefines : Prop :=
+  ∀ spans : Slice vdiff_contracts.span.Span,
+    normalize.normalize spans ⦃ result buffer =>
+      absNormalized buffer result =
+        VerifiedDiff.Spec.normalizeBounded Usize.max (spans.val.map absSpan) ∧
+      buffer.length = spans.length ∧
+      ∀ start, result = .Ok start → start.val ≤ spans.length ∧
+        buffer.val.take start.val = spans.val.take start.val ⦄
+
+def NormalizeTerminates : Prop :=
+  ∀ spans : Slice vdiff_contracts.span.Span, normalize.normalize spans ⦃ _ _ => True ⦄
+
+def NormalizeSuccess : Prop :=
+  ∀ (spans : Slice vdiff_contracts.span.Span) (canonical : List VerifiedDiff.Spec.Span),
+    VerifiedDiff.Spec.normalize (spans.val.map absSpan) = some canonical →
+    (∀ s ∈ canonical, s.count ≤ Usize.max) →
+    normalize.normalize spans
+      ⦃ result buffer => ∃ start : Usize, result = .Ok start ∧
+        start.val + canonical.length = spans.length ∧
+        (buffer.val.drop start.val).map absSpan = canonical ∧
+        buffer.val.take start.val = spans.val.take start.val ⦄
+
+def NormalizeSound : Prop :=
+  ∀ spans : Slice vdiff_contracts.span.Span,
+    normalize.normalize spans
+      ⦃ result buffer => ∀ start, result = .Ok start →
+        VerifiedDiff.Spec.normalize (spans.val.map absSpan) =
+          some ((buffer.val.drop start.val).map absSpan) ∧
+        start.val ≤ spans.length ∧ buffer.length = spans.length ∧
+        buffer.val.take start.val = spans.val.take start.val ⦄
+
+def NormalizePreserves : Prop :=
+  ∀ spans : Slice vdiff_contracts.span.Span,
+    normalize.normalize spans
+      ⦃ result buffer => ∀ start, result = .Ok start →
+        VerifiedDiff.Spec.Canonical ((buffer.val.drop start.val).map absSpan) ∧
+        VerifiedDiff.Spec.normalize ((buffer.val.drop start.val).map absSpan) =
+          some ((buffer.val.drop start.val).map absSpan) ∧
+        VerifiedDiff.Spec.expand ((buffer.val.drop start.val).map absSpan) =
+          VerifiedDiff.Spec.expand (spans.val.map absSpan) ∧
+        (∀ source literals : List U8,
+          VerifiedDiff.Spec.insertLength (spans.val.map absSpan) ≤ literals.length →
+          VerifiedDiff.Spec.meaning source
+              (VerifiedDiff.Spec.edits literals ((buffer.val.drop start.val).map absSpan)) =
+            VerifiedDiff.Spec.meaning source
+              (VerifiedDiff.Spec.edits literals (spans.val.map absSpan))) ∧
+        (∀ literals : List U8,
+          VerifiedDiff.Spec.cost
+              (VerifiedDiff.Spec.edits literals ((buffer.val.drop start.val).map absSpan)) =
+            VerifiedDiff.Spec.cost (VerifiedDiff.Spec.edits literals (spans.val.map absSpan))) ⦄
+
+def NormalizeFixed : Prop :=
+  ∀ spans : Slice vdiff_contracts.span.Span,
+    VerifiedDiff.Spec.Canonical (spans.val.map absSpan) →
+    normalize.normalize spans ⦃ result buffer => result = .Ok 0#usize ∧ buffer = spans ⦄
+
+def NormalizeRejects : Prop :=
+  ∀ spans : Slice vdiff_contracts.span.Span,
+    normalize.normalize spans
+      ⦃ result _ =>
+        ((∃ s ∈ spans.val.map absSpan, s.count = 0) → ∃ e, result = .Err e) ∧
+        (∀ canonical, VerifiedDiff.Spec.normalize (spans.val.map absSpan) = some canonical →
+          (∃ t ∈ canonical, Usize.max < t.count) → result = .Err .LengthOverflow) ⦄
+
+/-! Specification-level claims the M1a design relies on. -/
+
+/-- Normalization is the canonical program with the same expansion,
+    independently of how `normalize` is defined. -/
+def NormalizeCharacterized : Prop :=
+  ∀ spans canonical : List VerifiedDiff.Spec.Span,
+    VerifiedDiff.Spec.normalize spans = some canonical ↔
+      (∀ s ∈ spans, s.count ≠ 0) ∧ VerifiedDiff.Spec.Canonical canonical ∧
+        VerifiedDiff.Spec.expand canonical = VerifiedDiff.Spec.expand spans
+
+def CanonicalUnique : Prop :=
+  ∀ ns ms : List VerifiedDiff.Spec.Span,
+    VerifiedDiff.Spec.Canonical ns → VerifiedDiff.Spec.Canonical ms →
+    VerifiedDiff.Spec.expand ns = VerifiedDiff.Spec.expand ms → ns = ms
+
+def NormalizeOfValid : Prop :=
+  ∀ (Byte : Type) (source literals : List Byte) (spans : List VerifiedDiff.Spec.Span),
+    VerifiedDiff.Spec.Valid source (VerifiedDiff.Spec.edits literals spans) →
+    ∃ canonical, VerifiedDiff.Spec.normalize spans = some canonical
 
 end VerifiedDiff.Statements

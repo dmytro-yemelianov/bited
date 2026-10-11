@@ -1,5 +1,6 @@
 """Render kernel-checked Lean examples from the fixtures also read by Rust tests."""
 from pathlib import Path
+import re
 
 HEADER = "-- Generated from conformance/apply.tsv by tools/fixtures.py."
 
@@ -71,9 +72,80 @@ def render_public(root: Path) -> str:
     return "\n".join(lines)
 
 
+NORMALIZE_HEADER = "-- Generated from conformance/normalize.tsv by tools/fixtures.py."
+# The recorded target has 64-bit usize; Rust tests read MAX as usize::MAX.
+USIZE_MAX = 2**64 - 1
+KINDS = {"K": ("keep", "Keep"), "D": ("delete", "Delete"), "I": ("insert", "Insert")}
+
+
+def normalize_cases(root: Path):
+    for line in (root / "conformance/normalize.tsv").read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        name, spans, expected, canonical = line.split()
+
+        def parse(value):
+            result = []
+            for span in ([] if value == "-" else value.split(",")):
+                kind, length = span.split(":")
+                match = re.fullmatch(r"MAX(?:-(\d+))?|(\d+)", length)
+                if kind not in KINDS or not match:
+                    raise ValueError(f"malformed span {span!r} in {name}")
+                if match.group(2) is None:
+                    result.append((kind, USIZE_MAX - int(match.group(1) or 0), True))
+                else:
+                    result.append((kind, int(match.group(2)), False))
+            return result
+
+        yield name, parse(spans), expected, parse(canonical)
+
+
+def render_normalize(root: Path) -> str:
+    """Kernel-check each row against the bounded specification at the recorded
+    width, and apply the public success theorem to concrete Rust-model slices
+    for valid rows whose lengths are small literals."""
+    def spec(spans):
+        return "[" + ", ".join(f"⟨.{KINDS[k][0]}, {n}⟩" for k, n, _ in spans) + "]"
+
+    lines = [NORMALIZE_HEADER, "import VerifiedDiff.Public", "",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open VerifiedDiff VerifiedDiff.Refinement", "",
+             "namespace VerifiedDiff.NormalizeFixtures", ""]
+    for name, spans, expected, canonical in normalize_cases(root):
+        bounded = f"Spec.normalizeBounded {USIZE_MAX} {spec(spans)}"
+        if expected == "ok":
+            lines.append(f"theorem {name}_outcome : {bounded} = .ok {spec(canonical)} := by decide")
+            lines.append(f"theorem {name}_canonical : Spec.normalize {spec(spans)} = some {spec(canonical)} := by decide")
+        else:
+            lines.append(f"theorem {name}_outcome : {bounded} = .error .{expected} := by decide")
+        lines.append("")
+    lines += ["end VerifiedDiff.NormalizeFixtures", ""]
+    for name, spans, expected, canonical in normalize_cases(root):
+        if expected != "ok" or any(big for _, _, big in spans):
+            continue
+        rust = ", ".join(f"⟨.{KINDS[k][1]}, {n}#usize⟩" for k, n, _ in spans)
+        lines += [
+            f"namespace VerifiedDiff.NormalizeFixtures.{name}",
+            f"def spans : Slice vdiff_contracts.span.Span := Slice.from [{rust}] (by scalar_tac)",
+            "theorem success : normalize.normalize spans",
+            "    ⦃ result buffer => ∃ start : Usize, result = .Ok start ∧",
+            f"      start.val + {len(canonical)} = spans.length ∧",
+            f"      (buffer.val.drop start.val).map absSpan = {spec(canonical)} ∧",
+            "      buffer.val.take start.val = spans.val.take start.val ⦄ :=",
+            f"  normalize_success spans {spec(canonical)}",
+            "    (by simp [spans, Spec.normalize" + (", absSpan, absKind, Spec.cons" if spans else "") + "])",
+            ("    (by intro s hs; simp only [List.mem_cons, List.not_mem_nil, or_false] at hs\n"
+             f"        rcases hs with {' | '.join(['rfl'] * len(canonical))}\n        all_goals (simp; scalar_tac))"
+             if canonical else "    (by simp)"),
+            f"end VerifiedDiff.NormalizeFixtures.{name}",
+            ""]
+    return "\n".join(lines)
+
+
 def modules(root: Path) -> dict:
     return {"formal/VerifiedDiff/Fixtures.lean": render(root),
-            "formal/VerifiedDiff/PublicFixtures.lean": render_public(root)}
+            "formal/VerifiedDiff/PublicFixtures.lean": render_public(root),
+            "formal/VerifiedDiff/NormalizeFixtures.lean": render_normalize(root)}
 
 
 if __name__ == "__main__":

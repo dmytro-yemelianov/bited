@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M0 gates. A failed/missing gate always returns a nonzero status."""
+"""Milestone gates. A failed/missing gate always returns a nonzero status."""
 import hashlib
 import json
 import os
@@ -10,21 +10,32 @@ import subprocess
 import sys
 import tempfile
 from datetime import datetime, timezone
-from fixtures import cases, modules
+from fixtures import cases, modules, normalize_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = dict(line.split("=", 1) for line in (ROOT / "tools/toolchain.env").read_text().splitlines() if line and not line.startswith("#"))
 TOOL = ROOT / ".toolchains/aeneas"
 GENERATED = ROOT / "formal/VerifiedDiff/Generated"
-REVIEW_PIN = ROOT / "evidence/m0-review-pin.json"
+# The milestone whose evidence and review this tree produces. Closed
+# milestones keep their records under evidence/ and are reproducible from
+# their tags (M0: tag m0).
+MILESTONE = "M1a"
+SCOPE = "M0 in-memory byte patch application and M1a span normalization"
+REVIEW_PIN = ROOT / f"evidence/{MILESTONE.lower()}-review-pin.json"
+REVIEW_RECORD = f"evidence/{MILESTONE.lower()}-independent-review.md"
+MUTATION_RECORDS = ROOT / f"evidence/{MILESTONE.lower()}-mutations.json"
+MUTATION_LOGS = ROOT / f"evidence/{MILESTONE.lower()}-mutations"
 # Theorem statements, the definitions they read, and the gates that check them.
 # Any change makes the recorded independent review stale.
 REVIEWED = [
     "formal/VerifiedDiff/Spec/Edit.lean", "formal/VerifiedDiff/Spec/Cost.lean",
-    "formal/VerifiedDiff/Spec/Patch.lean", "formal/VerifiedDiff/Refinement/Abstraction.lean",
+    "formal/VerifiedDiff/Spec/Patch.lean", "formal/VerifiedDiff/Spec/Normalization.lean",
+    "formal/VerifiedDiff/Refinement/Abstraction.lean",
     "formal/VerifiedDiff/Statements.lean", "formal/VerifiedDiff/Contract.lean",
-    "crates/vdiff-contracts/src/patch.rs", "crates/vdiff-check/tests/conformance.rs",
-    "conformance/apply.tsv", "evidence/proof-map.json", "evidence/m0-independent-review.md",
+    "spec/0001-m0-representation.md", "spec/0002-m1a-normalization.md",
+    "crates/vdiff-contracts/src/patch.rs", "crates/vdiff-contracts/src/span.rs",
+    "crates/vdiff-check/tests/conformance.rs", "crates/vdiff-check/tests/normalize.rs",
+    "conformance/apply.tsv", "conformance/normalize.tsv", "evidence/proof-map.json", REVIEW_RECORD,
     "formal/VerifiedDiff.lean", "formal/VerifiedDiffAudit.lean", "formal/VerifiedDiff/Audit.lean",
     "tools/verify.py", "tools/mutations.py", "tools/fixtures.py", "tools/toolchain.env",
     "xtask/src/main.rs", ".cargo/config.toml", "lakefile.toml", "lake-manifest.json"]
@@ -104,11 +115,23 @@ def coverage():
         "range": "VerifiedDiff.Refinement.fits_spec", "copy": "VerifiedDiff.Refinement.copy_spec",
         "operation": "VerifiedDiff.Refinement.operation_spec", "apply": "VerifiedDiff.Refinement.apply_refines",
         "success": "VerifiedDiff.apply_success", "frame": "VerifiedDiff.apply_sound",
-        "termination": "VerifiedDiff.apply_terminates"}
+        "termination": "VerifiedDiff.apply_terminates",
+        "span-kind": "VerifiedDiff.Refinement.same_kind_spec",
+        "span-prepend": "VerifiedDiff.Refinement.prepend_spec",
+        "normalize": "VerifiedDiff.Refinement.normalize_refines",
+        "normalize-success": "VerifiedDiff.normalize_success",
+        "normalize-sound": "VerifiedDiff.normalize_sound",
+        "normalize-preserves": "VerifiedDiff.normalize_preserves",
+        "normalize-fixed": "VerifiedDiff.normalize_fixed",
+        "normalize-termination": "VerifiedDiff.normalize_terminates",
+        "normalize-rejects": "VerifiedDiff.normalize_rejects",
+        "normalize-characterized": "VerifiedDiff.Spec.normalize_eq_some_iff",
+        "canonical-unique": "VerifiedDiff.Spec.canonical_unique",
+        "normalize-of-valid": "VerifiedDiff.Spec.normalize_of_valid"}
     if required.keys() - {e["obligation"] for e in entries}:
-        raise RuntimeError("proof map lacks required M0 obligations")
+        raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):
-        raise RuntimeError("proof map does not name the reviewed M0 theorem API")
+        raise RuntimeError("proof map does not name the reviewed theorem API")
     audit = ROOT / "formal/VerifiedDiffAudit.lean"
     if not audit.is_file():
         raise RuntimeError("missing theorem/module/axiom audit")
@@ -122,7 +145,7 @@ def coverage():
 
 
 def verify():
-    # M0 has no conditional compilation or features. Refuse new code selection
+    # The covered crates have no conditional compilation or features. Refuse new code selection
     # mechanisms until their runtime/extraction correspondence is reviewed.
     for crate in ["vdiff-contracts", "vdiff-check"]:
         directory = ROOT / "crates" / crate
@@ -152,7 +175,7 @@ def tests():
 def input_hashes():
     paths = [ROOT / name for name in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "lean-toolchain",
              "lakefile.toml", "lake-manifest.json", "evidence/proof-map.json"]]
-    for name in ["crates", "formal", "xtask", "tools", "conformance", ".cargo"]:
+    for name in ["crates", "formal", "xtask", "tools", "conformance", ".cargo", "spec"]:
         paths.extend(p for p in (ROOT / name).rglob("*") if p.is_file() and "__pycache__" not in p.parts)
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
 
@@ -167,9 +190,11 @@ def review_status():
         return {"status": "pending", "record": None, "changed": sorted(REVIEWED)}
     pin = json.loads(REVIEW_PIN.read_text())
     try:
-        record, pinned = pin["record"], dict(pin["files_sha256"])
+        milestone, record, pinned = pin["milestone"], pin["record"], dict(pin["files_sha256"])
     except (KeyError, TypeError) as e:
         raise RuntimeError(f"malformed review pin: {e}")
+    if milestone != MILESTONE or record != REVIEW_RECORD:
+        raise RuntimeError(f"review pin is for {milestone} ({record}), not {MILESTONE}")
     current = reviewed_hashes()
     changed = sorted(name for name in current.keys() | pinned.keys() if current.get(name) != pinned.get(name))
     return {"status": "stale" if changed else "current", "record": record, "changed": changed}
@@ -181,11 +206,14 @@ def evidence():
     tests()
     verify()
     from mutations import run_mutations
-    records = run_mutations(ROOT)
+    MUTATION_RECORDS.unlink(missing_ok=True)
+    records = run_mutations(ROOT, MUTATION_LOGS, REVIEW_RECORD)
     if before != input_hashes():
         raise RuntimeError("proof inputs changed while producing evidence")
     review = review_status()
     fixtures = list(cases(ROOT))
+    normalize_fixtures = list(normalize_cases(ROOT))
+    rust_tests = sum(path.read_text().count("#[test]") for path in sorted((ROOT / "crates").rglob("*.rs")))
     cfg = {}
     for name, version in [("runtime", PINS["RUNTIME_RUST"]), ("extraction", PINS["EXTRACTION_RUST"])]:
         cfg[name] = {
@@ -193,8 +221,8 @@ def evidence():
             "cfg": capture(["rustc", "+" + version, "--print", "cfg", "--target", PINS["TARGET"],
                             "-C", "overflow-checks=yes"]).splitlines()}
     report = {
-        "schema": 2, "generated_utc": datetime.now(timezone.utc).isoformat(),
-        "scope": "M0 in-memory byte patch application only",
+        "schema": 3, "milestone": MILESTONE, "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "scope": SCOPE,
         "technical_gates": "passed", "independent_review": review,
         "milestone_closed": review["status"] == "current",
         "inputs_sha256": before, "pins": PINS, "effective_configuration": cfg,
@@ -207,19 +235,25 @@ def evidence():
         "standard_models_sha256": {str(p.relative_to(TOOL)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted((TOOL / "backends/lean/Aeneas/Std").rglob("*.lean"))},
         "proof_map": json.loads((ROOT / "evidence/proof-map.json").read_text()),
-        "fixtures": {"shared_cases": len(fixtures), "rust_tests": 2,
+        "fixtures": {"shared_cases": len(fixtures), "rust_tests": rust_tests,
                      "lean_proofs": "outcomes plus valid-case admission/capacity",
-                     "public_success_instances": sum(case[5] == "ok" for case in fixtures)},
+                     "public_success_instances": sum(case[5] == "ok" for case in fixtures),
+                     "normalize_cases": len(normalize_fixtures),
+                     "normalize_public_success_instances": sum(
+                         expected == "ok" and not any(big for _, _, big in spans)
+                         for _, spans, expected, _ in normalize_fixtures),
+                     "normalize_exhaustive_programs": "every span list of length at most 5 over three kinds and lengths 0..2 (66430 programs), against a run-length oracle and the M0 applier"},
         "mutations": records,
         "assumptions": ["Lean kernel and the allowed axioms propext, Classical.choice, Quot.sound",
             "Pinned Charon, its extraction rustc, and Aeneas faithfully translate the covered safe Rust",
             "Pinned Aeneas scalar, result, and slice models correspond to Rust standard-library behavior",
             "Runtime rustc/code generation and the target execute Rust as specified"],
         "excluded": ["diff generation/optimality", "VDP1 parsing/serialization and wire integer conversion",
+            "lowering spans to the M0 patch program (tests only)",
             "digests", "filesystem publication", "budgeted/resumable kernel", "other target/build configurations"]}
-    (ROOT / "evidence/m0.json").write_text(json.dumps(report, indent=2) + "\n")
-    (ROOT / "evidence/mutations.json").write_text(json.dumps(records, indent=2) + "\n")
-    print(f"M0 technical evidence written; independent review {review['status']}.")
+    (ROOT / f"evidence/{MILESTONE.lower()}.json").write_text(json.dumps(report, indent=2) + "\n")
+    MUTATION_RECORDS.write_text(json.dumps(records, indent=2) + "\n")
+    print(f"{MILESTONE} technical evidence written; independent review {review['status']}.")
 
 
 def main():
@@ -237,8 +271,9 @@ def main():
     elif command == "mutations":
         verify()
         from mutations import run_mutations
-        records = run_mutations(ROOT)
-        (ROOT / "evidence/mutations.json").write_text(json.dumps(records, indent=2) + "\n")
+        MUTATION_RECORDS.unlink(missing_ok=True)
+        records = run_mutations(ROOT, MUTATION_LOGS, REVIEW_RECORD)
+        MUTATION_RECORDS.write_text(json.dumps(records, indent=2) + "\n")
     elif command == "evidence":
         evidence()
     elif command == "review-status":
@@ -248,10 +283,9 @@ def main():
             raise RuntimeError(f"independent review is {review['status']}")
     elif command == "review-pin":
         # Run by the independent reviewer after reviewing the REVIEWED files.
-        record = "evidence/m0-independent-review.md"
-        if not (ROOT / record).is_file():
-            raise RuntimeError(f"missing review record {record}")
-        REVIEW_PIN.write_text(json.dumps({"milestone": "M0", "record": record,
+        if not (ROOT / REVIEW_RECORD).is_file():
+            raise RuntimeError(f"missing review record {REVIEW_RECORD}")
+        REVIEW_PIN.write_text(json.dumps({"milestone": MILESTONE, "record": REVIEW_RECORD,
                                           "files_sha256": reviewed_hashes()}, indent=2) + "\n")
     else:
         raise RuntimeError("usage: cargo xtask extract|verify|test|mutations|evidence|review-status|review-pin")
