@@ -3,9 +3,9 @@
 + /private$DISPOSABLE/.toolchains/aeneas/charon/bin/charon cargo --preset=aeneas --error-on-warnings --include vdiff_contracts --dest-file /private$DISPOSABLE/.work/vdiff_check.llbc -- --package vdiff-check --lib --target aarch64-apple-darwin --no-default-features --locked
    Compiling vdiff-contracts v0.0.0 (/private$DISPOSABLE/crates/vdiff-contracts)
    Compiling vdiff-check v0.0.0 (/private$DISPOSABLE/crates/vdiff-check)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
-+ /private$DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpi7b1mith /private$DISPOSABLE/.work/vdiff_check.llbc
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.33s
++ /private$DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpf_cjduzq /private$DISPOSABLE/.work/vdiff_check.llbc
 [[92mInfo[39m ] Imported: /private$DISPOSABLE/.work/vdiff_check.llbc
-[[92mInfo[39m ] Generated: /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpi7b1mith/VdiffCheck.lean
+[[92mInfo[39m ] Generated: /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpf_cjduzq/VdiffCheck.lean
 [[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
-[[92mInfo[39m ] Total execution time: 1.008836 seconds
+[[92mInfo[39m ] Total execution time: 1.083628 seconds

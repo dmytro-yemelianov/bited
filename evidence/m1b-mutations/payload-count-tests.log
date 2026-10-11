@@ -1,7 +1,7 @@
 + cargo fmt --all -- --check
 + cargo test --workspace --locked --target aarch64-apple-darwin --no-default-features
    Compiling vdiff-check v0.0.0 (/private$DISPOSABLE/crates/vdiff-check)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
      Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_check-d079a1ddf8ef1c0e)
 
 running 0 tests
@@ -26,27 +26,29 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running tests/vdp1.rs (target/aarch64-apple-darwin/debug/deps/vdp1-8519200339ab1ea0)
 
-running 3 tests
+running 5 tests
+test limit_rejection_does_not_complete_the_header ... ok
+test error_precedence_follows_stream_order ... ok
 test shared_fixtures_apply ... FAILED
-test shared_fixtures_split_everywhere ... FAILED
 test shared_fixtures_in_fixed_chunks ... FAILED
+test shared_fixtures_split_everywhere ... FAILED
 
 failures:
 
 ---- shared_fixtures_apply stdout ----
 
-thread 'shared_fixtures_apply' panicked at crates/vdiff-check/src/vdp1.rs:191:24:
-attempt to subtract with overflow
-
----- shared_fixtures_split_everywhere stdout ----
-
-thread 'shared_fixtures_split_everywhere' panicked at crates/vdiff-check/src/vdp1.rs:191:24:
+thread 'shared_fixtures_apply' panicked at crates/vdiff-check/src/vdp1.rs:193:24:
 attempt to subtract with overflow
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 ---- shared_fixtures_in_fixed_chunks stdout ----
 
-thread 'shared_fixtures_in_fixed_chunks' panicked at crates/vdiff-check/src/vdp1.rs:191:24:
+thread 'shared_fixtures_in_fixed_chunks' panicked at crates/vdiff-check/src/vdp1.rs:193:24:
+attempt to subtract with overflow
+
+---- shared_fixtures_split_everywhere stdout ----
+
+thread 'shared_fixtures_split_everywhere' panicked at crates/vdiff-check/src/vdp1.rs:193:24:
 attempt to subtract with overflow
 
 
@@ -55,7 +57,7 @@ failures:
     shared_fixtures_in_fixed_chunks
     shared_fixtures_split_everywhere
 
-test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 error: test failed, to rerun pass `-p vdiff-check --test vdp1`
 gate failed: Command '['cargo', 'test', '--workspace', '--locked', '--target', 'aarch64-apple-darwin', '--no-default-features']' returned non-zero exit status 101.

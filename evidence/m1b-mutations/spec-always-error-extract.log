@@ -4,8 +4,8 @@
    Compiling vdiff-contracts v0.0.0 (/private$DISPOSABLE/crates/vdiff-contracts)
    Compiling vdiff-check v0.0.0 (/private$DISPOSABLE/crates/vdiff-check)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
-+ /private$DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpuo9bkqwy /private$DISPOSABLE/.work/vdiff_check.llbc
++ /private$DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpth1u25d0 /private$DISPOSABLE/.work/vdiff_check.llbc
 [[92mInfo[39m ] Imported: /private$DISPOSABLE/.work/vdiff_check.llbc
-[[92mInfo[39m ] Generated: /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpuo9bkqwy/VdiffCheck.lean
+[[92mInfo[39m ] Generated: /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpth1u25d0/VdiffCheck.lean
 [[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
-[[92mInfo[39m ] Total execution time: 2.197464 seconds
+[[92mInfo[39m ] Total execution time: 1.157791 seconds

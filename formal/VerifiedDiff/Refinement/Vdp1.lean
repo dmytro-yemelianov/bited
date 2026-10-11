@@ -101,7 +101,7 @@ theorem set_take_succ {α} (l : List α) (p : Nat) (x : α) (h : p < l.length) :
 
 def absStep (b : U8) (d' : vdp1.Decoder) : vdp1.Step → Option Spec.Vdp1.Event
   | .Nothing => none
-  | .Header _ => some (.header (absControl d').header)
+  | .Header h => some (.header (headerOf h d'.header_bytes))
   | .Span s => some (.span (absSpan s))
   | .Literal => some (.literal b.val)
 
@@ -221,12 +221,27 @@ theorem wf_done (d : vdp1.Decoder) (a : Std.Array U8 144#usize) (i : Usize)
   · intro k bytes count e; simp only at e; rw [hph] at e; cases e
   · intro r e; simp only at e; rw [hph] at e; cases e
 
+theorem wf_bytes (d : vdp1.Decoder) (a : Std.Array U8 144#usize) (wf : Wf d)
+    (hlt : d.header_len.val < 144) : Wf { d with header_bytes := a } := by
+  obtain ⟨h1, h0, -, h3, h4⟩ := wf
+  exact ⟨h1, h0, fun h => by simp at h; omega, h3, h4⟩
+
+theorem headerOf_decode (h : vdiff_contracts.vdp1.Header) (a : Std.Array U8 144#usize)
+    (hf : (Spec.Vdp1.Header.decode (a.val.map (·.val))).sourceLength = h.source_length.val ∧
+      (Spec.Vdp1.Header.decode (a.val.map (·.val))).targetLength = h.target_length.val ∧
+      (Spec.Vdp1.Header.decode (a.val.map (·.val))).operations = h.operations.val ∧
+      (Spec.Vdp1.Header.decode (a.val.map (·.val))).payloadLength = h.payload_length.val) :
+    headerOf h a = Spec.Vdp1.Header.decode (a.val.map (·.val)) := by
+  obtain ⟨h1, h2, h3, h4⟩ := hf
+  simp only [Spec.Vdp1.Header.decode] at h1 h2 h3 h4
+  simp only [headerOf, Spec.Vdp1.Header.decode, h1, h2, h3, h4]
+
 theorem header_byte_spec (d : vdp1.Decoder) (b : U8) (wf : Wf d) (hlt : d.header_len.val < 144) :
     vdp1.header_byte d b ⦃ r d' => d'.limits = d.limits ∧
       match r with
       | .Ok s => Wf d' ∧ Spec.Vdp1.headerStep (absLimits d.limits) (absControl d) b.val =
           .ok (absControl d', absStep b d' s)
-      | .Err e => Spec.Vdp1.headerStep (absLimits d.limits) (absControl d) b.val =
+      | .Err e => Wf d' ∧ Spec.Vdp1.headerStep (absLimits d.limits) (absControl d) b.val =
           .error (absDecodeError e) ⦄ := by
   have hlen := absControl_headerBytes_length d wf
   unfold vdp1.header_byte
@@ -257,7 +272,7 @@ theorem header_byte_spec (d : vdp1.Decoder) (b : U8) (wf : Wf d) (hlt : d.header
     have habs := absControl_done d b i h (by scalar_tac) hfull
     refine ⟨wf_done d _ i h wf hlt (by scalar_tac) ⟨h_post, h_post1, h_post2, h_post3⟩ hwl, ?_⟩
     rw [headerStep_eq, hlen, if_neg hfix', if_pos (by simp; omega), hsnoc, if_pos hwl]
-    simp only [absStep, habs, hsnoc]
+    simp only [absStep, habs, hsnoc, headerOf_decode h _ ⟨h_post, h_post1, h_post2, h_post3⟩]
   · -- The header exceeds the caller's limits.
     subst index_mut_back_post
     have hfix' : ¬(d.header_len.val < 16 ∧ b.val ≠ Spec.Vdp1.fixed.getD d.header_len.val 0) := by
@@ -271,12 +286,14 @@ theorem header_byte_spec (d : vdp1.Decoder) (b : U8) (wf : Wf d) (hlt : d.header
       rw [withinLimits_eq d.limits _ h h_post h_post1 h_post2 h_post3]
       subst b2_post
       simp_all
+    refine ⟨wf_bytes d _ wf hlt, ?_⟩
     rw [headerStep_eq, hlen, if_neg hfix', if_pos (by simp; omega), hsnoc, hwl]
     rfl
   · -- A fixed byte differs.
     have hfix : d.header_len.val < 16 ∧ b.val ≠ Spec.Vdp1.fixed.getD d.header_len.val 0 := by
       subst b1_post
       simp_all
+    refine ⟨wf, ?_⟩
     rw [headerStep_eq, hlen, if_pos hfix, de_post]
 
 /-! The payload step, split by phase as the Rust helpers are. -/
@@ -347,11 +364,12 @@ theorem opcode_byte_spec (d : vdp1.Decoder) (b : U8) (wf : Wf d) (hfull : d.head
     vdp1.opcode_byte d b ⦃ r d' => d'.limits = d.limits ∧
       match r with
       | .Ok s => Wf d' ∧ Split.opcodeStep (absControl d) b.val = .ok (absControl d', absStep b d' s)
-      | .Err e => Split.opcodeStep (absControl d) b.val = .error (absDecodeError e) ⦄ := by
+      | .Err e => Wf d' ∧ Split.opcodeStep (absControl d) b.val = .error (absDecodeError e) ⦄ := by
   obtain ⟨hs, ht, ho, hp, hwl, hops, hsrc, htgt, hpay⟩ := wf_full wf hfull
   unfold vdp1.opcode_byte
   step*
   · -- The declared operation count is exhausted.
+    refine ⟨wf, ?_⟩
     simp only [Split.opcodeStep]
     rw [if_pos (by rw [ho, absControl_operations]; scalar_tac)]
     rfl
@@ -361,6 +379,7 @@ theorem opcode_byte_spec (d : vdp1.Decoder) (b : U8) (wf : Wf d) (hfull : d.head
       exact UScalar.eq_of_val_eq e
   · -- Unknown opcode.
     subst ‹o = none›
+    refine ⟨wf, ?_⟩
     simp only [Split.opcodeStep, if_neg hne, ← o_post, Option.map_none]
     rfl
   · -- The same opcode again.
@@ -368,6 +387,7 @@ theorem opcode_byte_spec (d : vdp1.Decoder) (b : U8) (wf : Wf d) (hfull : d.head
     simp only [Option.map_some] at o_post
     have hprev : (absControl d).previous = some (absKind k) := by
       subst b1_post; simp_all
+    refine ⟨wf, ?_⟩
     simp only [Split.opcodeStep, if_neg hne, ← o_post, if_pos hprev]
     rfl
   · -- An accepted opcode.
@@ -433,13 +453,13 @@ theorem complete_spec (d : vdp1.Decoder) (k : vdiff_contracts.span.Kind) (n : U6
       match r with
       | .Ok s => Wf d' ∧ ∃ sp, s = .Span sp ∧
           Split.completeStep (absControl d) (absKind k) n.val = .ok (absControl d', some (.span (absSpan sp)))
-      | .Err e => Split.completeStep (absControl d) (absKind k) n.val = .error (absDecodeError e) ⦄ := by
+      | .Err e => Wf d' ∧ Split.completeStep (absControl d) (absKind k) n.val = .error (absDecodeError e) ⦄ := by
   obtain ⟨hs, ht, ho, hp, hwl, hops, hsrc, htgt, hpay⟩ := wf_full wf hfull
   unfold vdp1.complete
   apply WP.spec_bind (check_length_spec d k n wf hfull)
   rintro r hr
   cases r with
-  | Err e => simpa using hr
+  | Err e => simpa [wf] using hr
   | Ok u =>
     obtain ⟨hn0, hsrcok, htgtok, hpayok⟩ := hr
     simp only [absControl_source, absControl_target, absControl_payload, hs, ht, hp] at hsrcok htgtok hpayok
@@ -480,7 +500,7 @@ theorem length_byte_spec (d : vdp1.Decoder) (k : vdiff_contracts.span.Kind)
       match r with
       | .Ok s => Wf d' ∧ Split.lengthStep (absControl d) (absKind k)
           ((bytes.val.take count.val).map (·.val)) b.val = .ok (absControl d', absStep b d' s)
-      | .Err e => Split.lengthStep (absControl d) (absKind k)
+      | .Err e => Wf d' ∧ Split.lengthStep (absControl d) (absKind k)
           ((bytes.val.take count.val).map (·.val)) b.val = .error (absDecodeError e) ⦄ := by
   obtain ⟨hs, ht, ho, hp, hwl, hops, hsrc, htgt, hpay⟩ := wf_full wf hfull
   have hsnoc : ((bytes.set count b).val.take (count.val + 1)).map (·.val) =
@@ -538,14 +558,14 @@ theorem payload_byte_spec (d : vdp1.Decoder) (b : U8) (wf : Wf d) (hfull : d.hea
     vdp1.payload_byte d b ⦃ r d' => d'.limits = d.limits ∧
       match r with
       | .Ok s => Wf d' ∧ Spec.Vdp1.payloadStep (absControl d) b.val = .ok (absControl d', absStep b d' s)
-      | .Err e => Spec.Vdp1.payloadStep (absControl d) b.val = .error (absDecodeError e) ⦄ := by
+      | .Err e => Wf d' ∧ Spec.Vdp1.payloadStep (absControl d) b.val = .error (absDecodeError e) ⦄ := by
   obtain ⟨hs, ht, ho, hp, hwl, hops, hsrc, htgt, hpay⟩ := wf_full wf hfull
   rw [Split.payloadStep_eq]
   unfold vdp1.payload_byte
   split
   · rename_i hfullpay
     rw [if_pos (by rw [hp, absControl_payload, hfullpay])]
-    simp [WP.spec_ok, uncurry', absDecodeError]
+    simp [WP.spec_ok, uncurry', absDecodeError, wf]
   · rename_i hroom
     have hroom' : d.payload.val ≠ d.header.payload_length.val := fun e => hroom (UScalar.eq_of_val_eq e)
     rw [if_neg (by rw [hp, absControl_payload]; exact hroom')]
@@ -583,7 +603,7 @@ theorem step_spec (d : vdp1.Decoder) (b : U8) (wf : Wf d) :
       match r with
       | .Ok s => Wf d' ∧ Spec.Vdp1.step (absLimits d.limits) (absControl d) b.val =
           .ok (absControl d', absStep b d' s)
-      | .Err e => Spec.Vdp1.step (absLimits d.limits) (absControl d) b.val = .error (absDecodeError e) ⦄ := by
+      | .Err e => Wf d' ∧ Spec.Vdp1.step (absLimits d.limits) (absControl d) b.val = .error (absDecodeError e) ⦄ := by
   have hlen := absControl_headerBytes_length d wf
   unfold vdp1.step Spec.Vdp1.step
   rw [hlen]
@@ -634,7 +654,7 @@ theorem run_cons_error {limits : Spec.Vdp1.Limits} {c : Spec.Vdp1.Control} {b : 
       match r with
       | .Ok s => Wf d' ∧ Spec.Vdp1.step (absLimits d.limits) (absControl d) b.val =
           .ok (absControl d', absStep b d' s)
-      | .Err e => Spec.Vdp1.step (absLimits d.limits) (absControl d) b.val = .error (absDecodeError e) ⦄ :=
+      | .Err e => Wf d' ∧ Spec.Vdp1.step (absLimits d.limits) (absControl d) b.val = .error (absDecodeError e) ⦄ :=
   step_spec d b wf
 
 theorem literal_run_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (start i : Usize) (wf : Wf d)
@@ -646,7 +666,7 @@ theorem literal_run_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (start i : U
           Spec.Vdp1.run (absLimits d.limits) (absControl d)
               (((chunk.val.drop i.val).take (k.val - i.val)).map (·.val)) =
             .ok (absControl d', ((chunk.val.drop i.val).take (k.val - i.val)).map fun b => .literal b.val)
-      | .Err e => ∃ k, i.val ≤ k ∧ k ≤ chunk.length ∧
+      | .Err e => Wf d' ∧ ∃ k, i.val ≤ k ∧ k ≤ chunk.length ∧
           Spec.Vdp1.run (absLimits d.limits) (absControl d)
               (((chunk.val.drop i.val).take (k - i.val)).map (·.val)) = .error (absDecodeError e) ⦄ := by
   unfold vdp1.literal_run_loop
@@ -666,9 +686,9 @@ theorem literal_run_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (start i : U
       cases res with
       | Err e =>
         step*
-        refine ⟨hlim1, i.val + 1, by omega, by scalar_tac, ?_⟩
+        refine ⟨hlim1, hres.1, i.val + 1, by omega, by scalar_tac, ?_⟩
         rw [take_drop_succ _ _ _ hlt' (by omega), List.map_cons, ← x_post]
-        exact run_cons_error _ hres
+        exact run_cons_error _ hres.2
       | Ok s =>
         obtain ⟨hwf1, hstep⟩ := hres
         have hev := step_literal_event d rr x.val wf hph hstep
@@ -684,8 +704,8 @@ theorem literal_run_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (start i : U
           rw [take_drop_succ _ _ _ hlt' (by scalar_tac), List.map_cons, List.map_cons, ← x_post,
             run_cons_ok _ hstep, hrun, hev]
           rfl
-        · obtain ⟨k, hk1, hk2, hrun⟩ := hres2
-          refine ⟨k, by scalar_tac, hk2, ?_⟩
+        · obtain ⟨hwf', k, hk1, hk2, hrun⟩ := hres2
+          refine ⟨hwf', k, by scalar_tac, hk2, ?_⟩
           rw [i3_post] at hrun
           rw [take_drop_succ _ _ _ hlt' (by scalar_tac), List.map_cons, ← x_post,
             run_cons_ok _ hstep, hrun]
@@ -698,14 +718,9 @@ theorem literal_run_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (start i : U
 termination_by chunk.length - i.val
 decreasing_by all_goals scalar_decr_tac
 
-theorem absStep_header (b : U8) (d' : vdp1.Decoder) (h : vdiff_contracts.vdp1.Header)
-    (hfull : d'.header_len.val = 144) :
-    absStep b d' (.Header h) = some (.header (Spec.Vdp1.Header.decode (d'.header_bytes.val.map (·.val)))) := by
-  simp [absStep, absControl, hfull]
-
 theorem step_header_event {limits : Spec.Vdp1.Limits} {c c' : Spec.Vdp1.Control} {b : Nat}
     {h : Spec.Vdp1.Header} (hs : Spec.Vdp1.step limits c b = .ok (c', some (.header h))) :
-    c'.headerBytes.length = 144 := by
+    c'.headerBytes.length = 144 ∧ h = c'.header := by
   unfold Spec.Vdp1.step at hs
   split at hs
   · unfold Spec.Vdp1.headerStep at hs
@@ -713,18 +728,12 @@ theorem step_header_event {limits : Spec.Vdp1.Limits} {c c' : Spec.Vdp1.Control}
     repeat' split at hs
     all_goals first
       | (simp at hs; done)
-      | (simp only [Except.ok.injEq, Prod.mk.injEq] at hs; rw [← hs.1]; assumption)
+      | (simp only [Except.ok.injEq, Prod.mk.injEq, Option.some.injEq, Spec.Vdp1.Event.header.injEq] at hs
+         rw [← hs.1]; exact ⟨by assumption, hs.2.symm⟩)
   · rw [Split.payloadStep_eq] at hs
     unfold Split.opcodeStep Split.lengthStep Split.completeStep Split.literalStep at hs
     repeat' split at hs
     all_goals simp at hs
-
-/-- Where a reported event sits: a header completes the header, and a literal
-    range ends at the returned index. -/
-def EventShape (i k : Nat) (d' : vdp1.Decoder) : Option vdiff_contracts.vdp1.Event → Prop
-  | some (.Header _) => d'.header_len.val = 144
-  | some (.Literal start len) => i ≤ start.val ∧ start.val + len.val = k
-  | _ => True
 
 theorem next_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (i : Usize) (wf : Wf d)
     (hi : i.val ≤ chunk.length) :
@@ -736,7 +745,7 @@ theorem next_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (i : Usize) (wf : W
           Spec.Vdp1.run (absLimits d.limits) (absControl d)
               (((chunk.val.drop i.val).take (k.val - i.val)).map (·.val)) =
             .ok (absControl d', absEvents chunk.val d' ev)
-      | .Err e => ∃ k, i.val ≤ k ∧ k ≤ chunk.length ∧
+      | .Err e => Wf d' ∧ ∃ k, i.val ≤ k ∧ k ≤ chunk.length ∧
           Spec.Vdp1.run (absLimits d.limits) (absControl d)
               (((chunk.val.drop i.val).take (k - i.val)).map (·.val)) = .error (absDecodeError e) ⦄ := by
   unfold vdp1.next_at_loop
@@ -750,9 +759,9 @@ theorem next_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (i : Usize) (wf : W
     cases res with
     | Err e =>
       step*
-      refine ⟨hlim1, i.val + 1, by omega, by scalar_tac, ?_⟩
+      refine ⟨hlim1, hres.1, i.val + 1, by omega, by scalar_tac, ?_⟩
       rw [take_drop_succ _ _ _ hlt' (by omega), List.map_cons, ← x_post]
-      exact run_cons_error _ hres
+      exact run_cons_error _ hres.2
     | Ok s =>
       obtain ⟨hwf1, hstep⟩ := hres
       have hone : ∀ k : Nat, k = i.val + 1 →
@@ -780,23 +789,19 @@ theorem next_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (i : Usize) (wf : W
           rw [take_drop_succ _ _ _ hlt' (by scalar_tac), List.map_cons, ← x_post,
             run_cons_ok _ hstep, hrun]
           rfl
-        · obtain ⟨k, hk1, hk2, hrun⟩ := hres2
-          refine ⟨k, by scalar_tac, hk2, ?_⟩
+        · obtain ⟨hwf', k, hk1, hk2, hrun⟩ := hres2
+          refine ⟨hwf', k, by scalar_tac, hk2, ?_⟩
           rw [i3_post] at hrun
           rw [take_drop_succ _ _ _ hlt' (by scalar_tac), List.map_cons, ← x_post,
             run_cons_ok _ hstep, hrun]
       | Header h =>
         step*
-        have h144 : d1.header_len.val = 144 := by
-          have := step_header_event (c' := absControl d1) (h := (absControl d1).header) (by rw [hstep]; rfl)
-          rw [absControl_headerBytes_length d1 hwf1] at this
-          exact this
-        refine ⟨hlim1, hwf1, by scalar_tac, by scalar_tac, fun _ => by scalar_tac, by simp, h144, ?_⟩
-        rw [hone _ (by scalar_tac)]
-        have hst := hstep
-        rw [absStep_header x d1 h h144] at hst
-        rw [run_cons_ok _ hst]
-        simp [Spec.Vdp1.run, absEvents, absEvent]
+        obtain ⟨h144, hhdr⟩ := step_header_event (c' := absControl d1) (h := headerOf h d1.header_bytes)
+          (by rw [hstep]; rfl)
+        rw [absControl_headerBytes_length d1 hwf1] at h144
+        refine ⟨hlim1, hwf1, by scalar_tac, by scalar_tac, fun _ => by scalar_tac, by simp, ⟨h144, hhdr⟩, ?_⟩
+        rw [hone _ (by scalar_tac), run_cons_ok _ hstep]
+        simp [Spec.Vdp1.run, absStep, absEvents, absEvent]
       | Span sp =>
         step*
         refine ⟨hlim1, hwf1, by scalar_tac, by scalar_tac, fun _ => by scalar_tac, by simp, trivial, ?_⟩
@@ -819,8 +824,8 @@ theorem next_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (i : Usize) (wf : W
           simp only [absEvents, absEvent, absStep, hlen, Option.toList_some, List.singleton_append,
             Except.ok.injEq, Prod.mk.injEq, true_and]
           rw [take_drop_succ _ _ _ hlt' (by scalar_tac), List.map_cons, ← x_post]
-        · obtain ⟨k, hk1, hk2, hrun⟩ := hres2
-          refine ⟨k, by scalar_tac, hk2, ?_⟩
+        · obtain ⟨hwf', k, hk1, hk2, hrun⟩ := hres2
+          refine ⟨hwf', k, by scalar_tac, hk2, ?_⟩
           rw [i3_post] at hrun
           rw [take_drop_succ _ _ _ hlt' (by scalar_tac), List.map_cons, ← x_post,
             run_cons_ok _ hstep, hrun]
@@ -838,10 +843,10 @@ decreasing_by all_goals scalar_decr_tac
     vdp1.next d chunk ⦃ r d' => d'.limits = d.limits ∧
       match r with
       | .Ok (k, ev) => Wf d' ∧ k.val ≤ chunk.length ∧ (0 < chunk.length → 0 < k.val) ∧
-          (ev = none → k.val = chunk.length) ∧
+          (ev = none → k.val = chunk.length) ∧ EventShape 0 k.val d' ev ∧
           Spec.Vdp1.run (absLimits d.limits) (absControl d) ((chunk.val.take k.val).map (·.val)) =
             .ok (absControl d', absEvents chunk.val d' ev)
-      | .Err e => ∃ k, k ≤ chunk.length ∧
+      | .Err e => Wf d' ∧ ∃ k, k ≤ chunk.length ∧
           Spec.Vdp1.run (absLimits d.limits) (absControl d) ((chunk.val.take k).map (·.val)) =
             .error (absDecodeError e) ⦄ := by
   unfold vdp1.next vdp1.next_at
@@ -850,12 +855,12 @@ decreasing_by all_goals scalar_decr_tac
   refine ⟨hlim, ?_⟩
   have h0 : (0#usize : Usize).val = 0 := rfl
   rcases r with ⟨k, ev⟩ | e
-  · obtain ⟨hwf, -, hk, hpos, hnone, -, hrun⟩ := hr
-    simp only [h0, List.drop_zero, Nat.sub_zero] at hpos hrun
-    exact ⟨hwf, hk, hpos, hnone, hrun⟩
-  · obtain ⟨k, -, hk, hrun⟩ := hr
+  · obtain ⟨hwf, -, hk, hpos, hnone, hshape, hrun⟩ := hr
+    simp only [h0, List.drop_zero, Nat.sub_zero] at hpos hrun hshape
+    exact ⟨hwf, hk, hpos, hnone, hshape, hrun⟩
+  · obtain ⟨hwf, k, -, hk, hrun⟩ := hr
     simp only [h0, List.drop_zero, Nat.sub_zero] at hrun
-    exact ⟨k, hk, hrun⟩
+    exact ⟨hwf, k, hk, hrun⟩
 
 @[step] theorem finish_refines (d : vdp1.Decoder) (wf : Wf d) :
     vdp1.finish d ⦃ r => (match r with
@@ -876,6 +881,16 @@ decreasing_by all_goals scalar_decr_tac
       step* <;> (try simp only [absDecodeError]) <;> split_ifs <;> first | rfl | (exfalso; scalar_tac)
     · simp [absControl_phase, hph, absPhase, absDecodeError]
     · simp [absControl_phase, hph, absPhase, absDecodeError]
+
+/-- The header bytes; once the header is complete they are the abstracted ones,
+    from which the header event's digests are read. -/
+@[step] theorem header_bytes_spec (d : vdp1.Decoder) :
+    vdp1.header_bytes d ⦃ s => d.header_len.val = 144 → s.val.map (·.val) = (absControl d).headerBytes ⦄ := by
+  unfold vdp1.header_bytes
+  simp only [WP.spec_ok]
+  intro h
+  simp only [absControl, h]
+  rw [List.take_of_length_le (by simp)]
 
 @[step] theorem decoder_spec (limits : vdiff_contracts.vdp1.Limits) :
     vdp1.decoder limits ⦃ d => d.limits = limits ∧ Wf d ∧ absControl d = Spec.Vdp1.Control.initial ⦄ := by

@@ -98,11 +98,18 @@ def Wf (d : vdp1.Decoder) : Prop :=
   (∀ k bytes count, d.phase = .Length k bytes count → count.val < 8) ∧
   (∀ r, d.phase = .Literal r → 1 ≤ r.val)
 
+/-- A reported header: the event's four length fields with the digests from
+    the decoder's header bytes. -/
+def headerOf (h : vdiff_contracts.vdp1.Header) (headerBytes : Array U8 144#usize) : Spec.Vdp1.Header :=
+  ⟨h.source_length.val, h.target_length.val, h.operations.val, h.payload_length.val,
+    ((headerBytes.val.map (·.val)).drop 48).take 32, ((headerBytes.val.map (·.val)).drop 80).take 32,
+    ((headerBytes.val.map (·.val)).drop 112).take 32⟩
+
 /-- Specification events reported by one Rust event; literal events are ranges
     of the chunk, and the header digests come from the decoder's header bytes. -/
 def absEvent (chunk : List U8) (headerBytes : Array U8 144#usize) :
     vdiff_contracts.vdp1.Event → List Spec.Vdp1.Event
-  | .Header _ => [.header (Spec.Vdp1.Header.decode (headerBytes.val.map (·.val)))]
+  | .Header h => [.header (headerOf h headerBytes)]
   | .Span s => [.span (absSpan s)]
   | .Literal start len => ((chunk.drop start.val).take len.val).map fun b => .literal b.val
 
@@ -111,6 +118,17 @@ def absEvents (chunk : List U8) (d' : vdp1.Decoder) :
     Option vdiff_contracts.vdp1.Event → List Spec.Vdp1.Event
   | none => []
   | some e => absEvent chunk d'.header_bytes e
+
+/-- Where a reported event sits: a header event carries the decoder's admitted
+    header, and a literal range lies in the consumed part of the chunk, ending
+    at the returned index. -/
+def EventShape (i k : Nat) (d' : vdp1.Decoder) : Option vdiff_contracts.vdp1.Event → Prop
+  | some (.Header h) => d'.header_len.val = 144 ∧ headerOf h d'.header_bytes = (absControl d').header
+  | some (.Literal start len) => i ≤ start.val ∧ start.val + len.val = k
+  | _ => True
+
+/-- The applier's staging position stays within the staging buffer it is used with. -/
+def ApplierWf (a : vdp1.Applier) (out : Slice U8) : Prop := a.target.val ≤ out.length
 
 def absApplyError : vdiff_contracts.vdp1.ApplyError → Spec.Vdp1.ApplyError
   | .SourceLength => .sourceLength

@@ -592,7 +592,7 @@ def vdp1.read_header
     }
 
 /-- [vdiff_check::vdp1::header_byte]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 112:0-128:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 112:0-130:1 -/
 def vdp1.header_byte
   (d : vdp1.Decoder) (b : Std.U8) :
   Result ((core.result.Result vdp1.Step vdiff_contracts.vdp1.DecodeError) ×
@@ -620,13 +620,13 @@ def vdp1.header_byte
       else
         ok (core.result.Result.Err
           vdiff_contracts.vdp1.DecodeError.LimitExceeded,
-          { d with header_bytes := a, header_len := i })
+          { d with header_bytes := a })
   else
     let de ← vdp1.fixed_error d.header_len
     ok (core.result.Result.Err de, d)
 
 /-- [vdiff_check::vdp1::kind_of]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 130:0-137:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 132:0-139:1 -/
 def vdp1.kind_of (b : Std.U8) : Result (Option vdiff_contracts.span.Kind) := do
   match b with
   | 0#uscalar => ok (some vdiff_contracts.span.Kind.Keep)
@@ -635,7 +635,7 @@ def vdp1.kind_of (b : Std.U8) : Result (Option vdiff_contracts.span.Kind) := do
   | _ => ok none
 
 /-- [vdiff_check::vdp1::repeats]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 139:0-144:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 141:0-146:1 -/
 def vdp1.repeats
   (previous : Option vdiff_contracts.span.Kind) (k : vdiff_contracts.span.Kind)
   :
@@ -646,7 +646,7 @@ def vdp1.repeats
   | some p => normalize.same_kind p k
 
 /-- [vdiff_check::vdp1::opcode_byte]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 146:0-166:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 148:0-168:1 -/
 def vdp1.opcode_byte
   (d : vdp1.Decoder) (b : Std.U8) :
   Result ((core.result.Result vdp1.Step vdiff_contracts.vdp1.DecodeError) ×
@@ -681,7 +681,7 @@ def vdp1.opcode_byte
           })
 
 /-- [vdiff_check::vdp1::consumes_source]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 168:0-170:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 170:0-172:1 -/
 def vdp1.consumes_source (k : vdiff_contracts.span.Kind) : Result Bool := do
   let b ←
     match k with
@@ -691,7 +691,7 @@ def vdp1.consumes_source (k : vdiff_contracts.span.Kind) : Result Bool := do
   ok (¬ b)
 
 /-- [vdiff_check::vdp1::produces_target]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 172:0-174:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 174:0-176:1 -/
 def vdp1.produces_target (k : vdiff_contracts.span.Kind) : Result Bool := do
   let b ←
     match k with
@@ -701,7 +701,7 @@ def vdp1.produces_target (k : vdiff_contracts.span.Kind) : Result Bool := do
   ok (¬ b)
 
 /-- [vdiff_check::vdp1::is_insert]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 176:0-178:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 178:0-180:1 -/
 def vdp1.is_insert (k : vdiff_contracts.span.Kind) : Result Bool := do
   match k with
   | vdiff_contracts.span.Kind.Keep => ok false
@@ -709,7 +709,7 @@ def vdp1.is_insert (k : vdiff_contracts.span.Kind) : Result Bool := do
   | vdiff_contracts.span.Kind.Insert => ok true
 
 /-- [vdiff_check::vdp1::check_length]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 181:0-195:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 183:0-197:1 -/
 def vdp1.check_length
   (d : vdp1.Decoder) (k : vdiff_contracts.span.Kind) (n : Std.U64) :
   Result (core.result.Result Unit vdiff_contracts.vdp1.DecodeError)
@@ -789,7 +789,7 @@ def vdp1.check_length
         else ok (core.result.Result.Ok ())
 
 /-- [vdiff_check::vdp1::complete]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 197:0-214:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 199:0-216:1 -/
 def vdp1.complete
   (d : vdp1.Decoder) (k : vdiff_contracts.span.Kind) (n : Std.U64) :
   Result ((core.result.Result vdp1.Step vdiff_contracts.vdp1.DecodeError) ×
@@ -819,7 +819,7 @@ def vdp1.complete
   | core.result.Result.Err e => ok (core.result.Result.Err e, d)
 
 /-- [vdiff_check::vdp1::length_byte]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 216:0-234:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 218:0-236:1 -/
 def vdp1.length_byte
   (d : vdp1.Decoder) (k : vdiff_contracts.span.Kind)
   (bytes : Array Std.U8 8#usize) (count : Std.Usize) (b : Std.U8) :
@@ -840,7 +840,7 @@ def vdp1.length_byte
     vdp1.complete d k i1
 
 /-- [vdiff_check::vdp1::literal_byte]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 236:0-245:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 238:0-247:1 -/
 def vdp1.literal_byte
   (d : vdp1.Decoder) (remaining : Std.U64) :
   Result (vdp1.Step × vdp1.Decoder)
@@ -855,7 +855,7 @@ def vdp1.literal_byte
       { d with phase := (vdiff_contracts.vdp1.Phase.Literal i) })
 
 /-- [vdiff_check::vdp1::payload_byte]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 247:0-257:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 249:0-259:1 -/
 def vdp1.payload_byte
   (d : vdp1.Decoder) (b : Std.U8) :
   Result ((core.result.Result vdp1.Step vdiff_contracts.vdp1.DecodeError) ×
@@ -877,7 +877,7 @@ def vdp1.payload_byte
       ok (core.result.Result.Ok s, d1)
 
 /-- [vdiff_check::vdp1::step]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 259:0-265:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 261:0-267:1 -/
 def vdp1.step
   (d : vdp1.Decoder) (b : Std.U8) :
   Result ((core.result.Result vdp1.Step vdiff_contracts.vdp1.DecodeError) ×
@@ -888,7 +888,7 @@ def vdp1.step
   else vdp1.payload_byte d b
 
 /-- [vdiff_check::vdp1::in_literal]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 267:0-269:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 269:0-271:1 -/
 def vdp1.in_literal (d : vdp1.Decoder) : Result Bool := do
   match d.phase with
   | vdiff_contracts.vdp1.Phase.Opcode => ok false
@@ -896,7 +896,7 @@ def vdp1.in_literal (d : vdp1.Decoder) : Result Bool := do
   | vdiff_contracts.vdp1.Phase.Literal _ => ok true
 
 /-- [vdiff_check::vdp1::literal_run]: loop 0:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 279:4-292:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 281:4-294:1 -/
 @[rust_loop]
 def vdp1.literal_run_loop
   (d : vdp1.Decoder) (chunk : Slice Std.U8) (start : Std.Usize) (i : Std.Usize)
@@ -929,7 +929,7 @@ def vdp1.literal_run_loop
 partial_fixpoint
 
 /-- [vdiff_check::vdp1::literal_run]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 273:0-292:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 275:0-294:1 -/
 def vdp1.literal_run
   (d : vdp1.Decoder) (chunk : Slice Std.U8) (start : Std.Usize) :
   Result ((core.result.Result (Std.Usize × (Option
@@ -940,8 +940,7 @@ def vdp1.literal_run
   vdp1.literal_run_loop d chunk start i
 
 /-- [vdiff_check::vdp1::next_at]: loop 0:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 309:4-319:1
-    Visibility: public -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 313:4-323:1 -/
 @[rust_loop]
 def vdp1.next_at_loop
   (d : vdp1.Decoder) (chunk : Slice Std.U8) (i : Std.Usize) :
@@ -974,8 +973,7 @@ def vdp1.next_at_loop
 partial_fixpoint
 
 /-- [vdiff_check::vdp1::next_at]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 303:0-319:1
-    Visibility: public -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 307:0-323:1 -/
 @[reducible]
 def vdp1.next_at
   (d : vdp1.Decoder) (chunk : Slice Std.U8) («at» : Std.Usize) :
@@ -986,7 +984,7 @@ def vdp1.next_at
   vdp1.next_at_loop d chunk «at»
 
 /-- [vdiff_check::vdp1::next]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 297:0-299:1
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 301:0-303:1
     Visibility: public -/
 def vdp1.next
   (d : vdp1.Decoder) (chunk : Slice Std.U8) :
@@ -997,7 +995,7 @@ def vdp1.next
   vdp1.next_at d chunk 0#usize
 
 /-- [vdiff_check::vdp1::finish]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 322:0-339:1
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 328:0-345:1
     Visibility: public -/
 def vdp1.finish
   (d : vdp1.Decoder) :
@@ -1035,26 +1033,26 @@ def vdp1.finish
     else ok (core.result.Result.Err vdiff_contracts.vdp1.DecodeError.Truncated)
 
 /-- [vdiff_check::vdp1::Applier]
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 342:0-345:1
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 348:0-351:1
     Visibility: public -/
 structure vdp1.Applier where
   source : Std.Usize
   target : Std.Usize
 
 /-- [vdiff_check::vdp1::applier]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 347:0-352:1
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 353:0-358:1
     Visibility: public -/
 def vdp1.applier : Result vdp1.Applier := do
   ok { source := 0#usize, target := 0#usize }
 
 /-- [vdiff_check::vdp1::written]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 355:0-357:1
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 361:0-363:1
     Visibility: public -/
 def vdp1.written (a : vdp1.Applier) : Result Std.Usize := do
   ok a.target
 
 /-- [vdiff_check::vdp1::check_header]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 361:0-369:1
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 367:0-375:1
     Visibility: public -/
 def vdp1.check_header
   (d : vdp1.Decoder) (source : Slice Std.U8) (out : Slice Std.U8) :
@@ -1074,7 +1072,7 @@ def vdp1.check_header
     else ok (core.result.Result.Ok ())
 
 /-- [vdiff_check::vdp1::apply_span]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 371:0-391:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 377:0-397:1 -/
 def vdp1.apply_span
   (a : vdp1.Applier) (source : Slice Std.U8) (out : Slice Std.U8)
   (s : vdiff_contracts.span.Span) :
@@ -1112,7 +1110,7 @@ def vdp1.apply_span
   | vdiff_contracts.span.Kind.Insert => ok (core.result.Result.Ok (), a, out)
 
 /-- [vdiff_check::vdp1::apply_literal]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 393:0-406:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 399:0-412:1 -/
 def vdp1.apply_literal
   (a : vdp1.Applier) (out : Slice Std.U8) (chunk : Slice Std.U8)
   (start : Std.Usize) (len : Std.Usize) :
@@ -1136,7 +1134,7 @@ def vdp1.apply_literal
     ok (core.result.Result.Err vdiff_contracts.vdp1.ApplyError.Range, a, out)
 
 /-- [vdiff_check::vdp1::apply_event]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 410:0-423:1
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 416:0-429:1
     Visibility: public -/
 def vdp1.apply_event
   (a : vdp1.Applier) (d : vdp1.Decoder) (source : Slice Std.U8)
@@ -1154,7 +1152,7 @@ def vdp1.apply_event
     vdp1.apply_literal a out chunk start len
 
 /-- [vdiff_check::vdp1::patch_step]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 426:0-442:1 -/
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 432:0-448:1 -/
 def vdp1.patch_step
   (d : vdp1.Decoder) (a : vdp1.Applier) (source : Slice Std.U8)
   (out : Slice Std.U8) (patch : Slice Std.U8) («at» : Std.Usize) :
@@ -1179,7 +1177,7 @@ def vdp1.patch_step
       a, out)
 
 /-- [vdiff_check::vdp1::apply_patch]: loop 0:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 456:4-466:1
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 462:4-472:1
     Visibility: public -/
 @[rust_loop]
 def vdp1.apply_patch_loop
@@ -1206,7 +1204,7 @@ def vdp1.apply_patch_loop
 partial_fixpoint
 
 /-- [vdiff_check::vdp1::apply_patch]:
-    Source: 'crates/vdiff-check/src/vdp1.rs', lines 447:0-466:1
+    Source: 'crates/vdiff-check/src/vdp1.rs', lines 453:0-472:1
     Visibility: public -/
 def vdp1.apply_patch
   (source : Slice Std.U8) (patch : Slice Std.U8) (out : Slice Std.U8)

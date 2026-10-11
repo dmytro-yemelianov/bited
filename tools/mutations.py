@@ -39,8 +39,9 @@ def run_mutations(root, logs, review_record):
             (logs / f"{name}.log").write_text(text)
             if (completed.returncode == 0) != expected:
                 raise RuntimeError(f"unexpected mutation result {name}; see {label}/{name}.log")
-            if marker and marker not in text:
-                raise RuntimeError(f"{name} failed for an unexpected reason; expected {marker!r}")
+            markers = (marker,) if isinstance(marker, str) else marker
+            if markers and not any(m in text for m in markers):
+                raise RuntimeError(f"{name} failed for an unexpected reason; expected one of {markers!r}")
             records.append({"name": name, "command": args, "exit_code": completed.returncode,
                             "expected_success": expected, "log_sha256": hashlib.sha256(text.encode()).hexdigest()})
             print(f"mutation {name}: {'passed' if expected else 'rejected as required'}", flush=True)
@@ -212,6 +213,18 @@ def run_mutations(root, logs, review_record):
                               "    if d.header.source_length > source.len() as u64 {"),
             "literal-advance": ("    a.target += len;\n", "    a.target += 1;\n"),
             "literal-length": ("            len: i - start,\n", "            len: i - start - 1,\n"),
+            # The reported header disagrees with the admitted one (fields swapped).
+            "header-event": ("            Ok(Step::Header(h)) => return Ok((i + 1, Some(Event::Header(h)))),\n",
+                             "            Ok(Step::Header(h)) => {\n"
+                             "                let swapped = Header {\n"
+                             "                    source_length: h.target_length,\n"
+                             "                    target_length: h.source_length,\n"
+                             "                    ..h\n"
+                             "                };\n"
+                             "                return Ok((i + 1, Some(Event::Header(swapped))));\n"
+                             "            }\n"),
+            "limit-admission": ("    h.source_length <= limits.source as u64\n",
+                                "    h.source_length < limits.source as u64\n"),
         }
         for name, (old, new) in codec_cases.items():
             if original_codec.count(old) != 1:
@@ -222,13 +235,18 @@ def run_mutations(root, logs, review_record):
                     "error: formal/VerifiedDiff/Refinement/Vdp1")
             if not any(f in (logs / f"{name}-proof.log").read_text() for f in semantic_failures):
                 raise RuntimeError(f"{name} did not expose an unproved semantic obligation")
-            # A panic in the decoder itself also refutes the contract (no panic on any input).
+            # A failed assertion, or a panic in the codec itself, which also refutes
+            # the contract (no panic on any input).
             command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
-                    "panicked at crates/vdiff-check/")
+                    ("panicked at crates/vdiff-check/tests/vdp1.rs", "panicked at crates/vdiff-check/src/vdp1.rs"))
         codec.write_text(original_codec)
 
         # Swap two opcodes consistently in Rust and the specification decoder:
         # the refinement still holds, but decoding no longer inverts encoding.
+        opcode_witness = ("import VerifiedDiff.Spec.Vdp1\nopen VerifiedDiff.Spec VerifiedDiff.Spec.Vdp1\n"
+            "set_option maxRecDepth 100000\n"
+            "def witness : Document := ⟨⟨3, 3, 1, 9, List.replicate 32 0, List.replicate 32 0,\n"
+            "  List.replicate 32 0⟩, [⟨.keep, 3⟩], []⟩\n{}")
         vdp1_spec = dest / "formal/VerifiedDiff/Spec/Vdp1.lean"
         vdp1_proofs = dest / "formal/VerifiedDiff/Proofs/Vdp1.lean"
         original_vdp1_spec, original_vdp1_proofs = vdp1_spec.read_text(), vdp1_proofs.read_text()
@@ -247,9 +265,11 @@ def run_mutations(root, logs, review_record):
         command("spec-opcode-swap-proof", ["lake", "build", "VerifiedDiff.Proofs.Vdp1"], False,
                 "error: formal/VerifiedDiff/Proofs/Vdp1.lean:")
         swap_witness = dest / ".work/OpcodeSwapWitness.lean"
-        swap_witness.write_text("import VerifiedDiff.Spec.Vdp1\nopen VerifiedDiff.Spec VerifiedDiff.Spec.Vdp1\n"
-            "-- Refutes opcode_kindOf for the mutated decoder: KEEP's opcode decodes as DELETE.\n"
-            "example : kindOf? (opcode .keep) ≠ some .keep := by decide\n")
+        swap_witness.write_text(opcode_witness.format(
+            "-- Refutes opcode_kindOf for the mutated decoder: KEEP's opcode decodes as DELETE,\n"
+            "-- and the valid document's encoding no longer decodes to it.\n"
+            "example : kindOf? (opcode .keep) ≠ some .keep := by decide\n"
+            "example : decode ⟨100, 100, 100, 1000⟩ witness.encode ≠ .ok witness := by decide\n"))
         command("spec-opcode-swap-witness", ["lake", "env", "lean", ".work/OpcodeSwapWitness.lean"], True)
         # With the two opcode lemmas removed, the refinement of the co-mutated pair still holds.
         s0 = original_vdp1_proofs.index(lemma_start)
@@ -267,6 +287,10 @@ def run_mutations(root, logs, review_record):
         codec.write_text(original_codec)
         command("restore-extract", ["python3", "tools/verify.py", "extract"], True)
         command("restore-proofs", ["lake", "build"], True)
+        # Control: unmutated, the same document decodes from its encoding, so it is valid.
+        swap_witness.write_text(opcode_witness.format(
+            "example : decode ⟨100, 100, 100, 1000⟩ witness.encode = .ok witness := by decide\n"))
+        command("spec-opcode-swap-control", ["lake", "env", "lean", ".work/OpcodeSwapWitness.lean"], True)
 
         public = dest / "formal/VerifiedDiff/Public.lean"
         original_public = public.read_text()

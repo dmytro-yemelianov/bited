@@ -241,17 +241,22 @@ theorem apply_patch_success (source patch out : Slice U8) (limits : vdiff_contra
 
 /-- Success is sound without a precondition: the patch decodes to a document
     whose byte meaning on the source is the returned prefix, whose declared
-    target length is the returned length, and the rest of staging is unchanged. -/
+    target length is the returned length, the prefix fits the unchanged staging
+    length, and the rest of staging is unchanged. -/
 theorem apply_patch_sound (source patch out : Slice U8) (limits : vdiff_contracts.vdp1.Limits) :
     vdp1.apply_patch source patch out limits ⦃ r out' => ∀ n, r = .Ok n →
       ∃ doc, Spec.Vdp1.decode (absLimits limits) (patch.val.map (·.val)) = .ok doc ∧
-        n.val = doc.header.targetLength ∧
+        n.val = doc.header.targetLength ∧ n.val ≤ out.length ∧ out'.length = out.length ∧
         Spec.meaning (source.val.map (·.val)) (Spec.edits doc.literals doc.spans) =
           some ((out'.val.map (·.val)).take n.val) ∧
         (out'.val.map (·.val)).drop n.val = (out.val.map (·.val)).drop n.val ⦄ := by
   apply spec_mono (apply_patch_spec source patch out limits)
   rintro ⟨r, out'⟩ hpost n rfl
   obtain ⟨c, evs, hrun, hfin, s, happ⟩ := hpost
+  have hb := Spec.Vdp1.applyEvents_bounds _ _ _ _ _ _ (Nat.zero_le _) happ
+  simp only [List.length_map] at hb
+  have hn' : n.val ≤ out.length := by have := hb.1; have := hb.2; simp only [Slice.length]; omega
+  have hlen' : out'.length = out.length := hb.2
   have hdecode : Spec.Vdp1.decode (absLimits limits) (patch.val.map (·.val)) =
       .ok ⟨c.header, Spec.Vdp1.spansOf evs, Spec.Vdp1.literalsOf evs⟩ := by
     simp only [Spec.Vdp1.decode, hrun, hfin]
@@ -268,7 +273,7 @@ theorem apply_patch_sound (source patch out : Slice U8) (limits : vdiff_contract
   rw [happ2] at happ
   simp only [Except.ok.injEq, Prod.mk.injEq] at happ
   obtain ⟨-, hn, hout⟩ := happ
-  refine ⟨doc, hdecode, by omega, ?_, ?_⟩
+  refine ⟨doc, hdecode, by omega, hn', hlen', ?_, ?_⟩
   · rw [← hout, ← hn]
     simpa [Spec.write] using hmeaning
   · rw [← hout, ← hn]

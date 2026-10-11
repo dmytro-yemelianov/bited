@@ -1,5 +1,5 @@
-✔ [458/459] Built VerifiedDiff.Spec.Patch (977ms)
-✖ [459/459] Building VerifiedDiff.Proofs.Apply (1.2s)
+✔ [458/459] Built VerifiedDiff.Spec.Patch (812ms)
+✖ [459/459] Building VerifiedDiff.Proofs.Apply (1.3s)
 trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Proofs/Apply.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Proofs/Apply.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Proofs/Apply.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Proofs/Apply.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Proofs/Apply.setup.json --json
 error: formal/VerifiedDiff/Proofs/Apply.lean:45:29: omega could not prove the goal:
 a possible counterexample may satisfy the constraints

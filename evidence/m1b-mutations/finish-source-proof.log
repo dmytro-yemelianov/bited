@@ -1,10 +1,10 @@
-✔ [1728/1733] Built VerifiedDiff.Generated.VdiffCheck (1.9s)
-✔ [1729/1733] Built VerifiedDiff.Refinement.Abstraction (1.4s)
-✔ [1730/1733] Built VerifiedDiff.Refinement.Apply (3.4s)
-✔ [1731/1733] Built VerifiedDiff.Refinement.Normalization (3.5s)
-✖ [1732/1733] Building VerifiedDiff.Refinement.Vdp1 (10s)
+✔ [1728/1733] Built VerifiedDiff.Generated.VdiffCheck (2.4s)
+✔ [1729/1733] Built VerifiedDiff.Refinement.Abstraction (1.8s)
+✔ [1730/1733] Built VerifiedDiff.Refinement.Apply (4.6s)
+✔ [1731/1733] Built VerifiedDiff.Refinement.Normalization (4.8s)
+✖ [1732/1733] Building VerifiedDiff.Refinement.Vdp1 (12s)
 trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Vdp1.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1.setup.json --json
-error: formal/VerifiedDiff/Refinement/Vdp1.lean:876:91: scalar_tac failed to prove the goal below.
+error: formal/VerifiedDiff/Refinement/Vdp1.lean:881:91: scalar_tac failed to prove the goal below.
 
 Note that scalar_tac is almost equivalent to:
   scalar_tac_preprocess; omega
@@ -29,7 +29,7 @@ h✝² : ¬↑d.operations < ↑d.header.operations
 h✝¹ : ¬↑d.source < ↑d.header.source_length
 h✝ : ↑d.target < ↑d.header.target_length
 ⊢ False
-error: formal/VerifiedDiff/Refinement/Vdp1.lean:876:91: scalar_tac failed to prove the goal below.
+error: formal/VerifiedDiff/Refinement/Vdp1.lean:881:91: scalar_tac failed to prove the goal below.
 
 Note that scalar_tac is almost equivalent to:
   scalar_tac_preprocess; omega
@@ -54,7 +54,7 @@ h✝² : ¬↑d.operations < ↑d.header.operations
 h✝¹ : ¬↑d.source < ↑d.header.source_length
 h✝ : ¬↑d.target < ↑d.header.target_length
 ⊢ False
-error: formal/VerifiedDiff/Refinement/Vdp1.lean:876:91: scalar_tac failed to prove the goal below.
+error: formal/VerifiedDiff/Refinement/Vdp1.lean:881:91: scalar_tac failed to prove the goal below.
 
 Note that scalar_tac is almost equivalent to:
   scalar_tac_preprocess; omega
@@ -79,7 +79,7 @@ h✝² : ¬(↑d.header_len < 144 ∨ Spec.Vdp1.Phase.opcode ≠ Spec.Vdp1.Phase
 h✝¹ : ¬↑d.operations < ↑d.header.operations
 h✝ : ↑d.source < ↑d.header.source_length
 ⊢ False
-error: formal/VerifiedDiff/Refinement/Vdp1.lean:876:91: scalar_tac failed to prove the goal below.
+error: formal/VerifiedDiff/Refinement/Vdp1.lean:881:91: scalar_tac failed to prove the goal below.
 
 Note that scalar_tac is almost equivalent to:
   scalar_tac_preprocess; omega

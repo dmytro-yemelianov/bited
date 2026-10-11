@@ -1,7 +1,7 @@
 + cargo fmt --all -- --check
 + cargo test --workspace --locked --target aarch64-apple-darwin --no-default-features
    Compiling vdiff-check v0.0.0 (/private$DISPOSABLE/crates/vdiff-check)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
      Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_check-d079a1ddf8ef1c0e)
 
 running 0 tests

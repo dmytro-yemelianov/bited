@@ -1,10 +1,10 @@
-⚠ [1738/1746] Built VerifiedDiff.Public (2.5s)
+⚠ [1738/1746] Built VerifiedDiff.Public (1.7s)
 warning: formal/VerifiedDiff/Public.lean:73:51: Variable name `vacuous` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✖ [1739/1746] Building VerifiedDiff.Contract (2.6s)
+✖ [1739/1746] Building VerifiedDiff.Contract (2.3s)
 trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Contract.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Contract.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Contract.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Contract.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Contract.setup.json --json
 error: formal/VerifiedDiff/Contract.lean:22:2: Type mismatch
   VerifiedDiff.normalize_success
@@ -23,7 +23,7 @@ has type
 but is expected to have type
   Statements.NormalizeSuccess
 error: Lean exited with code 1
-✖ [1740/1746] Building VerifiedDiff.NormalizeFixtures (2.9s)
+✖ [1740/1746] Building VerifiedDiff.NormalizeFixtures (2.6s)
 trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/NormalizeFixtures.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/NormalizeFixtures.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/NormalizeFixtures.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/NormalizeFixtures.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/NormalizeFixtures.setup.json --json
 error: formal/VerifiedDiff/NormalizeFixtures.lean:57:2: Type mismatch
   normalize_success spans [] ?m.37 ?m.38
@@ -177,8 +177,8 @@ but is expected to have type
               [{ kind := Spec.Kind.delete, count := 2 }, { kind := Spec.Kind.insert, count := 2 }] ∧
             List.take ↑start ↑buffer = List.take ↑start ↑spans ⦄
 error: Lean exited with code 1
-✔ [1741/1746] Built VerifiedDiff.PublicFixtures (3.1s)
-✔ [1742/1746] Built VerifiedDiff.Vdp1PublicFixtures (9.1s)
+✔ [1741/1746] Built VerifiedDiff.PublicFixtures (2.8s)
+✔ [1742/1746] Built VerifiedDiff.Vdp1PublicFixtures (7.8s)
 Some required targets logged failures:
 - VerifiedDiff.Contract
 - VerifiedDiff.NormalizeFixtures

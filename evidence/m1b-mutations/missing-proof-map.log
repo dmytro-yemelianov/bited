@@ -2,6 +2,6 @@ Traceback (most recent call last):
   File "<string>", line 1, in <module>
     import sys; sys.path.insert(0,'tools'); import verify; verify.coverage()
                                                            ~~~~~~~~~~~~~~~^^
-  File "/private$DISPOSABLE/tools/verify.py", line 148, in coverage
+  File "/private$DISPOSABLE/tools/verify.py", line 154, in coverage
     raise RuntimeError("proof map lacks required obligations")
 RuntimeError: proof map lacks required obligations

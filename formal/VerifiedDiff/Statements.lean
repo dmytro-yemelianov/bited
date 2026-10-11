@@ -136,24 +136,84 @@ def Vdp1DecoderInit : Prop :=
     vdp1.decoder limits ⦃ d => d.limits = limits ∧ Wf d ∧
       absControl d = VerifiedDiff.Spec.Vdp1.Control.initial ⦄
 
+/-- Every call to `next` is the specification's byte machine over exactly the
+    consumed prefix; a reported header is the decoder's admitted header, and a
+    literal range ends at the returned index. The decoder stays well formed
+    after an error too, though the stream is then invalid. -/
 def Vdp1NextRefines : Prop :=
   ∀ (d : vdp1.Decoder) (chunk : Slice U8), Wf d →
     vdp1.next d chunk ⦃ r d' => d'.limits = d.limits ∧
       match r with
       | .Ok (k, ev) => Wf d' ∧ k.val ≤ chunk.length ∧ (0 < chunk.length → 0 < k.val) ∧
-          (ev = none → k.val = chunk.length) ∧
+          (ev = none → k.val = chunk.length) ∧ EventShape 0 k.val d' ev ∧
           VerifiedDiff.Spec.Vdp1.run (absLimits d.limits) (absControl d)
               ((chunk.val.take k.val).map (·.val)) =
             .ok (absControl d', absEvents chunk.val d' ev)
-      | .Err e => ∃ k, k ≤ chunk.length ∧
+      | .Err e => Wf d' ∧ ∃ k, k ≤ chunk.length ∧
           VerifiedDiff.Spec.Vdp1.run (absLimits d.limits) (absControl d)
               ((chunk.val.take k).map (·.val)) = .error (absDecodeError e) ⦄
+
+/-- Once the header is complete, `header_bytes` returns the abstracted header
+    bytes, from which the header event's digests are read. -/
+def Vdp1HeaderBytes : Prop :=
+  ∀ d : vdp1.Decoder,
+    vdp1.header_bytes d ⦃ s => d.header_len.val = 144 →
+      s.val.map (·.val) = (absControl d).headerBytes ⦄
 
 def Vdp1FinishRefines : Prop :=
   ∀ d : vdp1.Decoder, Wf d →
     vdp1.finish d ⦃ r => (match r with
       | .Ok () => .ok ()
       | .Err e => .error (absDecodeError e)) = VerifiedDiff.Spec.Vdp1.finish (absControl d) ⦄
+
+/-- Caller-driven application. A fresh applier is well formed for any staging
+    buffer; applying an event that `next` reported, with the decoder it
+    returned, is the specification's event application and keeps the applier
+    well formed for the same buffer; `written` reports the staging position. -/
+def Vdp1ApplierInit : Prop :=
+  vdp1.applier ⦃ a => ∀ out : Slice U8, ApplierWf a out ∧
+    absApply a out = (0, 0, out.val.map (·.val)) ⦄
+
+def Vdp1ApplyEventRefines : Prop :=
+  ∀ (a : vdp1.Applier) (d : vdp1.Decoder) (source out chunk : Slice U8)
+    (ev : vdiff_contracts.vdp1.Event) (i k : Nat),
+    Wf d → ApplierWf a out → k ≤ chunk.length → EventShape i k d (some ev) →
+    vdp1.apply_event a d source out chunk ev ⦃ r a' out' =>
+      match r with
+      | .Ok () => ApplierWf a' out' ∧ out'.length = out.length ∧
+          VerifiedDiff.Spec.Vdp1.applyEvents (source.val.map (·.val)) (absApply a out)
+              (absEvent chunk.val d.header_bytes ev) = .ok (absApply a' out')
+      | .Err e => VerifiedDiff.Spec.Vdp1.applyEvents (source.val.map (·.val)) (absApply a out)
+          (absEvent chunk.val d.header_bytes ev) = .error (absApplyError e) ⦄
+
+/-- The applier is total by itself, on any inputs. -/
+def Vdp1ApplyEventTerminates : Prop :=
+  ∀ (a : vdp1.Applier) (d : vdp1.Decoder) (source out chunk : Slice U8)
+    (ev : vdiff_contracts.vdp1.Event),
+    vdp1.apply_event a d source out chunk ev ⦃ _ _ _ => True ⦄
+
+def Vdp1Written : Prop :=
+  ∀ (a : vdp1.Applier) (out : Slice U8), vdp1.written a ⦃ n => n.val = (absApply a out).2.1 ⦄
+
+/-- Composition across calls: the byte machine over a concatenation is the
+    machine over the parts in sequence, and event application over
+    concatenated events is application over the parts in sequence. -/
+def Vdp1RunAppend : Prop :=
+  ∀ (limits : VerifiedDiff.Spec.Vdp1.Limits) (c : VerifiedDiff.Spec.Vdp1.Control) (xs ys : List Nat),
+    VerifiedDiff.Spec.Vdp1.run limits c (xs ++ ys) =
+      match VerifiedDiff.Spec.Vdp1.run limits c xs with
+      | .error e => .error e
+      | .ok (c₁, e₁) =>
+          match VerifiedDiff.Spec.Vdp1.run limits c₁ ys with
+          | .error e => .error e
+          | .ok (c₂, e₂) => .ok (c₂, e₁ ++ e₂)
+
+def Vdp1ApplyEventsAppend : Prop :=
+  ∀ (src : List Nat) (st : VerifiedDiff.Spec.Vdp1.ApplyState) (xs ys : List VerifiedDiff.Spec.Vdp1.Event),
+    VerifiedDiff.Spec.Vdp1.applyEvents src st (xs ++ ys) =
+      match VerifiedDiff.Spec.Vdp1.applyEvents src st xs with
+      | .error e => .error e
+      | .ok st' => VerifiedDiff.Spec.Vdp1.applyEvents src st' ys
 
 def Vdp1ApplyPatchRefines : Prop :=
   ∀ (source patch out : Slice U8) (limits : vdiff_contracts.vdp1.Limits),
@@ -182,7 +242,7 @@ def Vdp1ApplyPatchSound : Prop :=
   ∀ (source patch out : Slice U8) (limits : vdiff_contracts.vdp1.Limits),
     vdp1.apply_patch source patch out limits ⦃ r out' => ∀ n, r = .Ok n →
       ∃ doc, VerifiedDiff.Spec.Vdp1.decode (absLimits limits) (patch.val.map (·.val)) = .ok doc ∧
-        n.val = doc.header.targetLength ∧
+        n.val = doc.header.targetLength ∧ n.val ≤ out.length ∧ out'.length = out.length ∧
         VerifiedDiff.Spec.meaning (source.val.map (·.val))
             (VerifiedDiff.Spec.edits doc.literals doc.spans) =
           some ((out'.val.map (·.val)).take n.val) ∧

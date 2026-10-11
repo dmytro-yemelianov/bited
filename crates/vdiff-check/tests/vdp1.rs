@@ -53,7 +53,16 @@ fn decode(bytes: &[u8], limits: Limits, cuts: &[usize]) -> Result<Decoded, Decod
             let (k, ev) = next(&mut d, rest)?;
             assert!(k > 0 && k <= rest.len(), "progress");
             match ev {
-                Some(Event::Header(_)) => headers += 1,
+                Some(Event::Header(h)) => {
+                    headers += 1;
+                    let bytes = header_bytes(&d);
+                    let field =
+                        |at: usize| u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap());
+                    assert_eq!(h.source_length, field(16));
+                    assert_eq!(h.target_length, field(24));
+                    assert_eq!(h.operations, field(32));
+                    assert_eq!(h.payload_length, field(40));
+                }
                 Some(Event::Span(s)) => {
                     let kind = match s.kind {
                         Kind::Keep => "K",
@@ -260,4 +269,44 @@ fn shared_fixtures_apply() {
             row[0]
         );
     }
+}
+
+/// With a header-time application defect and a later payload defect, the
+/// error first in stream order is reported. `OutputCapacity` therefore does
+/// not imply that a larger buffer would succeed.
+#[test]
+fn error_precedence_follows_stream_order() {
+    let row = rows().into_iter().find(|r| r[0] == "zero_length").unwrap();
+    let patch = hex(row[2]);
+    let mut out = vec![0; 8];
+    let r = apply_patch(&[1, 2, 3], &patch, &mut out, limits(row[1]));
+    assert!(matches!(
+        r,
+        Err(PatchError::Apply(ApplyError::SourceLength))
+    ));
+    let r = apply_patch(&[], &patch, &mut [], limits(row[1]));
+    assert!(matches!(
+        r,
+        Err(PatchError::Decode(DecodeError::ZeroLength))
+    ));
+}
+
+/// A rejected header leaves the decoder before the header: `finish` reports
+/// truncation rather than success.
+#[test]
+fn limit_rejection_does_not_complete_the_header() {
+    let row = rows().into_iter().find(|r| r[0] == "axc").unwrap();
+    let patch = hex(row[2]);
+    let mut d = decoder(limits("2,100,100,1000"));
+    let mut rest = &patch[..];
+    loop {
+        match next(&mut d, rest) {
+            Ok((k, _)) => rest = &rest[k..],
+            Err(e) => {
+                assert!(matches!(e, DecodeError::LimitExceeded));
+                break;
+            }
+        }
+    }
+    assert!(matches!(finish(&d), Err(DecodeError::Truncated)));
 }

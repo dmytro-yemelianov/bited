@@ -1,9 +1,9 @@
-✔ [1738/1746] Built VerifiedDiff.Public (3.8s)
-✔ [1739/1746] Built VerifiedDiff.Contract (3.2s)
-✔ [1740/1746] Built VerifiedDiff.PublicFixtures (3.6s)
-✔ [1741/1746] Built VerifiedDiff.NormalizeFixtures (3.6s)
-✔ [1742/1746] Built VerifiedDiff.Vdp1PublicFixtures (11s)
+✔ [1738/1746] Built VerifiedDiff.Public (1.8s)
+✔ [1739/1746] Built VerifiedDiff.Contract (2.5s)
+✔ [1740/1746] Built VerifiedDiff.NormalizeFixtures (2.7s)
+✔ [1741/1746] Built VerifiedDiff.PublicFixtures (2.8s)
+✔ [1742/1746] Built VerifiedDiff.Vdp1PublicFixtures (7.5s)
 ℹ [1745/1746] Replayed VerifiedDiffAudit
 info: formal/VerifiedDiffAudit.lean:4:0: module audit: all 23 project modules imported
-info: formal/VerifiedDiffAudit.lean:5:0: axiom audit: 3160 project declarations; allowed [propext, Classical.choice, Quot.sound]
+info: formal/VerifiedDiffAudit.lean:5:0: axiom audit: 3205 project declarations; allowed [propext, Classical.choice, Quot.sound]
 Build completed successfully (1746 jobs).

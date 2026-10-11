@@ -1,8 +1,8 @@
-✔ [1724/1728] Built VerifiedDiff.Spec.Patch (970ms)
-✔ [1725/1728] Built VerifiedDiff.Generated.VdiffCheck (2.3s)
-✔ [1726/1728] Built VerifiedDiff.Spec.Vdp1 (1.3s)
-✔ [1727/1728] Built VerifiedDiff.Refinement.Abstraction (1.5s)
-✖ [1728/1728] Building VerifiedDiff.Refinement.Normalization (2.2s)
+✔ [1724/1728] Built VerifiedDiff.Spec.Patch (955ms)
+✔ [1725/1728] Built VerifiedDiff.Spec.Vdp1 (1.6s)
+✔ [1726/1728] Built VerifiedDiff.Generated.VdiffCheck (2.7s)
+✔ [1727/1728] Built VerifiedDiff.Refinement.Abstraction (1.9s)
+✖ [1728/1728] Building VerifiedDiff.Refinement.Normalization (2.8s)
 trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Normalization.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Normalization.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Normalization.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Normalization.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Normalization.setup.json --json
 error: formal/VerifiedDiff/Refinement/Normalization.lean:11:75: unsolved goals
 case Keep.Delete

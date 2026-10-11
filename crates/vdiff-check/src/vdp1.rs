@@ -115,14 +115,16 @@ fn header_byte(d: &mut Decoder, b: u8) -> Result<Step, DecodeError> {
         return Err(fixed_error(p));
     }
     d.header_bytes[p] = b;
-    d.header_len = p + 1;
     if p + 1 < 144 {
+        d.header_len = p + 1;
         return Ok(Step::Nothing);
     }
     let h = read_header(&d.header_bytes);
     if !within_limits(d.limits, h) {
         return Err(DecodeError::LimitExceeded);
     }
+    // The header is committed only after admission.
+    d.header_len = p + 1;
     d.header = h;
     Ok(Step::Header(h))
 }
@@ -293,14 +295,16 @@ fn literal_run(
 
 /// Consumes bytes of `chunk` until one event is available or the chunk ends.
 /// Returns the number of bytes consumed and the event, if any. Literal
-/// events are ranges of `chunk`. A chunk boundary may fall anywhere.
+/// events are ranges of `chunk` ending at the returned count. A chunk boundary
+/// may fall anywhere. After an error the stream is invalid: discard the
+/// decoder; it stays well formed, so further calls cannot panic.
 pub fn next(d: &mut Decoder, chunk: &[u8]) -> Result<(usize, Option<Event>), DecodeError> {
     next_at(d, chunk, 0)
 }
 
 /// Like `next`, starting at `chunk[at]`; returns the index after the bytes
-/// consumed.
-pub fn next_at(
+/// consumed. Callers keep `at <= chunk.len()`.
+fn next_at(
     d: &mut Decoder,
     chunk: &[u8],
     at: usize,
@@ -318,7 +322,9 @@ pub fn next_at(
     Ok((i, None))
 }
 
-/// End of input: everything declared must have been read.
+/// End of input: everything declared must have been read. Only meaningful if
+/// `next` never returned an error: errors do not latch, so after one the
+/// caller discards the decoder rather than calling `finish`.
 pub fn finish(d: &Decoder) -> Result<(), DecodeError> {
     if d.header_len < 144
         || !matches!(d.phase, Phase::Opcode)

@@ -1,6 +1,6 @@
 import VerifiedDiff.Statements
 import VerifiedDiff.Public
-import VerifiedDiff.Refinement.Vdp1
+import VerifiedDiff.Refinement.Vdp1Apply
 
 /-! Each claimed theorem must prove its reviewed statement from
     `Statements.lean`, so weakening or otherwise changing a claim fails this
@@ -38,6 +38,20 @@ theorem vdp1_decoder_init : VerifiedDiff.Statements.Vdp1DecoderInit :=
   VerifiedDiff.Refinement.decoder_spec
 theorem vdp1_next_refines : VerifiedDiff.Statements.Vdp1NextRefines :=
   VerifiedDiff.Refinement.next_refines
+theorem vdp1_header_bytes : VerifiedDiff.Statements.Vdp1HeaderBytes :=
+  VerifiedDiff.Refinement.header_bytes_spec
+theorem vdp1_applier_init : VerifiedDiff.Statements.Vdp1ApplierInit :=
+  VerifiedDiff.Refinement.applier_init
+theorem vdp1_apply_event_refines : VerifiedDiff.Statements.Vdp1ApplyEventRefines :=
+  VerifiedDiff.Refinement.apply_event_spec
+theorem vdp1_apply_event_terminates : VerifiedDiff.Statements.Vdp1ApplyEventTerminates :=
+  VerifiedDiff.Refinement.apply_event_terminates
+theorem vdp1_written : VerifiedDiff.Statements.Vdp1Written :=
+  VerifiedDiff.Refinement.written_spec
+theorem vdp1_run_append : VerifiedDiff.Statements.Vdp1RunAppend :=
+  VerifiedDiff.Spec.Vdp1.run_append
+theorem vdp1_apply_events_append : VerifiedDiff.Statements.Vdp1ApplyEventsAppend :=
+  VerifiedDiff.Spec.Vdp1.applyEvents_append
 theorem vdp1_finish_refines : VerifiedDiff.Statements.Vdp1FinishRefines :=
   VerifiedDiff.Refinement.finish_refines
 theorem vdp1_apply_patch_refines : VerifiedDiff.Statements.Vdp1ApplyPatchRefines :=

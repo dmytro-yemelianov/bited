@@ -1,7 +1,7 @@
-⚠ [1725/1728] Built VerifiedDiff.Proofs.Apply (1.2s)
+⚠ [1725/1728] Built VerifiedDiff.Proofs.Apply (1.3s)
 warning: formal/VerifiedDiff/Proofs/Apply.lean:35:8: declaration uses `sorry`
 warning: formal/VerifiedDiff/Proofs/Apply.lean:44:8: declaration uses `sorry`
 ✔ [1726/1728] Built VerifiedDiff.Spec.Vdp1 (1.3s)
-✔ [1727/1728] Built VerifiedDiff.Refinement.Abstraction (1.6s)
-✔ [1728/1728] Built VerifiedDiff.Refinement.Apply (2.3s)
+✔ [1727/1728] Built VerifiedDiff.Refinement.Abstraction (1.4s)
+✔ [1728/1728] Built VerifiedDiff.Refinement.Apply (2.5s)
 Build completed successfully (1728 jobs).

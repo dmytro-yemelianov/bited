@@ -1,9 +1,9 @@
-✔ [1728/1733] Built VerifiedDiff.Generated.VdiffCheck (2.8s)
-✔ [1729/1733] Built VerifiedDiff.Refinement.Abstraction (2.1s)
-✔ [1730/1733] Built VerifiedDiff.Refinement.Apply (4.7s)
-✔ [1731/1733] Built VerifiedDiff.Refinement.Normalization (5.1s)
-✔ [1732/1733] Built VerifiedDiff.Refinement.Vdp1 (12s)
-✖ [1733/1733] Building VerifiedDiff.Refinement.Vdp1Apply (2.7s)
+✔ [1728/1733] Built VerifiedDiff.Generated.VdiffCheck (1.9s)
+✔ [1729/1733] Built VerifiedDiff.Refinement.Abstraction (1.5s)
+✔ [1730/1733] Built VerifiedDiff.Refinement.Apply (2.9s)
+✔ [1731/1733] Built VerifiedDiff.Refinement.Normalization (3.1s)
+✔ [1732/1733] Built VerifiedDiff.Refinement.Vdp1 (9.1s)
+✖ [1733/1733] Building VerifiedDiff.Refinement.Vdp1Apply (2.1s)
 trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Vdp1Apply.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1Apply.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1Apply.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1Apply.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1Apply.setup.json --json
 error: formal/VerifiedDiff/Refinement/Vdp1Apply.lean:58:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
   List.map (fun b => Spec.Vdp1.Event.literal ↑b) (List.take (↑len) (List.drop ↑start ↑chunk))
@@ -117,6 +117,24 @@ h✝ : ¬b1 = true
 ⊢ applyEvents src (absApply a out)
       (List.map (fun b => Spec.Vdp1.Event.literal ↑b) (List.take (↑len) (List.drop ↑start ↑chunk))) =
     Except.error (absApplyError vdiff_contracts.vdp1.ApplyError.Range)
+error: formal/VerifiedDiff/Refinement/Vdp1Apply.lean:132:2: unsolved goals
+case hmax
+a : vdp1.Applier
+d : vdp1.Decoder
+source out chunk : Slice U8
+start len : Usize
+b : Bool
+_✝¹ : [> let b ← apply.fits start len chunk.len <]
+b_post : b = decide (↑start + ↑len ≤ ↑chunk.len)
+h✝¹ : b = true
+b1 : Bool
+_✝ : [> let b1 ← apply.fits a.target len out.len <]
+b1_post : b1 = decide (↑a.target + ↑len ≤ ↑out.len)
+h✝ : b1 = true
+out1 : Slice U8
+_ : [> let out1 ← apply.copy_bytes chunk start len out a.target <]
+out1_post : ↑out1 = Spec.write (↑out) (↑a.target) (List.take (↑len) (List.drop ↑start ↑chunk))
+⊢ ↑a.target + ↑1#usize ≤ Usize.max
 error: Lean exited with code 1
 Some required targets logged failures:
 - VerifiedDiff.Refinement.Vdp1Apply

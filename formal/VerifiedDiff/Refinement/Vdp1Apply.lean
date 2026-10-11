@@ -64,10 +64,9 @@ theorem write_map {α β} (f : α → β) (buffer bytes : List α) (d : Nat) :
     rw [Spec.Vdp1.applyEvents_literals_error _ _ _ _ _ (by simp; scalar_tac) (by rw [hlen]; simp; scalar_tac)]
     rfl
 
-@[step] theorem apply_event_spec (a : vdp1.Applier) (d : vdp1.Decoder) (source out chunk : Slice U8)
-    (ev : vdiff_contracts.vdp1.Event) (ha : a.target.val ≤ out.length)
-    (hh : ∀ h, ev = .Header h → Wf d ∧ d.header_len.val = 144)
-    (hl : ∀ start len, ev = .Literal start len → start.val + len.val ≤ chunk.length) :
+theorem apply_event_eq (a : vdp1.Applier) (d : vdp1.Decoder) (source out chunk : Slice U8)
+    (ev : vdiff_contracts.vdp1.Event) (i k : Nat) (wf : Wf d) (ha : ApplierWf a out)
+    (hk : k ≤ chunk.length) (hshape : EventShape i k d (some ev)) :
     vdp1.apply_event a d source out chunk ev ⦃ r a' out' =>
       applyEvents (source.val.map (·.val)) (absApply a out) (absEvent chunk.val d.header_bytes ev) =
         match r with
@@ -75,15 +74,13 @@ theorem write_map {α β} (f : α → β) (buffer bytes : List α) (d : Nat) :
         | .Err e => .error (absApplyError e) ⦄ := by
   unfold vdp1.apply_event
   rcases ev with h | s | ⟨start, len⟩
-  · obtain ⟨wf, hfull⟩ := hh h rfl
+  · obtain ⟨hfull, hhdr⟩ := hshape
     simp only
     apply WP.spec_bind (check_header_spec d a source out wf hfull)
     intro r hr
     simp only [WP.spec_ok]
-    have hhdr : (absControl d).header = Spec.Vdp1.Header.decode (d.header_bytes.val.map (·.val)) := by
-      simp [absControl, hfull]
     simp only [absEvent, applyEvents]
-    rw [← hhdr, hr]
+    rw [hhdr, hr]
     cases r <;> rfl
   · simp only
     apply spec_mono (apply_span_spec a source out s)
@@ -92,7 +89,61 @@ theorem write_map {α β} (f : α → β) (buffer bytes : List α) (d : Nat) :
     rw [h]
     cases r <;> rfl
   · simp only
-    exact apply_literal_spec a out chunk start len _ (hl start len rfl) ha
+    exact apply_literal_spec a out chunk start len _ (by have := hshape.2; omega) ha
+
+/-- Applying an event that `next` reported, with the decoder `next` returned, to
+    the staging buffer the applier is used with: the specification's event
+    application, and the applier stays well formed for the same buffer. -/
+@[step] theorem apply_event_spec (a : vdp1.Applier) (d : vdp1.Decoder) (source out chunk : Slice U8)
+    (ev : vdiff_contracts.vdp1.Event) (i k : Nat) (wf : Wf d) (ha : ApplierWf a out)
+    (hk : k ≤ chunk.length) (hshape : EventShape i k d (some ev)) :
+    vdp1.apply_event a d source out chunk ev ⦃ r a' out' =>
+      match r with
+      | .Ok () => ApplierWf a' out' ∧ out'.length = out.length ∧
+          applyEvents (source.val.map (·.val)) (absApply a out) (absEvent chunk.val d.header_bytes ev) =
+            .ok (absApply a' out')
+      | .Err e => applyEvents (source.val.map (·.val)) (absApply a out)
+          (absEvent chunk.val d.header_bytes ev) = .error (absApplyError e) ⦄ := by
+  apply spec_mono (apply_event_eq a d source out chunk ev i k wf ha hk hshape)
+  rintro ⟨r, a', out'⟩ h
+  rcases r with ⟨⟩ | e
+  · have hb := Spec.Vdp1.applyEvents_bounds _ _ _ _ _ _ (by simpa [absApply, ApplierWf] using ha) h
+    simp only [absApply, List.length_map] at hb
+    exact ⟨hb.1, hb.2, h⟩
+  · exact h
+
+/-- The applier is total by itself: `apply_event` terminates without panicking
+    on any inputs, including events and decoders that `next` did not produce. -/
+theorem apply_event_terminates (a : vdp1.Applier) (d : vdp1.Decoder) (source out chunk : Slice U8)
+    (ev : vdiff_contracts.vdp1.Event) :
+    vdp1.apply_event a d source out chunk ev ⦃ _ _ _ => True ⦄ := by
+  unfold vdp1.apply_event
+  rcases ev with h | s | ⟨start, len⟩
+  · simp only
+    unfold vdp1.check_header
+    step*
+    split
+    · simp
+    · step*
+      split <;> simp
+  · simp only
+    apply spec_mono (apply_span_spec a source out s)
+    simp
+  · simp only
+    unfold vdp1.apply_literal
+    step*
+
+/-- A fresh applier is at the start of the source and of any staging buffer. -/
+theorem applier_init : vdp1.applier ⦃ a => ∀ out : Slice U8, ApplierWf a out ∧
+    absApply a out = (0, 0, out.val.map (·.val)) ⦄ := by
+  unfold vdp1.applier
+  simp [ApplierWf, absApply]
+
+/-- `written` reports the applier's staging position. -/
+@[step] theorem written_spec (a : vdp1.Applier) (out : Slice U8) :
+    vdp1.written a ⦃ n => n.val = (absApply a out).2.1 ⦄ := by
+  unfold vdp1.written
+  simp [absApply]
 
 theorem patch_step_spec (d : vdp1.Decoder) (a : vdp1.Applier) (source out patch : Slice U8)
     (at' : Usize) (wf : Wf d) (ha : a.target.val ≤ out.length) (hat : at'.val ≤ patch.length) :
@@ -119,20 +170,14 @@ theorem patch_step_spec (d : vdp1.Decoder) (a : vdp1.Applier) (source out patch 
     · step*
       refine ⟨hlim, hwf1, hk1, hk2, hpos, ha, [], ?_, rfl⟩
       simpa [absEvents] using hrun
-    · have hh : ∀ h, ev = .Header h → Wf d1 ∧ d1.header_len.val = 144 := by
-        rintro h rfl; exact ⟨hwf1, hshape⟩
-      have hl : ∀ start len, ev = .Literal start len → start.val + len.val ≤ patch.length := by
-        rintro start len rfl; have := hshape.2; omega
-      apply WP.spec_bind (apply_event_spec a d1 source out patch ev ha hh hl)
+    · apply WP.spec_bind (apply_event_spec a d1 source out patch ev at'.val k.val hwf1 ha hk2 hshape)
       rintro ⟨r1, a1, out1⟩ happ
-      cases r1 with
-      | Ok u =>
+      rcases r1 with ⟨⟩ | e
+      · obtain ⟨ha1, -, happ⟩ := happ
         step*
-        have hb := Spec.Vdp1.applyEvents_bounds _ _ _ _ _ _ (by simpa [absApply] using ha) happ
-        refine ⟨hlim, hwf1, hk1, hk2, hpos, by simpa [absApply] using hb.1, absEvent patch.val d1.header_bytes ev,
+        refine ⟨hlim, hwf1, hk1, hk2, hpos, ha1, absEvent patch.val d1.header_bytes ev,
           by simpa [absEvents] using hrun, happ⟩
-      | Err e =>
-        step*
+      · step*
         exact ⟨hlim, k.val, _, _, hk1, hk2, by simpa [absEvents] using hrun, happ⟩
   · step*
 

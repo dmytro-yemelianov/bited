@@ -3,7 +3,7 @@
    Compiling vdiff-contracts v0.0.0 (/private$DISPOSABLE/crates/vdiff-contracts)
    Compiling xtask v0.0.0 (/private$DISPOSABLE/xtask)
    Compiling vdiff-check v0.0.0 (/private$DISPOSABLE/crates/vdiff-check)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.51s
      Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_check-d079a1ddf8ef1c0e)
 
 running 0 tests
@@ -28,12 +28,14 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running tests/vdp1.rs (target/aarch64-apple-darwin/debug/deps/vdp1-8519200339ab1ea0)
 
-running 3 tests
-test shared_fixtures_in_fixed_chunks ... ok
+running 5 tests
+test error_precedence_follows_stream_order ... ok
+test limit_rejection_does_not_complete_the_header ... ok
 test shared_fixtures_apply ... ok
+test shared_fixtures_in_fixed_chunks ... ok
 test shared_fixtures_split_everywhere ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
 
      Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_contracts-8e5082f53af37719)
 
