@@ -275,6 +275,60 @@ def render_diff_public(root: Path) -> str:
     return "\n".join(lines)
 
 
+def plan_cases(root: Path):
+    for line in (root / "conformance/plan.tsv").read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        name, source, target, spans, expected, literals, payload = line.split("\t")
+        span_list = [] if spans == "-" else [(s.split(":")[0], int(s.split(":")[1])) for s in spans.split(",")]
+        if any(k not in SPEC_KINDS or n < 0 for k, n in span_list):
+            raise ValueError(f"malformed span in {name}")
+
+        def data(value):
+            return [] if value == "-" else list(bytes.fromhex(value))
+
+        yield name, data(source), data(target), span_list, expected, data(literals), data(payload)
+
+
+def render_plan(root: Path) -> str:
+    """Specification-only M1d fixtures; Rust correspondence remains pending.
+    Successful rows pin literal selection and exact payload bytes independently
+    of the encoder. The toy digest makes finalization observable, not secure."""
+    lines = ["-- Generated from conformance/plan.tsv by tools/fixtures.py.",
+             "import VerifiedDiff.Proofs.Plan", "", "namespace VerifiedDiff.PlanFixtures",
+             "open VerifiedDiff.Spec", "", "set_option maxRecDepth 100000", "",
+             "def toyDigest (bytes : List Nat) : List Nat := List.replicate 32 (bytes.length % 256)", ""]
+    for name, source, target, spans, expected, literals, payload in plan_cases(root):
+        sp = spec_spans(spans)
+        call = f"Plan.check ({source} : List Nat) {target} {sp}"
+        result = ".ok ()" if expected == "ok" else f".error .{expected}"
+        lines.append(f"theorem {name}_outcome : {call} = {result} := by decide")
+        if expected == "ok":
+            doc = f"Plan.lower toyDigest {source} {target} {sp}"
+            lines += [
+                f"theorem {name}_valid : Plan.Valid ({source} : List Nat) {target} {sp} :=",
+                f"  (Plan.check_ok_iff _ _ _).mp {name}_outcome",
+                f"theorem {name}_literals : Plan.literals ({target} : List Nat) {sp} = {literals} := by decide",
+                f"theorem {name}_payload : Vdp1.payload (Plan.literals {target} {sp}) {sp} = {payload} := by decide",
+                f"theorem {name}_reconstructs : meaning {source} (edits ({doc}).literals ({doc}).spans) = some {target} :=",
+                f"  Plan.lower_meaning toyDigest {name}_valid",
+                f"theorem {name}_header : ({doc}).header =",
+                f"    ⟨{len(source)}, {len(target)}, {len(spans)}, {len(payload)},",
+                f"      List.replicate 32 {len(source)}, List.replicate 32 {len(target)},",
+                f"      List.replicate 32 {len(payload)}⟩ := by decide",
+                f"theorem {name}_roundtrip : Vdp1.strictDecode toyDigest",
+                f"    ⟨{len(source)}, {len(target)}, {len(spans)}, {len(payload)}⟩ ({doc}).encode = .ok ({doc}) := by decide",
+            ]
+        lines.append("")
+    lines += ["-- This accepted plan costs two, although keeping the byte costs zero.",
+              "theorem acceptance_is_not_optimality :",
+              "    cost (planEdits [97] [⟨.delete, 1⟩, ⟨.insert, 1⟩]) = 2 ∧",
+              "    meaning [97] [.keep 1] = some [97] ∧",
+              "    cost ([.keep 1] : List (Edit Nat)) = 0 := by decide", "",
+              "end VerifiedDiff.PlanFixtures", ""]
+    return "\n".join(lines)
+
+
 def modules(root: Path) -> dict:
     return {"formal/VerifiedDiff/Fixtures.lean": render(root),
             "formal/VerifiedDiff/PublicFixtures.lean": render_public(root),
@@ -282,7 +336,8 @@ def modules(root: Path) -> dict:
             "formal/VerifiedDiff/Vdp1Fixtures.lean": render_vdp1(root),
             "formal/VerifiedDiff/Vdp1PublicFixtures.lean": render_vdp1_public(root),
             "formal/VerifiedDiff/DiffFixtures.lean": render_diff(root),
-            "formal/VerifiedDiff/DiffPublicFixtures.lean": render_diff_public(root)}
+            "formal/VerifiedDiff/DiffPublicFixtures.lean": render_diff_public(root),
+            "formal/VerifiedDiff/PlanFixtures.lean": render_plan(root)}
 
 
 if __name__ == "__main__":

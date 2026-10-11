@@ -1,0 +1,83 @@
+# M1d strict plans and byte-patch lowering
+
+Status: specification foundation implemented; Rust implementation, refinement,
+and independent review pending. This ADR fixes the contract before Rust
+implementation. M1d is not closed.
+
+## Representation and validity
+
+A byte diff plan is a list of the existing `Span` values interpreted over two
+immutable inputs. KEEP advances both cursors, DELETE advances only the source,
+and INSERT advances only the target. Offsets are implicit prefix sums. Reusing
+span storage does not identify a plan with a patch: plan inserts refer to the
+target, whereas patch inserts read a separate literal stream.
+
+`Plan.Reads source target spans` is the strict reading. Every span is positive;
+each consumed range fits its remaining input; every KEEP compares the actual
+source and target bytes; and both inputs are exhausted at the end.
+`Plan.Valid` additionally requires canonical spans. The checker rejects adjacent
+equal kinds rather than silently normalizing an engine result. Engines can use
+the separately verified normalizer before submitting a plan.
+
+`Plan.checkFrom` fixes left-to-right error precedence. At each span it checks:
+
+1. zero length;
+2. the same kind as the preceding span;
+3. source overrun (KEEP and DELETE);
+4. target overrun (KEEP and INSERT);
+5. unequal bytes (KEEP).
+
+At end of plan it checks unconsumed source before unconsumed target. These are
+semantic checks, independent of future admission quotas. The Rust implementation
+must check remaining lengths before advancing cursors and compare KEEP bytes
+exactly. Digests are not substitutes for those comparisons.
+
+The public Rust `ValidatedPlan` must bind immutable source, target, spans, and
+the detached policy identity. Its fields and constructor remain private;
+successful validation is the construction path. Lowering must consume that
+bound view rather than accepting replacement inputs with a transferable success
+flag. The Lean `Valid a b spans` predicate makes the same input binding explicit
+in theorem parameters; the Rust API/refinement must establish the binding.
+
+The checker accepts exactly `Plan.Valid`, with no solver or optimality
+precondition. A valid delete-all/insert-all plan may be more expensive than an
+identity plan. Acceptance therefore conveys reconstruction only. The bridge
+from M1c proves that coverage plus reconstruction gives the strict reading,
+then applies `diff_covers`, `diff_meaning`, and `diff_canonical`.
+
+## Lowering and finalization
+
+The lowering target is the existing VDP1 `Document`, whose semantics are
+`meaning source (edits document.literals document.spans)`. This avoids adding a
+second offset-based lowering to the M0 patch representation. `Plan.literals`
+collects only target ranges named by INSERT, in order; KEEP skips its target
+range and DELETE leaves the target cursor unchanged. Lowering must preserve the
+complete semantic script, not only its output.
+
+`Plan.lower digest source target spans` builds a document with the unchanged
+canonical spans, the collected literals, exact source/target lengths, operation
+count, payload length, and three digests. The digest function is a parameter;
+its output must contain 32 bytes. Digest correctness remains a host assumption.
+The document uses the existing VDP1 header without adding policy metadata to
+the wire format. The policy ID belongs in detached result metadata; its Rust
+constant will live in `vdiff-contracts` when that metadata is implemented.
+
+The Rust encoder must refine `Document.encode`. Payload spooling will write to
+caller-provided staging with a checked capacity, then finalize the header using
+the exact encoded payload's digest. No valid output exists before finalization;
+partial staging after an error is discarded. The owning Lean document is a
+semantic model, not permission to allocate an unbounded literal pool. Disk
+spooling, publication, cumulative fuel, and lifecycle admission remain in M1e's
+host/kernel work; the M1d encoder must expose bounded storage requirements.
+
+## Acceptance and remaining work
+
+The first slice establishes the Lean contract, checker characterization, the
+strict-validity bridge for `diff`, literal lowering, and finalized-document
+properties, with kernel-checked hostile cases. Public statements and the proof
+map must mark these as specification-level claims.
+
+M1d still requires Rust checking/lowering/encoding, extraction and refinement,
+shared Rust/Lean fixtures, payload-spool and header/digest finalization coverage,
+mutation evidence, and independent statement/gate review. A successful Lean
+build alone cannot close the milestone or establish Rust correspondence.

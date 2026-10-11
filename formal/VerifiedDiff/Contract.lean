@@ -90,4 +90,24 @@ theorem diff_covers : VerifiedDiff.Statements.DiffCovers :=
   fun a b => VerifiedDiff.Spec.diff_covers a b
 theorem diff_length : VerifiedDiff.Statements.DiffLength :=
   fun a b => VerifiedDiff.Spec.diff_length_le a b
+theorem plan_check : VerifiedDiff.Statements.PlanCheck :=
+  VerifiedDiff.Spec.Plan.check_ok_iff
+theorem plan_coverage : VerifiedDiff.Statements.PlanCoverage :=
+  fun _ _ _ h => VerifiedDiff.Spec.Plan.Reads.sound h
+theorem plan_strict_of_coverage : VerifiedDiff.Statements.PlanStrictOfCoverage :=
+  fun _ _ _ hs ht hm => VerifiedDiff.Spec.Plan.reads_of_coverage_meaning hs ht hm
+theorem diff_plan_valid : VerifiedDiff.Statements.DiffPlanValid :=
+  VerifiedDiff.Spec.Plan.diff_valid
+theorem plan_literal_script : VerifiedDiff.Statements.PlanLiteralScript :=
+  VerifiedDiff.Spec.Plan.edits_literals
+theorem plan_lowering : VerifiedDiff.Statements.PlanLowering :=
+  fun digest _ _ _ h => VerifiedDiff.Spec.Plan.lower_meaning digest h
+theorem plan_payload_length : VerifiedDiff.Statements.PlanPayloadLength :=
+  fun digest _ _ _ h => VerifiedDiff.Spec.Plan.lower_payload_length digest h
+theorem plan_lower_valid : VerifiedDiff.Statements.PlanLowerValid :=
+  fun digest hd _ _ _ _ hv hb ha => VerifiedDiff.Spec.Plan.lower_valid digest hd hv hb ha
+theorem plan_lower_roundtrip : VerifiedDiff.Statements.PlanLowerRoundtrip :=
+  fun digest hd _ _ _ _ hv hb ha => VerifiedDiff.Spec.Plan.lower_strict_roundtrip digest hd hv hb ha
+theorem plan_lower_apply : VerifiedDiff.Statements.PlanLowerApply :=
+  fun digest hd _ _ _ _ hv hb ha buffer hc => VerifiedDiff.Spec.Plan.lower_apply digest hd hv hb ha buffer hc
 end VerifiedDiff.Contract

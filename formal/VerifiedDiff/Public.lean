@@ -3,6 +3,7 @@ import VerifiedDiff.Refinement.Diff
 import VerifiedDiff.Refinement.Normalization
 import VerifiedDiff.Refinement.Vdp1Apply
 import VerifiedDiff.Spec.Cost
+import VerifiedDiff.Proofs.Plan
 
 open Aeneas Aeneas.Std Result WP VerifiedDiffRust
 open VerifiedDiff.Refinement

@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 from datetime import datetime, timezone
-from fixtures import cases, diff_cases, modules, normalize_cases, vdp1_cases
+from fixtures import cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = dict(line.split("=", 1) for line in (ROOT / "tools/toolchain.env").read_text().splitlines() if line and not line.startswith("#"))
@@ -19,9 +19,18 @@ GENERATED = ROOT / "formal/VerifiedDiff/Generated"
 # The milestone whose evidence and review this tree produces. Closed
 # milestones keep their records under evidence/ and are reproducible from
 # their tags (M0: tag m0).
-MILESTONE = "M1c"
+MILESTONE = "M1d"
 SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming "
-         "application, M1c bounded reference diff (dp-delete-first-v1)")
+         "application, M1c bounded reference diff (dp-delete-first-v1), "
+         "M1d specification foundation: strict plans and VDP1 document lowering")
+# Technical gates cover the implemented foundation, not the unfinished milestone.
+# Clear each item only when its implementation and evidence are present.
+PENDING_OBLIGATIONS = [
+    "Rust plan validation/lowering and refinement",
+    "Rust VDP1 encoder, bounded payload spool, header/digest finalization and refinement",
+    "Rust plan/encoder conformance and mutation evidence",
+    "Policy-ID constant and detached result metadata",
+]
 REVIEW_PIN = ROOT / f"evidence/{MILESTONE.lower()}-review-pin.json"
 REVIEW_RECORD = f"evidence/{MILESTONE.lower()}-independent-review.md"
 MUTATION_RECORDS = ROOT / f"evidence/{MILESTONE.lower()}-mutations.json"
@@ -32,10 +41,12 @@ REVIEWED = [
     "formal/VerifiedDiff/Spec/Edit.lean", "formal/VerifiedDiff/Spec/Cost.lean",
     "formal/VerifiedDiff/Spec/Patch.lean", "formal/VerifiedDiff/Spec/Normalization.lean",
     "formal/VerifiedDiff/Spec/Vdp1.lean", "formal/VerifiedDiff/Spec/Diff.lean",
+    "formal/VerifiedDiff/Spec/Plan.lean",
     "formal/VerifiedDiff/Refinement/Abstraction.lean",
     "formal/VerifiedDiff/Statements.lean", "formal/VerifiedDiff/Contract.lean",
     "spec/0001-m0-representation.md", "spec/0002-m1a-normalization.md", "spec/0003-m1b-vdp1.md",
     "spec/0004-m1c-reference-diff.md",
+    "spec/0005-m1d-plan-lowering.md", "conformance/plan.tsv",
     "crates/vdiff-contracts/src/patch.rs", "crates/vdiff-contracts/src/span.rs",
     "crates/vdiff-contracts/src/vdp1.rs", "crates/vdiff-check/tests/vdp1.rs", "conformance/vdp1.tsv",
     "crates/vdiff-contracts/src/diff.rs", "crates/vdiff-check/tests/dp.rs", "conformance/diff.tsv",
@@ -172,7 +183,17 @@ def coverage():
         "dp-policy": "VerifiedDiff.Spec.trace_cons_cons",
         "dp-canonical": "VerifiedDiff.Spec.diff_canonical",
         "dp-covers": "VerifiedDiff.Spec.diff_covers",
-        "dp-length": "VerifiedDiff.Spec.diff_length_le"}
+        "dp-length": "VerifiedDiff.Spec.diff_length_le",
+        "plan-check": "VerifiedDiff.Spec.Plan.check_ok_iff",
+        "plan-coverage": "VerifiedDiff.Spec.Plan.Reads.sound",
+        "plan-strict-of-coverage": "VerifiedDiff.Spec.Plan.reads_of_coverage_meaning",
+        "plan-diff-valid": "VerifiedDiff.Spec.Plan.diff_valid",
+        "plan-literal-script": "VerifiedDiff.Spec.Plan.edits_literals",
+        "plan-lowering": "VerifiedDiff.Spec.Plan.lower_meaning",
+        "plan-payload-length": "VerifiedDiff.Spec.Plan.lower_payload_length",
+        "plan-lower-valid": "VerifiedDiff.Spec.Plan.lower_valid",
+        "plan-lower-roundtrip": "VerifiedDiff.Spec.Plan.lower_strict_roundtrip",
+        "plan-lower-apply": "VerifiedDiff.Spec.Plan.lower_apply"}
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):
@@ -273,7 +294,8 @@ def evidence():
         "schema": 3, "milestone": MILESTONE, "generated_utc": datetime.now(timezone.utc).isoformat(),
         "scope": SCOPE,
         "technical_gates": "passed", "independent_review": review,
-        "milestone_closed": review["status"] == "current",
+        "milestone_closed": review["status"] == "current" and not PENDING_OBLIGATIONS,
+        "pending_obligations": PENDING_OBLIGATIONS,
         "inputs_sha256": before, "pins": PINS, "effective_configuration": cfg,
         "features": [], "profile": "dev/test; explicit overflow checks enabled",
         "code_selection": "No cfg/cfg_attr/cfg! or build.rs or feature declarations in covered crates; both use the same path dependency and target.",
@@ -297,6 +319,8 @@ def evidence():
                      "vdp1_rust_partitions": "every fixture under chunk sizes 1, 2, 3, 7, 64 and whole, and every two-way split; application through apply_patch and chunked streaming compared with the M0 applier",
                      "diff_golden_scripts": len(diff_fixtures),
                      "diff_public_success_instances": modules(ROOT)["formal/VerifiedDiff/DiffPublicFixtures.lean"].count("theorem success"),
+                     "plan_specification_cases": len(list(plan_cases(ROOT))),
+                     "plan_rust_correspondence": "pending; plan fixtures currently check only the Lean specification",
                      "diff_exhaustive_pairs": "all 65025 pairs of binary sequences of length at most 7: canonical output, reconstruction through the M0 applier, and cost n + m - 2 * LCS against an exhaustive-subsequence oracle"},
         "mutations": records,
         "assumptions": ["Lean kernel and the allowed axioms propext, Classical.choice, Quot.sound",
@@ -305,7 +329,8 @@ def evidence():
             "Runtime rustc/code generation and the target execute Rust as specified"],
         "excluded": ["Myers and other diff engines (M2)", "fuel accounting and sliced execution of the reference diff (M1e)",
             "configured cell/workspace limit enforcement and allocation of the reference diff's table (caller; M1e admission)",
-            "lowering spans to VDP1 or the M0 patch program (M1d; tests only)", "Rust VDP1 encoding (specified and proved at the specification level; Rust encoder in M1d)",
+            "Rust plan validation and lowering (M1d; specification foundation only)",
+            "Rust VDP1 encoding, bounded payload spooling and header/digest finalization (M1d pending)",
             "SHA-256 provider and digest checks (host)",
             "filesystem publication", "budgeted/resumable kernel", "other target/build configurations"]}
     (ROOT / f"evidence/{MILESTONE.lower()}.json").write_text(json.dumps(report, indent=2) + "\n")

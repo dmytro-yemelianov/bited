@@ -7,3 +7,4 @@ import VerifiedDiff.Vdp1Fixtures
 import VerifiedDiff.Vdp1PublicFixtures
 import VerifiedDiff.DiffFixtures
 import VerifiedDiff.DiffPublicFixtures
+import VerifiedDiff.PlanFixtures

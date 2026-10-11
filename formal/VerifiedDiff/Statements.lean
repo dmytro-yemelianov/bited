@@ -1,4 +1,5 @@
 import VerifiedDiff.Refinement.Abstraction
+import VerifiedDiff.Spec.Plan
 
 /-! The reviewed M0, M1a, M1b and M1c claims as propositions. This module imports only
     the generated model, the specification and the abstraction functions, so
@@ -379,5 +380,75 @@ def DiffCovers : Prop :=
 def DiffLength : Prop :=
   ∀ {α : Type} [DecidableEq α] (a b : List α),
     (VerifiedDiff.Spec.diff a b).length ≤ a.length + b.length
+
+/-! M1d specification foundation. These claims do not assert Rust refinement;
+    independent review of this milestone is still pending. -/
+
+def PlanCheck : Prop :=
+  ∀ {α : Type} [DecidableEq α] (a b : List α) (spans : List VerifiedDiff.Spec.Span),
+    VerifiedDiff.Spec.Plan.check a b spans = .ok () ↔ VerifiedDiff.Spec.Plan.Valid a b spans
+
+def PlanCoverage : Prop :=
+  ∀ {α : Type} (a b : List α) (spans : List VerifiedDiff.Spec.Span),
+    VerifiedDiff.Spec.Plan.Reads a b spans →
+      VerifiedDiff.Spec.Vdp1.sourceCount spans = a.length ∧
+      VerifiedDiff.Spec.Vdp1.targetCount spans = b.length ∧
+      VerifiedDiff.Spec.meaning a (VerifiedDiff.Spec.planEdits b spans) = some b
+
+def PlanStrictOfCoverage : Prop :=
+  ∀ {α : Type} (a b : List α) (spans : List VerifiedDiff.Spec.Span),
+    VerifiedDiff.Spec.Vdp1.sourceCount spans = a.length →
+    VerifiedDiff.Spec.Vdp1.targetCount spans = b.length →
+    VerifiedDiff.Spec.meaning a (VerifiedDiff.Spec.planEdits b spans) = some b →
+      VerifiedDiff.Spec.Plan.Reads a b spans
+
+def DiffPlanValid : Prop :=
+  ∀ {α : Type} [DecidableEq α] (a b : List α),
+    VerifiedDiff.Spec.Plan.Valid a b (VerifiedDiff.Spec.diff a b)
+
+def PlanLiteralScript : Prop :=
+  ∀ {α : Type} (b : List α) (spans : List VerifiedDiff.Spec.Span),
+    VerifiedDiff.Spec.Vdp1.targetCount spans ≤ b.length →
+      VerifiedDiff.Spec.edits (VerifiedDiff.Spec.Plan.literals b spans) spans =
+        VerifiedDiff.Spec.planEdits b spans
+
+def PlanLowering : Prop :=
+  ∀ (digest : List Nat → List Nat) (a b : List Nat) (spans : List VerifiedDiff.Spec.Span),
+    VerifiedDiff.Spec.Plan.Valid a b spans →
+      VerifiedDiff.Spec.meaning a
+        (VerifiedDiff.Spec.edits (VerifiedDiff.Spec.Plan.lower digest a b spans).literals
+          (VerifiedDiff.Spec.Plan.lower digest a b spans).spans) = some b
+
+def PlanPayloadLength : Prop :=
+  ∀ (digest : List Nat → List Nat) (a b : List Nat) (spans : List VerifiedDiff.Spec.Span),
+    VerifiedDiff.Spec.Plan.Valid a b spans →
+      (VerifiedDiff.Spec.Plan.lower digest a b spans).header.payloadLength =
+        9 * spans.length + VerifiedDiff.Spec.insertLength spans
+
+def PlanLowerValid : Prop :=
+  ∀ (digest : List Nat → List Nat), VerifiedDiff.Spec.Plan.DigestShape digest →
+    ∀ (limits : VerifiedDiff.Spec.Vdp1.Limits) (a b : List Nat) (spans : List VerifiedDiff.Spec.Span),
+      VerifiedDiff.Spec.Plan.Valid a b spans → (∀ x ∈ b, x < 256) →
+      VerifiedDiff.Spec.Plan.Admitted limits a b spans →
+        VerifiedDiff.Spec.Vdp1.Valid limits (VerifiedDiff.Spec.Plan.lower digest a b spans)
+
+def PlanLowerRoundtrip : Prop :=
+  ∀ (digest : List Nat → List Nat), VerifiedDiff.Spec.Plan.DigestShape digest →
+    ∀ (limits : VerifiedDiff.Spec.Vdp1.Limits) (a b : List Nat) (spans : List VerifiedDiff.Spec.Span),
+      VerifiedDiff.Spec.Plan.Valid a b spans → (∀ x ∈ b, x < 256) →
+      VerifiedDiff.Spec.Plan.Admitted limits a b spans →
+        VerifiedDiff.Spec.Vdp1.strictDecode digest limits
+          (VerifiedDiff.Spec.Plan.lower digest a b spans).encode =
+            .ok (VerifiedDiff.Spec.Plan.lower digest a b spans)
+
+def PlanLowerApply : Prop :=
+  ∀ (digest : List Nat → List Nat), VerifiedDiff.Spec.Plan.DigestShape digest →
+    ∀ (limits : VerifiedDiff.Spec.Vdp1.Limits) (a b : List Nat) (spans : List VerifiedDiff.Spec.Span),
+      VerifiedDiff.Spec.Plan.Valid a b spans → (∀ x ∈ b, x < 256) →
+      VerifiedDiff.Spec.Plan.Admitted limits a b spans →
+      ∀ buffer : List Nat, b.length ≤ buffer.length →
+        VerifiedDiff.Spec.Vdp1.applyEvents a (0, 0, buffer)
+          (VerifiedDiff.Spec.Plan.lower digest a b spans).events =
+            .ok (a.length, b.length, VerifiedDiff.Spec.write buffer 0 b)
 
 end VerifiedDiff.Statements

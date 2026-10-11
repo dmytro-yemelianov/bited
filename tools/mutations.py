@@ -22,6 +22,54 @@ def snapshot(root, dest):
     (dest / ".lake/packages").symlink_to(root / ".lake/packages", target_is_directory=True)
 
 
+def plan_spec_mutations(dest, command):
+    """M1d foundation only: semantic rejection, concrete witness, restored control.
+    No Rust correspondence claim is made by these specification mutations."""
+    spec = dest / "formal/VerifiedDiff/Spec/Plan.lean"
+    original = spec.read_text()
+    cases = [
+        ("plan-insert-overrun", "| .insert =>\n          if b.length < s.count then",
+         "| .insert =>\n          if False then",
+         "Plan.check ([] : List Nat) [1] [⟨.insert, 2⟩]",
+         ".ok ()", ".error .targetOverrun"),
+        ("plan-keep-comparison", "else if a.take s.count ≠ b.take s.count then",
+         "else if False then",
+         "Plan.check ([1] : List Nat) [2] [⟨.keep, 1⟩]",
+         ".ok ()", ".error .unequalKeep"),
+        ("plan-source-remainder", "if a ≠ [] then .error .sourceRemainder",
+         "if False then .error .sourceRemainder",
+         "Plan.check ([1] : List Nat) [] []",
+         ".ok ()", ".error .sourceRemainder"),
+        ("plan-literal-cursor", "| b, ⟨.keep, n⟩ :: rest => literals (b.drop n) rest",
+         "| b, ⟨.keep, _⟩ :: rest => literals b rest",
+         "Plan.literals ([1, 2] : List Nat) [⟨.keep, 1⟩, ⟨.insert, 1⟩]",
+         "[1]", "[2]"),
+        ("plan-payload-digest", "digest a, digest b, digest payload",
+         "digest a, digest b, digest lits",
+         "(Plan.lower (fun bs => List.replicate 32 bs.length) [] [7] [⟨.insert, 1⟩]).header.payloadDigest",
+         "List.replicate 32 1", "List.replicate 32 10"),
+    ]
+    (dest / ".work").mkdir(exist_ok=True)
+    witness = dest / ".work/PlanWitness.lean"
+    try:
+        for name, old, new, expr, mutated, control in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            spec.write_text(original.replace(old, new))
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Proofs.Plan"], False,
+                    ("unsolved goals", "omega could not prove"))
+            witness.write_text("import VerifiedDiff.Spec.Plan\nopen VerifiedDiff.Spec\n"
+                               f"example : {expr} = {mutated} := by decide\n")
+            command(name + "-witness", ["lake", "env", "lean", ".work/PlanWitness.lean"], True)
+            spec.write_text(original)
+            command(name + "-restore", ["lake", "build", "VerifiedDiff.Proofs.Plan"], True)
+            witness.write_text("import VerifiedDiff.Spec.Plan\nopen VerifiedDiff.Spec\n"
+                               f"example : {expr} = {control} := by decide\n")
+            command(name + "-control", ["lake", "env", "lean", ".work/PlanWitness.lean"], True)
+    finally:
+        spec.write_text(original)
+
+
 def run_mutations(root, logs, review_record):
     """Run every mutation, writing logs to `logs`, a milestone-specific directory."""
     records = []
@@ -386,6 +434,8 @@ def run_mutations(root, logs, review_record):
             "-- Control: unmutated, the reference script attains it.\n"
             "example : cost (planEdits [1, 1, 0] (diff [0] [1, 1, 0])) = 2 := by decide\n"))
         command("spec-max-distance-control", ["lake", "env", "lean", ".work/MaxDistanceWitness.lean"], True)
+
+        plan_spec_mutations(dest, command)
 
         public = dest / "formal/VerifiedDiff/Public.lean"
         original_public = public.read_text()

@@ -1,0 +1,27 @@
+# name source_hex target_hex spans expected literal_hex payload_hex
+empty	-	-	-	ok	-	-
+identity	0001ff	0001ff	K:3	ok	-	000300000000000000
+insert_only	-	00ff	I:2	ok	00ff	02020000000000000000ff
+delete_only	0102	-	D:2	ok	-	010200000000000000
+abc_axc	414243	415843	K:1,D:1,I:1,K:1	ok	58	00010000000000000001010000000000000002010000000000000058000100000000000000
+nonoptimal_identity	61	61	D:1,I:1	ok	61	01010000000000000002010000000000000061
+insert_after_keep	6162	61626364	K:2,I:2	ok	6364	0002000000000000000202000000000000006364
+zero_keep	-	-	K:0	zeroLength	-	-
+zero_delete	-	-	D:0	zeroLength	-	-
+zero_insert	-	-	I:0	zeroLength	-	-
+zero_before_adjacency	61	61	K:1,K:0	zeroLength	-	-
+adjacency_before_bounds	61	61	K:1,K:1	adjacentKind	-	-
+adjacent_deletes	6162	-	D:1,D:1	adjacentKind	-	-
+adjacent_inserts	-	6162	I:1,I:1	adjacentKind	-	-
+keep_source_overrun	-	61	K:1	sourceOverrun	-	-
+keep_target_overrun	61	-	K:1	targetOverrun	-	-
+source_before_target	-	-	K:1	sourceOverrun	-	-
+delete_overrun	61	-	D:2	sourceOverrun	-	-
+insert_truncation	-	61	I:2	targetOverrun	-	-
+insert_huge	-	61	I:18446744073709551615	targetOverrun	-	-
+keep_mismatch	6162	6261	K:2	unequalKeep	-	-
+target_bounds_before_comparison	6162	63	K:2	targetOverrun	-	-
+earlier_mismatch_before_later_zero	6162	6362	K:1,I:0	unequalKeep	-	-
+source_remainder	6162	61	K:1	sourceRemainder	-	-
+target_remainder	61	6162	K:1	targetRemainder	-	-
+source_before_target_remainder	61	62	-	sourceRemainder	-	-
