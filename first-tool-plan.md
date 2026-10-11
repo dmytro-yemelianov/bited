@@ -2,7 +2,7 @@
 
 Start `vdiff` with a complete Lean 4 and Rust correspondence cycle for byte patch application. The first milestone succeeds when a small production Rust loop is extracted and proved against an independently defined Lean contract. That establishes the development method before implementing the diff engines and native CLI.
 
-This plan follows [Verified Diff/Patch](verified-diff-patch-spec.md), especially sections 3, 10, 11 and 17. It concerns the development approach. M0 implementation and technical gates are implemented, and the independent theorem-statement and gate review is recorded. See `evidence/m0-review.md`, `evidence/m0-independent-review.md` and the executed evidence in `evidence/m0.json`.
+This plan follows [Verified Diff/Patch](verified-diff-patch-spec.md), especially sections 3, 10, 11 and 17. It concerns the development approach. M0 is closed at tag `m0`; see `evidence/m0-review.md`, `evidence/m0-independent-review.md` and `evidence/m0.json`. M1a is closed: see `spec/0002-m1a-normalization.md`, `evidence/m1a-review.md`, `evidence/m1a-independent-review.md` and `evidence/m1a.json`.
 
 ## Lean 4 and Rust development cycle
 
@@ -138,6 +138,8 @@ If the bridge fails, first reduce or reshape the Rust representation while prese
 | M1e | Pure kernel and native CLI | Allocation-free transitions after initialization, implementation-linked lifecycle/capability invariants, budget failures and private staging; supported file publication behavior checked |
 | M2 | Trace-based Myers and the planned first byte release | Frontier and traceback invariants, optimality, termination, slicing equivalence, checked workspace/fuel behavior, refinement and source-package evidence |
 | M3 onward | Lossless lines, isolated host, optimizations and distribution | Each feature earns its own correspondence and configuration-specific evidence |
+
+M1a status: span normalization is extracted and proved (meaning/cost preservation, canonical output, idempotence, declarative rejection and Rust refinement), with shared and exhaustive fixtures and mutation evidence. Its independent statement and gate review is recorded in `evidence/m1a-independent-review.md`; `cargo xtask review-status` reports whether it is current. The next slice is M1b.
 
 M1 closes with all 65,025 pairs of binary sequences of length at most seven, parser/checker hostile-input fixtures, and an end-to-end byte diff/apply demonstration. Check DP's minimum cost against an independent exhaustive-subsequence LCS oracle; subsequently use DP to check Myers. Add policy-specific golden scripts. These tests complement the proofs.
 

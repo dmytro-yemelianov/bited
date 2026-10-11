@@ -1,0 +1,739 @@
+⚠ [1733/1740] Built VerifiedDiff.Public (2.6s)
+warning: formal/VerifiedDiff/Public.lean:24:45: Variable name `vacuous` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✖ [1734/1740] Building VerifiedDiff.Contract (2.4s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Contract.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Contract.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Contract.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Contract.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Contract.setup.json --json
+error: formal/VerifiedDiff/Contract.lean:13:53: Type mismatch
+  apply_success
+has type
+  ∀ (source : Aeneas.Std.Slice Aeneas.Std.U8) (program : VerifiedDiffRust.vdiff_contracts.patch.PatchProgram)
+    (out : Aeneas.Std.Slice Aeneas.Std.U8) (target : List Aeneas.Std.U8),
+    Spec.ProgramValid (↑source) (↑program.literals) (List.map Refinement.absOp ↑program.operations) target →
+      target.length ≤ out.length →
+        False →
+          Aeneas.Std.WP.spec (VerifiedDiffRust.apply.apply source program out)
+            (Aeneas.Std.WP.uncurry' fun result buffer =>
+              Refinement.absResult (fun n => ↑n) result = Except.ok target.length ∧
+                ↑buffer = target ++ List.drop target.length ↑out)
+but is expected to have type
+  Statements.Success
+error: Lean exited with code 1
+✔ [1735/1740] Built VerifiedDiff.NormalizeFixtures (2.7s)
+✖ [1736/1740] Building VerifiedDiff.PublicFixtures (2.8s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/PublicFixtures.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/PublicFixtures.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/PublicFixtures.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/PublicFixtures.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/PublicFixtures.setup.json --json
+error: formal/VerifiedDiff/PublicFixtures.lean:15:2: Type mismatch: After simplification, term
+  apply_success source program out []
+    (of_eq_true
+      (Eq.trans
+        (congr
+          (congrArg And
+            (Eq.trans
+              (forall_congr fun offset =>
+                Eq.trans
+                  (forall_congr fun n =>
+                    Eq.trans
+                      (implies_congr
+                        (Eq.trans
+                          (congrFun'
+                            (congrArg Membership.mem (congrArg (List.map absOp) (Slice.from_val [] program._proof_1)))
+                            (Spec.Op.insert offset n))
+                          List.not_mem_nil._simp_1)
+                        (Eq.trans
+                          (Eq.trans
+                            (congrArg (LE.le (offset + n)) (congrArg List.length (Slice.from_val [] source._proof_1)))
+                            nonpos_iff_eq_zero._simp_1)
+                          Nat.add_eq_zero_iff._simp_1))
+                      IsEmpty.forall_iff._simp_1)
+                  (implies_true ℕ))
+              (implies_true ℕ)))
+          (Eq.trans
+            (congrFun'
+              (congrArg Eq
+                (Eq.trans
+                  (Eq.trans
+                    (congr (congrArg Spec.meaning (Slice.from_val [] source._proof_1))
+                      (congr (congrArg List.map (congrArg Spec.toEdit (Slice.from_val [] source._proof_1)))
+                        (congrArg (List.map absOp) (Slice.from_val [] program._proof_1))))
+                    (Spec.meaning.eq_1 []))
+                  (ite_cond_eq_true (some []) none (eq_self []))))
+              (some []))
+            (eq_self (some []))))
+        (and_self True)))
+    (of_eq_true
+      (Eq.trans (congrArg (LE.le 0) (congrArg List.length (Slice.from_val [] (id (Eq.refl []) ▸ out._proof_1))))
+        (Std.le_refl._simp_1 0)))
+ has type
+  True
+but is expected to have type
+  apply.apply source program (Slice.from [] ⋯) ⦃ result buffer =>
+    absResult (fun n => ↑n) result = Except.ok 0 ∧ ↑buffer = [] ⦄
+error: formal/VerifiedDiff/PublicFixtures.lean:28:2: Type mismatch: After simplification, term
+  apply_success source program out []
+    (of_eq_true
+      (Eq.trans
+        (congr
+          (congrArg And
+            (Eq.trans
+              (forall_congr fun offset =>
+                Eq.trans
+                  (forall_congr fun n =>
+                    Eq.trans
+                      (implies_congr
+                        (Eq.trans
+                          (congrFun'
+                            (congrArg Membership.mem
+                              (congrArg (List.map absOp) (Slice.from_val [] empty.program._proof_1)))
+                            (Spec.Op.insert offset n))
+                          List.not_mem_nil._simp_1)
+                        (Eq.trans
+                          (Eq.trans
+                            (congrArg (LE.le (offset + n))
+                              (congrArg List.length (Slice.from_val [] empty.source._proof_1)))
+                            nonpos_iff_eq_zero._simp_1)
+                          Nat.add_eq_zero_iff._simp_1))
+                      IsEmpty.forall_iff._simp_1)
+                  (implies_true ℕ))
+              (implies_true ℕ)))
+          (Eq.trans
+            (congrFun'
+              (congrArg Eq
+                (Eq.trans
+                  (Eq.trans
+                    (congr (congrArg Spec.meaning (Slice.from_val [] empty.source._proof_1))
+                      (congr (congrArg List.map (congrArg Spec.toEdit (Slice.from_val [] empty.source._proof_1)))
+                        (congrArg (List.map absOp) (Slice.from_val [] empty.program._proof_1))))
+                    (Spec.meaning.eq_1 []))
+                  (ite_cond_eq_true (some []) none (eq_self []))))
+              (some []))
+            (eq_self (some []))))
+        (and_self True)))
+    (of_eq_true
+      (Eq.trans
+        (congrArg (LE.le 0)
+          (Eq.trans
+            (congrArg List.length
+              (Slice.from_val [204#u8, 204#u8, 204#u8] (id (Eq.refl [204#u8, 204#u8, 204#u8]) ▸ out._proof_1)))
+            (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1)))
+        zero_le._simp_1))
+ has type
+  True
+but is expected to have type
+  apply.apply source program (Slice.from [204#u8, 204#u8, 204#u8] ⋯) ⦃ result buffer =>
+    absResult (fun n => ↑n) result = Except.ok 0 ∧ ↑buffer = [204#u8, 204#u8, 204#u8] ⦄
+error: formal/VerifiedDiff/PublicFixtures.lean:41:2: Type mismatch: After simplification, term
+  apply_success source program out [65#u8, 66#u8, 67#u8]
+    (of_eq_true
+      (Eq.trans
+        (congr
+          (congrArg And
+            (Eq.trans
+              (forall_congr fun offset =>
+                Eq.trans
+                  (forall_congr fun n =>
+                    Eq.trans
+                      (implies_congr
+                        (Eq.trans
+                          (Eq.trans
+                            (congrFun'
+                              (congrArg Membership.mem
+                                (Eq.trans
+                                  (congrArg (List.map absOp)
+                                    (Slice.from_val [vdiff_contracts.patch.Op.Keep 3#usize] program._proof_1))
+                                  (congrFun'
+                                    (congrArg List.cons
+                                      (congrArg Spec.Op.keep
+                                        (UScalar.ofNatCore_val_eq
+                                          (UScalar.bound_suffices UScalarTy.Usize 3 program._proof_2))))
+                                    [])))
+                              (Spec.Op.insert offset n))
+                            List.mem_cons._simp_1)
+                          (Eq.trans
+                            (congr (congrArg Or (eq_false' fun h => False.elim (noConfusion_of_Nat Spec.Op.ctorIdx h)))
+                              List.not_mem_nil._simp_1)
+                            (or_self False)))
+                        (Eq.trans
+                          (Eq.trans
+                            (congrArg (LE.le (offset + n))
+                              (congrArg List.length (Slice.from_val [] empty.source._proof_1)))
+                            nonpos_iff_eq_zero._simp_1)
+                          Nat.add_eq_zero_iff._simp_1))
+                      IsEmpty.forall_iff._simp_1)
+                  (implies_true ℕ))
+              (implies_true ℕ)))
+          (Eq.trans
+            (congrFun'
+              (congrArg Eq
+                (Eq.trans
+                  (Eq.trans
+                    (congr (congrArg Spec.meaning (Slice.from_val [65#u8, 66#u8, 67#u8] source._proof_1))
+                      (congr (congrArg List.map (congrArg Spec.toEdit (Slice.from_val [] empty.source._proof_1)))
+                        (Eq.trans
+                          (congrArg (List.map absOp)
+                            (Slice.from_val [vdiff_contracts.patch.Op.Keep 3#usize] program._proof_1))
+                          (congrFun'
+                            (congrArg List.cons
+                              (congrArg Spec.Op.keep
+                                (UScalar.ofNatCore_val_eq (UScalar.bound_suffices UScalarTy.Usize 3 program._proof_2))))
+                            []))))
+                    (Spec.meaning.eq_2 [65#u8, 66#u8, 67#u8] 3 []))
+                  (Eq.trans
+                    (ite_cond_eq_false none
+                      (Option.map (fun x => List.take 3 [65#u8, 66#u8, 67#u8] ++ x)
+                        (Spec.meaning (List.drop 3 [65#u8, 66#u8, 67#u8]) []))
+                      (Eq.trans
+                        (congr (congrArg Or (OfNat.ofNat_ne_zero._simp_1 3))
+                          (Eq.trans
+                            (congrFun'
+                              (congrArg LT.lt
+                                (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1))
+                              3)
+                            (lt_self_iff_false._simp_1 3)))
+                        (or_self False)))
+                    (congr
+                      (congrArg Option.map
+                        (funext fun x =>
+                          congrFun'
+                            (congrArg HAppend.hAppend
+                              (congrArg (List.cons 65#u8)
+                                (congrArg (List.cons 66#u8) (congrArg (List.cons 67#u8) List.take_nil))))
+                            x))
+                      (ite_cond_eq_true (some []) none
+                        (Eq.trans
+                          (congrFun'
+                            (congrArg Eq
+                              (List.drop_of_length_le
+                                (of_eq_true
+                                  (Eq.trans
+                                    (congrFun'
+                                      (congrArg LE.le
+                                        (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1))
+                                          1))
+                                      3)
+                                    (Std.le_refl._simp_1 3)))))
+                            [])
+                          (eq_self [])))))))
+              (some [65#u8, 66#u8, 67#u8]))
+            (eq_self (some [65#u8, 66#u8, 67#u8]))))
+        (and_self True)))
+    (of_eq_true
+      (Eq.trans
+        (congr (congrArg LE.le (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1))
+          (Eq.trans
+            (congrArg List.length
+              (Slice.from_val [204#u8, 204#u8, 204#u8, 204#u8, 204#u8]
+                (id (Eq.refl [204#u8, 204#u8, 204#u8, 204#u8, 204#u8]) ▸ out._proof_1)))
+            (congrFun'
+              (congrArg HAdd.hAdd
+                (congrFun'
+                  (congrArg HAdd.hAdd
+                    (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1))
+                  1))
+              1)))
+        (eq_true_of_decide (Eq.refl true))))
+ has type
+  True
+but is expected to have type
+  apply.apply source program (Slice.from [204#u8, 204#u8, 204#u8, 204#u8, 204#u8] ⋯) ⦃ result buffer =>
+    absResult (fun n => ↑n) result = Except.ok 3 ∧ ↑buffer = [65#u8, 66#u8, 67#u8, 204#u8, 204#u8] ⦄
+error: formal/VerifiedDiff/PublicFixtures.lean:54:2: Type mismatch: After simplification, term
+  apply_success source program out [65#u8, 66#u8, 67#u8]
+    (of_eq_true
+      (Eq.trans
+        (congr
+          (congrArg And
+            (Eq.trans
+              (forall_congr fun offset =>
+                Eq.trans
+                  (Eq.trans
+                    (forall_congr fun n =>
+                      Eq.trans
+                        (implies_congr
+                          (Eq.trans
+                            (Eq.trans
+                              (congrFun'
+                                (congrArg Membership.mem
+                                  (Eq.trans
+                                    (congrArg (List.map absOp)
+                                      (Slice.from_val [vdiff_contracts.patch.Op.Insert 0#usize 3#usize]
+                                        program._proof_1))
+                                    (congrFun'
+                                      (congrArg List.cons
+                                        (congr
+                                          (congrArg Spec.Op.insert
+                                            (UScalar.ofNatCore_val_eq
+                                              (UScalar.bound_suffices UScalarTy.Usize 0 program._proof_2)))
+                                          (UScalar.ofNatCore_val_eq
+                                            (UScalar.bound_suffices UScalarTy.Usize 3 identity.program._proof_2))))
+                                      [])))
+                                (Spec.Op.insert offset n))
+                              List.mem_cons._simp_1)
+                            (Eq.trans (congr (congrArg Or (Spec.Op.insert.injEq offset n 0 3)) List.not_mem_nil._simp_1)
+                              (or_false (offset = 0 ∧ n = 3))))
+                          (congrArg (LE.le (offset + n))
+                            (Eq.trans
+                              (congrArg List.length (Slice.from_val [65#u8, 66#u8, 67#u8] identity.source._proof_1))
+                              (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1))))
+                        and_imp._simp_1)
+                    forall_eq_apply_imp_iff._simp_1)
+                  (Eq.trans
+                    (implies_congr (Eq.refl (offset = 0))
+                      (Eq.trans add_le_iff_nonpos_left._simp_1 nonpos_iff_eq_zero._simp_1))
+                    imp_self._simp_1))
+              (implies_true ℕ)))
+          (Eq.trans
+            (congrFun'
+              (congrArg Eq
+                (Eq.trans
+                  (Eq.trans
+                    (congr (congrArg Spec.meaning (Slice.from_val [] empty.source._proof_1))
+                      (Eq.trans
+                        (congr
+                          (congrArg List.map
+                            (congrArg Spec.toEdit (Slice.from_val [65#u8, 66#u8, 67#u8] identity.source._proof_1)))
+                          (Eq.trans
+                            (congrArg (List.map absOp)
+                              (Slice.from_val [vdiff_contracts.patch.Op.Insert 0#usize 3#usize] program._proof_1))
+                            (congrFun'
+                              (congrArg List.cons
+                                (congr
+                                  (congrArg Spec.Op.insert
+                                    (UScalar.ofNatCore_val_eq
+                                      (UScalar.bound_suffices UScalarTy.Usize 0 program._proof_2)))
+                                  (UScalar.ofNatCore_val_eq
+                                    (UScalar.bound_suffices UScalarTy.Usize 3 identity.program._proof_2))))
+                              [])))
+                        (congrFun'
+                          (congrArg List.cons
+                            (congrArg Spec.Edit.insert
+                              (congrArg (List.cons 65#u8)
+                                (congrArg (List.cons 66#u8) (congrArg (List.cons 67#u8) List.take_nil)))))
+                          [])))
+                    (Spec.meaning.eq_4 [] [65#u8, 66#u8, 67#u8] []))
+                  (Eq.trans
+                    (ite_cond_eq_false none (Option.map (fun x => [65#u8, 66#u8, 67#u8] ++ x) (Spec.meaning [] []))
+                      (eq_false' fun h => False.elim (noConfusion_of_Nat List.ctorIdx h)))
+                    (congrArg (Option.map fun x => 65#u8 :: 66#u8 :: 67#u8 :: x)
+                      (ite_cond_eq_true (some []) none (eq_self []))))))
+              (some [65#u8, 66#u8, 67#u8]))
+            (eq_self (some [65#u8, 66#u8, 67#u8]))))
+        (and_self True)))
+    (of_eq_true
+      (Eq.trans
+        (congr (congrArg LE.le (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1))
+          (Eq.trans
+            (congrArg List.length
+              (Slice.from_val [204#u8, 204#u8, 204#u8, 204#u8]
+                (id (Eq.refl [204#u8, 204#u8, 204#u8, 204#u8]) ▸ out._proof_1)))
+            (congrFun'
+              (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1))
+              1)))
+        (eq_true_of_decide (Eq.refl true))))
+ has type
+  True
+but is expected to have type
+  apply.apply source program (Slice.from [204#u8, 204#u8, 204#u8, 204#u8] ⋯) ⦃ result buffer =>
+    absResult (fun n => ↑n) result = Except.ok 3 ∧ ↑buffer = [65#u8, 66#u8, 67#u8, 204#u8] ⦄
+error: formal/VerifiedDiff/PublicFixtures.lean:67:2: Type mismatch: After simplification, term
+  apply_success source program out []
+    (of_eq_true
+      (Eq.trans
+        (congr
+          (congrArg And
+            (Eq.trans
+              (forall_congr fun offset =>
+                Eq.trans
+                  (forall_congr fun n =>
+                    Eq.trans
+                      (implies_congr
+                        (Eq.trans
+                          (Eq.trans
+                            (congrFun'
+                              (congrArg Membership.mem
+                                (Eq.trans
+                                  (congrArg (List.map absOp)
+                                    (Slice.from_val [vdiff_contracts.patch.Op.Delete 3#usize] program._proof_1))
+                                  (congrFun'
+                                    (congrArg List.cons
+                                      (congrArg Spec.Op.delete
+                                        (UScalar.ofNatCore_val_eq
+                                          (UScalar.bound_suffices UScalarTy.Usize 3 identity.program._proof_2))))
+                                    [])))
+                              (Spec.Op.insert offset n))
+                            List.mem_cons._simp_1)
+                          (Eq.trans
+                            (congr (congrArg Or (eq_false' fun h => False.elim (noConfusion_of_Nat Spec.Op.ctorIdx h)))
+                              List.not_mem_nil._simp_1)
+                            (or_self False)))
+                        (Eq.trans
+                          (Eq.trans
+                            (congrArg (LE.le (offset + n))
+                              (congrArg List.length (Slice.from_val [] empty.source._proof_1)))
+                            nonpos_iff_eq_zero._simp_1)
+                          Nat.add_eq_zero_iff._simp_1))
+                      IsEmpty.forall_iff._simp_1)
+                  (implies_true ℕ))
+              (implies_true ℕ)))
+          (Eq.trans
+            (congrFun'
+              (congrArg Eq
+                (Eq.trans
+                  (Eq.trans
+                    (congr (congrArg Spec.meaning (Slice.from_val [65#u8, 66#u8, 67#u8] identity.source._proof_1))
+                      (congr (congrArg List.map (congrArg Spec.toEdit (Slice.from_val [] empty.source._proof_1)))
+                        (Eq.trans
+                          (congrArg (List.map absOp)
+                            (Slice.from_val [vdiff_contracts.patch.Op.Delete 3#usize] program._proof_1))
+                          (congrFun'
+                            (congrArg List.cons
+                              (congrArg Spec.Op.delete
+                                (UScalar.ofNatCore_val_eq
+                                  (UScalar.bound_suffices UScalarTy.Usize 3 identity.program._proof_2))))
+                            []))))
+                    (Spec.meaning.eq_3 [65#u8, 66#u8, 67#u8] 3 []))
+                  (Eq.trans
+                    (ite_cond_eq_false none (Spec.meaning (List.drop 3 [65#u8, 66#u8, 67#u8]) [])
+                      (Eq.trans
+                        (congr (congrArg Or (OfNat.ofNat_ne_zero._simp_1 3))
+                          (Eq.trans
+                            (congrFun'
+                              (congrArg LT.lt
+                                (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1))
+                              3)
+                            (lt_self_iff_false._simp_1 3)))
+                        (or_self False)))
+                    (ite_cond_eq_true (some []) none
+                      (Eq.trans
+                        (congrFun'
+                          (congrArg Eq
+                            (List.drop_of_length_le
+                              (of_eq_true
+                                (Eq.trans
+                                  (congrFun'
+                                    (congrArg LE.le
+                                      (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1))
+                                        1))
+                                    3)
+                                  (Std.le_refl._simp_1 3)))))
+                          [])
+                        (eq_self []))))))
+              (some []))
+            (eq_self (some []))))
+        (and_self True)))
+    (of_eq_true
+      (Eq.trans (congrArg (LE.le 0) (congrArg List.length (Slice.from_val [] (id (Eq.refl []) ▸ empty.out._proof_1))))
+        (Std.le_refl._simp_1 0)))
+ has type
+  True
+but is expected to have type
+  apply.apply source program (Slice.from [] ⋯) ⦃ result buffer =>
+    absResult (fun n => ↑n) result = Except.ok 0 ∧ ↑buffer = [] ⦄
+error: formal/VerifiedDiff/PublicFixtures.lean:80:2: Type mismatch: After simplification, term
+  apply_success source program out [65#u8, 88#u8, 67#u8]
+    (of_eq_true
+      (Eq.trans
+        (congr
+          (congrArg And
+            (Eq.trans
+              (forall_congr fun offset =>
+                Eq.trans
+                  (Eq.trans
+                    (forall_congr fun n =>
+                      Eq.trans
+                        (implies_congr
+                          (Eq.trans
+                            (Eq.trans
+                              (congrFun'
+                                (congrArg Membership.mem
+                                  (Eq.trans
+                                    (congrArg (List.map absOp)
+                                      (Slice.from_val
+                                        [vdiff_contracts.patch.Op.Keep 1#usize, vdiff_contracts.patch.Op.Delete 1#usize,
+                                          vdiff_contracts.patch.Op.Insert 0#usize 1#usize,
+                                          vdiff_contracts.patch.Op.Keep 1#usize]
+                                        program._proof_1))
+                                    (congr
+                                      (congrArg List.cons
+                                        (congrArg Spec.Op.keep
+                                          (UScalar.ofNatCore_val_eq
+                                            (UScalar.bound_suffices UScalarTy.Usize 1 program._proof_3))))
+                                      (congr
+                                        (congrArg List.cons
+                                          (congrArg Spec.Op.delete
+                                            (UScalar.ofNatCore_val_eq
+                                              (UScalar.bound_suffices UScalarTy.Usize 1 program._proof_3))))
+                                        (congr
+                                          (congrArg List.cons
+                                            (congr
+                                              (congrArg Spec.Op.insert
+                                                (UScalar.ofNatCore_val_eq
+                                                  (UScalar.bound_suffices UScalarTy.Usize 0
+                                                    insert_only.program._proof_2)))
+                                              (UScalar.ofNatCore_val_eq
+                                                (UScalar.bound_suffices UScalarTy.Usize 1 program._proof_3))))
+                                          (congrFun'
+                                            (congrArg List.cons
+                                              (congrArg Spec.Op.keep
+                                                (UScalar.ofNatCore_val_eq
+                                                  (UScalar.bound_suffices UScalarTy.Usize 1 program._proof_3))))
+                                            []))))))
+                                (Spec.Op.insert offset n))
+                              List.mem_cons._simp_1)
+                            (Eq.trans
+                              (congr
+                                (congrArg Or (eq_false' fun h => False.elim (noConfusion_of_Nat Spec.Op.ctorIdx h)))
+                                (Eq.trans List.mem_cons._simp_1
+                                  (Eq.trans
+                                    (congr
+                                      (congrArg Or
+                                        (eq_false' fun h => False.elim (noConfusion_of_Nat Spec.Op.ctorIdx h)))
+                                      (Eq.trans List.mem_cons._simp_1
+                                        (Eq.trans
+                                          (congr (congrArg Or (Spec.Op.insert.injEq offset n 0 1))
+                                            (Eq.trans List.mem_cons._simp_1
+                                              (Eq.trans
+                                                (congr
+                                                  (congrArg Or
+                                                    (eq_false' fun h =>
+                                                      False.elim (noConfusion_of_Nat Spec.Op.ctorIdx h)))
+                                                  List.not_mem_nil._simp_1)
+                                                (or_self False))))
+                                          (or_false (offset = 0 ∧ n = 1)))))
+                                    (false_or (offset = 0 ∧ n = 1)))))
+                              (false_or (offset = 0 ∧ n = 1))))
+                          (congrArg (LE.le (offset + n))
+                            (Eq.trans (congrArg List.length (Slice.from_val [88#u8] program._proof_2)) (zero_add 1))))
+                        and_imp._simp_1)
+                    forall_eq_apply_imp_iff._simp_1)
+                  (Eq.trans
+                    (implies_congr (Eq.refl (offset = 0))
+                      (Eq.trans add_le_iff_nonpos_left._simp_1 nonpos_iff_eq_zero._simp_1))
+                    imp_self._simp_1))
+              (implies_true ℕ)))
+          (Eq.trans
+            (congrFun'
+              (congrArg Eq
+                (Eq.trans
+                  (Eq.trans
+                    (congr (congrArg Spec.meaning (Slice.from_val [65#u8, 66#u8, 67#u8] identity.source._proof_1))
+                      (Eq.trans
+                        (congr (congrArg List.map (congrArg Spec.toEdit (Slice.from_val [88#u8] program._proof_2)))
+                          (Eq.trans
+                            (congrArg (List.map absOp)
+                              (Slice.from_val
+                                [vdiff_contracts.patch.Op.Keep 1#usize, vdiff_contracts.patch.Op.Delete 1#usize,
+                                  vdiff_contracts.patch.Op.Insert 0#usize 1#usize,
+                                  vdiff_contracts.patch.Op.Keep 1#usize]
+                                program._proof_1))
+                            (congr
+                              (congrArg List.cons
+                                (congrArg Spec.Op.keep
+                                  (UScalar.ofNatCore_val_eq
+                                    (UScalar.bound_suffices UScalarTy.Usize 1 program._proof_3))))
+                              (congr
+                                (congrArg List.cons
+                                  (congrArg Spec.Op.delete
+                                    (UScalar.ofNatCore_val_eq
+                                      (UScalar.bound_suffices UScalarTy.Usize 1 program._proof_3))))
+                                (congr
+                                  (congrArg List.cons
+                                    (congr
+                                      (congrArg Spec.Op.insert
+                                        (UScalar.ofNatCore_val_eq
+                                          (UScalar.bound_suffices UScalarTy.Usize 0 insert_only.program._proof_2)))
+                                      (UScalar.ofNatCore_val_eq
+                                        (UScalar.bound_suffices UScalarTy.Usize 1 program._proof_3))))
+                                  (congrFun'
+                                    (congrArg List.cons
+                                      (congrArg Spec.Op.keep
+                                        (UScalar.ofNatCore_val_eq
+                                          (UScalar.bound_suffices UScalarTy.Usize 1 program._proof_3))))
+                                    []))))))
+                        (congrArg (List.cons (Spec.Edit.keep 1))
+                          (congrArg (List.cons (Spec.Edit.delete 1))
+                            (congrFun'
+                              (congrArg List.cons
+                                (congrArg Spec.Edit.insert (congrArg (List.cons 88#u8) List.take_nil)))
+                              [Spec.Edit.keep 1])))))
+                    (Spec.meaning.eq_2 [65#u8, 66#u8, 67#u8] 1
+                      [Spec.Edit.delete 1, Spec.Edit.insert [88#u8], Spec.Edit.keep 1]))
+                  (Eq.trans
+                    (ite_cond_eq_false none
+                      (Option.map (fun x => List.take 1 [65#u8, 66#u8, 67#u8] ++ x)
+                        (Spec.meaning (List.drop 1 [65#u8, 66#u8, 67#u8])
+                          [Spec.Edit.delete 1, Spec.Edit.insert [88#u8], Spec.Edit.keep 1]))
+                      (Eq.trans
+                        (congr (congrArg Or one_ne_zero._simp_1)
+                          (Eq.trans
+                            (congrFun'
+                              (congrArg LT.lt
+                                (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1))
+                              1)
+                            Nat.not_ofNat_lt_one._simp_1))
+                        (or_self False)))
+                    (congrArg (Option.map fun x => 65#u8 :: x)
+                      (Eq.trans
+                        (ite_cond_eq_false none
+                          (Spec.meaning (List.drop 1 (List.drop 1 [65#u8, 66#u8, 67#u8]))
+                            [Spec.Edit.insert [88#u8], Spec.Edit.keep 1])
+                          (Eq.trans
+                            (congr (congrArg Or one_ne_zero._simp_1)
+                              (Eq.trans (congrFun' (congrArg LT.lt (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1)
+                                Nat.not_ofNat_lt_one._simp_1))
+                            (or_self False)))
+                        (Eq.trans
+                          (ite_cond_eq_false none
+                            (Option.map (fun x => [88#u8] ++ x)
+                              (Spec.meaning (List.drop 1 (List.drop 1 [65#u8, 66#u8, 67#u8])) [Spec.Edit.keep 1]))
+                            (List.cons_ne_self._simp_1 88#u8 []))
+                          (congrArg (Option.map fun x => 88#u8 :: x)
+                            (Eq.trans
+                              (ite_cond_eq_false none
+                                (Option.map
+                                  (fun x => List.take 1 (List.drop 1 (List.drop 1 [65#u8, 66#u8, 67#u8])) ++ x)
+                                  (Spec.meaning (List.drop 1 (List.drop 1 (List.drop 1 [65#u8, 66#u8, 67#u8]))) []))
+                                (Eq.trans
+                                  (congr (congrArg Or one_ne_zero._simp_1)
+                                    (Eq.trans (congrFun' (congrArg LT.lt (zero_add 1)) 1)
+                                      (lt_self_iff_false._simp_1 1)))
+                                  (or_self False)))
+                              (congr
+                                (congrArg Option.map
+                                  (funext fun x =>
+                                    congrFun' (congrArg HAppend.hAppend (congrArg (List.cons 67#u8) List.take_nil)) x))
+                                (ite_cond_eq_true (some []) none
+                                  (Eq.trans
+                                    (congrFun'
+                                      (congrArg Eq
+                                        (List.drop_of_length_le
+                                          (of_eq_true
+                                            (Eq.trans (congrFun' (congrArg LE.le (zero_add 1)) 1)
+                                              (Std.le_refl._simp_1 1)))))
+                                      [])
+                                    (eq_self []))))))))))))
+              (some [65#u8, 88#u8, 67#u8]))
+            (eq_self (some [65#u8, 88#u8, 67#u8]))))
+        (and_self True)))
+    (of_eq_true
+      (Eq.trans
+        (congr (congrArg LE.le (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1))
+          (Eq.trans
+            (congrArg List.length
+              (Slice.from_val [204#u8, 204#u8, 204#u8, 204#u8, 204#u8]
+                (id (Eq.refl [204#u8, 204#u8, 204#u8, 204#u8, 204#u8]) ▸ identity.out._proof_1)))
+            (congrFun'
+              (congrArg HAdd.hAdd
+                (congrFun'
+                  (congrArg HAdd.hAdd
+                    (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1))
+                  1))
+              1)))
+        (eq_true_of_decide (Eq.refl true))))
+ has type
+  True
+but is expected to have type
+  apply.apply source program (Slice.from [204#u8, 204#u8, 204#u8, 204#u8, 204#u8] ⋯) ⦃ result buffer =>
+    absResult (fun n => ↑n) result = Except.ok 3 ∧ ↑buffer = [65#u8, 88#u8, 67#u8, 204#u8, 204#u8] ⦄
+error: formal/VerifiedDiff/PublicFixtures.lean:93:2: Type mismatch: After simplification, term
+  apply_success source program out [65#u8, 0#u8]
+    (of_eq_true
+      (Eq.trans
+        (congr
+          (congrArg And
+            (Eq.trans
+              (Eq.trans
+                (forall_congr fun offset =>
+                  Eq.trans
+                    (Eq.trans
+                      (forall_congr fun n =>
+                        Eq.trans
+                          (implies_congr
+                            (Eq.trans
+                              (Eq.trans
+                                (congrFun'
+                                  (congrArg Membership.mem
+                                    (Eq.trans
+                                      (congrArg (List.map absOp)
+                                        (Slice.from_val [vdiff_contracts.patch.Op.Insert 1#usize 2#usize]
+                                          program._proof_1))
+                                      (congrFun'
+                                        (congrArg List.cons
+                                          (congr
+                                            (congrArg Spec.Op.insert
+                                              (UScalar.ofNatCore_val_eq
+                                                (UScalar.bound_suffices UScalarTy.Usize 1
+                                                  replace_middle.program._proof_3)))
+                                            (UScalar.ofNatCore_val_eq
+                                              (UScalar.bound_suffices UScalarTy.Usize 2 program._proof_3))))
+                                        [])))
+                                  (Spec.Op.insert offset n))
+                                List.mem_cons._simp_1)
+                              (Eq.trans
+                                (congr (congrArg Or (Spec.Op.insert.injEq offset n 1 2)) List.not_mem_nil._simp_1)
+                                (or_false (offset = 1 ∧ n = 2))))
+                            (congrArg (LE.le (offset + n))
+                              (Eq.trans (congrArg List.length (Slice.from_val [255#u8, 65#u8, 0#u8] program._proof_2))
+                                (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1))))
+                          and_imp._simp_1)
+                      forall_eq_apply_imp_iff._simp_1)
+                    (implies_congr (Eq.refl (offset = 1))
+                      (Nat.Simproc.add_le_le offset (of_decide_eq_true (Eq.refl true)))))
+                forall_eq._simp_1)
+              (Std.le_refl._simp_1 1)))
+          (Eq.trans
+            (congrFun'
+              (congrArg Eq
+                (Eq.trans
+                  (Eq.trans
+                    (congr (congrArg Spec.meaning (Slice.from_val [] empty.source._proof_1))
+                      (Eq.trans
+                        (congr
+                          (congrArg List.map
+                            (congrArg Spec.toEdit (Slice.from_val [255#u8, 65#u8, 0#u8] program._proof_2)))
+                          (Eq.trans
+                            (congrArg (List.map absOp)
+                              (Slice.from_val [vdiff_contracts.patch.Op.Insert 1#usize 2#usize] program._proof_1))
+                            (congrFun'
+                              (congrArg List.cons
+                                (congr
+                                  (congrArg Spec.Op.insert
+                                    (UScalar.ofNatCore_val_eq
+                                      (UScalar.bound_suffices UScalarTy.Usize 1 replace_middle.program._proof_3)))
+                                  (UScalar.ofNatCore_val_eq
+                                    (UScalar.bound_suffices UScalarTy.Usize 2 program._proof_3))))
+                              [])))
+                        (congrFun'
+                          (congrArg List.cons
+                            (congrArg Spec.Edit.insert
+                              (congrArg (List.cons 65#u8) (congrArg (List.cons 0#u8) List.take_nil))))
+                          [])))
+                    (Spec.meaning.eq_4 [] [65#u8, 0#u8] []))
+                  (Eq.trans
+                    (ite_cond_eq_false none (Option.map (fun x => [65#u8, 0#u8] ++ x) (Spec.meaning [] []))
+                      (eq_false' fun h => False.elim (noConfusion_of_Nat List.ctorIdx h)))
+                    (congrArg (Option.map fun x => 65#u8 :: 0#u8 :: x)
+                      (ite_cond_eq_true (some []) none (eq_self []))))))
+              (some [65#u8, 0#u8]))
+            (eq_self (some [65#u8, 0#u8]))))
+        (and_self True)))
+    (of_eq_true
+      (Eq.trans
+        (congr (congrArg LE.le (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1))
+          (Eq.trans
+            (congrArg List.length
+              (Slice.from_val [204#u8, 204#u8, 204#u8]
+                (id (Eq.refl [204#u8, 204#u8, 204#u8]) ▸ empty_spare.out._proof_1)))
+            (congrFun' (congrArg HAdd.hAdd (congrFun' (congrArg HAdd.hAdd (zero_add 1)) 1)) 1)))
+        (eq_true_of_decide (Eq.refl true))))
+ has type
+  True
+but is expected to have type
+  apply.apply source program (Slice.from [204#u8, 204#u8, 204#u8] ⋯) ⦃ result buffer =>
+    absResult (fun n => ↑n) result = Except.ok 2 ∧ ↑buffer = [65#u8, 0#u8, 204#u8] ⦄
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Contract
+- VerifiedDiff.PublicFixtures
+error: build failed

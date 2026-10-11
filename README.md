@@ -1,6 +1,6 @@
 # vdiff
 
-M0 implements byte patch application in safe, allocation-free Rust and proves the extracted implementation against an independent Lean specification. This repository does not yet provide a diff engine or command-line patch tool.
+M0 implements byte patch application in safe, allocation-free Rust and proves the extracted implementation against an independent Lean specification. M1a adds canonical normalization of operation spans, proved the same way. This repository does not yet provide a diff engine, patch codec or command-line patch tool.
 
 The correspondence is:
 
@@ -10,6 +10,8 @@ Rust -> Charon LLBC -> Aeneas-generated Lean -> refinement proof
 ```
 
 `vdiff-contracts` defines KEEP, DELETE, INSERT, a patch program with its own literal pool, and typed errors. `vdiff-check::apply` writes into caller-provided staging storage. Successful execution consumes all source bytes, returns the output length, and preserves the unused buffer suffix. Discard staging on error.
+
+`vdiff-contracts::span` defines cursor-based spans whose inserts read a literal stream in order, as VDP1 ADD data does. `vdiff-check::normalize` rejects empty spans and merges adjacent spans of the same kind in place. Success returns `start`: the canonical program is `spans[start..]`, and earlier entries are unchanged. See [the M1a ADR](spec/0002-m1a-normalization.md).
 
 ## Check it
 
@@ -30,12 +32,12 @@ cargo xtask review-status
 
 The bootstrap copies the toolchain into an ignored local directory. It never depends on the Downloader repository. `python3 tools/bootstrap.py --check` validates existing prerequisites. For upstream build instructions, use [the pinned Aeneas README](https://github.com/AeneasVerif/aeneas/tree/d119a474f852781f8ae88a85424f2f8ba8407b82).
 
-`extract` regenerates the committed Lean model. `verify` extracts into a temporary directory, compares complete file contents and membership, rebuilds the project proofs, audits imports and transitive axioms, checks shared fixture freshness, and requires the named theorem coverage. The rebuild includes [Contract.lean](formal/VerifiedDiff/Contract.lean), which requires each claimed theorem to prove its reviewed statement in [Statements.lean](formal/VerifiedDiff/Statements.lean), so a weakened claim fails to build. `mutations` tests rejection in disposable copies. `evidence` runs tests, verification and mutations together, then records source/configuration hashes and actual outcomes. `review-status` compares the reviewed statements, definitions and gates with [the review pin](evidence/m0-review-pin.json); evidence claims milestone closure only while that review is current.
+`extract` regenerates the committed Lean model. `verify` extracts into a temporary directory, compares complete file contents and membership, rebuilds the project proofs, audits imports and transitive axioms, checks shared fixture freshness, and requires the named theorem coverage. The rebuild includes [Contract.lean](formal/VerifiedDiff/Contract.lean), which requires each claimed theorem to prove its reviewed statement in [Statements.lean](formal/VerifiedDiff/Statements.lean), so a weakened claim fails to build. `mutations` tests rejection in disposable copies. `evidence` runs tests, verification and mutations together, then records source/configuration hashes and actual outcomes. `review-status` compares the reviewed statements, definitions and gates with the current milestone's review pin; evidence claims milestone closure only while that review is current. `tools/verify.py` names the current milestone. M0 is closed at tag `m0`, with its [review pin](evidence/m0-review-pin.json) and [evidence](evidence/m0.json).
 
 ## Proof boundary
 
-The public theorems in [Public.lean](formal/VerifiedDiff/Public.lean) establish totality, success for valid programs with enough capacity, and soundness/frame preservation for every success. The full refinement theorem also covers deterministic typed errors. The logical axiom allowlist is `propext`, `Classical.choice`, and `Quot.sound`; there are no admitted project proofs or custom external models.
+The public theorems in [Public.lean](formal/VerifiedDiff/Public.lean) establish totality, success for valid programs with enough capacity, and soundness/frame preservation for every success. The full refinement theorem also covers deterministic typed errors. For normalization they establish totality and success whenever no span is empty and every merged length fits `usize`. Every success is canonical and keeps the byte meaning and edit cost. A canonical slice is returned unchanged. The logical axiom allowlist is `propext`, `Classical.choice`, and `Quot.sound`; there are no admitted project proofs or custom external models.
 
-The claim assumes the Lean kernel, pinned translation tools, Aeneas's scalar/slice/result models, and runtime compiler/code generation. It does not cover diff optimality, VDP1 decoding, digests, filesystem publication, resumable resource budgets, or other build targets. Native fixtures complement the proofs; they are not the Rust-to-Lean correspondence argument.
+The claim assumes the Lean kernel, pinned translation tools, Aeneas's scalar/slice/result models, and runtime compiler/code generation. It does not cover diff optimality, VDP1 decoding or encoding, lowering spans to patch programs, digests, filesystem publication, resumable resource budgets, or other build targets. Native fixtures complement the proofs; they are not the Rust-to-Lean correspondence argument.
 
-Read [the implementation report](evidence/m0-review.md), [independent review](evidence/m0-independent-review.md), [proof map](evidence/proof-map.json), [machine-readable evidence](evidence/m0.json), and [development plan](first-tool-plan.md).
+Read the M0 [implementation report](evidence/m0-review.md) and [independent review](evidence/m0-independent-review.md), the M1a [implementation report](evidence/m1a-review.md), the [proof map](evidence/proof-map.json), the machine-readable evidence for [M0](evidence/m0.json) and [M1a](evidence/m1a.json), and the [development plan](first-tool-plan.md).

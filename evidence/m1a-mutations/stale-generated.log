@@ -1,0 +1,12 @@
++ git -C /private$DISPOSABLE/.toolchains/aeneas diff --exit-code HEAD --
++ git -C /private$DISPOSABLE/.toolchains/aeneas/charon diff --exit-code HEAD --
++ /private$DISPOSABLE/.toolchains/aeneas/charon/bin/charon cargo --preset=aeneas --error-on-warnings --include vdiff_contracts --dest-file /private$DISPOSABLE/.work/vdiff_check.llbc -- --package vdiff-check --lib --target aarch64-apple-darwin --no-default-features --locked
+   Compiling vdiff-contracts v0.0.0 (/private$DISPOSABLE/crates/vdiff-contracts)
+   Compiling vdiff-check v0.0.0 (/private$DISPOSABLE/crates/vdiff-check)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.44s
++ /private$DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /private$DISPOSABLE/.work/fresh-b6t1gpuo /private$DISPOSABLE/.work/vdiff_check.llbc
+[[92mInfo[39m ] Imported: /private$DISPOSABLE/.work/vdiff_check.llbc
+[[92mInfo[39m ] Generated: /private$DISPOSABLE/.work/fresh-b6t1gpuo/VdiffCheck.lean
+[[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
+[[92mInfo[39m ] Total execution time: 0.515598 seconds
+gate failed: generated Lean differs from fresh extraction (content or file membership)

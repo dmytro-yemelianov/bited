@@ -1,0 +1,8 @@
+✔ [1733/1740] Built VerifiedDiff.Public (2.7s)
+✔ [1734/1740] Built VerifiedDiff.Contract (2.2s)
+✔ [1735/1740] Built VerifiedDiff.PublicFixtures (2.5s)
+✔ [1736/1740] Built VerifiedDiff.NormalizeFixtures (2.5s)
+ℹ [1739/1740] Replayed VerifiedDiffAudit
+info: formal/VerifiedDiffAudit.lean:4:0: module audit: all 17 project modules imported
+info: formal/VerifiedDiffAudit.lean:5:0: axiom audit: 1094 project declarations; allowed [propext, Classical.choice, Quot.sound]
+Build completed successfully (1740 jobs).

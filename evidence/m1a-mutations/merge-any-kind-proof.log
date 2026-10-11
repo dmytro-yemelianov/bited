@@ -1,0 +1,12 @@
+✔ [1724/1727] Built VerifiedDiff.Spec.Patch (2.7s)
+✔ [1725/1727] Built VerifiedDiff.Generated.VdiffCheck (3.2s)
+✔ [1726/1727] Built VerifiedDiff.Refinement.Abstraction (4.3s)
+✖ [1727/1727] Building VerifiedDiff.Refinement.Normalization (4.0s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Normalization.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Normalization.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Normalization.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Normalization.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Normalization.setup.json --json
+error: formal/VerifiedDiff/Refinement/Normalization.lean:11:75: unsolved goals
+case Keep.Delete
+⊢ False
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Normalization
+error: build failed
