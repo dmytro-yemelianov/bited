@@ -30,5 +30,6 @@
   {"obligation":"vdp1-apply-sound","rust":"vdiff_check::vdp1::apply_patch","model":"VerifiedDiffRust.vdp1.apply_patch","contract":"every success decodes and writes the byte meaning; staging suffix unchanged","theorem":"VerifiedDiff.apply_patch_sound"},
   {"obligation":"vdp1-apply-termination","rust":"vdiff_check::vdp1::apply_patch","model":"VerifiedDiffRust.vdp1.apply_patch","contract":"total for every represented input","theorem":"VerifiedDiff.apply_patch_terminates"},
   {"obligation":"vdp1-apply-decode-error","rust":"vdiff_check::vdp1::apply_patch","model":"VerifiedDiffRust.vdp1.apply_patch","contract":"a decode error is the error of decoding the complete patch","theorem":"VerifiedDiff.apply_patch_decode_error"},
-  {"obligation":"vdp1-apply-document","rust":"-","model":"-","contract":"applying a valid document's events writes its byte meaning","theorem":"VerifiedDiff.Spec.Vdp1.apply_document"}
+  {"obligation":"vdp1-apply-document","rust":"-","model":"-","contract":"applying a valid document's events writes its byte meaning","theorem":"VerifiedDiff.Spec.Vdp1.apply_document"},
+  {"obligation":"vdp1-strict-decode","rust":"-","model":"-","contract":"strict parse with any digest provider: round trips given the payload digest","theorem":"VerifiedDiff.Spec.Vdp1.strictDecode_eq_ok_iff"}
 ]

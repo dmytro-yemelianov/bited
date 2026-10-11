@@ -205,4 +205,14 @@ def Vdp1ApplyDocument : Prop :=
       VerifiedDiff.Spec.Vdp1.applyEvents src (0, 0, buffer) d.events =
         .ok (src.length, target.length, VerifiedDiff.Spec.write buffer 0 target)
 
+/-- Strict parsing adds the payload digest check; the digest provider is a
+    parameter, so its correctness remains a declared assumption. -/
+def Vdp1StrictDecodeCharacterized : Prop :=
+  ∀ (digest : List Nat → List Nat) (limits : VerifiedDiff.Spec.Vdp1.Limits) (bytes : List Nat)
+    (d : VerifiedDiff.Spec.Vdp1.Document),
+    (∀ b ∈ bytes, b < 256) →
+    (VerifiedDiff.Spec.Vdp1.strictDecode digest limits bytes = .ok d ↔
+      VerifiedDiff.Spec.Vdp1.Valid limits d ∧ d.encode = bytes ∧
+        d.header.payloadDigest = digest (VerifiedDiff.Spec.Vdp1.payload d.literals d.spans))
+
 end VerifiedDiff.Statements

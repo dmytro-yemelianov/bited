@@ -176,11 +176,52 @@ def render_vdp1(root: Path) -> str:
     return "\n".join(lines) + "end VerifiedDiff.Vdp1Fixtures\n"
 
 
+def render_vdp1_public(root: Path) -> str:
+    """Apply `apply_patch_success` to concrete Rust-model values for the small
+    valid rows, so its hypotheses are discharged for actual slices."""
+    def u8s(values):
+        return "[" + ", ".join(f"{v}#u8" for v in values) + "]"
+
+    lines = [VDP1_HEADER, "import VerifiedDiff.Public", "",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open VerifiedDiff VerifiedDiff.Refinement", "", "set_option maxRecDepth 100000", ""]
+    for name, (s, t, o, p), data, expected, spans, literals in vdp1_cases(root):
+        source_length = int.from_bytes(bytes(data[16:24]), "little") if len(data) >= 24 else 0
+        target_length = int.from_bytes(bytes(data[24:32]), "little") if len(data) >= 32 else 0
+        if expected != "ok" or source_length > 64 or target_length > 64:
+            continue
+        digests = data[48:144]
+        header = (f"⟨{source_length}, {target_length}, {len(spans)}, {len(data) - 144}, "
+                  f"{digests[:32]}, {digests[32:64]}, {digests[64:96]}⟩")
+        spec = "[" + ", ".join(f"⟨.{SPEC_KINDS[k]}, {n}⟩" for k, n in spans) + "]"
+        lines += [
+            f"namespace VerifiedDiff.Vdp1PublicFixtures.{name}",
+            f"def source : Slice U8 := Slice.from (List.replicate {source_length} 65#u8) (by scalar_tac)",
+            f"def patch : Slice U8 := Slice.from {u8s(data)} (by scalar_tac)",
+            f"def out : Slice U8 := Slice.from (List.replicate {target_length} 204#u8) (by scalar_tac)",
+            f"def limits : vdiff_contracts.vdp1.Limits := ⟨{s}#usize, {t}#usize, {o}#usize, {p}#usize⟩",
+            f"def doc : Spec.Vdp1.Document := ⟨{header}, {spec}, {literals}⟩",
+            "theorem decodes : Spec.Vdp1.decode (absLimits limits) (patch.val.map (·.val)) = .ok doc := by",
+            "  decide",
+            "theorem success : vdp1.apply_patch source patch out limits ⦃ r out' => ∃ target : List Nat,",
+            "    Spec.meaning (source.val.map (·.val)) (Spec.edits doc.literals doc.spans) = some target ∧",
+            "    (∃ n : Usize, r = .Ok n ∧ n.val = target.length) ∧",
+            "    out'.val.map (·.val) = target ++ (out.val.map (·.val)).drop target.length ⦄ :=",
+            "  apply_patch_success source patch out limits doc",
+            "  (Spec.Vdp1.decode_sound (u8_bytes_lt patch.val) decodes).1",
+            "  (Spec.Vdp1.decode_sound (u8_bytes_lt patch.val) decodes).2",
+            "  (by decide) (by decide)",
+            f"end VerifiedDiff.Vdp1PublicFixtures.{name}",
+            ""]
+    return "\n".join(lines)
+
+
 def modules(root: Path) -> dict:
     return {"formal/VerifiedDiff/Fixtures.lean": render(root),
             "formal/VerifiedDiff/PublicFixtures.lean": render_public(root),
             "formal/VerifiedDiff/NormalizeFixtures.lean": render_normalize(root),
-            "formal/VerifiedDiff/Vdp1Fixtures.lean": render_vdp1(root)}
+            "formal/VerifiedDiff/Vdp1Fixtures.lean": render_vdp1(root),
+            "formal/VerifiedDiff/Vdp1PublicFixtures.lean": render_vdp1_public(root)}
 
 
 if __name__ == "__main__":

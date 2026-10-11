@@ -4,3 +4,4 @@ import VerifiedDiff.Fixtures
 import VerifiedDiff.PublicFixtures
 import VerifiedDiff.NormalizeFixtures
 import VerifiedDiff.Vdp1Fixtures
+import VerifiedDiff.Vdp1PublicFixtures

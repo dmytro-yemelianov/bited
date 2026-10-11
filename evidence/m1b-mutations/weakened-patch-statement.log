@@ -1,0 +1,148 @@
+⚠ [1738/1746] Built VerifiedDiff.Public (2.4s)
+warning: formal/VerifiedDiff/Public.lean:208:55: Variable name `vacuous` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✖ [1739/1746] Building VerifiedDiff.Contract (4.1s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Contract.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Contract.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Contract.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Contract.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Contract.setup.json --json
+error: formal/VerifiedDiff/Contract.lean:48:2: Type mismatch
+  apply_patch_success
+has type
+  ∀ (source patch out : Aeneas.Std.Slice Aeneas.Std.U8) (limits : VerifiedDiffRust.vdiff_contracts.vdp1.Limits)
+    (doc : Spec.Vdp1.Document),
+    Spec.Vdp1.Valid (Refinement.absLimits limits) doc →
+      doc.encode = List.map (fun x => ↑x) ↑patch →
+        source.length = doc.header.sourceLength →
+          doc.header.targetLength ≤ out.length →
+            False →
+              Aeneas.Std.WP.spec (VerifiedDiffRust.vdp1.apply_patch source patch out limits)
+                (Aeneas.Std.WP.uncurry' fun r out' =>
+                  ∃ target,
+                    Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+                      (∃ n, r = Aeneas.Std.core.result.Result.Ok n ∧ ↑n = target.length) ∧
+                        List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out))
+but is expected to have type
+  Statements.Vdp1ApplyPatchSuccess
+error: Lean exited with code 1
+✔ [1740/1746] Built VerifiedDiff.NormalizeFixtures (4.3s)
+✔ [1741/1746] Built VerifiedDiff.PublicFixtures (4.5s)
+✖ [1742/1746] Building VerifiedDiff.Vdp1PublicFixtures (11s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Vdp1PublicFixtures.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Vdp1PublicFixtures.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Vdp1PublicFixtures.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Vdp1PublicFixtures.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Vdp1PublicFixtures.setup.json --json
+error: formal/VerifiedDiff/Vdp1PublicFixtures.lean:21:2: Type mismatch
+  apply_patch_success source patch out limits doc (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).left
+    (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).right ?m.70 ?m.71
+has type
+  False →
+    vdp1.apply_patch source patch out limits ⦃ r out' =>
+      ∃ target,
+        Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+          (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+            List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+but is expected to have type
+  vdp1.apply_patch source patch out limits ⦃ r out' =>
+    ∃ target,
+      Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+        (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+          List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+error: formal/VerifiedDiff/Vdp1PublicFixtures.lean:39:2: Type mismatch
+  apply_patch_success source patch out limits doc (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).left
+    (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).right ?m.70 ?m.71
+has type
+  False →
+    vdp1.apply_patch source patch out limits ⦃ r out' =>
+      ∃ target,
+        Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+          (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+            List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+but is expected to have type
+  vdp1.apply_patch source patch out limits ⦃ r out' =>
+    ∃ target,
+      Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+        (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+          List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+error: formal/VerifiedDiff/Vdp1PublicFixtures.lean:57:2: Type mismatch
+  apply_patch_success source patch out limits doc (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).left
+    (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).right ?m.70 ?m.71
+has type
+  False →
+    vdp1.apply_patch source patch out limits ⦃ r out' =>
+      ∃ target,
+        Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+          (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+            List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+but is expected to have type
+  vdp1.apply_patch source patch out limits ⦃ r out' =>
+    ∃ target,
+      Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+        (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+          List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+error: formal/VerifiedDiff/Vdp1PublicFixtures.lean:75:2: Type mismatch
+  apply_patch_success source patch out limits doc (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).left
+    (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).right ?m.70 ?m.71
+has type
+  False →
+    vdp1.apply_patch source patch out limits ⦃ r out' =>
+      ∃ target,
+        Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+          (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+            List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+but is expected to have type
+  vdp1.apply_patch source patch out limits ⦃ r out' =>
+    ∃ target,
+      Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+        (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+          List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+error: formal/VerifiedDiff/Vdp1PublicFixtures.lean:93:2: Type mismatch
+  apply_patch_success source patch out limits doc (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).left
+    (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).right ?m.70 ?m.71
+has type
+  False →
+    vdp1.apply_patch source patch out limits ⦃ r out' =>
+      ∃ target,
+        Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+          (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+            List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+but is expected to have type
+  vdp1.apply_patch source patch out limits ⦃ r out' =>
+    ∃ target,
+      Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+        (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+          List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+error: formal/VerifiedDiff/Vdp1PublicFixtures.lean:111:2: Type mismatch
+  apply_patch_success source patch out limits doc (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).left
+    (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).right ?m.70 ?m.71
+has type
+  False →
+    vdp1.apply_patch source patch out limits ⦃ r out' =>
+      ∃ target,
+        Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+          (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+            List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+but is expected to have type
+  vdp1.apply_patch source patch out limits ⦃ r out' =>
+    ∃ target,
+      Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+        (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+          List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+error: formal/VerifiedDiff/Vdp1PublicFixtures.lean:129:2: Type mismatch
+  apply_patch_success source patch out limits doc (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).left
+    (Spec.Vdp1.decode_sound (u8_bytes_lt ↑patch) decodes).right ?m.70 ?m.71
+has type
+  False →
+    vdp1.apply_patch source patch out limits ⦃ r out' =>
+      ∃ target,
+        Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+          (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+            List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+but is expected to have type
+  vdp1.apply_patch source patch out limits ⦃ r out' =>
+    ∃ target,
+      Spec.meaning (List.map (fun x => ↑x) ↑source) (Spec.edits doc.literals doc.spans) = some target ∧
+        (∃ n, r = core.result.Result.Ok n ∧ ↑n = target.length) ∧
+          List.map (fun x => ↑x) ↑out' = target ++ List.drop target.length (List.map (fun x => ↑x) ↑out) ⦄
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Contract
+- VerifiedDiff.Vdp1PublicFixtures
+error: build failed

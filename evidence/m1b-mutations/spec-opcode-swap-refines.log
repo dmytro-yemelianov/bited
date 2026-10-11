@@ -1,0 +1,10 @@
+✔ [1727/1733] Built VerifiedDiff.Generated.VdiffCheck (4.7s)
+✔ [1728/1733] Built VerifiedDiff.Refinement.Abstraction (2.9s)
+⚠ [1729/1733] Built VerifiedDiff.Proofs.Vdp1 (9.9s)
+warning: formal/VerifiedDiff/Proofs/Vdp1.lean:243:8: declaration uses `sorry`
+warning: formal/VerifiedDiff/Proofs/Vdp1.lean:652:8: declaration uses `sorry`
+✔ [1730/1733] Built VerifiedDiff.Refinement.Apply (4.7s)
+✔ [1731/1733] Built VerifiedDiff.Refinement.Normalization (4.7s)
+✔ [1732/1733] Built VerifiedDiff.Refinement.Vdp1 (11s)
+✔ [1733/1733] Built VerifiedDiff.Refinement.Vdp1Apply (2.3s)
+Build completed successfully (1733 jobs).

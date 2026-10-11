@@ -197,6 +197,74 @@ def run_mutations(root, logs, review_record):
         normalization_proofs.write_text(original_proofs)
         normalization.write_text(original_normalization)
         normalizer.write_text(original_normalizer)
+        # M1b decoder and applier mutants, under the same three requirements.
+        codec = dest / "crates/vdiff-check/src/vdp1.rs"
+        original_codec = codec.read_text()
+        codec_cases = {
+            "fixed-prefix": ("    p >= 16 || b == FIXED[p]", "    p >= 8 || b == FIXED[p]"),
+            "adjacent-opcode": ("        None => false,\n", "        None => true,\n"),
+            "source-overrun": ("if consumes_source(k) && d.header.source_length - d.source < n {",
+                               "if consumes_source(k) && d.header.source_length - d.source <= n {"),
+            "literal-countdown": ("    d.phase = if remaining == 1 {", "    d.phase = if remaining <= 2 {"),
+            "payload-count": ("    d.payload += 1;\n", "    d.payload += 2;\n"),
+            "finish-source": ("    if d.source < d.header.source_length {", "    if d.source > d.header.source_length {"),
+            "header-source": ("    if d.header.source_length != source.len() as u64 {",
+                              "    if d.header.source_length > source.len() as u64 {"),
+            "literal-advance": ("    a.target += len;\n", "    a.target += 1;\n"),
+            "literal-length": ("            len: i - start,\n", "            len: i - start - 1,\n"),
+        }
+        for name, (old, new) in codec_cases.items():
+            if original_codec.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            codec.write_text(original_codec.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Vdp1Apply"], False,
+                    "error: formal/VerifiedDiff/Refinement/Vdp1")
+            if not any(f in (logs / f"{name}-proof.log").read_text() for f in semantic_failures):
+                raise RuntimeError(f"{name} did not expose an unproved semantic obligation")
+            # A panic in the decoder itself also refutes the contract (no panic on any input).
+            command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
+                    "panicked at crates/vdiff-check/")
+        codec.write_text(original_codec)
+
+        # Swap two opcodes consistently in Rust and the specification decoder:
+        # the refinement still holds, but decoding no longer inverts encoding.
+        vdp1_spec = dest / "formal/VerifiedDiff/Spec/Vdp1.lean"
+        vdp1_proofs = dest / "formal/VerifiedDiff/Proofs/Vdp1.lean"
+        original_vdp1_spec, original_vdp1_proofs = vdp1_spec.read_text(), vdp1_proofs.read_text()
+        spec_kinds = "  | 0 => some .keep\n  | 1 => some .delete\n"
+        rust_kinds = "        0 => Some(Kind::Keep),\n        1 => Some(Kind::Delete),\n"
+        lemma_start = "theorem kindOf?_eq_some"
+        lemma_end = "theorem spansOf_append"
+        if (original_vdp1_spec.count(spec_kinds) != 1 or original_codec.count(rust_kinds) != 1
+                or any(original_vdp1_proofs.count(a) != 1 for a in [lemma_start, lemma_end,
+                    "theorem opcode_kindOf (k : Kind) : kindOf? (opcode k) = some k := by cases k <;> rfl\n"])):
+            raise RuntimeError("mutation anchor spec-opcode-swap is ambiguous or missing")
+        vdp1_spec.write_text(original_vdp1_spec.replace(spec_kinds, "  | 0 => some .delete\n  | 1 => some .keep\n"))
+        codec.write_text(original_codec.replace(rust_kinds,
+            "        0 => Some(Kind::Delete),\n        1 => Some(Kind::Keep),\n"))
+        command("spec-opcode-swap-extract", ["python3", "tools/verify.py", "extract"], True)
+        command("spec-opcode-swap-proof", ["lake", "build", "VerifiedDiff.Proofs.Vdp1"], False,
+                "error: formal/VerifiedDiff/Proofs/Vdp1.lean:")
+        swap_witness = dest / ".work/OpcodeSwapWitness.lean"
+        swap_witness.write_text("import VerifiedDiff.Spec.Vdp1\nopen VerifiedDiff.Spec VerifiedDiff.Spec.Vdp1\n"
+            "-- Refutes opcode_kindOf for the mutated decoder: KEEP's opcode decodes as DELETE.\n"
+            "example : kindOf? (opcode .keep) ≠ some .keep := by decide\n")
+        command("spec-opcode-swap-witness", ["lake", "env", "lean", ".work/OpcodeSwapWitness.lean"], True)
+        # With the two opcode lemmas removed, the refinement of the co-mutated pair still holds.
+        s0 = original_vdp1_proofs.index(lemma_start)
+        s1 = original_vdp1_proofs.index(lemma_end)
+        stubbed = (original_vdp1_proofs[:s0] +
+            "theorem kindOf?_eq_some {b : Nat} {k : Kind} (h : kindOf? b = some k) : opcode k = b := by\n  sorry\n\n"
+            + original_vdp1_proofs[s1:])
+        stubbed = stubbed.replace(
+            "theorem opcode_kindOf (k : Kind) : kindOf? (opcode k) = some k := by cases k <;> rfl\n",
+            "theorem opcode_kindOf (k : Kind) : kindOf? (opcode k) = some k := by\n  sorry\n")
+        vdp1_proofs.write_text(stubbed)
+        command("spec-opcode-swap-refines", ["lake", "build", "VerifiedDiff.Refinement.Vdp1Apply"], True)
+        vdp1_proofs.write_text(original_vdp1_proofs)
+        vdp1_spec.write_text(original_vdp1_spec)
+        codec.write_text(original_codec)
         command("restore-extract", ["python3", "tools/verify.py", "extract"], True)
         command("restore-proofs", ["lake", "build"], True)
 
@@ -205,7 +273,9 @@ def run_mutations(root, logs, review_record):
         # An unsatisfiable hypothesis keeps every proof valid but makes the claim vacuous.
         for name, anchor in [("weakened-statement", "    (capacity : target.length ≤ out.length) :\n"),
                              ("weakened-normalize-statement",
-                              "    (fits : ∀ s ∈ canonical, s.count ≤ Usize.max) :\n")]:
+                              "    (fits : ∀ s ∈ canonical, s.count ≤ Usize.max) :\n"),
+                             ("weakened-patch-statement",
+                              "    (capacity : doc.header.targetLength ≤ out.length) :\n")]:
             if original_public.count(anchor) != 1:
                 raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
             public.write_text(original_public.replace(anchor, anchor[:-3] + " (vacuous : False) :\n"))

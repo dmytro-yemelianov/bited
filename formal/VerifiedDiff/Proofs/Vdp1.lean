@@ -1189,4 +1189,28 @@ theorem applyEvents_header_ok {src : List Nat} {s d : Nat} {buffer : List Nat} {
       · rename_i h1 h2
         exact ⟨by simpa using h1, by omega⟩
 
+/-- Strict parsing: with any digest provider, the encoding of a valid document
+    whose payload digest field holds the provider's digest of its payload
+    parses to that document, and every strict parse is such an encoding. -/
+theorem strictDecode_eq_ok_iff (digest : List Nat → List Nat) {limits : Limits} {bytes : List Nat}
+    (hbytes : ∀ b ∈ bytes, b < 256) (d : Document) :
+    strictDecode digest limits bytes = .ok d ↔
+      Valid limits d ∧ d.encode = bytes ∧ d.header.payloadDigest = digest (payload d.literals d.spans) := by
+  unfold strictDecode
+  constructor
+  · intro h
+    rcases hd : decode limits bytes with e | d'
+    · rw [hd] at h; cases h
+    · rw [hd] at h
+      simp only at h
+      split at h
+      · rename_i hdig
+        simp only [Except.ok.injEq] at h
+        subst h
+        exact ⟨(decode_sound hbytes hd).1, (decode_sound hbytes hd).2, hdig⟩
+      · cases h
+  · rintro ⟨hv, rfl, hdig⟩
+    rw [decode_complete hv]
+    simp [hdig]
+
 end VerifiedDiff.Spec.Vdp1

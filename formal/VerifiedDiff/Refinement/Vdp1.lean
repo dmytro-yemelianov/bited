@@ -690,10 +690,10 @@ theorem literal_run_loop_spec (d : vdp1.Decoder) (chunk : Slice U8) (start i : U
           rw [take_drop_succ _ _ _ hlt' (by scalar_tac), List.map_cons, ← x_post,
             run_cons_ok _ hstep, hrun]
     · step*
-      refine ⟨wf, le_refl _, hi, ⟨_, rfl, i2_post⟩, ?_⟩
+      refine ⟨wf, le_refl _, hi, ⟨_, rfl, by scalar_tac⟩, ?_⟩
       simp [Spec.Vdp1.run]
   · step*
-    refine ⟨wf, le_refl _, hi, ⟨_, rfl, i2_post⟩, ?_⟩
+    refine ⟨wf, le_refl _, hi, ⟨_, rfl, by scalar_tac⟩, ?_⟩
     simp [Spec.Vdp1.run]
 termination_by chunk.length - i.val
 decreasing_by all_goals scalar_decr_tac
@@ -873,7 +873,7 @@ decreasing_by all_goals scalar_decr_tac
     rcases hph : d.phase with _ | ⟨k, bytes, count⟩ | r
     · simp only [absControl_phase, hph, absPhase, hs, ht, ho, hp, absControl_payload,
         absControl_operations, absControl_source, absControl_target]
-      step* <;> simp only [absDecodeError] <;> split_ifs <;> first | rfl | (exfalso; scalar_tac)
+      step* <;> (try simp only [absDecodeError]) <;> split_ifs <;> first | rfl | (exfalso; scalar_tac)
     · simp [absControl_phase, hph, absPhase, absDecodeError]
     · simp [absControl_phase, hph, absPhase, absDecodeError]
 

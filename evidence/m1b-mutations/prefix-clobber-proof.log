@@ -1,0 +1,26 @@
+✔ [1726/1728] Built VerifiedDiff.Generated.VdiffCheck (3.4s)
+✔ [1727/1728] Built VerifiedDiff.Refinement.Abstraction (1.5s)
+✖ [1728/1728] Building VerifiedDiff.Refinement.Normalization (2.4s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Normalization.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Normalization.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Normalization.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Normalization.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Normalization.setup.json --json
+error: formal/VerifiedDiff/Refinement/Normalization.lean:124:2: unsolved goals
+case isFalse
+spans : Slice vdiff_contracts.span.Span
+head i : Usize
+hh : ↑head ≤ (↑spans).length
+this : ↑i = 0
+⊢ (if 0 < ↑head then do
+      let spans1 ← spans.update 0#usize { kind := vdiff_contracts.span.Kind.Insert, len := 7#usize }
+      ok (core.result.Result.Ok head, spans1)
+    else ok (core.result.Result.Ok head, spans)) ⦃
+    result buffer =>
+    (match result with
+        | core.result.Result.Ok start => Except.ok (List.drop (↑start) (List.map absSpan ↑buffer))
+        | core.result.Result.Err e => Except.error (absNormalizeError e)) =
+        Except.ok (List.drop (↑head) (List.map absSpan ↑spans)) ∧
+      (↑buffer).length = (↑spans).length ∧
+        ∀ (start : Usize),
+          result = core.result.Result.Ok start → ↑start ≤ ↑head ∧ List.take ↑start ↑buffer = List.take ↑start ↑spans ⦄
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Normalization
+error: build failed

@@ -52,4 +52,6 @@ theorem vdp1_apply_patch_decode_error : VerifiedDiff.Statements.Vdp1ApplyPatchDe
   VerifiedDiff.apply_patch_decode_error
 theorem vdp1_apply_document : VerifiedDiff.Statements.Vdp1ApplyDocument :=
   fun _ _ src buffer hv hs hb => VerifiedDiff.Spec.Vdp1.apply_document hv src buffer hs hb
+theorem vdp1_strict_decode_characterized : VerifiedDiff.Statements.Vdp1StrictDecodeCharacterized :=
+  fun digest _ _ d hbytes => VerifiedDiff.Spec.Vdp1.strictDecode_eq_ok_iff digest hbytes d
 end VerifiedDiff.Contract

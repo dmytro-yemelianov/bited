@@ -1,6 +1,6 @@
 # vdiff
 
-M0 implements byte patch application in safe, allocation-free Rust and proves the extracted implementation against an independent Lean specification. M1a adds canonical normalization of operation spans, proved the same way. This repository does not yet provide a diff engine, patch codec or command-line patch tool.
+M0 implements byte patch application in safe, allocation-free Rust and proves the extracted implementation against an independent Lean specification. M1a adds canonical normalization of operation spans, and M1b adds streaming decoding and application of VDP1 patch files, both proved the same way. This repository does not yet provide a diff engine, a Rust patch encoder or a command-line patch tool.
 
 The correspondence is:
 
@@ -12,6 +12,14 @@ Rust -> Charon LLBC -> Aeneas-generated Lean -> refinement proof
 `vdiff-contracts` defines KEEP, DELETE, INSERT, a patch program with its own literal pool, and typed errors. `vdiff-check::apply` writes into caller-provided staging storage. Successful execution consumes all source bytes, returns the output length, and preserves the unused buffer suffix. Discard staging on error.
 
 `vdiff-contracts::span` defines cursor-based spans whose inserts read a literal stream in order, as VDP1 ADD data does. `vdiff-check::normalize` rejects empty spans and merges adjacent spans of the same kind in place. Success returns `start`: the canonical program is `spans[start..]`, and earlier entries are unchanged. See [the M1a ADR](spec/0002-m1a-normalization.md).
+
+`vdiff-check::vdp1` decodes VDP1 version 1 as a stream:
+- `next` consumes any chunk and reports one event: the header, a span, or a range of literal bytes within the chunk.
+- `apply_event` and `check_header` apply events to an immutable source and caller-provided staging.
+- `finish` checks end of input.
+- `apply_patch` does all of this for a complete in-memory patch.
+
+The decoder keeps bounded state and never collects operations or literals. Digests are not checked; the host checks them with its SHA-256 provider. See [the M1b ADR](spec/0003-m1b-vdp1.md).
 
 ## Check it
 
@@ -36,8 +44,10 @@ The bootstrap copies the toolchain into an ignored local directory. It never dep
 
 ## Proof boundary
 
-The public theorems in [Public.lean](formal/VerifiedDiff/Public.lean) establish totality, success for valid programs with enough capacity, and soundness/frame preservation for every success. The full refinement theorem also covers deterministic typed errors. For normalization they establish totality and success whenever no span is empty and every merged length fits `usize`. Every success is canonical and keeps the byte meaning and edit cost. A canonical slice is returned unchanged. The logical axiom allowlist is `propext`, `Classical.choice`, and `Quot.sound`; there are no admitted project proofs or custom external models.
+The public theorems in [Public.lean](formal/VerifiedDiff/Public.lean) establish totality, success for valid programs with enough capacity, and soundness/frame preservation for every success. The full refinement theorem also covers deterministic typed errors. For normalization they establish totality and success whenever no span is empty and every merged length fits `usize`. Every success is canonical and keeps the byte meaning and edit cost. A canonical slice is returned unchanged.
 
-The claim assumes the Lean kernel, pinned translation tools, Aeneas's scalar/slice/result models, and runtime compiler/code generation. It does not cover diff optimality, VDP1 decoding or encoding, lowering spans to patch programs, digests, filesystem publication, resumable resource budgets, or other build targets. Native fixtures complement the proofs; they are not the Rust-to-Lean correspondence argument.
+For VDP1, the specification decoder accepts exactly the encodings of valid documents within the caller's limits. This gives both round trips and strict rejection. The Rust decoder refines it for every chunk partition. `apply_patch` succeeds on every valid encoding with a source of the declared length and enough staging, and writes exactly the document's byte meaning. Every success is such a case, and a decoding error is the error of decoding the whole patch. The logical axiom allowlist is `propext`, `Classical.choice`, and `Quot.sound`; there are no admitted project proofs or custom external models.
 
-Read the M0 [implementation report](evidence/m0-review.md) and [independent review](evidence/m0-independent-review.md), the M1a [implementation report](evidence/m1a-review.md), the [proof map](evidence/proof-map.json), the machine-readable evidence for [M0](evidence/m0.json) and [M1a](evidence/m1a.json), and the [development plan](first-tool-plan.md).
+The claim assumes the Lean kernel, pinned translation tools, Aeneas's scalar/slice/result models, and runtime compiler/code generation. It does not cover diff optimality, Rust VDP1 encoding, lowering spans to patch programs, digest computation, filesystem publication, resumable resource budgets, or other build targets. Native fixtures complement the proofs; they are not the Rust-to-Lean correspondence argument.
+
+Read the M0 [implementation report](evidence/m0-review.md) and [independent review](evidence/m0-independent-review.md), the M1a [implementation report](evidence/m1a-review.md), the M1b [implementation report](evidence/m1b-review.md), the [proof map](evidence/proof-map.json), the machine-readable evidence for [M0](evidence/m0.json), [M1a](evidence/m1a.json) and [M1b](evidence/m1b.json), and the [development plan](first-tool-plan.md).

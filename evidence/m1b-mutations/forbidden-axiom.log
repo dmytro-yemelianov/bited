@@ -1,0 +1,2 @@
+module audit: all 23 project modules imported
+formal/VerifiedDiffAudit.lean:7:0: error: VerifiedDiff.bad_dependency depends on forbidden axiom Foreign.unsound

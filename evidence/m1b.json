@@ -1,0 +1,1498 @@
+{
+  "schema": 3,
+  "milestone": "M1b",
+  "generated_utc": "2026-10-11T12:32:44.998262+00:00",
+  "scope": "M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming application",
+  "technical_gates": "passed",
+  "independent_review": {
+    "status": "pending",
+    "record": null,
+    "changed": [
+      ".cargo/config.toml",
+      "conformance/apply.tsv",
+      "conformance/normalize.tsv",
+      "conformance/vdp1.tsv",
+      "crates/vdiff-check/tests/conformance.rs",
+      "crates/vdiff-check/tests/normalize.rs",
+      "crates/vdiff-check/tests/vdp1.rs",
+      "crates/vdiff-contracts/src/patch.rs",
+      "crates/vdiff-contracts/src/span.rs",
+      "crates/vdiff-contracts/src/vdp1.rs",
+      "evidence/m1b-independent-review.md",
+      "evidence/proof-map.json",
+      "formal/VerifiedDiff.lean",
+      "formal/VerifiedDiff/Audit.lean",
+      "formal/VerifiedDiff/Contract.lean",
+      "formal/VerifiedDiff/Refinement/Abstraction.lean",
+      "formal/VerifiedDiff/Spec/Cost.lean",
+      "formal/VerifiedDiff/Spec/Edit.lean",
+      "formal/VerifiedDiff/Spec/Normalization.lean",
+      "formal/VerifiedDiff/Spec/Patch.lean",
+      "formal/VerifiedDiff/Spec/Vdp1.lean",
+      "formal/VerifiedDiff/Statements.lean",
+      "formal/VerifiedDiffAudit.lean",
+      "lake-manifest.json",
+      "lakefile.toml",
+      "spec/0001-m0-representation.md",
+      "spec/0002-m1a-normalization.md",
+      "spec/0003-m1b-vdp1.md",
+      "tools/fixtures.py",
+      "tools/mutations.py",
+      "tools/toolchain.env",
+      "tools/verify.py",
+      "xtask/src/main.rs"
+    ]
+  },
+  "milestone_closed": false,
+  "inputs_sha256": {
+    ".cargo/config.toml": "470d789b0b63b2a32096007ea7d329dcc4e9a2c421b69cb9a1fa6c8ab7007608",
+    "Cargo.lock": "0e08d1f8d6fe86d99eec9ddd3d583cf33bf7c0f79a9aad9fb10f63624f4261c7",
+    "Cargo.toml": "ac966515cb5138d7142a3bbe1416f2bc52126868f574439db2b8487d870b280d",
+    "conformance/apply.tsv": "5ee734ff4891acb658698bb79ee595585f108f5763b7827242127e4d70ddfe5f",
+    "conformance/normalize.tsv": "5d02a7c247e20d3370fab91c4523210e436ee75d5046d75a6bf83b98b13686dc",
+    "conformance/vdp1.tsv": "882289b170008f0fcc5fce388a6e242291994a6ef980bf0f2804d23d86706934",
+    "crates/vdiff-check/Cargo.toml": "9ecf2ff67641bf58ba8e4f7a20fa28727b1b4625044bd3f5f207c5449d5ac777",
+    "crates/vdiff-check/src/apply.rs": "358ef8b0003ac46f0e79ba3e059b3b9a5d446980c4ded8d1cdaff8e6b780202e",
+    "crates/vdiff-check/src/lib.rs": "bff776238814a76e4c85dd386f85c3f13ecb0ec451fffbe327fd7b0fd804d12e",
+    "crates/vdiff-check/src/normalize.rs": "dbc9b5851377077b9be5180ef1fbb887a44f8d34da3f7259cf0472db79d4ae2f",
+    "crates/vdiff-check/src/vdp1.rs": "6c03c02f96c4c1241d00c6bd595e310ec7f9ec5b28ee26ecf4ce3a49d9733878",
+    "crates/vdiff-check/tests/conformance.rs": "aa2f5fe6dbf8dd43ba1288089984bc78bc084e4bdc902f84f0116ee76021696a",
+    "crates/vdiff-check/tests/normalize.rs": "d9a3557c0503bac89389fc862ed83922a282a8c5c6b7f50766f7b22d2e9daf8d",
+    "crates/vdiff-check/tests/vdp1.rs": "860eeb309eea408db002e1c3be9041c68edf86baf6d1d098534ebcd635f380d7",
+    "crates/vdiff-contracts/Cargo.toml": "3fb2f19fd71c6b7f7068558d9d4a498c3cf9363dedb0e9e419f287d69f35d02e",
+    "crates/vdiff-contracts/src/lib.rs": "8fd920ddf3bf434e38ffcd613fa542571bddf30f6f18bc234cb07c1771d80a5d",
+    "crates/vdiff-contracts/src/patch.rs": "841cf5a73099746c763c43618a0003cd5586d56d8094a98d8669b67a1c0afd2c",
+    "crates/vdiff-contracts/src/span.rs": "b44c51d5e18e62d0a34cd4af222c0bdfec6b512a1d0590c5124d91f199c825d2",
+    "crates/vdiff-contracts/src/vdp1.rs": "1082740b3e5251d2ca9d3301c431ced04431ccf757132708c6a1e01a438abac9",
+    "evidence/proof-map.json": "7ba2a155147620303926261193f4e260536b376548f28081b9044f2c1b8a3e48",
+    "formal/VerifiedDiff/Audit.lean": "bd45bd2d19d635d44eb77b98507a7ddda40becfa2cf99a02516c3464c6f33d53",
+    "formal/VerifiedDiff/Contract.lean": "b84c5f13d5f70087d918e106507e77ac8562b8f204955ea14d393f34cf7c6e50",
+    "formal/VerifiedDiff/Fixtures.lean": "afa60dceb43ab9cb981e137cc44cf57f542e5a0e82be62efcc4edccd9b9ce116",
+    "formal/VerifiedDiff/Generated/VdiffCheck.lean": "4de1791a4279263921ab8f56d3c2d3b7d55d398356329eac17333aa8416ebff2",
+    "formal/VerifiedDiff/NormalizeFixtures.lean": "baa68b573daed5c5b507902b9f3818abef959a21291776910519e56531d56d78",
+    "formal/VerifiedDiff/Proofs/Apply.lean": "25edbc5572e224a4451e129aa12d98409c3c83d00ac9dfcc7e7cf5fec0ee8df6",
+    "formal/VerifiedDiff/Proofs/Normalization.lean": "8aed0edf375223c8667639e64719d1e4c06687f70d5f7bcd1617ff988d64cbab",
+    "formal/VerifiedDiff/Proofs/Vdp1.lean": "a41561f039037830ece77a8860f1727c9347a5979d904150a1f7165b139d3283",
+    "formal/VerifiedDiff/Public.lean": "8605db2beb69f4f3c4ff42e71de647c26b226b58209b38039b90fbd2cfa9f9cb",
+    "formal/VerifiedDiff/PublicFixtures.lean": "c581a8e4160f54d8b9045540d97c3289bfcd2f3a2739cbcec8281b6da50a55ca",
+    "formal/VerifiedDiff/Refinement/Abstraction.lean": "dd996fa322e5cb40ca57ebf1b9c4920e4f810463b37ce75ea22b8c51a5a59b80",
+    "formal/VerifiedDiff/Refinement/Apply.lean": "f8113141d774b75674695dab1d7771b5bcb071030dfb0dc58d4d70c7d24563e2",
+    "formal/VerifiedDiff/Refinement/Normalization.lean": "a38a56d3a4136b96261c50839fef2ff79091f24eb3765d4a07a342c2b74b8e1f",
+    "formal/VerifiedDiff/Refinement/Vdp1.lean": "69ac8a8fc4a7fbef3145b12cc30736f40dd63cede3d1e456cdbf84a3a6496c14",
+    "formal/VerifiedDiff/Refinement/Vdp1Apply.lean": "53879ecf51a3071c551fdeb2db425e2d660523b11b499b6331b5fdc6168dbd5f",
+    "formal/VerifiedDiff/Spec/Cost.lean": "b65f4cf5590c3a2cf131bd51dc247bb8b10f104a7c8c5dfc81ef636573947679",
+    "formal/VerifiedDiff/Spec/Edit.lean": "91633eb7e3a8498513d214c467a3a6bb9c3ceec414d0e786327e346ecee6d764",
+    "formal/VerifiedDiff/Spec/Normalization.lean": "e5164e439d26c1f4cf8844da0dfc66b9396c223b5e19f4143e62c537bc1afd7d",
+    "formal/VerifiedDiff/Spec/Patch.lean": "1d0c5605d927425bd292ab0703cee786ae3f4f6114dd5a303b66f252bcc56430",
+    "formal/VerifiedDiff/Spec/Vdp1.lean": "41bea435edd44b35586153b287466273bce1beacdfef5039b0e7a2ebbad43dff",
+    "formal/VerifiedDiff/Statements.lean": "978bccb29c984fb77850ebe6f751aba2d9f01f491285ec4d97ee89abe69b9477",
+    "formal/VerifiedDiff/Vdp1Fixtures.lean": "762f0dbeb23f567aaca82b70de1ba21339229eb3780c3e47b9e7953f34afba07",
+    "formal/VerifiedDiff/Vdp1PublicFixtures.lean": "323ffae59238bd6ba6880613754264c42bbda8518cf28975c1ce08dcd9e8f085",
+    "formal/VerifiedDiff.lean": "2a6bdb55606190a12894c5dee5d2dd04721221546837eb2666524a8e08099c62",
+    "formal/VerifiedDiffAudit.lean": "d7b2aeb097514a03f2e25936c417969a82d0e2352fe2891c0bc92ead12bfbae6",
+    "lake-manifest.json": "08470913ec8311034148e0b856313a9e4b33592a918aa0055c78872211bf409f",
+    "lakefile.toml": "5c80c917b40fba581ad43fd2e827803f30fc84fad6cab16d51e6b7e00036cec1",
+    "lean-toolchain": "efac0b94923b2d8b6840cd35be9177ad0fc5ab2332f4f4311c98712cee92fdee",
+    "rust-toolchain.toml": "f551701b35d5a41f19bfed8c68b13a03a703590ba30bfa4cf820b193db0ee103",
+    "spec/0001-m0-representation.md": "9a8ffb229b6e4ac22cde95f22c29b2c2ef6781e7a31ea958593771ca54f0e805",
+    "spec/0002-m1a-normalization.md": "6751915710d5dc786c368f86b6b1294caa20ef816b8cab9e62bac739d85cc8d3",
+    "spec/0003-m1b-vdp1.md": "55c0f14a611b9b3999534ebbbf45284d112ba226140a7643207442091dcae546",
+    "tools/bootstrap.py": "c6ce65b71bfe32d8b167660b6e98a84a3c27430532066940a40b159b327424d6",
+    "tools/fixtures.py": "62cbd00b55e7fefbbcca53843230a111a94a4b5190c8495e2611878a32d875b0",
+    "tools/mutations.py": "1950163aca50b879eda73a9c3c65bddabdb87a4748c4e60897957584bd0fbdc8",
+    "tools/toolchain.env": "4c9cc1addda64b91bf7e8aaec52c8d3ff392b9222d6dc2fe0d01f4566fdb27c7",
+    "tools/verify.py": "12b8c8b9a2e29d66fed96aaff9f3829ac2840b1299a5aee2cd5d6138bdd33b34",
+    "xtask/Cargo.toml": "85b458ab2531f3feb0c65ca79f0e63b78275f888f4b1754bc88e892ea9a54623",
+    "xtask/src/main.rs": "47d80e22accec23da6267cd447dbbe319ca35ba63bc8bf68bf8602e816674b2b"
+  },
+  "pins": {
+    "AENEAS_REPO": "https://github.com/AeneasVerif/aeneas",
+    "AENEAS_REV": "d119a474f852781f8ae88a85424f2f8ba8407b82",
+    "CHARON_REV": "798016509139eb51f0d764645f76d068d34ba5f6",
+    "EXTRACTION_RUST": "nightly-2026-09-17",
+    "RUNTIME_RUST": "1.88.0",
+    "LEAN_TOOLCHAIN": "leanprover/lean4:v4.31.0",
+    "TARGET": "aarch64-apple-darwin"
+  },
+  "effective_configuration": {
+    "runtime": {
+      "compiler": "rustc 1.88.0 (6b00bc388 2025-06-23)\nbinary: rustc\ncommit-hash: 6b00bc3880198600130e1cf62b8f8a93494488cc\ncommit-date: 2025-06-23\nhost: aarch64-apple-darwin\nrelease: 1.88.0\nLLVM version: 20.1.5",
+      "cfg": [
+        "debug_assertions",
+        "panic=\"unwind\"",
+        "target_abi=\"\"",
+        "target_arch=\"aarch64\"",
+        "target_endian=\"little\"",
+        "target_env=\"\"",
+        "target_family=\"unix\"",
+        "target_feature=\"aes\"",
+        "target_feature=\"crc\"",
+        "target_feature=\"dit\"",
+        "target_feature=\"dotprod\"",
+        "target_feature=\"dpb\"",
+        "target_feature=\"dpb2\"",
+        "target_feature=\"fcma\"",
+        "target_feature=\"fhm\"",
+        "target_feature=\"flagm\"",
+        "target_feature=\"fp16\"",
+        "target_feature=\"frintts\"",
+        "target_feature=\"jsconv\"",
+        "target_feature=\"lor\"",
+        "target_feature=\"lse\"",
+        "target_feature=\"neon\"",
+        "target_feature=\"paca\"",
+        "target_feature=\"pacg\"",
+        "target_feature=\"pan\"",
+        "target_feature=\"pmuv3\"",
+        "target_feature=\"ras\"",
+        "target_feature=\"rcpc\"",
+        "target_feature=\"rcpc2\"",
+        "target_feature=\"rdm\"",
+        "target_feature=\"sb\"",
+        "target_feature=\"sha2\"",
+        "target_feature=\"sha3\"",
+        "target_feature=\"ssbs\"",
+        "target_feature=\"vh\"",
+        "target_has_atomic=\"128\"",
+        "target_has_atomic=\"16\"",
+        "target_has_atomic=\"32\"",
+        "target_has_atomic=\"64\"",
+        "target_has_atomic=\"8\"",
+        "target_has_atomic=\"ptr\"",
+        "target_os=\"macos\"",
+        "target_pointer_width=\"64\"",
+        "target_vendor=\"apple\"",
+        "unix"
+      ]
+    },
+    "extraction": {
+      "compiler": "rustc 1.100.0-nightly (923c95cdf 2026-09-16)\nbinary: rustc\ncommit-hash: 923c95cdf5ba65cea505aa2ea829f578e1506ed8\ncommit-date: 2026-09-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.1",
+      "cfg": [
+        "debug_assertions",
+        "fmt_debug=\"full\"",
+        "overflow_checks",
+        "panic=\"unwind\"",
+        "relocation_model=\"pic\"",
+        "target_abi=\"\"",
+        "target_arch=\"aarch64\"",
+        "target_endian=\"little\"",
+        "target_env=\"\"",
+        "target_family=\"unix\"",
+        "target_feature=\"aes\"",
+        "target_feature=\"crc\"",
+        "target_feature=\"dit\"",
+        "target_feature=\"dotprod\"",
+        "target_feature=\"dpb\"",
+        "target_feature=\"dpb2\"",
+        "target_feature=\"fcma\"",
+        "target_feature=\"fhm\"",
+        "target_feature=\"flagm\"",
+        "target_feature=\"flagm2\"",
+        "target_feature=\"fp16\"",
+        "target_feature=\"frintts\"",
+        "target_feature=\"jsconv\"",
+        "target_feature=\"lor\"",
+        "target_feature=\"lse\"",
+        "target_feature=\"lse2\"",
+        "target_feature=\"neon\"",
+        "target_feature=\"paca\"",
+        "target_feature=\"pacg\"",
+        "target_feature=\"pan\"",
+        "target_feature=\"pmuv3\"",
+        "target_feature=\"ras\"",
+        "target_feature=\"rcpc\"",
+        "target_feature=\"rcpc2\"",
+        "target_feature=\"rdm\"",
+        "target_feature=\"sb\"",
+        "target_feature=\"sha2\"",
+        "target_feature=\"sha3\"",
+        "target_feature=\"ssbs\"",
+        "target_feature=\"v8.1a\"",
+        "target_feature=\"v8.2a\"",
+        "target_feature=\"v8.3a\"",
+        "target_feature=\"v8.4a\"",
+        "target_feature=\"vh\"",
+        "target_has_atomic",
+        "target_has_atomic=\"128\"",
+        "target_has_atomic=\"16\"",
+        "target_has_atomic=\"32\"",
+        "target_has_atomic=\"64\"",
+        "target_has_atomic=\"8\"",
+        "target_has_atomic=\"ptr\"",
+        "target_has_atomic_load_store",
+        "target_has_atomic_load_store=\"128\"",
+        "target_has_atomic_load_store=\"16\"",
+        "target_has_atomic_load_store=\"32\"",
+        "target_has_atomic_load_store=\"64\"",
+        "target_has_atomic_load_store=\"8\"",
+        "target_has_atomic_load_store=\"ptr\"",
+        "target_has_atomic_primitive_alignment=\"128\"",
+        "target_has_atomic_primitive_alignment=\"16\"",
+        "target_has_atomic_primitive_alignment=\"32\"",
+        "target_has_atomic_primitive_alignment=\"64\"",
+        "target_has_atomic_primitive_alignment=\"8\"",
+        "target_has_atomic_primitive_alignment=\"ptr\"",
+        "target_has_reliable_f128",
+        "target_has_reliable_f16",
+        "target_has_reliable_f16_math",
+        "target_has_threads",
+        "target_object_format=\"mach-o\"",
+        "target_os=\"macos\"",
+        "target_pointer_width=\"64\"",
+        "target_thread_local",
+        "target_vendor=\"apple\"",
+        "ub_checks",
+        "unix"
+      ]
+    }
+  },
+  "features": [],
+  "profile": "dev/test; explicit overflow checks enabled",
+  "code_selection": "No cfg/cfg_attr/cfg! or build.rs or feature declarations in covered crates; both use the same path dependency and target.",
+  "lean": "Lean (version 4.31.0, arm64-apple-darwin24.6.0, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)",
+  "aeneas_binary_sha256": "b1c06145610f88b87d561dfbd32cc247f79b63af8cb39105dd93ea7d0cea6a2b",
+  "charon_binary_sha256": "05b74e9ba817db8f2e7cac185f858073e20071a5d8181111a96954cee30c6713",
+  "llbc_sha256": "62c13d8c3f5f89d355656d4b0eb6720c718281a82650a6f175a266f6621ec7fc",
+  "standard_models_sha256": {
+    "backends/lean/Aeneas/Std/Alloc.lean": "124ef5f551ecb4d95db12df8a96a053809faacf64fbd5fa22a13e5a2e3efa36b",
+    "backends/lean/Aeneas/Std/Array/Array.lean": "c771d7763437f281658fb948b5cb24caa2cacba72c6ed342bd2c07ed13038b76",
+    "backends/lean/Aeneas/Std/Array/ArrayDebug.lean": "8fb93a3357ec04d56701182eaa7ae0edc6bf2dca372843a79a92aaab9e8a2677",
+    "backends/lean/Aeneas/Std/Array/ArraySlice.lean": "516b3b718acb35de67b71050bf8cf803db15cc21650c49272ced71b13a23fc27",
+    "backends/lean/Aeneas/Std/Array/Core.lean": "26a12c64d6f42a1a4b69ad4855f778be54c8c537737b098d2cde15f69a0c785c",
+    "backends/lean/Aeneas/Std/Array.lean": "72ca0af06b3168ff66bd2f8c1d483f05571190bd46ea39a4a795029691de11d9",
+    "backends/lean/Aeneas/Std/Core/Atomic.lean": "c4fe634f15bde4ef86e9397b8288e7090edf582dcc8e7d43e3ae8a015091d20f",
+    "backends/lean/Aeneas/Std/Core/Cmp.lean": "0465b34027abb71d0a0402ad7edfbdd953a5a0a6ecc9626c3cb51223a3246c2c",
+    "backends/lean/Aeneas/Std/Core/Convert.lean": "44e8c10648e38a915b456f712305329119dfc14f60d01c030d8a8b52608cdaef",
+    "backends/lean/Aeneas/Std/Core/Core.lean": "aaebcf44267c37475ba2a5b8e215021a7a4deecae4dd10577445924bb8370686",
+    "backends/lean/Aeneas/Std/Core/CoreOption.lean": "eaa3b90b3ce966f6ad755c17d1662b2a47530f77575d79cf1689928dfe4180f0",
+    "backends/lean/Aeneas/Std/Core/CoreResult.lean": "425cb05dbe9621faae69bca5fcc53d897fa0f5075a72d27d0a4e2ba8187f6f0d",
+    "backends/lean/Aeneas/Std/Core/Default.lean": "d8178c6ff0d70bf3308704cec8fa48de6649ba18f55fc2c235bbe07636bcddd2",
+    "backends/lean/Aeneas/Std/Core/Discriminant.lean": "4332939c0c2e6faa6bda27ca6292eb43e481e6f94574892d2bff2f1d18aa7861",
+    "backends/lean/Aeneas/Std/Core/Error.lean": "3c58fe91b4678e2fb7bf82246a04d1cb62ba8172c6e2099f4c0fa3657a0950e5",
+    "backends/lean/Aeneas/Std/Core/Fmt.lean": "6ff042974a574ccd92d7308f52a56c74573da02b4bb4acbcb776546a23d00b2c",
+    "backends/lean/Aeneas/Std/Core/FmtWithSlice.lean": "495a577f61c13684baf6a9ef89dda7ca9c3490e45addf01ace75dc692fabdad3",
+    "backends/lean/Aeneas/Std/Core/Hash.lean": "26f9fd746131c6f027839b5d2a52b024c4c424678c0f8e21a328b5da807acc1e",
+    "backends/lean/Aeneas/Std/Core/Iter.lean": "217d948452df9ccd6d48b43b01718913274f06bed2d7eb1b144ab258a99f2865",
+    "backends/lean/Aeneas/Std/Core/Marker.lean": "3711218fbcc0f202d21ad96500f846797ea7fa9c24580e707177ac960e69a689",
+    "backends/lean/Aeneas/Std/Core/Ops.lean": "142e4fd24e4e4f12ea3c5c8fe5ceb4d84254a4edba60cb884aaca5cf2428f433",
+    "backends/lean/Aeneas/Std/Core/Panic.lean": "aaa2c96971abdb5171cace09f2f8f55ae5fb65b1d09f174a5dedaf3e48ac99ab",
+    "backends/lean/Aeneas/Std/Core/Pin.lean": "c6fe571665ab7c3f918f150a023fd72562ce6357e66ef4105d5a91a45eef2612",
+    "backends/lean/Aeneas/Std/Core/Ptr.lean": "631c4b2b32820004e258aa40c3f118971720e0d27864138d3b5a4decc5a557ab",
+    "backends/lean/Aeneas/Std/Core/Result.lean": "c83608531bc60b9089c3eba8e993e27e5e6c56c189e79b78f0c95f73b64b67e4",
+    "backends/lean/Aeneas/Std/Core.lean": "852d92e77dadc03d0292035c3aea5151e2b65e988b8b4def75bec0b565d161ac",
+    "backends/lean/Aeneas/Std/Delab.lean": "a14f4383fa9ef89f1d62f93b21500cafca3ed34808770554f725c35c9d353ef7",
+    "backends/lean/Aeneas/Std/Global.lean": "5fc3343595697e11f881c38a1a4aea2408acac8fd3191da104dc151cc4b1cfc9",
+    "backends/lean/Aeneas/Std/Primitives.lean": "6662ae4680462b60827bb6e0bd96369ce2c351e35cfa463a4bd4a59a12037703",
+    "backends/lean/Aeneas/Std/PrimitivesLemmas.lean": "959dccf0ee2b259eaf055f3b7f4e214d7397dfee25b5a3c153c3ef58c8b5f8fb",
+    "backends/lean/Aeneas/Std/Range.lean": "af680d2b756b1031507922132f28ab0bdaf423d58439656444f74dc0a12afa36",
+    "backends/lean/Aeneas/Std/RangeIter.lean": "47d072d86f855d77580e9286ab012a9c9825458ae8a825af2a452f8c116f1cf2",
+    "backends/lean/Aeneas/Std/RawPtr.lean": "d7f716e0fa7dbcd6e9d4ad611e4f1db89cade90ae70cc20bf5b98adc36887f4b",
+    "backends/lean/Aeneas/Std/Scalar/Bitwise.lean": "f98e5b854fb353dfe08a7121d93c7867243a17ef41e92d2d95736abc1f9fdfb5",
+    "backends/lean/Aeneas/Std/Scalar/BvComp.lean": "638adcee0ca54b1ab99d678d7b411367dd241d4f2e80c654175f54fca7ed6c8d",
+    "backends/lean/Aeneas/Std/Scalar/Casts.lean": "73d693b3d8edd183fdf5221126480e1205c450fda831ee05e1178edcaf3281be",
+    "backends/lean/Aeneas/Std/Scalar/CheckedOps/Add.lean": "8382a567fd959ebe75d6c6db7f79bccb72510bf79b6e24e4073a39ee187a74d3",
+    "backends/lean/Aeneas/Std/Scalar/CheckedOps/Div.lean": "fd60e38bee92dbb2170c26641f50bba442ba6bf074cd6ea05cbdbe1e8f327061",
+    "backends/lean/Aeneas/Std/Scalar/CheckedOps/Mul.lean": "944a4ec2d35a48be21da4d1c27f62e38111ceb59bfeca4d3642fc4cb20e3dd45",
+    "backends/lean/Aeneas/Std/Scalar/CheckedOps/Rem.lean": "d5916b33294ecef2dcc0019af9a96e0d2b5f17198ed0ec418160d4a1cb668363",
+    "backends/lean/Aeneas/Std/Scalar/CheckedOps/Sub.lean": "570a2ce40b9c14dfda208f9afcdc2fbadd0f727e45c5ef4c5a9fa54e4ca198cd",
+    "backends/lean/Aeneas/Std/Scalar/CheckedOps.lean": "cfa894436ec45707085c1c6c0396ac8ffd2e63eaf0bf082d050e1d401b046835",
+    "backends/lean/Aeneas/Std/Scalar/CloneCopy.lean": "0ca8e06b1a72850bc0617e123bbbb63965615f33c825675f777e4d40cfed853e",
+    "backends/lean/Aeneas/Std/Scalar/Core.lean": "d4e2aa0ac62e46959465abc12b648dee77d52c8368070f31d47fe8ecbb89f291",
+    "backends/lean/Aeneas/Std/Scalar/CoreConvertNum.lean": "fa5ee445bca249a854906badfc18314537acb8b2a87a5eb009d0bc82891f6aea",
+    "backends/lean/Aeneas/Std/Scalar/Default.lean": "4f752dfc3e06ea6ae054e4e6171b81e427851c7d702f8ca9c77a474924deca51",
+    "backends/lean/Aeneas/Std/Scalar/Display.lean": "d430b7a8da1ab1c59dd0fba744887ee694fa9c9e45fb789b79a15f84257f9146",
+    "backends/lean/Aeneas/Std/Scalar/Elab.lean": "d2a7391ac99ea16c61f9e3355a048717d0b11d3b8718e0563aee1525f82abaa8",
+    "backends/lean/Aeneas/Std/Scalar/EqOrd.lean": "6a9f3bd0e4d6346067f0fe4cd16f27d027e10d5c72ccd246d7fea1d4fc545a50",
+    "backends/lean/Aeneas/Std/Scalar/Fmt.lean": "e69416b50f8698acfbf0e60380740e2dd040ea3f1e23032f5db0c7ef2a1db114",
+    "backends/lean/Aeneas/Std/Scalar/LeadingZeros.lean": "8c22137340b694167f2e5b8883e06fe4a79ebc51f1a6a6505ad71a1f3ccf0450",
+    "backends/lean/Aeneas/Std/Scalar/Misc.lean": "2ec99cc9636370d6bff529b48b8ed54a6275c72352f442e16281b69cffc761a9",
+    "backends/lean/Aeneas/Std/Scalar/Notations.lean": "12a1b8c2c19178173ceb83a1727bfee9e6d756ca6feb708050b763843140faa3",
+    "backends/lean/Aeneas/Std/Scalar/Ops/Add.lean": "bd5915db05c863f60143f304c1348c60f0e653df52b32e568ab85add80749d4d",
+    "backends/lean/Aeneas/Std/Scalar/Ops/Div.lean": "c418c99f4748214463f64d977dd818e06f8068e43321db5c40025ffc8e9965a3",
+    "backends/lean/Aeneas/Std/Scalar/Ops/Mul.lean": "4b6c854d06840b84115e5a27d7ee15a77979b08f40fc8e99b2db34228fcec294",
+    "backends/lean/Aeneas/Std/Scalar/Ops/Neg.lean": "d4f0c75ffce03a907c3730ee186d34a2032afcd01d90e58948b41ccb5684831f",
+    "backends/lean/Aeneas/Std/Scalar/Ops/Rem.lean": "92f08a1b0feeae38e36d2d93c0eda41cc66247fda02ae302cedfab374cdfe03f",
+    "backends/lean/Aeneas/Std/Scalar/Ops/Sub.lean": "5aea864a8583cb470be2ea2d7f0a754d20a5ce990907f0899fa3068e12ac966a",
+    "backends/lean/Aeneas/Std/Scalar/Ops.lean": "2251a03bdba1db08c641fdef7e1cb1bca0bc4592c657848308fb3289f15852f6",
+    "backends/lean/Aeneas/Std/Scalar/OverflowingOps/Add.lean": "e6a624f51f74dc616db6a285aee0694828267dabca972baa81ab1b09be0cd75f",
+    "backends/lean/Aeneas/Std/Scalar/OverflowingOps/Div.lean": "25fca68dddfc4b9f4cbd0b5beb7aa1f285f5dda942f4d7ea0ce9e5adb0f2f57b",
+    "backends/lean/Aeneas/Std/Scalar/OverflowingOps/Mul.lean": "6d21ca59738471391783b493bff8dda9e05cf05ba7cc7ec5daee59e324f44a3e",
+    "backends/lean/Aeneas/Std/Scalar/OverflowingOps/Sub.lean": "62ef0bf2a96f1d202750cd442746c7cb1697a7c1db12ae83cd403256a59a2189",
+    "backends/lean/Aeneas/Std/Scalar/OverflowingOps.lean": "968ca70f09e78db5b5d4a550d73b2555bcf77c371644467f5bebcb558de54102",
+    "backends/lean/Aeneas/Std/Scalar/Pow.lean": "46f53cc61d4b331632084975ccfb1f9676c19adf0f60e64fa7481960159712a9",
+    "backends/lean/Aeneas/Std/Scalar/Rotate.lean": "b52b895168b2997bbf4ddac10aba5e0f90ba95856806e65b3f6449574bd3331c",
+    "backends/lean/Aeneas/Std/Scalar/SaturatingOps.lean": "da2e4d1af30c65c4bf62817e20efbbe4f8d5107089fa270a39fc115aef5335f1",
+    "backends/lean/Aeneas/Std/Scalar/WrappingOps/Add.lean": "ebf381af683d915afd10eb24e043888217b76469e8426ddbb212ae61e2645fc2",
+    "backends/lean/Aeneas/Std/Scalar/WrappingOps/Mul.lean": "146795dd9b3866df4b540ee710e04ff18eaa74d70bd6acf3daf428e2352e650b",
+    "backends/lean/Aeneas/Std/Scalar/WrappingOps/Shl.lean": "176402a9b429a92e8606e0c215e2ad4d190defcc404fc39a1d82da3581763645",
+    "backends/lean/Aeneas/Std/Scalar/WrappingOps/Shr.lean": "94c3be9ed97ce7938f730da913ea8079c445aeeffcac0c2967d9e0a9d7aa8c89",
+    "backends/lean/Aeneas/Std/Scalar/WrappingOps/Sub.lean": "1e203ec4fd128eaee0a4ebc3d72377ff6cf4b17cf10823646a4fde5ff12ab869",
+    "backends/lean/Aeneas/Std/Scalar/WrappingOps.lean": "9647140ae66f42a3cce9e06a595c04f2d24055f0d80b43829749aa87f1efe138",
+    "backends/lean/Aeneas/Std/Scalar.lean": "2fefff932c7bc9a908d35e80d4641818dc1709f571b499de34f706090bbc6da5",
+    "backends/lean/Aeneas/Std/Slice.lean": "e080ac7cc255c2ea9f6ca6966335f8198e6c7bfe61c95943db1af4972e1d0a5a",
+    "backends/lean/Aeneas/Std/SliceDef.lean": "4382fbc1bee71083ba8c33655d9c1a475436a25458454f088f4825d606368469",
+    "backends/lean/Aeneas/Std/SliceIter.lean": "8b1e1af921630ab6a38169eee4005512466c47bff7132fc297afd1f90b384f6e",
+    "backends/lean/Aeneas/Std/Spec.lean": "75e9243d2b8869992dc215b8f9a3409e71d3527c0df6c5f4c0afac7c2de4999b",
+    "backends/lean/Aeneas/Std/Std/Io.lean": "e5178422534b230cae0afa740eaf81f4418705c406c34dffe4f5aeebaff13bb5",
+    "backends/lean/Aeneas/Std/Std.lean": "1e4e4ba784b85d7b609922d20aade4c8ad686fde9c06e3c8231af35a57ac16d5",
+    "backends/lean/Aeneas/Std/String.lean": "3c3d107fb312cfc6c4ef6aa0c664a07408824501a12dbaf673d55a25cbb91f86",
+    "backends/lean/Aeneas/Std/StringDef.lean": "7eecfc116e259c3a02f1b9b65dd2ecbe8fb8475c5ae43fe553e9c82773dcf61a",
+    "backends/lean/Aeneas/Std/StringIter.lean": "429f38e0bf21eb19b3f5493938950676993622fdfadae77ab9df6c8f31616c88",
+    "backends/lean/Aeneas/Std/Target.lean": "9f8899a4e143d722a49e7b6d9a10c099216359d5f345ac46ddc64605468efa26",
+    "backends/lean/Aeneas/Std/Vec.lean": "4d20461282792fc6ff18cdc23dfe9a7f0f0de82520729a3a4b44defcbf16b628",
+    "backends/lean/Aeneas/Std/VecIter.lean": "e9fe6e116aba65931f1ad0d73312f89910f3c072e8b38945221bb1f1d6e8c835",
+    "backends/lean/Aeneas/Std/WP.lean": "4d116a7f804d9a12f85a85dfdb52b132c3c0c275b46d08aac63c50f3d5653c27"
+  },
+  "proof_map": [
+    {
+      "obligation": "range",
+      "rust": "vdiff_check::apply::fits",
+      "model": "VerifiedDiffRust.apply.fits",
+      "contract": "start + count <= limit over natural numbers",
+      "theorem": "VerifiedDiff.Refinement.fits_spec"
+    },
+    {
+      "obligation": "copy",
+      "rust": "vdiff_check::apply::copy_bytes",
+      "model": "VerifiedDiffRust.apply.copy_bytes",
+      "contract": "VerifiedDiff.Spec.write",
+      "theorem": "VerifiedDiff.Refinement.copy_spec"
+    },
+    {
+      "obligation": "operation",
+      "rust": "vdiff_check::apply::apply_op",
+      "model": "VerifiedDiffRust.apply.apply_op",
+      "contract": "VerifiedDiff.Spec.step",
+      "theorem": "VerifiedDiff.Refinement.operation_spec"
+    },
+    {
+      "obligation": "apply",
+      "rust": "vdiff_check::apply::apply",
+      "model": "VerifiedDiffRust.apply.apply",
+      "contract": "VerifiedDiff.Spec.apply",
+      "theorem": "VerifiedDiff.Refinement.apply_refines"
+    },
+    {
+      "obligation": "success",
+      "rust": "vdiff_check::apply::apply",
+      "model": "VerifiedDiffRust.apply.apply",
+      "contract": "VerifiedDiff.Spec.ProgramValid / meaning",
+      "theorem": "VerifiedDiff.apply_success"
+    },
+    {
+      "obligation": "frame",
+      "rust": "vdiff_check::apply::apply",
+      "model": "VerifiedDiffRust.apply.apply",
+      "contract": "successful prefix has meaning; unused suffix and capacity preserved",
+      "theorem": "VerifiedDiff.apply_sound"
+    },
+    {
+      "obligation": "termination",
+      "rust": "vdiff_check::apply::apply",
+      "model": "VerifiedDiffRust.apply.apply",
+      "contract": "total for every represented input; inner typed Err is normal termination",
+      "theorem": "VerifiedDiff.apply_terminates"
+    },
+    {
+      "obligation": "span-kind",
+      "rust": "vdiff_check::normalize::same_kind",
+      "model": "VerifiedDiffRust.normalize.same_kind",
+      "contract": "equality of abstracted span kinds",
+      "theorem": "VerifiedDiff.Refinement.same_kind_spec"
+    },
+    {
+      "obligation": "span-prepend",
+      "rust": "vdiff_check::normalize::prepend",
+      "model": "VerifiedDiffRust.normalize.prepend",
+      "contract": "VerifiedDiff.Spec.prepend at Usize.max; entries before the returned head unchanged",
+      "theorem": "VerifiedDiff.Refinement.prepend_spec"
+    },
+    {
+      "obligation": "normalize",
+      "rust": "vdiff_check::normalize::normalize",
+      "model": "VerifiedDiffRust.normalize.normalize",
+      "contract": "VerifiedDiff.Spec.normalizeBounded at Usize.max, including typed errors; prefix frame",
+      "theorem": "VerifiedDiff.Refinement.normalize_refines"
+    },
+    {
+      "obligation": "normalize-success",
+      "rust": "vdiff_check::normalize::normalize",
+      "model": "VerifiedDiffRust.normalize.normalize",
+      "contract": "VerifiedDiff.Spec.normalize with every canonical span fitting usize",
+      "theorem": "VerifiedDiff.normalize_success"
+    },
+    {
+      "obligation": "normalize-sound",
+      "rust": "vdiff_check::normalize::normalize",
+      "model": "VerifiedDiffRust.normalize.normalize",
+      "contract": "successful suffix is VerifiedDiff.Spec.normalize of the input; prefix unchanged",
+      "theorem": "VerifiedDiff.normalize_sound"
+    },
+    {
+      "obligation": "normalize-preserves",
+      "rust": "vdiff_check::normalize::normalize",
+      "model": "VerifiedDiffRust.normalize.normalize",
+      "contract": "canonical output; same expansion, meaning and cost; fixed point of normalization",
+      "theorem": "VerifiedDiff.normalize_preserves"
+    },
+    {
+      "obligation": "normalize-fixed",
+      "rust": "vdiff_check::normalize::normalize",
+      "model": "VerifiedDiffRust.normalize.normalize",
+      "contract": "canonical input returns start 0 and an unchanged slice",
+      "theorem": "VerifiedDiff.normalize_fixed"
+    },
+    {
+      "obligation": "normalize-termination",
+      "rust": "vdiff_check::normalize::normalize",
+      "model": "VerifiedDiffRust.normalize.normalize",
+      "contract": "total for every represented slice; inner typed Err is normal termination",
+      "theorem": "VerifiedDiff.normalize_terminates"
+    },
+    {
+      "obligation": "normalize-rejects",
+      "rust": "vdiff_check::normalize::normalize",
+      "model": "VerifiedDiffRust.normalize.normalize",
+      "contract": "empty span yields Err; without empty spans an over-long canonical span yields LengthOverflow",
+      "theorem": "VerifiedDiff.normalize_rejects"
+    },
+    {
+      "obligation": "normalize-characterized",
+      "rust": "-",
+      "model": "-",
+      "contract": "VerifiedDiff.Spec.normalize is the canonical program with the same expansion",
+      "theorem": "VerifiedDiff.Spec.normalize_eq_some_iff"
+    },
+    {
+      "obligation": "canonical-unique",
+      "rust": "-",
+      "model": "-",
+      "contract": "canonical programs with equal expansions are equal",
+      "theorem": "VerifiedDiff.Spec.canonical_unique"
+    },
+    {
+      "obligation": "normalize-of-valid",
+      "rust": "-",
+      "model": "-",
+      "contract": "every span program with a byte meaning normalizes",
+      "theorem": "VerifiedDiff.Spec.normalize_of_valid"
+    },
+    {
+      "obligation": "vdp1-decode",
+      "rust": "-",
+      "model": "-",
+      "contract": "VDP1 decode accepts exactly the encodings of valid documents (both round trips, strict rejection)",
+      "theorem": "VerifiedDiff.Spec.Vdp1.decode_eq_ok_iff"
+    },
+    {
+      "obligation": "vdp1-step",
+      "rust": "vdiff_check::vdp1::step",
+      "model": "VerifiedDiffRust.vdp1.step",
+      "contract": "VerifiedDiff.Spec.Vdp1.step on the abstracted state, for well-formed decoders",
+      "theorem": "VerifiedDiff.Refinement.step_spec"
+    },
+    {
+      "obligation": "vdp1-decoder",
+      "rust": "vdiff_check::vdp1::decoder",
+      "model": "VerifiedDiffRust.vdp1.decoder",
+      "contract": "well-formed initial state abstracting to Control.initial",
+      "theorem": "VerifiedDiff.Refinement.decoder_spec"
+    },
+    {
+      "obligation": "vdp1-next",
+      "rust": "vdiff_check::vdp1::next",
+      "model": "VerifiedDiffRust.vdp1.next",
+      "contract": "VerifiedDiff.Spec.Vdp1.run over exactly the consumed prefix; progress; errors from some prefix",
+      "theorem": "VerifiedDiff.Refinement.next_refines"
+    },
+    {
+      "obligation": "vdp1-finish",
+      "rust": "vdiff_check::vdp1::finish",
+      "model": "VerifiedDiffRust.vdp1.finish",
+      "contract": "VerifiedDiff.Spec.Vdp1.finish",
+      "theorem": "VerifiedDiff.Refinement.finish_refines"
+    },
+    {
+      "obligation": "vdp1-check-header",
+      "rust": "vdiff_check::vdp1::check_header",
+      "model": "VerifiedDiffRust.vdp1.check_header",
+      "contract": "VerifiedDiff.Spec.Vdp1.applyEvent on the header event",
+      "theorem": "VerifiedDiff.Refinement.check_header_spec"
+    },
+    {
+      "obligation": "vdp1-apply-event",
+      "rust": "vdiff_check::vdp1::apply_event",
+      "model": "VerifiedDiffRust.vdp1.apply_event",
+      "contract": "VerifiedDiff.Spec.Vdp1.applyEvents on the abstracted event",
+      "theorem": "VerifiedDiff.Refinement.apply_event_spec"
+    },
+    {
+      "obligation": "vdp1-apply-patch",
+      "rust": "vdiff_check::vdp1::apply_patch",
+      "model": "VerifiedDiffRust.vdp1.apply_patch",
+      "contract": "DriverPost: decode, finish and application of the decoded events",
+      "theorem": "VerifiedDiff.Refinement.apply_patch_spec"
+    },
+    {
+      "obligation": "vdp1-apply-success",
+      "rust": "vdiff_check::vdp1::apply_patch",
+      "model": "VerifiedDiffRust.vdp1.apply_patch",
+      "contract": "valid encoded document, declared source length and capacity imply the byte meaning",
+      "theorem": "VerifiedDiff.apply_patch_success"
+    },
+    {
+      "obligation": "vdp1-apply-sound",
+      "rust": "vdiff_check::vdp1::apply_patch",
+      "model": "VerifiedDiffRust.vdp1.apply_patch",
+      "contract": "every success decodes and writes the byte meaning; staging suffix unchanged",
+      "theorem": "VerifiedDiff.apply_patch_sound"
+    },
+    {
+      "obligation": "vdp1-apply-termination",
+      "rust": "vdiff_check::vdp1::apply_patch",
+      "model": "VerifiedDiffRust.vdp1.apply_patch",
+      "contract": "total for every represented input",
+      "theorem": "VerifiedDiff.apply_patch_terminates"
+    },
+    {
+      "obligation": "vdp1-apply-decode-error",
+      "rust": "vdiff_check::vdp1::apply_patch",
+      "model": "VerifiedDiffRust.vdp1.apply_patch",
+      "contract": "a decode error is the error of decoding the complete patch",
+      "theorem": "VerifiedDiff.apply_patch_decode_error"
+    },
+    {
+      "obligation": "vdp1-apply-document",
+      "rust": "-",
+      "model": "-",
+      "contract": "applying a valid document's events writes its byte meaning",
+      "theorem": "VerifiedDiff.Spec.Vdp1.apply_document"
+    },
+    {
+      "obligation": "vdp1-strict-decode",
+      "rust": "-",
+      "model": "-",
+      "contract": "strict parse with any digest provider: round trips given the payload digest",
+      "theorem": "VerifiedDiff.Spec.Vdp1.strictDecode_eq_ok_iff"
+    }
+  ],
+  "fixtures": {
+    "shared_cases": 22,
+    "rust_tests": 7,
+    "lean_proofs": "outcomes plus valid-case admission/capacity",
+    "public_success_instances": 7,
+    "normalize_cases": 15,
+    "normalize_public_success_instances": 7,
+    "normalize_exhaustive_programs": "every span list of length at most 5 over three kinds and lengths 0..2 (66430 programs), against a run-length oracle and the M0 applier",
+    "vdp1_cases": 48,
+    "vdp1_public_success_instances": 7,
+    "vdp1_rust_partitions": "every fixture under chunk sizes 1, 2, 3, 7, 64 and whole, and every two-way split; application through apply_patch and chunked streaming compared with the M0 applier"
+  },
+  "mutations": [
+    {
+      "name": "clean-control-runtime",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "2c466d67ae17a9072cf75e5b0723e441d57ce80f13bc9e28fa913b321ecd825b"
+    },
+    {
+      "name": "clean-control",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "verify"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "7ad1a33e374aa8b44336b22f25bc32d9a0f03f5d0873f9076fc77a0b50d3d22a"
+    },
+    {
+      "name": "keep-copy-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "38ca0199674f7073a240f6932057dac7998f7110c4f9f2ed183538e15beb4c00"
+    },
+    {
+      "name": "keep-copy-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "6c8b464d34fec8a3fab9f5e32b37a079c5839c528de8bbe7d13c595dfec27ecc"
+    },
+    {
+      "name": "delete-cursor-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "e4fe043ef60ffc14de580466ffd928a863c07a4a447bd7194cba2623eb933412"
+    },
+    {
+      "name": "delete-cursor-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "2028e4b94cafa49076b95740f98567b9dfdecfa4812942dee819dcd7df56d843"
+    },
+    {
+      "name": "final-consumption-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "52373f80dea06441e069fe9310dc8b549efa29ae92771935be5c6eadfdaf5294"
+    },
+    {
+      "name": "final-consumption-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "818a854fb4ff16ab66adbc1993302a22edc2976d6a969db1b9c4a19c93573777"
+    },
+    {
+      "name": "always-error-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "526ba4fe1ce4a36fd1b85b584f26fd72656d67a755a1b3b8be316385153bb566"
+    },
+    {
+      "name": "always-error-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "831f188cd980cb01d855e3a1f9568b4e2a93a00bfc608b63d42f9ec6e07bbada"
+    },
+    {
+      "name": "spec-always-error-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "d571990bf289bc60c44b7c8f0db599d818d427c50671f5ee0b54d3175c461bc3"
+    },
+    {
+      "name": "spec-always-error-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Proofs.Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "22134072bd53e9ef13c362c1cdeb585cadf9fdab8144d900a32038fdd541130c"
+    },
+    {
+      "name": "spec-always-error-refines",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Apply"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "213c891c143e843979a3c4a3422acc06d9fee893d3f463f92b24d4862192c4fe"
+    },
+    {
+      "name": "merge-any-kind-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "13980210fb147c4dafecb278392137a0ebce1786d048a0086124f73afd503548"
+    },
+    {
+      "name": "merge-any-kind-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Normalization"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "7e54eab97e71fbeae95c392815fbb02503539189e2a4530e23ab25569bef5958"
+    },
+    {
+      "name": "merge-any-kind-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "a1a86ae14357142191ad2f70b493c51306ff6c8e32e31e02ee9a912307ea53d6"
+    },
+    {
+      "name": "zero-span-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "09f09907cf4306f5c1701e53594b6ef409f282c53ba5f4bce8b254aab264a719"
+    },
+    {
+      "name": "zero-span-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Normalization"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "69864fefebe8200959e5a91242a249a67a908aea1c0d6e4c30032fcafd5147ec"
+    },
+    {
+      "name": "zero-span-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "3550e4eb90d92e2014fdd294fb127c3205f76c0ea05d69129bf9838786e9bf5a"
+    },
+    {
+      "name": "overflow-bound-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "2d53b7a6a4069467ed1e60e4b19ca9af2feaa2ccf4188892088d6203f69f4423"
+    },
+    {
+      "name": "overflow-bound-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Normalization"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "8e721be5a43cde06d30619e2d2b3023ac48d4b4dc3092fea91a3f523369cbd23"
+    },
+    {
+      "name": "overflow-bound-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "49aaf22d6ab1441ac949a274b9d8d50c5e8eee64e338cdbabef0287a54496767"
+    },
+    {
+      "name": "merged-length-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "c461015599e94a62aac64ff177d8d7329d8793651bf2bd97fbc9dbd6ecd2f9cf"
+    },
+    {
+      "name": "merged-length-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Normalization"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "7cc5ac0f8bad6090199098b658cdbd9fc3a28ce6eea266f86c9a907f93b46733"
+    },
+    {
+      "name": "merged-length-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "4b8860956b526c58de6ada8b833a23cf9e0742c18b4f373bc88abec056980469"
+    },
+    {
+      "name": "error-kind-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "abd66601845568ff47276c0536e04001ae33d5ead86d251951ac5cb4bb43c963"
+    },
+    {
+      "name": "error-kind-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Normalization"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "28c492f5bd4dccdfa8e12814e53828c208ce1c59828f9b2230e9e1fc9465ceb3"
+    },
+    {
+      "name": "error-kind-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "ea4f6079cb998cbf3de7fe78734a371f969cdefb124fdc86f4ef067859373c94"
+    },
+    {
+      "name": "prefix-clobber-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "0629a2cb8e766679502df166fd3508e9638d0cd5f7cc81d79c7e3ddc12be701f"
+    },
+    {
+      "name": "prefix-clobber-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Normalization"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "287063a422e162cf1fdf8ce70a4d5fa7c724c18e49b3491f8165cb5f2987885d"
+    },
+    {
+      "name": "prefix-clobber-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "0c53c01acaddd744e28d765692d6d3deb1de772d552ad969dd1cb4df40a54292"
+    },
+    {
+      "name": "spec-no-merge",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Proofs.Normalization"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "dd57765b9d23329a50cf34c759dbe3bbdddf7ada66f6de1ffda2d295d3b122fd"
+    },
+    {
+      "name": "spec-no-merge-witness",
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        ".work/NoMergeWitness.lean"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "spec-overflow-bound-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "ffbb99bd33a7f8ffd9d0261f6770bfd9d774d2c370104e89be5bd5becee218ba"
+    },
+    {
+      "name": "spec-overflow-bound-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Proofs.Normalization"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "ba3c824411495dc87856989142a3dfa48df2a0fff9551a6ca129c79980277a72"
+    },
+    {
+      "name": "spec-overflow-bound-refines",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Normalization"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "dbf5bf8048f2f90ea95996c4c31e203c0cc01336ad9adb67d13617fbf9ca1758"
+    },
+    {
+      "name": "fixed-prefix-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "64ca1bd08fb6c16c53d1ecf52a2dcf2f2725541f6ba04179fd136a0edb894bc1"
+    },
+    {
+      "name": "fixed-prefix-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Vdp1Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "dc310b24d52e9c6488b419104bb41411832d254a22a70132bb29fa5374e3811c"
+    },
+    {
+      "name": "fixed-prefix-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "51c1ab5d1629bd8c144b726f3004ef86330eeb1be9bfd57602c33b7b4f3aecf7"
+    },
+    {
+      "name": "adjacent-opcode-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "8562d6e050d5d0204b0a83e205f7642fd1d98fd3dc29427b93c41b6b105ae020"
+    },
+    {
+      "name": "adjacent-opcode-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Vdp1Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "9327ea8fc64b27e5004ec0ea069eb2c0e26454e4e7e5be8b7c25f59dd71667cb"
+    },
+    {
+      "name": "adjacent-opcode-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "ea4c03d3e2a48c315bc8079cdbc55038a8b17d7409bf31abe0e918374f48d0a1"
+    },
+    {
+      "name": "source-overrun-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "e7774cfc197d4e0df400e7ddeb334fa6fcc240e8624c23379dcc6de37195a45f"
+    },
+    {
+      "name": "source-overrun-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Vdp1Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "3764784da254bc923bf99f0e676994ae98731c01c832b1c96509cc531dae80ca"
+    },
+    {
+      "name": "source-overrun-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "914c212a5e7fa3cb75f00f97a81bc82e79a58f212816db11089e4eff1ec617c2"
+    },
+    {
+      "name": "literal-countdown-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "03b2b5163364fe2a47d1ad40102ed54ac7d3b9f9c7da21d0ef34bcfdb15bf68e"
+    },
+    {
+      "name": "literal-countdown-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Vdp1Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "acc42651dbf83d44ff80fb0b167ee92996dff8d0d6a5b31ccf3a57763590bacf"
+    },
+    {
+      "name": "literal-countdown-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "3a6d7a4ce75a9d3cf2f357c5d02b22d7577f20af19fc7c64a73bbf69c79631df"
+    },
+    {
+      "name": "payload-count-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "6157712f657d51944a323faaa24b6b4141f3fdffed8f7badac614367fa944d5a"
+    },
+    {
+      "name": "payload-count-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Vdp1Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "a4327f7ba284dc915dd0241c933b1e05976d296b4d311de757e662783af847c8"
+    },
+    {
+      "name": "payload-count-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "a0824d4a0b9cafb7d8af4f863f5a5da304cef308a36902c9d722ee9f46930cda"
+    },
+    {
+      "name": "finish-source-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "cd2320936440a8dc21b138612c443e7c402975f424c8ea0146055c3fb356182d"
+    },
+    {
+      "name": "finish-source-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Vdp1Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "d2c06d1e4c50402036cbd1288da9741025b15de392e84d5926ca3962af4452cd"
+    },
+    {
+      "name": "finish-source-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "0366870575e20756e051de642153d80ebff365173795cf59f707cda72677025f"
+    },
+    {
+      "name": "header-source-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "4c02babed2d9026dfb4120acbf6ada583533456dabb3cf06bdef2044844db13c"
+    },
+    {
+      "name": "header-source-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Vdp1Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "ff859895e6dc319a3851781c8ff7b0319f8dc2365bed2f7de87389e459eb73ec"
+    },
+    {
+      "name": "header-source-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "324ab493c140db62b76b6191a8708d67987433fa0b595fd93fdad38a7624bbdf"
+    },
+    {
+      "name": "literal-advance-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "55b9e54118937070a33eea9f3076b213f4b34397e0eda4faf6f538323683fb3f"
+    },
+    {
+      "name": "literal-advance-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Vdp1Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "501d75891bf74332f082db110b6a8f6d95ad84b82516e61c0d64116ac9a5f581"
+    },
+    {
+      "name": "literal-advance-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "9225317adf3ec08a700a3d4cc8412bf71bfab9fcb0d33c7f65a2ae81a6d1621b"
+    },
+    {
+      "name": "literal-length-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "cd05d7a2d003efc9b8e3a52faebd0b1ac08877962602d5386920cacfc3c8fdaa"
+    },
+    {
+      "name": "literal-length-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Vdp1Apply"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "657239673415617ea8278be4e57332f07568b697c2dece3d3dd9fcff84f00249"
+    },
+    {
+      "name": "literal-length-tests",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "test"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "29e30c9764178e2c499bcb56dcf63e0fe768db87333ad4ffcc61b73ea16e4e4e"
+    },
+    {
+      "name": "spec-opcode-swap-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "21febb937a0b739d28400fbe6918419232e0d93f6ea5cd0a9540864cfdcae5c4"
+    },
+    {
+      "name": "spec-opcode-swap-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Proofs.Vdp1"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "64424294588af4fc6fed6fc9fc5a169b213bfe2ff48c81dc5855ed55e720085d"
+    },
+    {
+      "name": "spec-opcode-swap-witness",
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        ".work/OpcodeSwapWitness.lean"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "spec-opcode-swap-refines",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Vdp1Apply"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "a01b596b7adac8c959de2e549aee54b2c9a7d490d103185d53deda72826f287e"
+    },
+    {
+      "name": "restore-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "888f3ef6bdf4858b6603e58d938c2824222ab0d8228934b5fb4117069e1c7c1f"
+    },
+    {
+      "name": "restore-proofs",
+      "command": [
+        "lake",
+        "build"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "8b9efd26862c9d4e4e798f1ca87bc927573827a15be54e13f26b2a605e4c5a38"
+    },
+    {
+      "name": "weakened-statement",
+      "command": [
+        "lake",
+        "build"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "5240cfb5ab6c4462dc6d79d62da08d536b9437b6442d8a0c70ae3d6a796e18a5"
+    },
+    {
+      "name": "weakened-normalize-statement",
+      "command": [
+        "lake",
+        "build"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "585adba4699bd40ddfdfed511eee98c42f01943761af48b0696d5862bc59efcf"
+    },
+    {
+      "name": "weakened-patch-statement",
+      "command": [
+        "lake",
+        "build"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "3b0eef86feac2f998bb4f6d17f82c93d672f9a02c67f85995be1f790e68803c7"
+    },
+    {
+      "name": "restore-statement",
+      "command": [
+        "lake",
+        "build"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "3aa5891dec6ee318d377646fe23fb5525eab8ae3983878e3db2f4699ec2543b2"
+    },
+    {
+      "name": "review-pin-control",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "review-pin"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "review-current-control",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "review-status"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "d901cd7923e8af58aeec3464d1e647f80d067f5873662cd492c7dac25383aa30"
+    },
+    {
+      "name": "contract-drift",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "review-status"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "9bc39c8f6fa07130074c675b0625e32dd988582da634f98f96bf3ffa272aa314"
+    },
+    {
+      "name": "stale-generated",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "verify"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "644b16fe6c65fe09d6a17605c43239597f4fe37e1e128a1a51c5064ca964885f"
+    },
+    {
+      "name": "extra-generated-file",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "verify"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "e63fedaf9b83f98d953ce6acc3d8d5fd5e309f8f64dfe1afce776c0289c4e25b"
+    },
+    {
+      "name": "unimported-module",
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "formal/VerifiedDiffAudit.lean"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "8c2f4aee25062ccd53227a89ba9e3cd8e4ce4dab571845dd0a77e3cc14cc3797"
+    },
+    {
+      "name": "forbidden-axiom",
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "formal/VerifiedDiffAudit.lean"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "5043b88cd5c3501140a1f36509ccd502b5ddff2d6c0f5011e5dabb784d0cdaea"
+    },
+    {
+      "name": "missing-proof-map",
+      "command": [
+        "python3",
+        "-c",
+        "import sys; sys.path.insert(0,'tools'); import verify; verify.coverage()"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "bb8b9cc5516d5f30d0b2d9494533cd51a7877a661d075fe0f43c716c3be1def6"
+    }
+  ],
+  "assumptions": [
+    "Lean kernel and the allowed axioms propext, Classical.choice, Quot.sound",
+    "Pinned Charon, its extraction rustc, and Aeneas faithfully translate the covered safe Rust",
+    "Pinned Aeneas scalar, result, and slice models correspond to Rust standard-library behavior",
+    "Runtime rustc/code generation and the target execute Rust as specified"
+  ],
+  "excluded": [
+    "diff generation/optimality",
+    "Rust VDP1 encoding (specified and proved at the specification level; Rust encoder in M1d)",
+    "lowering spans to the M0 patch program (tests only)",
+    "SHA-256 provider and digest checks (host)",
+    "filesystem publication",
+    "budgeted/resumable kernel",
+    "other target/build configurations"
+  ]
+}
