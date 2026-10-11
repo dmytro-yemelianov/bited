@@ -139,7 +139,7 @@ def fixedError (position : Nat) : Error :=
   else if position < 13 then .unsupportedDigest
   else .reservedNonzero
 
-def admit (limits : Limits) (h : Header) : Bool :=
+def withinLimits (limits : Limits) (h : Header) : Bool :=
   h.sourceLength ≤ limits.source && h.targetLength ≤ limits.target &&
     h.operations ≤ limits.operations && h.payloadLength ≤ limits.payload
 
@@ -150,7 +150,7 @@ def headerStep (limits : Limits) (c : Control) (b : Nat) : Except Error (Control
     let bytes := c.headerBytes ++ [b]
     if bytes.length = 144 then
       let h := Header.decode bytes
-      if admit limits h then .ok ({ c with headerBytes := bytes, header := h }, some (.header h))
+      if withinLimits limits h then .ok ({ c with headerBytes := bytes, header := h }, some (.header h))
       else .error .limitExceeded
     else .ok ({ c with headerBytes := bytes }, none)
 

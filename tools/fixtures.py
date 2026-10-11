@@ -142,10 +142,45 @@ def render_normalize(root: Path) -> str:
     return "\n".join(lines)
 
 
+VDP1_HEADER = "-- Generated from conformance/vdp1.tsv by tools/fixtures.py."
+SPEC_KINDS = {"K": "keep", "D": "delete", "I": "insert"}
+
+
+def vdp1_cases(root: Path):
+    for line in (root / "conformance/vdp1.tsv").read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        name, limits, data, expected, spans, literals = line.split("\t")
+        source, target, operations, payload = (int(x) for x in limits.split(","))
+        span_list = [] if spans == "-" else [(s.split(":")[0], int(s.split(":")[1])) for s in spans.split(",")]
+        if any(k not in SPEC_KINDS for k, _ in span_list):
+            raise ValueError(f"malformed span in {name}")
+        yield (name, (source, target, operations, payload), [] if data == "-" else list(bytes.fromhex(data)),
+               expected, span_list, [] if literals == "-" else list(bytes.fromhex(literals)))
+
+
+def render_vdp1(root: Path) -> str:
+    """Kernel-check every row against the specification decoder."""
+    lines = [VDP1_HEADER, "import VerifiedDiff.Spec.Vdp1", "",
+             "namespace VerifiedDiff.Vdp1Fixtures", "open VerifiedDiff.Spec VerifiedDiff.Spec.Vdp1", "",
+             "set_option maxRecDepth 100000", ""]
+    for name, (s, t, o, p), data, expected, spans, literals in vdp1_cases(root):
+        call = f"decode ⟨{s}, {t}, {o}, {p}⟩ {data}"
+        if expected == "ok":
+            spec = "[" + ", ".join(f"⟨.{SPEC_KINDS[k]}, {n}⟩" for k, n in spans) + "]"
+            lines.append(f"theorem {name} : ({call}).map (fun d => (d.spans, d.literals)) =\n"
+                         f"    .ok ({spec}, {literals}) := by decide")
+        else:
+            lines.append(f"theorem {name} : {call} = .error .{expected} := by decide")
+        lines.append("")
+    return "\n".join(lines) + "end VerifiedDiff.Vdp1Fixtures\n"
+
+
 def modules(root: Path) -> dict:
     return {"formal/VerifiedDiff/Fixtures.lean": render(root),
             "formal/VerifiedDiff/PublicFixtures.lean": render_public(root),
-            "formal/VerifiedDiff/NormalizeFixtures.lean": render_normalize(root)}
+            "formal/VerifiedDiff/NormalizeFixtures.lean": render_normalize(root),
+            "formal/VerifiedDiff/Vdp1Fixtures.lean": render_vdp1(root)}
 
 
 if __name__ == "__main__":

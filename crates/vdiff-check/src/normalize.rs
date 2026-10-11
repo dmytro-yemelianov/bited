@@ -1,6 +1,6 @@
 use vdiff_contracts::span::{Kind, NormalizeError, Span};
 
-fn same_kind(a: Kind, b: Kind) -> bool {
+pub(crate) fn same_kind(a: Kind, b: Kind) -> bool {
     match a {
         Kind::Keep => matches!(b, Kind::Keep),
         Kind::Delete => matches!(b, Kind::Delete),

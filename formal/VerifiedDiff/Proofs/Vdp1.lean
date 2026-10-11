@@ -426,7 +426,7 @@ def Inv (limits : Limits) (bytes : List Nat) (c : Control) (events : List Event)
       bytes.take 16 = fixed.take bytes.length
   else
     c.headerBytes = bytes.take 144 ∧ (bytes.take 144).take 16 = fixed ∧
-      c.header = Header.decode (bytes.take 144) ∧ admit limits c.header = true ∧
+      c.header = Header.decode (bytes.take 144) ∧ withinLimits limits c.header = true ∧
       PInv c (bytes.drop 144) (spansOf events) (literalsOf events)
 
 theorem fixed_take_succ {bytes : List Nat} {b : Nat} (hp : bytes.length < 144)
@@ -575,7 +575,7 @@ theorem decode_sound {limits : Limits} {bytes : List Nat} {d : Document}
   have hdig : ∀ i, ∀ b ∈ ((bytes.take 144).drop i).take 32, b < 256 := fun i b hb =>
     hall144 b (List.mem_of_mem_drop (List.mem_of_mem_take hb))
   refine ⟨?_, ?_⟩
-  · simp only [admit, Bool.and_eq_true, decide_eq_true_eq] at hadmit
+  · simp only [withinLimits, Bool.and_eq_true, decide_eq_true_eq] at hadmit
     obtain ⟨⟨⟨hl1, hl2⟩, hl3⟩, hl4⟩ := hadmit
     have hpl : (payload (literalsOf events) (spansOf events)).length = c.payload := by
       rw [hpay, hbytesP]
@@ -831,7 +831,7 @@ theorem run_payload (limits : Limits) (S : List Span) : ∀ (c : Control) (L : L
     · rw [hpay₂, hpay₁]; simp only [List.length_append, List.length_cons, u64_length, hlits]; omega
 
 theorem run_header (limits : Limits) (hb : List Nat) (hl : hb.length = 144)
-    (hf : hb.take 16 = fixed) (hadmit : admit limits (Header.decode hb) = true) :
+    (hf : hb.take 16 = fixed) (hadmit : withinLimits limits (Header.decode hb) = true) :
     run limits Control.initial hb =
       .ok ({ Control.initial with headerBytes := hb, header := Header.decode hb },
            [.header (Header.decode hb)]) := by
@@ -871,8 +871,8 @@ theorem decode_complete {limits : Limits} {d : Document} (hv : Valid limits d) :
   have hdec : Header.decode d.header.encode = d.header :=
     Header.decode_encode _ hsd htd hpd hs64 ht64 ho64 hp64
   have hfix : d.header.encode.take 16 = fixed := by simp [Header.encode, fixed_length]
-  have hadmit : admit limits (Header.decode d.header.encode) = true := by
-    rw [hdec]; simp [admit, hls, hlt, hlo, hlp]
+  have hadmit : withinLimits limits (Header.decode d.header.encode) = true := by
+    rw [hdec]; simp [withinLimits, hls, hlt, hlo, hlp]
   unfold decode Document.encode
   rw [run_append, run_header limits _ hhl hfix hadmit]
   simp only

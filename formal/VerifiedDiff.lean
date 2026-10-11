@@ -3,3 +3,4 @@ import VerifiedDiff.Contract
 import VerifiedDiff.Fixtures
 import VerifiedDiff.PublicFixtures
 import VerifiedDiff.NormalizeFixtures
+import VerifiedDiff.Vdp1Fixtures

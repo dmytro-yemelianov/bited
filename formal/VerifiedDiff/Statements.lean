@@ -131,4 +131,28 @@ def Vdp1DecodeCharacterized : Prop :=
     (VerifiedDiff.Spec.Vdp1.decode limits bytes = .ok d ↔
       VerifiedDiff.Spec.Vdp1.Valid limits d ∧ d.encode = bytes)
 
+def Vdp1DecoderInit : Prop :=
+  ∀ limits : vdiff_contracts.vdp1.Limits,
+    vdp1.decoder limits ⦃ d => d.limits = limits ∧ Wf d ∧
+      absControl d = VerifiedDiff.Spec.Vdp1.Control.initial ⦄
+
+def Vdp1NextRefines : Prop :=
+  ∀ (d : vdp1.Decoder) (chunk : Slice U8), Wf d →
+    vdp1.next d chunk ⦃ r d' => d'.limits = d.limits ∧
+      match r with
+      | .Ok (k, ev) => Wf d' ∧ k.val ≤ chunk.length ∧ (0 < chunk.length → 0 < k.val) ∧
+          (ev = none → k.val = chunk.length) ∧
+          VerifiedDiff.Spec.Vdp1.run (absLimits d.limits) (absControl d)
+              ((chunk.val.take k.val).map (·.val)) =
+            .ok (absControl d', absEvents chunk.val d' ev)
+      | .Err e => ∃ k, k ≤ chunk.length ∧
+          VerifiedDiff.Spec.Vdp1.run (absLimits d.limits) (absControl d)
+              ((chunk.val.take k).map (·.val)) = .error (absDecodeError e) ⦄
+
+def Vdp1FinishRefines : Prop :=
+  ∀ d : vdp1.Decoder, Wf d →
+    vdp1.finish d ⦃ r => (match r with
+      | .Ok () => .ok ()
+      | .Err e => .error (absDecodeError e)) = VerifiedDiff.Spec.Vdp1.finish (absControl d) ⦄
+
 end VerifiedDiff.Statements

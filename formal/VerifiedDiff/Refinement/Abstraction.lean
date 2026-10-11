@@ -44,4 +44,72 @@ def absNormalized (buffer : Slice vdiff_contracts.span.Span) :
   | .Ok start => .ok ((buffer.val.drop start.val).map absSpan)
   | .Err e => .error (absNormalizeError e)
 
+/-! VDP1 decoder abstraction. -/
+
+def absLimits (l : vdiff_contracts.vdp1.Limits) : Spec.Vdp1.Limits :=
+  ⟨l.source.val, l.target.val, l.operations.val, l.payload.val⟩
+
+def absDecodeError : vdiff_contracts.vdp1.DecodeError → Spec.Vdp1.Error
+  | .BadMagic => .badMagic
+  | .UnsupportedVersion => .unsupportedVersion
+  | .UnsupportedFlags => .unsupportedFlags
+  | .UnsupportedDigest => .unsupportedDigest
+  | .ReservedNonzero => .reservedNonzero
+  | .LimitExceeded => .limitExceeded
+  | .PayloadOverrun => .payloadOverrun
+  | .OperationCount => .operationCount
+  | .UnknownOpcode => .unknownOpcode
+  | .AdjacentKind => .adjacentKind
+  | .ZeroLength => .zeroLength
+  | .SourceOverrun => .sourceOverrun
+  | .TargetOverrun => .targetOverrun
+  | .Truncated => .truncated
+  | .SourceLength => .sourceLength
+  | .TargetLength => .targetLength
+
+def absPhase : vdiff_contracts.vdp1.Phase → Spec.Vdp1.Phase
+  | .Opcode => .opcode
+  | .Length k bytes count => .length (absKind k) ((bytes.val.take count.val).map (·.val))
+  | .Literal r => .literal r.val
+
+/-- The specification state of a decoder. Before the header is complete the
+    header is the initial one; afterwards it is decoded from the 144 bytes. -/
+def absControl (d : vdp1.Decoder) : Spec.Vdp1.Control :=
+  ⟨(d.header_bytes.val.take d.header_len.val).map (·.val),
+    if d.header_len.val = 144 then Spec.Vdp1.Header.decode (d.header_bytes.val.map (·.val))
+    else Spec.Vdp1.Control.initial.header,
+    absPhase d.phase, d.previous.map absKind, d.operations.val, d.source.val, d.target.val,
+    d.payload.val⟩
+
+/-- Every decoder a caller can hold satisfies this: `decoder` establishes it and
+    `next` preserves it, and the fields are private. -/
+def Wf (d : vdp1.Decoder) : Prop :=
+  d.header_len.val ≤ 144 ∧
+  (d.header_len.val < 144 → d.phase = .Opcode ∧ d.operations.val = 0 ∧ d.source.val = 0 ∧
+    d.target.val = 0 ∧ d.payload.val = 0) ∧
+  (d.header_len.val = 144 →
+    (absControl d).header.sourceLength = d.header.source_length.val ∧
+    (absControl d).header.targetLength = d.header.target_length.val ∧
+    (absControl d).header.operations = d.header.operations.val ∧
+    (absControl d).header.payloadLength = d.header.payload_length.val ∧
+    Spec.Vdp1.withinLimits (absLimits d.limits) (absControl d).header = true ∧
+    d.operations.val ≤ d.header.operations.val ∧ d.source.val ≤ d.header.source_length.val ∧
+    d.target.val ≤ d.header.target_length.val ∧ d.payload.val ≤ d.header.payload_length.val) ∧
+  (∀ k bytes count, d.phase = .Length k bytes count → count.val < 8) ∧
+  (∀ r, d.phase = .Literal r → 1 ≤ r.val)
+
+/-- Specification events reported by one Rust event; literal events are ranges
+    of the chunk, and the header digests come from the decoder's header bytes. -/
+def absEvent (chunk : List U8) (headerBytes : Array U8 144#usize) :
+    vdiff_contracts.vdp1.Event → List Spec.Vdp1.Event
+  | .Header _ => [.header (Spec.Vdp1.Header.decode (headerBytes.val.map (·.val)))]
+  | .Span s => [.span (absSpan s)]
+  | .Literal start len => ((chunk.drop start.val).take len.val).map fun b => .literal b.val
+
+/-- The specification events reported by one call to `next`. -/
+def absEvents (chunk : List U8) (d' : vdp1.Decoder) :
+    Option vdiff_contracts.vdp1.Event → List Spec.Vdp1.Event
+  | none => []
+  | some e => absEvent chunk d'.header_bytes e
+
 end VerifiedDiff.Refinement

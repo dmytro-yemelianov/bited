@@ -35,6 +35,7 @@ REVIEWED = [
     "formal/VerifiedDiff/Statements.lean", "formal/VerifiedDiff/Contract.lean",
     "spec/0001-m0-representation.md", "spec/0002-m1a-normalization.md", "spec/0003-m1b-vdp1.md",
     "crates/vdiff-contracts/src/patch.rs", "crates/vdiff-contracts/src/span.rs",
+    "crates/vdiff-contracts/src/vdp1.rs", "crates/vdiff-check/tests/vdp1.rs", "conformance/vdp1.tsv",
     "crates/vdiff-check/tests/conformance.rs", "crates/vdiff-check/tests/normalize.rs",
     "conformance/apply.tsv", "conformance/normalize.tsv", "evidence/proof-map.json", REVIEW_RECORD,
     "formal/VerifiedDiff.lean", "formal/VerifiedDiffAudit.lean", "formal/VerifiedDiff/Audit.lean",
@@ -129,7 +130,11 @@ def coverage():
         "normalize-characterized": "VerifiedDiff.Spec.normalize_eq_some_iff",
         "canonical-unique": "VerifiedDiff.Spec.canonical_unique",
         "normalize-of-valid": "VerifiedDiff.Spec.normalize_of_valid",
-        "vdp1-decode": "VerifiedDiff.Spec.Vdp1.decode_eq_ok_iff"}
+        "vdp1-decode": "VerifiedDiff.Spec.Vdp1.decode_eq_ok_iff",
+        "vdp1-step": "VerifiedDiff.Refinement.step_spec",
+        "vdp1-decoder": "VerifiedDiff.Refinement.decoder_spec",
+        "vdp1-next": "VerifiedDiff.Refinement.next_refines",
+        "vdp1-finish": "VerifiedDiff.Refinement.finish_refines"}
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):

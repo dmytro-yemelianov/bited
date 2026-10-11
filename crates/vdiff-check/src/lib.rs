@@ -2,5 +2,6 @@
 #![forbid(unsafe_code)]
 pub mod apply;
 pub mod normalize;
+pub mod vdp1;
 pub use apply::apply;
 pub use normalize::normalize;
