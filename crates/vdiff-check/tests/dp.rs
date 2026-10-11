@@ -1,6 +1,7 @@
 use vdiff_check::{apply, cells, diff};
 use vdiff_contracts::diff::DiffError;
 use vdiff_contracts::patch::{Op, PatchProgram};
+use vdiff_contracts::plan::PolicyId;
 use vdiff_contracts::span::{Kind, Span};
 
 fn hex(s: &str) -> Vec<u8> {
@@ -156,6 +157,10 @@ fn exhaustive_binary_pairs() {
                 panic!("{source:?} -> {target:?} rejected");
             };
             let spans = &out[..k];
+            assert!(
+                vdiff_check::plan::validate(source, target, spans, PolicyId::DpDeleteFirstV1)
+                    .is_ok()
+            );
             assert!(canonical(spans), "{source:?} -> {target:?}");
             assert_eq!(reconstruct(source, target, spans), *target);
             let lcs = lcs(source, target);

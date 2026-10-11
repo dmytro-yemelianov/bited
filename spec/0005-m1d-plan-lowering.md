@@ -1,8 +1,8 @@
 # M1d strict plans and byte-patch lowering
 
-Status: specification foundation implemented; Rust implementation, refinement,
-and independent review pending. This ADR fixes the contract before Rust
-implementation. M1d is not closed.
+Status: specification foundation and Rust validation/refinement implemented;
+Rust lowering, encoding, spooling/finalization, and independent review pending.
+The contract preceded Rust implementation. M1d is not closed.
 
 ## Representation and validity
 
@@ -38,6 +38,21 @@ successful validation is the construction path. Lowering must consume that
 bound view rather than accepting replacement inputs with a transferable success
 flag. The Lean `Valid a b spans` predicate makes the same input binding explicit
 in theorem parameters; the Rust API/refinement must establish the binding.
+
+The implemented entry point is `vdiff-check::plan::validate`. Its private
+handle borrows the three slices for one lifetime and stores the supplied
+`PolicyId`; accessors return the original fields. `PolicyId::Unspecified` and
+`PolicyId::DpDeleteFirstV1` are caller labels, not evidence of solver provenance.
+`vdiff-contracts::plan::DP_DELETE_FIRST_V1` pins the metadata spelling.
+
+The checker uses a checked per-span transition and a byte comparison loop.
+Remaining-length checks precede cursor additions and indexing. Extraction and
+`validate_refines` cover every represented input without a validity
+precondition, including exact typed errors and successful handle fields.
+`validate_plan_success` rules out an implementation that always rejects;
+`validate_plan_sound` establishes the handle invariant. The read-only accessors
+are also proved. No allocation, mutable input, digest check, or quota override
+occurs in this API. Fuel and caller admission remain M1e obligations.
 
 The checker accepts exactly `Plan.Valid`, with no solver or optimality
 precondition. A valid delete-all/insert-all plan may be more expensive than an
@@ -77,7 +92,14 @@ strict-validity bridge for `diff`, literal lowering, and finalized-document
 properties, with kernel-checked hostile cases. Public statements and the proof
 map must mark these as specification-level claims.
 
-M1d still requires Rust checking/lowering/encoding, extraction and refinement,
-shared Rust/Lean fixtures, payload-spool and header/digest finalization coverage,
-mutation evidence, and independent statement/gate review. A successful Lean
-build alone cannot close the milestone or establish Rust correspondence.
+Rust validation now consumes all 26 shared plan fixtures. Lean instantiates
+the Rust theorem on 25 of them; the `u64::MAX` length case is checked by the Nat
+specification and the recorded 64-bit Rust target, because Aeneas leaves `usize`
+width abstract. The general refinement theorem covers every represented count.
+All 65,025 reference-diff binary pairs pass validation, and 184,500 small
+candidate/input triples agree with an independent one-symbol iterator oracle.
+
+M1d still requires Rust lowering/encoding, their extraction and refinement,
+encoder fixtures and mutation evidence, payload-spool and header/digest
+finalization coverage, detached result metadata, and independent statement/gate
+review. Validation success alone cannot close the milestone.

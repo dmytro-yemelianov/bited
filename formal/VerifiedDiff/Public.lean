@@ -4,6 +4,7 @@ import VerifiedDiff.Refinement.Normalization
 import VerifiedDiff.Refinement.Vdp1Apply
 import VerifiedDiff.Spec.Cost
 import VerifiedDiff.Proofs.Plan
+import VerifiedDiff.Refinement.Plan
 
 open Aeneas Aeneas.Std Result WP VerifiedDiffRust
 open VerifiedDiff.Refinement
@@ -382,5 +383,51 @@ theorem cells_count (n m : Usize) :
       (∀ c, r = .Ok c → c.val = Spec.cells n.val m.val) ∧
       (∀ e, r = .Err e → e = .Workspace ∧ Usize.max < Spec.cells n.val m.val) ⦄ :=
   cells_spec n m
+
+theorem validate_plan_terminates (source target : Slice U8)
+    (spans : Slice vdiff_contracts.span.Span) (policy : vdiff_contracts.plan.PolicyId) :
+    plan.validate source target spans policy ⦃ _ => True ⦄ := by
+  apply spec_mono (validate_refines source target spans policy)
+  simp
+
+/-- Every strictly valid canonical plan succeeds, with the original inputs
+    and caller-supplied policy bound into the returned private handle. -/
+theorem validate_plan_success (source target : Slice U8)
+    (spans : Slice vdiff_contracts.span.Span) (policy : vdiff_contracts.plan.PolicyId)
+    (valid : Spec.Plan.Valid source.val target.val (spans.val.map absSpan)) :
+    plan.validate source target spans policy ⦃ r =>
+      r = .Ok { source, target, spans, policy } ⦄ := by
+  apply spec_mono (validate_refines source target spans policy)
+  intro r h
+  rw [(Spec.Plan.check_ok_iff _ _ _).mpr valid] at h
+  cases r <;> simp_all [absPlanResult, Except.map]
+
+/-- Every success binds the original inputs and establishes reconstruction.
+    Policy labels carry no additional evidence or optimality claim. -/
+theorem validate_plan_sound (source target : Slice U8)
+    (spans : Slice vdiff_contracts.span.Span) (policy : vdiff_contracts.plan.PolicyId) :
+    plan.validate source target spans policy ⦃ r => ∀ p, r = .Ok p →
+      p.source = source ∧ p.target = target ∧ p.spans = spans ∧ p.policy = policy ∧ PlanWf p ⦄ := by
+  apply spec_mono (validate_refines source target spans policy)
+  intro r h p he
+  rw [he] at h
+  cases hc : Spec.Plan.check source.val target.val (spans.val.map absSpan) with
+  | error e => simp [hc, absPlanResult, Except.map] at h
+  | ok u =>
+    cases u
+    simp only [hc, absPlanResult, Except.map, Except.ok.injEq, id_eq] at h
+    subst p
+    exact ⟨rfl, rfl, rfl, rfl, (Spec.Plan.check_ok_iff _ _ _).mp hc⟩
+
+/-- Error kinds and precedence are exactly those of the strict checker. -/
+theorem validate_plan_rejects (source target : Slice U8)
+    (spans : Slice vdiff_contracts.span.Span) (policy : vdiff_contracts.plan.PolicyId) :
+    plan.validate source target spans policy ⦃ r => ∀ e, r = .Err e →
+      Spec.Plan.check source.val target.val (spans.val.map absSpan) = .error (absPlanError e) ⦄ := by
+  apply spec_mono (validate_refines source target spans policy)
+  intro r h e he
+  rw [he] at h
+  cases hc : Spec.Plan.check source.val target.val (spans.val.map absSpan) <;>
+    simp_all [absPlanResult, Except.map]
 
 end VerifiedDiff

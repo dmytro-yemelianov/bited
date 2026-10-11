@@ -3,8 +3,8 @@
 ## Where things stand
 
 - **Location:** worktree `/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f`, branch `casual-greeting-95b91c5f`. The repository has no remote. Nothing has been pushed, and `main` is untouched.
-- **History:** the original handover is `c5545a1`; the M1d specification foundation follows it on this branch. The local tags remain `m0`, `m1a`, `m1b` and `m1c`.
-- **Gates:** the active milestone is now M1d and its review is `pending`. `evidence/m1c.json` remains the historical closed M1c record; reproduce it from tag `m1c`. The new foundation passes `cargo xtask test` and `cargo xtask verify`, but M1d is not closed. See `evidence/m1d-review.md` for the scope and executed checks.
+- **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice follows it on this branch. The local tags remain `m0`, `m1a`, `m1b` and `m1c`.
+- **Gates:** the active milestone is M1d and its review is `pending`. `evidence/m1c.json` remains the historical closed M1c record; reproduce it from tag `m1c`. The new foundation and Rust checker pass `cargo xtask test` and `cargo xtask verify`, but M1d is not closed. See `evidence/m1d-review.md` for the scope and executed checks.
 
 | Milestone | Scope | Records |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 | M1a | Span normalization | `spec/0002`, `evidence/m1a*` |
 | M1b | VDP1 streaming decoder and application | `spec/0003`, `evidence/m1b*` |
 | M1c | Bounded reference diff (`dp-delete-first-v1`) | `spec/0004`, `evidence/m1c*` |
-| M1d (in progress) | Strict plan checking and VDP1 lowering, specification foundation only | `spec/0005`, `evidence/m1d-review.md` |
+| M1d (in progress) | Proved Rust plan checking; VDP1 lowering at specification level | `spec/0005`, `evidence/m1d-review.md` |
 
 Final M1c figures:
 - 59 proof-map theorems;
@@ -22,27 +22,30 @@ Final M1c figures:
 
 The full `cargo xtask evidence` run takes about 16 minutes on this machine.
 
-## M1d foundation completed in this working tree
+## M1d foundation and Rust checker implemented
 
 - `Spec/Plan.lean` and `Proofs/Plan.lean` define and prove strict checking, exact coverage, the bridge from M1c reconstruction to strict validity, and lowering to the existing VDP1 `Document`.
 - `Plan.check_ok_iff` characterizes acceptance independently with `Plan.Valid`. `Plan.diff_valid` closes the M1c F1/N1 strict-reading obligation using `diff_covers` and `diff_meaning`.
 - Lowering preserves the full semantic script, has exact payload size, produces valid admitted documents, strictly round-trips under the supplied digest provider, and reconstructs the target through document events. These are specification-level claims only.
-- `conformance/plan.tsv` has 26 cases, with seven successes pinning literals, payload bytes, headers, reconstruction, and strict round trips. `tools/fixtures.py` generates `PlanFixtures.lean`. Rust does not consume these fixtures yet.
-- Ten new statement bindings and proof-map entries bring the total to 69. The audits cover 31 modules and 4,312 declarations with the unchanged axiom allowlist. All 13 existing Rust tests pass.
+- `plan::validate(source, target, spans, policy)` returns a private `ValidatedPlan` borrowing the original slices and preserving the policy label. Its implementation is extracted and refined against `Plan.check`, including exact errors, termination, success for every valid plan, and the bound fields/accessors. It does not allocate, enforce caller quotas, or claim optimality.
+- `vdiff-contracts::plan` contains `PlanError`, `PolicyId::{Unspecified, DpDeleteFirstV1}`, and the `DP_DELETE_FIRST_V1` spelling constant. Policy labels are caller assertions, not proof provenance.
+- `conformance/plan.tsv` has 26 cases, with seven successes pinning literals, payload bytes, headers, reconstruction, and strict round trips in Lean. Rust reads every row for validation under both policy labels, including exact errors and handle binding. `PlanPublicFixtures.lean` instantiates the Rust theorem on 25 cases; the 64-bit MAX count remains covered by the Nat fixture, the native target, and the general refinement theorem because Aeneas leaves `usize` width abstract.
+- The proof map has 80 entries, including eleven new Rust checker obligations. The audits cover 33 modules and 4,712 declarations with the unchanged axiom allowlist. All 15 Rust tests pass: the checker agrees with an independent iterator oracle on 184,500 candidate/input triples and accepts the diff for all 65,025 binary pairs.
 - `tools/mutations.py::plan_spec_mutations` adds five specification mutants, each with a witness and restored control. All 21 isolated pre-test steps passed, including five required semantic rejections; logs are under `.work/m1d-foundation-mutations/`. Full historical mutations and the complete evidence command have not been rerun.
+- `tools/mutations.py::plan_rust_mutations` adds eight Rust mutants with successful extraction, semantic proof rejection, and failures in the plan tests. All 37 isolated steps passed, including 16 required rejections and final restoration/extraction/proof/tests. Its runner is `.work/check_plan_mutations.py`; logs are under `.work/m1d-rust-plan-mutations/`.
 - `tools/verify.py` records pending implementation obligations and prevents milestone closure while they remain. The M1c artifacts are untouched; no M1d review pin or full evidence record was written.
 
-## Next: M1d Rust implementation
+## Next: M1d Rust lowering and encoder
 
 The plan row (`first-tool-plan.md`): diff-plan validation and lowering; the Rust VDP1 encoder, header and digest finalization, and payload spooling. Gate: exact byte comparison, coverage and reconstruction preservation; the encoder refines `Document.encode`. Reconstruction checking alone carries no optimality claim.
 
 Obligations already recorded for M1d:
-- **Rust strict checking** against `Plan.check`. The Lean strict-reading and reference-diff obligations are now proved; do not regress to using permissive `Spec.planEdits` as validation.
+- **Rust lowering** must consume the validated handle and refine the existing `Plan.literals`/`Plan.lower` contract. Strict Rust checking and the M1c strict-reading bridge are already proved; do not regress to using permissive `Spec.planEdits` as validation.
 - **A Rust encoder proved against `Spec.Vdp1.Document.encode`**, plus header and digest finalization and payload spooling (M1b ADR). Digests stay a host provider: `strictDecode` takes the digest as a parameter.
-- **A policy-ID constant** in `vdiff-contracts`, once artifacts carry metadata (M1c O4, section 3.5).
+- **Detached result metadata**, using the policy-ID constant now in `vdiff-contracts` (M1c O4, section 3.5).
 - The checker validates plans; it must not infer optimality (section 7.5).
 
-Read `spec/0005-m1d-plan-lowering.md` before implementing. It fixes the representation, error precedence, VDP1-only lowering target, and input binding for a private Rust `ValidatedPlan`. Start with Rust checking and refinement, then encoder/spool/finalization. Keep the functions in the existing extracted crate until M1e settles multi-crate extraction. Clear `PENDING_OBLIGATIONS` entries only as the implementation and evidence land.
+Read `spec/0005-m1d-plan-lowering.md` before implementing. It fixes the representation, error precedence, VDP1-only lowering target, and input binding for the private Rust `ValidatedPlan`. Start with encoder storage/overflow admission and Rust lowering/encoding, then spool/finalization. Keep the functions in the existing extracted crate until M1e settles multi-crate extraction. Clear `PENDING_OBLIGATIONS` entries only as the implementation and evidence land.
 
 ## Already assigned to M1e
 

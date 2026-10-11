@@ -8,3 +8,4 @@ import VerifiedDiff.Vdp1PublicFixtures
 import VerifiedDiff.DiffFixtures
 import VerifiedDiff.DiffPublicFixtures
 import VerifiedDiff.PlanFixtures
+import VerifiedDiff.PlanPublicFixtures

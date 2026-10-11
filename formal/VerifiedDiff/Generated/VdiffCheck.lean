@@ -59,6 +59,29 @@ inductive vdiff_contracts.patch.ApplyError where
 | OutputCapacity : vdiff_contracts.patch.ApplyError
 | IncompleteSource : vdiff_contracts.patch.ApplyError
 
+/-- [vdiff_contracts::plan::PolicyId]
+    Source: 'crates/vdiff-contracts/src/plan.rs', lines 5:0-5:17
+    Name pattern: [vdiff_contracts::plan::PolicyId]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::plan::PolicyId"]
+inductive vdiff_contracts.plan.PolicyId where
+| Unspecified : vdiff_contracts.plan.PolicyId
+| DpDeleteFirstV1 : vdiff_contracts.plan.PolicyId
+
+/-- [vdiff_contracts::plan::PlanError]
+    Source: 'crates/vdiff-contracts/src/plan.rs', lines 14:0-14:18
+    Name pattern: [vdiff_contracts::plan::PlanError]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::plan::PlanError"]
+inductive vdiff_contracts.plan.PlanError where
+| ZeroLength : vdiff_contracts.plan.PlanError
+| AdjacentKind : vdiff_contracts.plan.PlanError
+| SourceOverrun : vdiff_contracts.plan.PlanError
+| TargetOverrun : vdiff_contracts.plan.PlanError
+| UnequalKeep : vdiff_contracts.plan.PlanError
+| SourceRemainder : vdiff_contracts.plan.PlanError
+| TargetRemainder : vdiff_contracts.plan.PlanError
+
 /-- [vdiff_contracts::span::Kind]
     Source: 'crates/vdiff-contracts/src/span.rs', lines 5:0-5:13
     Name pattern: [vdiff_contracts::span::Kind]
@@ -711,6 +734,246 @@ def normalize.normalize
   let head := Slice.len spans
   let i := Slice.len spans
   normalize.normalize_loop spans head i
+
+/-- [vdiff_check::plan::ValidatedPlan]
+    Source: 'crates/vdiff-check/src/plan.rs', lines 9:0-14:1
+    Visibility: public -/
+structure plan.ValidatedPlan where
+  source : Slice Std.U8
+  target : Slice Std.U8
+  spans : Slice vdiff_contracts.span.Span
+  policy : vdiff_contracts.plan.PolicyId
+
+/-- [vdiff_check::plan::{vdiff_check::plan::ValidatedPlan<'a>}::source]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 17:4-19:5
+    Visibility: public -/
+def plan.ValidatedPlan.impl.source
+  (self : plan.ValidatedPlan) : Result (Slice Std.U8) := do
+  ok self.source
+
+/-- [vdiff_check::plan::{vdiff_check::plan::ValidatedPlan<'a>}::target]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 21:4-23:5
+    Visibility: public -/
+def plan.ValidatedPlan.impl.target
+  (self : plan.ValidatedPlan) : Result (Slice Std.U8) := do
+  ok self.target
+
+/-- [vdiff_check::plan::{vdiff_check::plan::ValidatedPlan<'a>}::spans]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 25:4-27:5
+    Visibility: public -/
+def plan.ValidatedPlan.impl.spans
+  (self : plan.ValidatedPlan) : Result (Slice vdiff_contracts.span.Span) := do
+  ok self.spans
+
+/-- [vdiff_check::plan::{vdiff_check::plan::ValidatedPlan<'a>}::policy]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 29:4-31:5
+    Visibility: public -/
+def plan.ValidatedPlan.impl.policy
+  (self : plan.ValidatedPlan) : Result vdiff_contracts.plan.PolicyId := do
+  ok self.policy
+
+/-- [vdiff_check::plan::equal_range]: loop 0:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 37:4-44:1 -/
+@[rust_loop]
+def plan.equal_range_loop
+  (source : Slice Std.U8) (target : Slice Std.U8) (s : Std.Usize)
+  (t : Std.Usize) (n : Std.Usize) (i : Std.Usize) :
+  Result Bool
+  := do
+  if i < n
+  then
+    let i1 ← s + i
+    let i2 ← Slice.index_usize source i1
+    let i3 ← t + i
+    let i4 ← Slice.index_usize target i3
+    if i2 != i4
+    then ok false
+    else let i5 ← i + 1#usize
+         plan.equal_range_loop source target s t n i5
+  else ok true
+partial_fixpoint
+
+/-- [vdiff_check::plan::equal_range]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 35:0-44:1 -/
+@[reducible]
+def plan.equal_range
+  (source : Slice Std.U8) (target : Slice Std.U8) (s : Std.Usize)
+  (t : Std.Usize) (n : Std.Usize) :
+  Result Bool
+  := do
+  plan.equal_range_loop source target s t n 0#usize
+
+/-- [vdiff_check::plan::check_span]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 48:0-90:1 -/
+def plan.check_span
+  (source : Slice Std.U8) (target : Slice Std.U8)
+  (span : vdiff_contracts.span.Span)
+  (previous : Option vdiff_contracts.span.Kind) (s : Std.Usize) (t : Std.Usize)
+  :
+  Result (core.result.Result (Std.Usize × Std.Usize)
+    vdiff_contracts.plan.PlanError)
+  := do
+  if span.len = 0#usize
+  then ok (core.result.Result.Err vdiff_contracts.plan.PlanError.ZeroLength)
+  else
+    match previous with
+    | none =>
+      match span.kind with
+      | vdiff_contracts.span.Kind.Keep =>
+        let i := Slice.len source
+        let i1 ← i - s
+        if span.len > i1
+        then
+          ok (core.result.Result.Err
+            vdiff_contracts.plan.PlanError.SourceOverrun)
+        else
+          let i2 := Slice.len target
+          let i3 ← i2 - t
+          if span.len > i3
+          then
+            ok (core.result.Result.Err
+              vdiff_contracts.plan.PlanError.TargetOverrun)
+          else
+            let b ← plan.equal_range source target s t span.len
+            if b
+            then
+              let i4 ← s + span.len
+              let i5 ← t + span.len
+              ok (core.result.Result.Ok (i4, i5))
+            else
+              ok (core.result.Result.Err
+                vdiff_contracts.plan.PlanError.UnequalKeep)
+      | vdiff_contracts.span.Kind.Delete =>
+        let i := Slice.len source
+        let i1 ← i - s
+        if span.len > i1
+        then
+          ok (core.result.Result.Err
+            vdiff_contracts.plan.PlanError.SourceOverrun)
+        else let i2 ← s + span.len
+             ok (core.result.Result.Ok (i2, t))
+      | vdiff_contracts.span.Kind.Insert =>
+        let i := Slice.len target
+        let i1 ← i - t
+        if span.len > i1
+        then
+          ok (core.result.Result.Err
+            vdiff_contracts.plan.PlanError.TargetOverrun)
+        else let i2 ← t + span.len
+             ok (core.result.Result.Ok (s, i2))
+    | some kind =>
+      let b ← normalize.same_kind kind span.kind
+      if b
+      then
+        ok (core.result.Result.Err vdiff_contracts.plan.PlanError.AdjacentKind)
+      else
+        match span.kind with
+        | vdiff_contracts.span.Kind.Keep =>
+          let i := Slice.len source
+          let i1 ← i - s
+          if span.len > i1
+          then
+            ok (core.result.Result.Err
+              vdiff_contracts.plan.PlanError.SourceOverrun)
+          else
+            let i2 := Slice.len target
+            let i3 ← i2 - t
+            if span.len > i3
+            then
+              ok (core.result.Result.Err
+                vdiff_contracts.plan.PlanError.TargetOverrun)
+            else
+              let b1 ← plan.equal_range source target s t span.len
+              if b1
+              then
+                let i4 ← s + span.len
+                let i5 ← t + span.len
+                ok (core.result.Result.Ok (i4, i5))
+              else
+                ok (core.result.Result.Err
+                  vdiff_contracts.plan.PlanError.UnequalKeep)
+        | vdiff_contracts.span.Kind.Delete =>
+          let i := Slice.len source
+          let i1 ← i - s
+          if span.len > i1
+          then
+            ok (core.result.Result.Err
+              vdiff_contracts.plan.PlanError.SourceOverrun)
+          else let i2 ← s + span.len
+               ok (core.result.Result.Ok (i2, t))
+        | vdiff_contracts.span.Kind.Insert =>
+          let i := Slice.len target
+          let i1 ← i - t
+          if span.len > i1
+          then
+            ok (core.result.Result.Err
+              vdiff_contracts.plan.PlanError.TargetOverrun)
+          else let i2 ← t + span.len
+               ok (core.result.Result.Ok (s, i2))
+
+/-- [vdiff_check::plan::check]: loop 0:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 97:4-116:1 -/
+@[rust_loop]
+def plan.check_loop
+  (source : Slice Std.U8) (target : Slice Std.U8)
+  (spans : Slice vdiff_contracts.span.Span) (s : Std.Usize) (t : Std.Usize)
+  (i : Std.Usize) (previous : Option vdiff_contracts.span.Kind) :
+  Result (core.result.Result Unit vdiff_contracts.plan.PlanError)
+  := do
+  let i1 := Slice.len spans
+  if i < i1
+  then
+    let span ← Slice.index_usize spans i
+    let r ← plan.check_span source target span previous s t
+    match r with
+    | core.result.Result.Ok p =>
+      let (next_s, next_t) := p
+      let i2 ← i + 1#usize
+      plan.check_loop source target spans next_s next_t i2 (some span.kind)
+    | core.result.Result.Err e => ok (core.result.Result.Err e)
+  else
+    let i2 := Slice.len source
+    if s != i2
+    then
+      ok (core.result.Result.Err
+        vdiff_contracts.plan.PlanError.SourceRemainder)
+    else
+      let i3 := Slice.len target
+      if t != i3
+      then
+        ok (core.result.Result.Err
+          vdiff_contracts.plan.PlanError.TargetRemainder)
+      else ok (core.result.Result.Ok ())
+partial_fixpoint
+
+/-- [vdiff_check::plan::check]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 92:0-116:1 -/
+@[reducible]
+def plan.check
+  (source : Slice Std.U8) (target : Slice Std.U8)
+  (spans : Slice vdiff_contracts.span.Span) :
+  Result (core.result.Result Unit vdiff_contracts.plan.PlanError)
+  := do
+  plan.check_loop source target spans 0#usize 0#usize 0#usize none
+
+/-- [vdiff_check::plan::validate]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 124:0-137:1
+    Visibility: public -/
+def plan.validate
+  (source : Slice Std.U8) (target : Slice Std.U8)
+  (spans : Slice vdiff_contracts.span.Span)
+  (policy : vdiff_contracts.plan.PolicyId) :
+  Result (core.result.Result plan.ValidatedPlan vdiff_contracts.plan.PlanError)
+  := do
+  let r ← plan.check source target spans
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue _ =>
+    ok (core.result.Result.Ok { source, target, spans, policy })
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+      plan.ValidatedPlan (core.convert.FromSame vdiff_contracts.plan.PlanError)
+      residual
 
 /-- [vdiff_check::vdp1::FIXED]
     Source: 'crates/vdiff-check/src/vdp1.rs', lines 6:0-8:2 -/

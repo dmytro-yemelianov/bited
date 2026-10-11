@@ -58,7 +58,7 @@
   {"obligation":"dp-canonical","rust":"-","model":"-","contract":"the policy script is canonical","theorem":"VerifiedDiff.Spec.diff_canonical"},
   {"obligation":"dp-covers","rust":"-","model":"-","contract":"the spans consume exactly the source and produce exactly the target","theorem":"VerifiedDiff.Spec.diff_covers"},
   {"obligation":"dp-length","rust":"-","model":"-","contract":"n + m spans suffice","theorem":"VerifiedDiff.Spec.diff_length_le"},
-  {"obligation":"plan-check","rust":"-","model":"-","contract":"specification checker accepts exactly strict canonical plans; Rust refinement pending","theorem":"VerifiedDiff.Spec.Plan.check_ok_iff"},
+  {"obligation":"plan-check","rust":"-","model":"-","contract":"specification checker accepts exactly strict canonical plans","theorem":"VerifiedDiff.Spec.Plan.check_ok_iff"},
   {"obligation":"plan-coverage","rust":"-","model":"-","contract":"strict reading implies exact source/target coverage and reconstruction","theorem":"VerifiedDiff.Spec.Plan.Reads.sound"},
   {"obligation":"plan-strict-of-coverage","rust":"-","model":"-","contract":"coverage plus reconstruction excludes truncated INSERTs and mismatched KEEP ranges","theorem":"VerifiedDiff.Spec.Plan.reads_of_coverage_meaning"},
   {"obligation":"plan-diff-valid","rust":"-","model":"-","contract":"M1c reference diff produces a strictly valid canonical plan","theorem":"VerifiedDiff.Spec.Plan.diff_valid"},
@@ -67,5 +67,16 @@
   {"obligation":"plan-payload-length","rust":"-","model":"-","contract":"payload size is exactly nine framing bytes per span plus INSERT bytes","theorem":"VerifiedDiff.Spec.Plan.lower_payload_length"},
   {"obligation":"plan-lower-valid","rust":"-","model":"-","contract":"admitted valid byte plans finalize to valid VDP1 documents with shaped provider digests","theorem":"VerifiedDiff.Spec.Plan.lower_valid"},
   {"obligation":"plan-lower-roundtrip","rust":"-","model":"-","contract":"finalized documents strictly round-trip for the supplied digest provider","theorem":"VerifiedDiff.Spec.Plan.lower_strict_roundtrip"},
-  {"obligation":"plan-lower-apply","rust":"-","model":"-","contract":"lowered document events write the target into sufficient staging and preserve its suffix","theorem":"VerifiedDiff.Spec.Plan.lower_apply"}
+  {"obligation":"plan-lower-apply","rust":"-","model":"-","contract":"lowered document events write the target into sufficient staging and preserve its suffix","theorem":"VerifiedDiff.Spec.Plan.lower_apply"},
+  {"obligation":"plan-compare-loop","rust":"vdiff_check::plan::equal_range loop","model":"VerifiedDiffRust.plan.equal_range_loop","contract":"checked byte-range comparison, including early inequality","theorem":"VerifiedDiff.Refinement.equal_range_loop_spec"},
+  {"obligation":"plan-compare","rust":"vdiff_check::plan::equal_range","model":"VerifiedDiffRust.plan.equal_range","contract":"exact equality of admitted source and target byte ranges","theorem":"VerifiedDiff.Refinement.equal_range_spec"},
+  {"obligation":"plan-span","rust":"vdiff_check::plan::check_span","model":"VerifiedDiffRust.plan.check_span","contract":"exact span errors and bounded cursor advances","theorem":"VerifiedDiff.Refinement.check_span_spec"},
+  {"obligation":"plan-check-loop","rust":"vdiff_check::plan::check loop","model":"VerifiedDiffRust.plan.check_loop","contract":"remaining plan agrees with Plan.checkFrom for bounded cursors","theorem":"VerifiedDiff.Refinement.plan_check_loop_spec"},
+  {"obligation":"plan-check-refines","rust":"vdiff_check::plan::check","model":"VerifiedDiffRust.plan.check","contract":"total exact correspondence with Plan.check","theorem":"VerifiedDiff.Refinement.plan_check_refines"},
+  {"obligation":"plan-validate-refines","rust":"vdiff_check::plan::validate","model":"VerifiedDiffRust.plan.validate","contract":"total exact outcome and private handle bound to original inputs and policy","theorem":"VerifiedDiff.Refinement.validate_refines"},
+  {"obligation":"plan-validate-termination","rust":"vdiff_check::plan::validate","model":"VerifiedDiffRust.plan.validate","contract":"normal termination for every represented input, with no admission precondition","theorem":"VerifiedDiff.validate_plan_terminates"},
+  {"obligation":"plan-validate-success","rust":"vdiff_check::plan::validate","model":"VerifiedDiffRust.plan.validate","contract":"every strict canonical plan succeeds with the original bound fields","theorem":"VerifiedDiff.validate_plan_success"},
+  {"obligation":"plan-validate-sound","rust":"vdiff_check::plan::validate","model":"VerifiedDiffRust.plan.validate","contract":"every success establishes PlanWf and exact source, target, span, policy binding","theorem":"VerifiedDiff.validate_plan_sound"},
+  {"obligation":"plan-validate-rejects","rust":"vdiff_check::plan::validate","model":"VerifiedDiffRust.plan.validate","contract":"exact typed error kinds and precedence of Plan.check","theorem":"VerifiedDiff.validate_plan_rejects"},
+  {"obligation":"plan-validated-accessors","rust":"vdiff_check::plan::ValidatedPlan accessors","model":"VerifiedDiffRust.plan.ValidatedPlan.impl.*","contract":"read-only accessors expose exactly the validated fields","theorem":"VerifiedDiff.Refinement.validated_plan_accessors"}
 ]

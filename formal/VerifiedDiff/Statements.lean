@@ -451,4 +451,42 @@ def PlanLowerApply : Prop :=
           (VerifiedDiff.Spec.Plan.lower digest a b spans).events =
             .ok (a.length, b.length, VerifiedDiff.Spec.write buffer 0 b)
 
+/-! M1d Rust plan-validation slice. Encoding and spooling remain separate. -/
+
+def ValidateRefines : Prop :=
+  ∀ (source target : Slice U8) (spans : Slice vdiff_contracts.span.Span)
+    (policy : vdiff_contracts.plan.PolicyId),
+    plan.validate source target spans policy ⦃ r =>
+      absPlanResult id r = (VerifiedDiff.Spec.Plan.check source.val target.val (spans.val.map absSpan)).map
+        (fun _ => ({ source, target, spans, policy } : plan.ValidatedPlan)) ⦄
+
+def ValidateTerminates : Prop :=
+  ∀ (source target : Slice U8) (spans : Slice vdiff_contracts.span.Span)
+    (policy : vdiff_contracts.plan.PolicyId), plan.validate source target spans policy ⦃ _ => True ⦄
+
+def ValidateSuccess : Prop :=
+  ∀ (source target : Slice U8) (spans : Slice vdiff_contracts.span.Span)
+    (policy : vdiff_contracts.plan.PolicyId),
+    VerifiedDiff.Spec.Plan.Valid source.val target.val (spans.val.map absSpan) →
+    plan.validate source target spans policy ⦃ r => r = .Ok { source, target, spans, policy } ⦄
+
+def ValidateSound : Prop :=
+  ∀ (source target : Slice U8) (spans : Slice vdiff_contracts.span.Span)
+    (policy : vdiff_contracts.plan.PolicyId),
+    plan.validate source target spans policy ⦃ r => ∀ p, r = .Ok p →
+      p.source = source ∧ p.target = target ∧ p.spans = spans ∧ p.policy = policy ∧ PlanWf p ⦄
+
+def ValidateRejects : Prop :=
+  ∀ (source target : Slice U8) (spans : Slice vdiff_contracts.span.Span)
+    (policy : vdiff_contracts.plan.PolicyId),
+    plan.validate source target spans policy ⦃ r => ∀ e, r = .Err e →
+      VerifiedDiff.Spec.Plan.check source.val target.val (spans.val.map absSpan) = .error (absPlanError e) ⦄
+
+def ValidatedAccessors : Prop :=
+  ∀ p : plan.ValidatedPlan,
+    (plan.ValidatedPlan.impl.source p ⦃ r => r = p.source ⦄) ∧
+    (plan.ValidatedPlan.impl.target p ⦃ r => r = p.target ⦄) ∧
+    (plan.ValidatedPlan.impl.spans p ⦃ r => r = p.spans ⦄) ∧
+    (plan.ValidatedPlan.impl.policy p ⦃ r => r = p.policy ⦄)
+
 end VerifiedDiff.Statements

@@ -329,6 +329,43 @@ def render_plan(root: Path) -> str:
     return "\n".join(lines)
 
 
+def render_plan_public(root: Path) -> str:
+    """Instantiate Rust refinement on every shared plan, including errors and
+    exact binding of successful handles. No native evaluation is trusted."""
+    def u8s(values):
+        return "[" + ", ".join(f"{v}#u8" for v in values) + "]"
+
+    lines = ["-- Generated from conformance/plan.tsv by tools/fixtures.py.",
+             "import VerifiedDiff.Public", "",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open VerifiedDiff VerifiedDiff.Refinement", ""]
+    for name, source, target, spans, expected, _, _ in plan_cases(root):
+        # Aeneas leaves usize width abstract. The 64-bit MAX hostile case is
+        # checked by the Nat specification and native target; instantiate the
+        # generic Rust theorem here only with width-independent literals.
+        if any(n > 2**32 - 1 for _, n in spans):
+            continue
+        rust_spans = ", ".join(f"⟨.{KINDS[k][1]}, {n}#usize⟩" for k, n in spans)
+        lines += [f"namespace VerifiedDiff.PlanPublicFixtures.{name}",
+                  f"def source : Slice U8 := Slice.from {u8s(source)} (by scalar_tac)",
+                  f"def target : Slice U8 := Slice.from {u8s(target)} (by scalar_tac)",
+                  f"def spans : Slice vdiff_contracts.span.Span := Slice.from [{rust_spans}] (by scalar_tac)"]
+        if expected == "ok":
+            lines += ["theorem success : plan.validate source target spans .DpDeleteFirstV1 ⦃ r =>",
+                      "    r = .Ok ⟨source, target, spans, .DpDeleteFirstV1⟩ ⦄ :=",
+                      "  validate_plan_success source target spans .DpDeleteFirstV1",
+                      "    ((Spec.Plan.check_ok_iff _ _ _).mp (by decide))"]
+        else:
+            lines += ["theorem rejection : plan.validate source target spans .DpDeleteFirstV1 ⦃ r =>",
+                      f"    absPlanResult id r = .error .{expected} ⦄ := by",
+                      "  apply spec_mono (validate_refines source target spans .DpDeleteFirstV1)",
+                      "  intro r h",
+                      f"  have hc : Spec.Plan.check source.val target.val (spans.val.map absSpan) = .error .{expected} := by decide",
+                      "  simpa only [hc, Except.map] using h"]
+        lines += [f"end VerifiedDiff.PlanPublicFixtures.{name}", ""]
+    return "\n".join(lines)
+
+
 def modules(root: Path) -> dict:
     return {"formal/VerifiedDiff/Fixtures.lean": render(root),
             "formal/VerifiedDiff/PublicFixtures.lean": render_public(root),
@@ -337,7 +374,8 @@ def modules(root: Path) -> dict:
             "formal/VerifiedDiff/Vdp1PublicFixtures.lean": render_vdp1_public(root),
             "formal/VerifiedDiff/DiffFixtures.lean": render_diff(root),
             "formal/VerifiedDiff/DiffPublicFixtures.lean": render_diff_public(root),
-            "formal/VerifiedDiff/PlanFixtures.lean": render_plan(root)}
+            "formal/VerifiedDiff/PlanFixtures.lean": render_plan(root),
+            "formal/VerifiedDiff/PlanPublicFixtures.lean": render_plan_public(root)}
 
 
 if __name__ == "__main__":

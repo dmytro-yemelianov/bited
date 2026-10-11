@@ -3,6 +3,7 @@ import VerifiedDiff.Spec.Patch
 import VerifiedDiff.Spec.Normalization
 import VerifiedDiff.Spec.Vdp1
 import VerifiedDiff.Spec.Diff
+import VerifiedDiff.Spec.Plan
 
 open Aeneas Aeneas.Std
 open VerifiedDiffRust
@@ -160,5 +161,23 @@ def absDiff (out : Slice vdiff_contracts.span.Span) :
     core.result.Result Usize vdiff_contracts.diff.DiffError → Except Spec.DiffError (List Spec.Span)
   | .Ok k => .ok ((out.val.take k.val).map absSpan)
   | .Err e => .error (absDiffError e)
+
+def absPlanError : vdiff_contracts.plan.PlanError → Spec.Plan.Error
+  | .ZeroLength => .zeroLength
+  | .AdjacentKind => .adjacentKind
+  | .SourceOverrun => .sourceOverrun
+  | .TargetOverrun => .targetOverrun
+  | .UnequalKeep => .unequalKeep
+  | .SourceRemainder => .sourceRemainder
+  | .TargetRemainder => .targetRemainder
+
+def absPlanResult {α β} (f : α → β) :
+    core.result.Result α vdiff_contracts.plan.PlanError → Except Spec.Plan.Error β
+  | .Ok x => .ok (f x)
+  | .Err e => .error (absPlanError e)
+
+/-- Private Rust fields bind validation to these immutable slices. -/
+def PlanWf (p : plan.ValidatedPlan) : Prop :=
+  Spec.Plan.Valid p.source.val p.target.val (p.spans.val.map absSpan)
 
 end VerifiedDiff.Refinement

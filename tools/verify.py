@@ -22,14 +22,14 @@ GENERATED = ROOT / "formal/VerifiedDiff/Generated"
 MILESTONE = "M1d"
 SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming "
          "application, M1c bounded reference diff (dp-delete-first-v1), "
-         "M1d specification foundation: strict plans and VDP1 document lowering")
+         "M1d strict Rust plan validation and specification-level VDP1 document lowering")
 # Technical gates cover the implemented foundation, not the unfinished milestone.
 # Clear each item only when its implementation and evidence are present.
 PENDING_OBLIGATIONS = [
-    "Rust plan validation/lowering and refinement",
+    "Rust plan lowering and refinement",
     "Rust VDP1 encoder, bounded payload spool, header/digest finalization and refinement",
-    "Rust plan/encoder conformance and mutation evidence",
-    "Policy-ID constant and detached result metadata",
+    "Rust encoder conformance and mutation evidence",
+    "Detached result metadata (the policy-ID type and constant are present)",
 ]
 REVIEW_PIN = ROOT / f"evidence/{MILESTONE.lower()}-review-pin.json"
 REVIEW_RECORD = f"evidence/{MILESTONE.lower()}-independent-review.md"
@@ -47,6 +47,7 @@ REVIEWED = [
     "spec/0001-m0-representation.md", "spec/0002-m1a-normalization.md", "spec/0003-m1b-vdp1.md",
     "spec/0004-m1c-reference-diff.md",
     "spec/0005-m1d-plan-lowering.md", "conformance/plan.tsv",
+    "crates/vdiff-contracts/src/plan.rs", "crates/vdiff-check/tests/plan.rs",
     "crates/vdiff-contracts/src/patch.rs", "crates/vdiff-contracts/src/span.rs",
     "crates/vdiff-contracts/src/vdp1.rs", "crates/vdiff-check/tests/vdp1.rs", "conformance/vdp1.tsv",
     "crates/vdiff-contracts/src/diff.rs", "crates/vdiff-check/tests/dp.rs", "conformance/diff.tsv",
@@ -193,7 +194,18 @@ def coverage():
         "plan-payload-length": "VerifiedDiff.Spec.Plan.lower_payload_length",
         "plan-lower-valid": "VerifiedDiff.Spec.Plan.lower_valid",
         "plan-lower-roundtrip": "VerifiedDiff.Spec.Plan.lower_strict_roundtrip",
-        "plan-lower-apply": "VerifiedDiff.Spec.Plan.lower_apply"}
+        "plan-lower-apply": "VerifiedDiff.Spec.Plan.lower_apply",
+        "plan-compare-loop": "VerifiedDiff.Refinement.equal_range_loop_spec",
+        "plan-compare": "VerifiedDiff.Refinement.equal_range_spec",
+        "plan-span": "VerifiedDiff.Refinement.check_span_spec",
+        "plan-check-loop": "VerifiedDiff.Refinement.plan_check_loop_spec",
+        "plan-check-refines": "VerifiedDiff.Refinement.plan_check_refines",
+        "plan-validate-refines": "VerifiedDiff.Refinement.validate_refines",
+        "plan-validate-termination": "VerifiedDiff.validate_plan_terminates",
+        "plan-validate-success": "VerifiedDiff.validate_plan_success",
+        "plan-validate-sound": "VerifiedDiff.validate_plan_sound",
+        "plan-validate-rejects": "VerifiedDiff.validate_plan_rejects",
+        "plan-validated-accessors": "VerifiedDiff.Refinement.validated_plan_accessors"}
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):
@@ -320,7 +332,9 @@ def evidence():
                      "diff_golden_scripts": len(diff_fixtures),
                      "diff_public_success_instances": modules(ROOT)["formal/VerifiedDiff/DiffPublicFixtures.lean"].count("theorem success"),
                      "plan_specification_cases": len(list(plan_cases(ROOT))),
-                     "plan_rust_correspondence": "pending; plan fixtures currently check only the Lean specification",
+                     "plan_public_success_instances": modules(ROOT)["formal/VerifiedDiff/PlanPublicFixtures.lean"].count("theorem success"),
+                     "plan_public_error_instances": modules(ROOT)["formal/VerifiedDiff/PlanPublicFixtures.lean"].count("theorem rejection"),
+                     "plan_exhaustive_candidates": "184500 candidate/input triples against an independent one-symbol iterator oracle; all 65025 binary reference-diff pairs also pass validation",
                      "diff_exhaustive_pairs": "all 65025 pairs of binary sequences of length at most 7: canonical output, reconstruction through the M0 applier, and cost n + m - 2 * LCS against an exhaustive-subsequence oracle"},
         "mutations": records,
         "assumptions": ["Lean kernel and the allowed axioms propext, Classical.choice, Quot.sound",
@@ -329,7 +343,7 @@ def evidence():
             "Runtime rustc/code generation and the target execute Rust as specified"],
         "excluded": ["Myers and other diff engines (M2)", "fuel accounting and sliced execution of the reference diff (M1e)",
             "configured cell/workspace limit enforcement and allocation of the reference diff's table (caller; M1e admission)",
-            "Rust plan validation and lowering (M1d; specification foundation only)",
+            "Rust plan lowering (M1d; specification-level proof only)",
             "Rust VDP1 encoding, bounded payload spooling and header/digest finalization (M1d pending)",
             "SHA-256 provider and digest checks (host)",
             "filesystem publication", "budgeted/resumable kernel", "other target/build configurations"]}

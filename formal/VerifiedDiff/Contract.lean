@@ -110,4 +110,16 @@ theorem plan_lower_roundtrip : VerifiedDiff.Statements.PlanLowerRoundtrip :=
   fun digest hd _ _ _ _ hv hb ha => VerifiedDiff.Spec.Plan.lower_strict_roundtrip digest hd hv hb ha
 theorem plan_lower_apply : VerifiedDiff.Statements.PlanLowerApply :=
   fun digest hd _ _ _ _ hv hb ha buffer hc => VerifiedDiff.Spec.Plan.lower_apply digest hd hv hb ha buffer hc
+theorem validate_refines : VerifiedDiff.Statements.ValidateRefines :=
+  VerifiedDiff.Refinement.validate_refines
+theorem validate_terminates : VerifiedDiff.Statements.ValidateTerminates :=
+  VerifiedDiff.validate_plan_terminates
+theorem validate_success : VerifiedDiff.Statements.ValidateSuccess :=
+  VerifiedDiff.validate_plan_success
+theorem validate_sound : VerifiedDiff.Statements.ValidateSound :=
+  VerifiedDiff.validate_plan_sound
+theorem validate_rejects : VerifiedDiff.Statements.ValidateRejects :=
+  VerifiedDiff.validate_plan_rejects
+theorem validated_accessors : VerifiedDiff.Statements.ValidatedAccessors :=
+  VerifiedDiff.Refinement.validated_plan_accessors
 end VerifiedDiff.Contract

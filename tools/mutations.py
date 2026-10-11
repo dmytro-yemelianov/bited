@@ -70,6 +70,42 @@ def plan_spec_mutations(dest, command):
         spec.write_text(original)
 
 
+def plan_rust_mutations(dest, command):
+    """Extract each checker mutant, require a semantic proof failure, and run
+    every Rust suite so solver failures cannot hide plan fixture failures."""
+    rust = dest / "crates/vdiff-check/src/plan.rs"
+    original = rust.read_text()
+    cases = [
+        ("plan-rust-byte-comparison", "if source[s + i] != target[t + i] {",
+         "if source[s + i] == target[t + i] {"),
+        ("plan-rust-zero-length", "if span.len == 0 {", "if span.len == usize::MAX {"),
+        ("plan-rust-insert-bound", "Kind::Insert => {\n            if span.len > target.len() - t {",
+         "Kind::Insert => {\n            if span.len >= target.len() - t {"),
+        ("plan-rust-source-remainder", "if s != source.len() {", "if s > source.len() {"),
+        ("plan-rust-adjacency", "if same_kind(kind, span.kind) {", "if !same_kind(kind, span.kind) {"),
+        ("plan-rust-target-binding", "        target,\n        spans,", "        target: source,\n        spans,"),
+        ("plan-rust-policy-binding", "        policy,\n    })", "        policy: PolicyId::Unspecified,\n    })"),
+        ("plan-rust-always-error", "    Ok(ValidatedPlan {", "    if source.len() == source.len() {\n"
+         "        return Err(PlanError::ZeroLength);\n    }\n    Ok(ValidatedPlan {"),
+    ]
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            rust.write_text(original.replace(old, new))
+            command(name + "-format", ["cargo", "fmt", "--all"], True)
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Plan"], False,
+                    ("unsolved goals", "omega could not prove", "scalar_tac failed"))
+            command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
+                    "panicked at crates/vdiff-check/tests/plan.rs")
+    finally:
+        rust.write_text(original)
+    command("plan-rust-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("plan-rust-restore-proof", ["lake", "build", "VerifiedDiff.Refinement.Plan"], True)
+    command("plan-rust-restore-tests", ["python3", "tools/verify.py", "test"], True)
+
+
 def run_mutations(root, logs, review_record):
     """Run every mutation, writing logs to `logs`, a milestone-specific directory."""
     records = []
@@ -435,6 +471,7 @@ def run_mutations(root, logs, review_record):
             "example : cost (planEdits [1, 1, 0] (diff [0] [1, 1, 0])) = 2 := by decide\n"))
         command("spec-max-distance-control", ["lake", "env", "lean", ".work/MaxDistanceWitness.lean"], True)
 
+        plan_rust_mutations(dest, command)
         plan_spec_mutations(dest, command)
 
         public = dest / "formal/VerifiedDiff/Public.lean"
