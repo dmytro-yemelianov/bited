@@ -1,0 +1,57 @@
+✔ [1736/1738] Built VerifiedDiff.Generated.VdiffVerify (2.8s)
+✔ [1737/1738] Built VerifiedDiff.Refinement.Abstraction (1.5s)
+✖ [1738/1738] Building VerifiedDiff.Refinement.Initialization (1.7s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/Initialization.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Initialization.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Initialization.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Initialization.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Initialization.setup.json --json
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:35:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:35:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+error: formal/VerifiedDiff/Refinement/Initialization.lean:67:4: unsolved goals
+case isFalse
+S Storage : Type
+inst : vdiff_contracts.initialization.InitializationSink S
+abstract : S → Storage
+perform : Spec.Initialization.Action → Storage → Bool × Storage
+hp : InitializationSinkSpec inst abstract perform
+s : initialization.Initialization
+sink : S
+accepted : Bool
+next : S
+_ : [> let(accepted, next) ← inst.push_cell sink <]
+hd :
+  Spec.Initialization.done
+      {
+        pending :=
+          Spec.Initialization.Action.cell ::
+            (List.replicate (↑s.cells - 1) Spec.Initialization.Action.cell ++
+              List.replicate (↑s.spans) Spec.Initialization.Action.span),
+        storage := abstract sink, failed := false } =
+    false
+hf : s.failed = false
+hc : 0 < ↑s.cells
+hr :
+  List.replicate (↑s.cells) Spec.Initialization.Action.cell =
+    Spec.Initialization.Action.cell :: List.replicate (↑s.cells - 1) Spec.Initialization.Action.cell
+heffect : (false, abstract next) = perform Spec.Initialization.Action.cell (abstract sink)
+h✝ : accepted = false
+⊢ False
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:66:35: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp_all [absInitialization,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:81:35: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp_all [absInitialization,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Initialization
+error: build failed

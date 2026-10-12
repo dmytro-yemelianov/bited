@@ -4,7 +4,7 @@
 
 - **Location:** worktree `/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f`, branch `casual-greeting-95b91c5f`. The repository has no remote. Nothing has been pushed, and `main` is untouched.
 - **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice is `b3913c1`. The payload-spooling slice is `0bac1d3`; complete encoder finalization and milestone closure are at tag `m1d` on this branch. Local tags are `m0`, `m1a`, `m1b`, `m1c` and `m1d`.
-- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`), pure configured table-cell admission (`7b81e9a`), byte workspace admission with native reference-buffer allocation (`f3c3784`), the cumulative fuel ledger (`efb67b9`), and the bounded DP/traceback session described below; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations.
+- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`), pure configured table-cell admission (`7b81e9a`), byte workspace admission with native reference-buffer allocation (`f3c3784`), the cumulative fuel ledger (`efb67b9`), the bounded DP/traceback session (`a12e622`), and the bounded reference preparation described below; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations.
 - **Closed baseline gates:** M1d is closed at tag `m1d`. `cargo xtask evidence` passed the full historical and M1d suite; independent review is pinned and current, pending obligations are empty, and `evidence/m1d.json` reports `milestone_closed: true`. All source/configuration hashes and all 309 retained mutation-log hashes match. These are the historical M1d closure records; reproduce them from tag `m1d`. See `evidence/m1d-review.md` for the executed checks.
 
 | Milestone | Scope | Records |
@@ -258,6 +258,83 @@ and completion for a bounded abstract slot counter.
 byte-comparison unit and a final exact-coverage unit; it is design only.
 All other goal items remain tracked below.
 
+## M1e bounded reference preparation and ledger adapters
+
+ADR 0011 replaces eager physical initialization of admitted native reference
+buffers with provider-backed, one-element preparation and exact ledger
+settlement. `vdiff-contracts::initialization` defines `InitializationSink`,
+`InitOutcome` and `InitReport`; `vdiff-kernel::initialization::{start, advance}`
+keeps private remaining cell/span counts and a latched failure flag. Every
+attempted callback, including rejection, costs one unit; zero and terminal
+calls make no callbacks. Cell slots precede span slots, so no aggregate native
+count is needed. Native allocation/deallocation latency and provider
+correctness are explicit boundaries, not hidden Lean assumptions.
+
+The independent `Spec/Initialization.lean` interprets a list of actions over
+provider state. `Proofs/Initialization.lean` proves bounds, progress,
+rank-based termination, partition equivalence and exact successful
+work/storage effects. `Refinement/Initialization.lean` proves all extracted
+helpers and public calls, concrete zero/terminal identity, and actual finite
+call composition. `Refinement/Preparation.lean` promotes the settlement
+bridge: actual bounded reports settle successfully against their matching
+valid active grants, charge exactly their reported work, release the grant,
+preserve validity and isolate the other budget pool. `runInitialization` and
+`observeInitialization` in Abstraction compose actual extracted APIs.
+
+`vdiff-host` reserves empty `PendingWorkspace` buffers; `BufferSink` checks
+admitted length and actual capacity before each zero cell/zero-length KEEP
+push. Consuming readiness requires completed preparation and exact buffer
+lengths. No `resize`, `set_len`, uninitialized references or unsafe code was
+introduced. `initialize_budgeted` and owned `ReferenceExecution::advance`
+reserve from an existing ledger, dispatch, and settle actual work before
+returning outcomes; the execution exclusively borrows its ledger and bound
+input/workspace session. Settlement faults latch; incomplete or faulty state
+cannot expose a candidate. `ReferenceCandidate::into_parts` transfers bound
+inputs/spans and the same ledger loan; a candidate is not a validated plan or
+authority token. Compatibility `ReferenceWorkspace::new/run` drive the same
+initialization and sliced-DP machines synchronously; they still do not enforce
+a job-wide budget, and later coordinator ownership must prevent
+swapping/resetting ledgers across preparation and all subsequent job phases.
+
+Twenty-three new Statements/Contract/proof-map entries bring the total to 195.
+Clean fresh verification imports 63 project modules and audits 8,482
+declarations under the unchanged three-axiom allowlist. All 50 Rust tests
+pass. Seventeen shared traces pin per-call work/status, accepted cell/span
+counts and callback history in native tests and kernel-checked Lean, with
+concrete extracted constructor/call-sequence witnesses; they include admitted
+limits with surplus physical capacity, forced capacity failure and latching,
+settlement of failed preparation and engine reports, and rejection of tampered
+readiness and latched faults. Native exhaustive comparison covers 20,412 small
+four-grant traces against an independent closed-form oracle, plus MAX/MAX
+counters without aggregate overflow or allocation.
+
+Focused evidence in `evidence/m1e-initialization.json` and
+`evidence/m1e-initialization-logs/` retains all 46 steps, including 23
+required rejections. All 148 source/configuration hashes and all 46 log hashes
+match. Each of eight kernel mutants extracts, fails semantic proof goals
+(`unsolved goals`, `omega could not prove` or `scalar_tac failed`), and fails
+the shared native traces: constructor field order, cell/span phase order, both
+failure latches, outcome selection, work charging, grant equality and terminal
+detection. Six native host mutants fail the full test gate: admission limits,
+cell/span capacity guards, readiness length checks, cleanup exclusion and
+exact settlement. A weakened public-success theorem fails its Contract
+binding. The three historical workspace host fault mutants were rechecked
+against the rewritten host and still reject;
+`evidence/m1e-workspace-recheck.json` and `evidence/m1e-workspace-recheck-logs/`
+retain that 8-step recheck with matching source/log hashes. Clean and restored
+fresh full verification and native controls pass. Reproduce with
+`python3 evidence/m1e-initialization-runner.py` and
+`python3 evidence/m1e-workspace-recheck-runner.py`. Earlier failed attempts in
+`.work/` are not closure evidence. The full historical M1e suite and separate
+independent milestone review remain pending. No M1e tag is present.
+
+Next: bounded checker/codec/digest/cleanup adapters with coordinator-owned
+job-wide ledger integration, job-wide snapshot/staging admission, decoder
+latching, lifecycle/capabilities/cancellation/single-use commit, native
+publication/SHA-256/CLI, and full M1e evidence/review. Strict checking remains
+synchronous in the host; the compatibility entry points do not enforce a
+job-wide budget. All other goal items remain tracked below.
+
 ## M1d foundation and Rust checker implemented
 
 - `Spec/Plan.lean` and `Proofs/Plan.lean` define and prove strict checking, exact coverage, the bridge from M1c reconstruction to strict validity, and lowering to the existing VDP1 `Document`.
@@ -414,13 +491,16 @@ termination remain explicit host assumptions.
 ## Already assigned to M1e
 
 The user explicitly activated a persistent goal on 2026-10-12 covering **all
-known remaining M1e work**, through local milestone closure. Track completion
+known remaining M1e work**, through local milestone closure. The user paused that
+goal at a checkpoint; the dropped work was later restored and the bounded
+initialization slice is committed below. Track completion
 against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
 
 - [x] Cumulative fuel ledger with protected cleanup allowance (ADR 0009).
 - [x] Bounded DP/traceback, useful-grant progress and arbitrary finite partition
   equivalence for the actual extracted session (ADR 0010).
-- [ ] Bounded initialization, checker/codec/digest scans and cleanup, and
+- [x] Bounded initialization with native ledger adapters (ADR 0011).
+- [ ] Bounded checker/codec/digest scans and cleanup, and coordinator-owned
   cumulative ledger integration across services.
 - [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage.
 - [ ] Latched decoder errors.
@@ -483,10 +563,16 @@ Commands: `cargo xtask test | extract | verify | mutations | evidence | review-s
 ## Constraints
 
 - **Git:** local commits and tags only. Never push or merge into `main`, and never use a bare `git stash`.
-- **Commit trailers:** every commit message ends with
+- **Commit trailers:** every commit message ends with the generating agent's
+  co-authoring trailer. Earlier slices used
   ```
   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
   Claude-Session: https://claude.ai/code/session_01KJu1L9GjD4RTcsn6PE1H7i
+  ```
+  and Vibe sessions use
+  ```
+  Generated by Mistral Vibe.
+  Co-Authored-By: Mistral Vibe <vibe@mistral.ai>
   ```
 - **Decisions:** the owner asked for roadmap decisions to be weighed and made autonomously, with the rationale recorded in the ADR and the plan, and work to continue. Report the outcomes faithfully.
 - **Toolchain:** Lean 4.31.0, Aeneas `d119a474`, Charon `79801650`, extraction Rust `nightly-2026-09-17`, runtime Rust 1.88.0, target `aarch64-apple-darwin`. The toolchain lives under `.toolchains/aeneas` and is installed by `tools/bootstrap.py`.

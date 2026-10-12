@@ -136,4 +136,17 @@ pub mod roots {
     pub fn diff_output(session: vdiff_engine::sliced::Session<'_>) -> Option<&[Span]> {
         vdiff_engine::sliced::into_output(session)
     }
+    pub fn initialization_start(
+        cells: usize,
+        spans: usize,
+    ) -> vdiff_kernel::initialization::Initialization {
+        vdiff_kernel::initialization::start(cells, spans)
+    }
+    pub fn initialization_advance<S: vdiff_contracts::initialization::InitializationSink>(
+        state: &mut vdiff_kernel::initialization::Initialization,
+        sink: &mut S,
+        grant: usize,
+    ) -> vdiff_contracts::initialization::InitReport {
+        vdiff_kernel::initialization::advance(state, sink, grant)
+    }
 }

@@ -9,6 +9,8 @@ import VerifiedDiff.Refinement.Encoding
 import VerifiedDiff.Refinement.Spool
 import VerifiedDiff.Refinement.Admission
 import VerifiedDiff.Refinement.Workspace
+import VerifiedDiff.Refinement.Initialization
+import VerifiedDiff.Refinement.Preparation
 import VerifiedDiff.Refinement.Fuel
 import VerifiedDiff.Refinement.SlicedDiff
 import VerifiedDiff.Refinement.Finalize
@@ -910,5 +912,74 @@ theorem sliced_start_observe (source target : Slice U8) (table : Slice Usize)
   refine ⟨s, hr, ?_⟩
   have hh := sliced_observe_refines grants s _ hrel
   simpa only [ho] using hh
+
+theorem initialization_advance_progress {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (s : vdiff_kernel.initialization.Initialization) (sink : S) (grant : Usize)
+    (hg : 0 < grant.val) (hd : Spec.Initialization.done (absInitialization s (abstract sink)) = false) :
+    vdiff_kernel.initialization.advance inst s sink grant ⦃ report _ _ =>
+      0 < report.work_used.val ∧ report.work_used.val ≤ grant.val ⦄ := by
+  apply spec_mono (initialization_advance_refines inst abstract perform hp s sink grant)
+  rintro ⟨report, t, next⟩ ⟨_, hu, hb, _⟩
+  exact ⟨hu ▸ Spec.Initialization.advance_progress perform grant.val _ hg hd, hb⟩
+
+/-- Equal total grants preserve the complete abstract provider state as well as
+    reported work and status. No native-width bound on the sum is needed. -/
+theorem initialization_partitions_equivalent {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (s : vdiff_kernel.initialization.Initialization) (sink : S) (first second : List Usize)
+    (hs : (first.map (·.val)).sum = (second.map (·.val)).sum) :
+    observeInitialization inst abstract first s sink ⦃ x =>
+      observeInitialization inst abstract second s sink ⦃ y => x = y ⦄ ⦄ := by
+  apply spec_mono (initialization_observe_refines inst abstract perform hp first s sink)
+  intro x hx
+  apply spec_mono (initialization_observe_refines inst abstract perform hp second s sink)
+  intro y hy
+  rw [hx, hy, hs]
+
+/-- Every finite preparation reaches success or latched failure within its
+    remaining action count, assuming normally returning provider methods. -/
+theorem initialization_run_complete {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (s : vdiff_kernel.initialization.Initialization) (sink : S) (grants : List Usize)
+    (hg : Spec.Initialization.rank (absInitialization s (abstract sink)) ≤ (grants.map (·.val)).sum) :
+    observeInitialization inst abstract grants s sink ⦃ observed =>
+      observed.1 ≤ (grants.map (·.val)).sum ∧ Spec.Initialization.done observed.2.2 = true ⦄ := by
+  apply spec_mono (initialization_observe_refines inst abstract perform hp grants s sink)
+  intro observed he
+  rw [he]
+  exact ⟨Spec.Initialization.advance_bounded _ _ _, Spec.Initialization.advance_complete _ _ _ hg⟩
+
+/-- Nonvacuous success from construction: an accepting provider initializes
+    every requested slot in order, with exactly one charged unit per slot. -/
+theorem initialization_start_success {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (cells spans : Usize) (sink : S) (grants : List Usize)
+    (ha : Spec.Initialization.Accepts perform
+      (Spec.Initialization.initial cells.val spans.val (abstract sink)).pending (abstract sink))
+    (hg : cells.val + spans.val ≤ (grants.map (·.val)).sum) :
+    vdiff_kernel.initialization.start cells spans ⦃ s =>
+      observeInitialization inst abstract grants s sink ⦃ observed =>
+        observed = (cells.val + spans.val, .complete,
+          ⟨[], Spec.Initialization.execute perform
+            (Spec.Initialization.initial cells.val spans.val (abstract sink)).pending (abstract sink), false⟩) ⦄ ⦄ := by
+  let* ⟨s, hs⟩ ← initialization_start_refines cells spans (abstract sink)
+  apply spec_mono (initialization_observe_refines inst abstract perform hp grants s sink)
+  intro observed he
+  rw [hs] at he
+  have hh := Spec.Initialization.accepts_success perform
+    (Spec.Initialization.initial cells.val spans.val (abstract sink)).pending (abstract sink)
+    (grants.map (·.val)).sum ha (by simpa [Spec.Initialization.initial] using hg)
+  simp only [Spec.Initialization.initial] at hh he
+  rw [hh] at he
+  simpa [Spec.Initialization.initial, Spec.Initialization.outcome] using he
 
 end VerifiedDiff

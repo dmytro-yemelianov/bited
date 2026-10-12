@@ -4,6 +4,7 @@ import VerifiedDiff.Spec.Normalization
 import VerifiedDiff.Spec.Vdp1
 import VerifiedDiff.Spec.Diff
 import VerifiedDiff.Spec.SlicedDiff
+import VerifiedDiff.Spec.Initialization
 import VerifiedDiff.Spec.Plan
 import VerifiedDiff.Spec.Admission
 import VerifiedDiff.Spec.Workspace
@@ -336,5 +337,54 @@ def observeSliced (grants : List Usize) (s : sliced.Session) :
   let (used, status, t) ← runSliced grants s
   let (out, _) ← sliced.into_output t
   pure (used, absDiffOutcome status, out.map (fun o => o.val.map absSpan))
+
+def absInitialization (s : vdiff_kernel.initialization.Initialization) (storage : Storage) :
+    Spec.Initialization.State Storage :=
+  ⟨List.replicate s.cells.val .cell ++ List.replicate s.spans.val .span, storage, s.failed⟩
+
+def absInitOutcome : vdiff_contracts.initialization.InitOutcome → Spec.Initialization.Outcome
+  | .Yield => .yielded
+  | .Complete => .complete
+  | .Failed => .failed
+
+/-- Explicit callback correspondence and normal-return assumption. Bounds on
+    physical writes/allocation are a separate native provider obligation. -/
+def InitializationSinkSpec {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage) : Prop :=
+  (∀ sink, inst.push_cell sink ⦃ accepted next => (accepted, abstract next) = perform .cell (abstract sink) ⦄) ∧
+  (∀ sink, inst.push_span sink ⦃ accepted next => (accepted, abstract next) = perform .span (abstract sink) ⦄)
+
+/-- Finite composition of actual extracted initialization calls. Nat totals do
+    not introduce another native counter or another Rust execution path. -/
+def runInitialization {S : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) :
+    List Usize → vdiff_kernel.initialization.Initialization → S →
+      Aeneas.Std.Result (Nat × vdiff_contracts.initialization.InitOutcome ×
+        vdiff_kernel.initialization.Initialization × S)
+  | [], s, sink => do
+    let (r, t, next) ← vdiff_kernel.initialization.advance inst s sink 0#usize
+    pure (r.work_used.val, r.outcome, t, next)
+  | grant :: rest, s, sink => do
+    let (r, t, next) ← vdiff_kernel.initialization.advance inst s sink grant
+    let (used, status, u, final) ← runInitialization inst rest t next
+    pure (r.work_used.val + used, status, u, final)
+
+def observeInitialization {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (grants : List Usize) (s : vdiff_kernel.initialization.Initialization) (sink : S) :
+    Aeneas.Std.Result (Nat × Spec.Initialization.Outcome × Spec.Initialization.State Storage) := do
+  let (used, status, t, next) ← runInitialization inst grants s sink
+  pure (used, absInitOutcome status, absInitialization t (abstract next))
+
+/-- Exact settlement of a matching active grant, including isolation of the
+    unselected allowance. Report bounds are proved by the invoked service. -/
+def SettledReport (before after : vdiff_kernel.fuel.Ledger) (used : Usize)
+    (result : core.result.Result Unit vdiff_contracts.fuel.FuelError) : Prop :=
+  result = .Ok () ∧ Spec.Fuel.Valid Usize.max (absLedger after) ∧
+    Spec.Fuel.potential (absLedger after) + used.val = Spec.Fuel.potential (absLedger before) ∧
+    after.active = false ∧ after.grant.val = 0 ∧ after.cleaning = before.cleaning ∧
+    (before.cleaning = false → after.cleanup = before.cleanup) ∧
+    (before.cleaning = true → after.computation = before.computation)
 
 end VerifiedDiff.Refinement

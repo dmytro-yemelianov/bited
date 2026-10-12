@@ -1035,4 +1035,199 @@ def SlicedStartObserve : Prop :=
           if expected.2.failed = false ∧ Spec.SlicedDiff.done expected.2 = true
             then some (Spec.runs expected.2.past) else none) ⦄ ⦄
 
+def InitializationStartRefines : Prop :=
+  ∀ {Storage : Type} (cells spans : Usize) (storage : Storage),
+    vdiff_kernel.initialization.start cells spans ⦃ s =>
+      absInitialization s storage = Spec.Initialization.initial cells.val spans.val storage ⦄
+
+def InitializationTerminalRefines : Prop :=
+  ∀ {Storage : Type} (s : vdiff_kernel.initialization.Initialization) (storage : Storage),
+    vdiff_kernel.initialization.terminal s ⦃ b => b = Spec.Initialization.done (absInitialization s storage) ⦄
+
+def InitializationOutcomeRefines : Prop :=
+  ∀ {Storage : Type} (s : vdiff_kernel.initialization.Initialization) (storage : Storage),
+    vdiff_kernel.initialization.outcome s ⦃ o => absInitOutcome o = Spec.Initialization.outcome (absInitialization s storage) ⦄
+
+def InitializationStepRefines : Prop :=
+  ∀ {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (s : vdiff_kernel.initialization.Initialization) (sink : S)
+    (hd : Spec.Initialization.done (absInitialization s (abstract sink)) = false),
+    vdiff_kernel.initialization.step inst s sink ⦃ t next =>
+      absInitialization t (abstract next) = Spec.Initialization.step perform (absInitialization s (abstract sink)) ⦄
+
+def InitializationLoopRefines : Prop :=
+  ∀ {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (s : vdiff_kernel.initialization.Initialization) (sink : S) (grant used : Usize)
+    (hu : used.val ≤ grant.val),
+    vdiff_kernel.initialization.advance_loop inst s sink grant used ⦃ t next finalUsed =>
+      let expected := Spec.Initialization.advance perform (grant.val - used.val) (absInitialization s (abstract sink))
+      absInitialization t (abstract next) = expected.2 ∧
+        finalUsed.val = used.val + expected.1 ∧ finalUsed.val ≤ grant.val ⦄
+
+def InitializationAdvanceRefines : Prop :=
+  ∀ {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (s : vdiff_kernel.initialization.Initialization) (sink : S) (grant : Usize),
+    vdiff_kernel.initialization.advance inst s sink grant ⦃ report t next =>
+      let expected := Spec.Initialization.advance perform grant.val (absInitialization s (abstract sink))
+      absInitialization t (abstract next) = expected.2 ∧
+        report.work_used.val = expected.1 ∧ report.work_used.val ≤ grant.val ∧
+        absInitOutcome report.outcome = Spec.Initialization.outcome expected.2 ⦄
+
+def InitializationRunRefines : Prop :=
+  ∀ {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (grants : List Usize) (s : vdiff_kernel.initialization.Initialization) (sink : S),
+    runInitialization inst grants s sink ⦃ used status t next =>
+      let expected := Spec.Initialization.advance perform (grants.map (·.val)).sum
+        (absInitialization s (abstract sink))
+      absInitialization t (abstract next) = expected.2 ∧ used = expected.1 ∧
+        absInitOutcome status = Spec.Initialization.outcome expected.2 ⦄
+
+def InitializationObserveRefines : Prop :=
+  ∀ {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (grants : List Usize) (s : vdiff_kernel.initialization.Initialization) (sink : S),
+    observeInitialization inst abstract grants s sink ⦃ observed =>
+      let expected := Spec.Initialization.advance perform (grants.map (·.val)).sum
+        (absInitialization s (abstract sink))
+      observed = (expected.1, Spec.Initialization.outcome expected.2, expected.2) ⦄
+
+def InitializationAdvanceZero : Prop :=
+  ∀ {S : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S)
+    (s : vdiff_kernel.initialization.Initialization) (sink : S),
+    vdiff_kernel.initialization.advance inst s sink 0#usize ⦃ report t next =>
+      t = s ∧ next = sink ∧ report.work_used.val = 0 ∧
+        absInitOutcome report.outcome = Spec.Initialization.outcome (absInitialization s sink) ⦄
+
+def InitializationAdvanceTerminal : Prop :=
+  ∀ {S : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S)
+    (s : vdiff_kernel.initialization.Initialization) (sink : S) (grant : Usize)
+    (hd : Spec.Initialization.done (absInitialization s sink) = true),
+    vdiff_kernel.initialization.advance inst s sink grant ⦃ report t next =>
+      t = s ∧ next = sink ∧ report.work_used.val = 0 ∧
+        absInitOutcome report.outcome = Spec.Initialization.outcome (absInitialization s sink) ⦄
+
+def InitializationAdvanceProgress : Prop :=
+  ∀ {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (s : vdiff_kernel.initialization.Initialization) (sink : S) (grant : Usize)
+    (hg : 0 < grant.val) (hd : Spec.Initialization.done (absInitialization s (abstract sink)) = false),
+    vdiff_kernel.initialization.advance inst s sink grant ⦃ report _ _ =>
+      0 < report.work_used.val ∧ report.work_used.val ≤ grant.val ⦄
+
+def InitializationPartitionsEquivalent : Prop :=
+  ∀ {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (s : vdiff_kernel.initialization.Initialization) (sink : S) (first second : List Usize)
+    (hs : (first.map (·.val)).sum = (second.map (·.val)).sum),
+    observeInitialization inst abstract first s sink ⦃ x =>
+      observeInitialization inst abstract second s sink ⦃ y => x = y ⦄ ⦄
+
+def InitializationRunComplete : Prop :=
+  ∀ {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (s : vdiff_kernel.initialization.Initialization) (sink : S) (grants : List Usize)
+    (hg : Spec.Initialization.rank (absInitialization s (abstract sink)) ≤ (grants.map (·.val)).sum),
+    observeInitialization inst abstract grants s sink ⦃ observed =>
+      observed.1 ≤ (grants.map (·.val)).sum ∧ Spec.Initialization.done observed.2.2 = true ⦄
+
+def InitializationStartSuccess : Prop :=
+  ∀ {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (cells spans : Usize) (sink : S) (grants : List Usize)
+    (ha : Spec.Initialization.Accepts perform
+      (Spec.Initialization.initial cells.val spans.val (abstract sink)).pending (abstract sink))
+    (hg : cells.val + spans.val ≤ (grants.map (·.val)).sum),
+    vdiff_kernel.initialization.start cells spans ⦃ s =>
+      observeInitialization inst abstract grants s sink ⦃ observed =>
+        observed = (cells.val + spans.val, .complete,
+          ⟨[], Spec.Initialization.execute perform
+            (Spec.Initialization.initial cells.val spans.val (abstract sink)).pending (abstract sink), false⟩) ⦄ ⦄
+
+def FuelSettleReport : Prop :=
+  ∀ (ledger : vdiff_kernel.fuel.Ledger) (used : Usize)
+    (hv : Spec.Fuel.Valid Usize.max (absLedger ledger))
+    (ha : ledger.active = true) (hb : used.val ≤ ledger.grant.val),
+    vdiff_kernel.fuel.settle ledger used ⦃ result next => SettledReport ledger next used result ⦄
+
+def SlicedSettlementBridge : Prop :=
+  ∀ (ledger : vdiff_kernel.fuel.Ledger)
+    (s : sliced.Session) (a : Spec.SlicedDiff.State) (grant : Usize)
+    (hs : SessionRel s a) (hv : Spec.Fuel.Valid Usize.max (absLedger ledger))
+    (ha : ledger.active = true) (hg : ledger.grant = grant),
+    sliced.advance s grant ⦃ r _ =>
+      vdiff_kernel.fuel.settle ledger r.1.work_used ⦃ result next =>
+        SettledReport ledger next r.1.work_used result ⦄ ⦄
+
+def InitializationSettlementBridge : Prop :=
+  ∀ {S Storage : Type}
+    (inst : vdiff_contracts.initialization.InitializationSink S) (abstract : S → Storage)
+    (perform : Spec.Initialization.Action → Storage → Bool × Storage)
+    (hp : InitializationSinkSpec inst abstract perform)
+    (ledger : vdiff_kernel.fuel.Ledger) (s : vdiff_kernel.initialization.Initialization)
+    (sink : S) (grant : Usize) (hv : Spec.Fuel.Valid Usize.max (absLedger ledger))
+    (ha : ledger.active = true) (hg : ledger.grant = grant),
+    vdiff_kernel.initialization.advance inst s sink grant ⦃ report _ _ =>
+      vdiff_kernel.fuel.settle ledger report.work_used ⦃ result next =>
+        SettledReport ledger next report.work_used result ⦄ ⦄
+
+open Spec.Initialization in
+def InitializationSpecRankDecreases : Prop :=
+  ∀ {Storage : Type} (perform : Action → Storage → Bool × Storage) (s : State Storage)
+    (h : done s = false),
+    rank (step perform s) < rank s
+
+open Spec.Initialization in
+def InitializationSpecBounded : Prop :=
+  ∀ {Storage : Type} (perform : Action → Storage → Bool × Storage) (fuel : Nat) (s : State Storage),
+    (advance perform fuel s).1 ≤ fuel
+
+open Spec.Initialization in
+def InitializationSpecProgress : Prop :=
+  ∀ {Storage : Type} (perform : Action → Storage → Bool × Storage) (fuel : Nat) (s : State Storage)
+    (hf : 0 < fuel) (h : done s = false),
+    0 < (advance perform fuel s).1
+
+open Spec.Initialization in
+def InitializationSpecPartitions : Prop :=
+  ∀ {Storage : Type} (perform : Action → Storage → Bool × Storage) (grants : List Nat) (s : State Storage),
+    partitions perform grants s = advance perform grants.sum s
+
+open Spec.Initialization in
+def InitializationSpecComplete : Prop :=
+  ∀ {Storage : Type} (perform : Action → Storage → Bool × Storage) (fuel : Nat) (s : State Storage)
+    (hf : rank s ≤ fuel),
+    done (advance perform fuel s).2 = true
+
+open Spec.Initialization in
+def InitializationSpecSuccess : Prop :=
+  ∀ {Storage : Type} (perform : Action → Storage → Bool × Storage)
+    (pending : List Action) (storage : Storage) (fuel : Nat)
+    (ha : Accepts perform pending storage) (hf : pending.length ≤ fuel),
+    advance perform fuel ⟨pending, storage, false⟩ =
+      (pending.length, ⟨[], execute perform pending storage, false⟩)
+
 end VerifiedDiff.Statements

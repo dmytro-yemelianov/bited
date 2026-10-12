@@ -334,4 +334,73 @@ theorem sliced_run_complete : VerifiedDiff.Statements.SlicedRunComplete :=
 theorem sliced_start_observe : VerifiedDiff.Statements.SlicedStartObserve :=
   @VerifiedDiff.sliced_start_observe
 
+theorem initialization_start_refines : VerifiedDiff.Statements.InitializationStartRefines :=
+  @VerifiedDiff.Refinement.initialization_start_refines
+
+theorem initialization_terminal_refines : VerifiedDiff.Statements.InitializationTerminalRefines :=
+  @VerifiedDiff.Refinement.initialization_terminal_refines
+
+theorem initialization_outcome_refines : VerifiedDiff.Statements.InitializationOutcomeRefines :=
+  @VerifiedDiff.Refinement.initialization_outcome_refines
+
+theorem initialization_step_refines : VerifiedDiff.Statements.InitializationStepRefines :=
+  @VerifiedDiff.Refinement.initialization_step_refines
+
+theorem initialization_loop_refines : VerifiedDiff.Statements.InitializationLoopRefines :=
+  @VerifiedDiff.Refinement.initialization_loop_refines
+
+theorem initialization_advance_refines : VerifiedDiff.Statements.InitializationAdvanceRefines :=
+  @VerifiedDiff.Refinement.initialization_advance_refines
+
+theorem initialization_run_refines : VerifiedDiff.Statements.InitializationRunRefines :=
+  @VerifiedDiff.Refinement.initialization_run_refines
+
+theorem initialization_observe_refines : VerifiedDiff.Statements.InitializationObserveRefines :=
+  @VerifiedDiff.Refinement.initialization_observe_refines
+
+theorem initialization_advance_zero : VerifiedDiff.Statements.InitializationAdvanceZero :=
+  @VerifiedDiff.Refinement.initialization_advance_zero
+
+theorem initialization_advance_terminal : VerifiedDiff.Statements.InitializationAdvanceTerminal :=
+  @VerifiedDiff.Refinement.initialization_advance_terminal
+
+theorem initialization_advance_progress : VerifiedDiff.Statements.InitializationAdvanceProgress :=
+  @VerifiedDiff.initialization_advance_progress
+
+theorem initialization_partitions_equivalent : VerifiedDiff.Statements.InitializationPartitionsEquivalent :=
+  @VerifiedDiff.initialization_partitions_equivalent
+
+theorem initialization_run_complete : VerifiedDiff.Statements.InitializationRunComplete :=
+  @VerifiedDiff.initialization_run_complete
+
+theorem initialization_start_success : VerifiedDiff.Statements.InitializationStartSuccess :=
+  @VerifiedDiff.initialization_start_success
+
+theorem fuel_settle_report : VerifiedDiff.Statements.FuelSettleReport :=
+  @VerifiedDiff.Refinement.fuel_settle_report
+
+theorem sliced_settlement_bridge : VerifiedDiff.Statements.SlicedSettlementBridge :=
+  @VerifiedDiff.Refinement.sliced_settlement_bridge
+
+theorem initialization_settlement_bridge : VerifiedDiff.Statements.InitializationSettlementBridge :=
+  @VerifiedDiff.Refinement.initialization_settlement_bridge
+
+theorem initialization_spec_rank_decreases : VerifiedDiff.Statements.InitializationSpecRankDecreases :=
+  @VerifiedDiff.Spec.Initialization.rank_decreases
+
+theorem initialization_spec_advance_bounded : VerifiedDiff.Statements.InitializationSpecBounded :=
+  @VerifiedDiff.Spec.Initialization.advance_bounded
+
+theorem initialization_spec_advance_progress : VerifiedDiff.Statements.InitializationSpecProgress :=
+  @VerifiedDiff.Spec.Initialization.advance_progress
+
+theorem initialization_spec_partitions_eq : VerifiedDiff.Statements.InitializationSpecPartitions :=
+  @VerifiedDiff.Spec.Initialization.partitions_eq
+
+theorem initialization_spec_advance_complete : VerifiedDiff.Statements.InitializationSpecComplete :=
+  @VerifiedDiff.Spec.Initialization.advance_complete
+
+theorem initialization_spec_accepts_success : VerifiedDiff.Statements.InitializationSpecSuccess :=
+  @VerifiedDiff.Spec.Initialization.accepts_success
+
 end VerifiedDiff.Contract

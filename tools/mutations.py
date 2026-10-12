@@ -227,6 +227,120 @@ def sliced_mutations(dest, command):
     command("sliced-restore-statement", ["lake", "build", "VerifiedDiff.Contract"], True)
 
 
+def initialization_host_cases():
+    """Native buffer/admission/readiness/cleanup/settlement guards."""
+    return [
+        ("initialization-host-admission", "reference_storage(n, m, native_layout(), limits)",
+         "reference_storage(n, m, native_layout(), WorkspaceLimits { cells: usize::MAX, spans: usize::MAX, bytes: usize::MAX })"),
+        ("initialization-host-cell-capacity",
+         "if self.table.len() >= self.cells_limit || self.table.len() >= self.table.capacity() {",
+         "if self.table.len() >= self.cells_limit {"),
+        ("initialization-host-span-capacity",
+         "if self.spans.len() >= self.spans_limit || self.spans.len() >= self.spans.capacity() {",
+         "if self.spans.len() >= self.spans_limit {"),
+        ("initialization-host-readiness",
+         "            || self.table.len() != self.storage.cells\n            || self.spans.len() != self.storage.spans",
+         "            || self.table.len() > self.storage.cells\n            || self.spans.len() > self.storage.spans"),
+        ("initialization-host-cleanup",
+         "    if fuel::snapshot(ledger).cleaning {\n        return Err(WorkspaceFailure::CleanupPhase);\n    }\n",
+         ""),
+        ("initialization-host-settlement", "fuel::settle(ledger, report.work_used)",
+         "fuel::settle(ledger, 0)"),
+    ]
+
+
+def initialization_kernel_cases():
+    """One-element preparation units: constructor counts, cell/span boundary,
+    both failure latches, outcome, charging, grant bounds and terminal state."""
+    return [
+        ("initialization-constructor",
+         "    Initialization {\n        cells,\n        spans,\n        failed: false,\n    }",
+         "    Initialization {\n        cells: spans,\n        spans: cells,\n        failed: false,\n    }"),
+        # The cell/span boundary moves one slot early: with exactly one cell
+        # left the mutated driver pushes a span. Only the condition value
+        # changes, so the refinement fails a semantic goal instead of the
+        # extracted call shape.
+        ("initialization-phase-order", "    if state.cells > 0 {",
+         "    if state.cells > 1 {"),
+        ("initialization-cell-latch",
+         "        } else {\n            state.failed = true;\n        }\n    } else if sink.push_span() {",
+         "        } else {\n            state.failed = false;\n        }\n    } else if sink.push_span() {"),
+        ("initialization-span-latch",
+         "    } else {\n        state.failed = true;\n    }\n}",
+         "    } else {\n        state.failed = false;\n    }\n}"),
+        ("initialization-outcome", "    if state.failed {\n        InitOutcome::Failed",
+         "    if false {\n        InitOutcome::Failed"),
+        ("initialization-work-charge", "    let mut used = 0;", "    let mut used = 1;"),
+        ("initialization-grant-equality", "    while used < grant {", "    while used <= grant {"),
+        # Terminal detection moves one span early: the extracted branch
+        # structure is unchanged, so the refinement fails a semantic goal
+        # (scalar_tac) instead of the proof script's shape.
+        ("initialization-terminal",
+         "    state.failed || (state.cells == 0 && state.spans == 0)",
+         "    state.failed || (state.cells == 0 && state.spans == 1)"),
+    ]
+
+
+def initialization_mutations(dest, command):
+    """One-element preparation units, exact charging, failure latching, terminal
+    state, and native buffer/admission/readiness/cleanup/settlement guards."""
+    rust = dest / "crates/vdiff-kernel/src/initialization.rs"
+    original = rust.read_text()
+    command("initialization-control-proof", ["lake", "build", "VerifiedDiff.Contract",
+                                             "VerifiedDiff.InitializationFixtures"], True)
+    command("initialization-control-tests", ["python3", "tools/verify.py", "test"], True)
+    cases = initialization_kernel_cases()
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            rust.write_text(original.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Initialization"], False,
+                    ("unsolved goals", "omega could not prove", "scalar_tac failed"))
+            # Filtered to the shared traces: a latch mutant must not run the
+            # MAX terminal stress test, which could loop for usize::MAX work.
+            # A mutant may panic in the shared test file (relative path) or
+            # inside the kernel source (absolute path, shown as $DISPOSABLE by
+            # the runners); accept either native rejection.
+            command(name + "-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+                    "-p", "vdiff-kernel", "--test", "initialization", "shared_initialization_traces"], False,
+                    ("panicked at crates/vdiff-kernel/", "panicked at $DISPOSABLE/crates/vdiff-kernel/"))
+    finally:
+        rust.write_text(original)
+    command("initialization-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("initialization-restore-proof", ["lake", "build", "VerifiedDiff.Contract",
+                                             "VerifiedDiff.InitializationFixtures"], True)
+    command("initialization-restore-tests", ["python3", "tools/verify.py", "test"], True)
+    public = dest / "formal/VerifiedDiff/Public.lean"
+    original_public = public.read_text()
+    anchor = "theorem initialization_start_success {S Storage : Type}"
+    if original_public.count(anchor) != 1:
+        raise RuntimeError("mutation anchor initialization-weakened-statement is ambiguous or missing")
+    try:
+        public.write_text(original_public.replace(anchor, anchor + " (vacuous : False)"))
+        command("initialization-weakened-statement", ["lake", "build", "VerifiedDiff.Contract"], False,
+                "error: formal/VerifiedDiff/Contract.lean:")
+    finally:
+        public.write_text(original_public)
+    command("initialization-restore-statement", ["lake", "build", "VerifiedDiff.Contract"], True)
+
+    host = dest / "crates/vdiff-host/src/lib.rs"
+    original_host = host.read_text()
+    native_cases = initialization_host_cases()
+    try:
+        for name, old, new in native_cases:
+            if original_host.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            host.write_text(original_host.replace(old, new))
+            command(name + "-format", ["cargo", "fmt", "--all"], True)
+            command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
+                    "panicked at crates/vdiff-host/src/lib.rs")
+    finally:
+        host.write_text(original_host)
+    command("initialization-host-restored-tests", ["python3", "tools/verify.py", "test"], True)
+
+
 def fuel_mutations(dest, command):
     """Cumulative fuel, useful grants, protected cleanup and single settlement."""
     rust = dest / "crates/vdiff-kernel/src/fuel.rs"
@@ -543,6 +657,7 @@ def run_mutations(root, logs, review_record):
         workspace_mutations(dest, command)
         fuel_mutations(dest, command)
         sliced_mutations(dest, command)
+        initialization_mutations(dest, command)
         rust = dest / "crates/vdiff-check/src/apply.rs"
         original = rust.read_text()
         cases = {

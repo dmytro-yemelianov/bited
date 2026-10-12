@@ -3,4 +3,5 @@
 #![forbid(unsafe_code)]
 pub mod admission;
 pub mod fuel;
+pub mod initialization;
 pub mod workspace;

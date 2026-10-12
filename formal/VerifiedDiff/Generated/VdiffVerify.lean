@@ -2025,6 +2025,34 @@ structure vdiff_contracts.fuel.FuelSnapshot where
   active : Bool
   cleaning : Bool
 
+/-- Trait declaration: [vdiff_contracts::initialization::InitializationSink]
+    Source: 'crates/vdiff-contracts/src/initialization.rs', lines 6:0-6:28
+    Name pattern: [vdiff_contracts::initialization::InitializationSink]
+    Visibility: public -/
+@[rust_trait "vdiff_contracts::initialization::InitializationSink"]
+structure vdiff_contracts.initialization.InitializationSink (Self : Type) where
+  push_cell : Self → Result (Bool × Self)
+  push_span : Self → Result (Bool × Self)
+
+/-- [vdiff_contracts::initialization::InitOutcome]
+    Source: 'crates/vdiff-contracts/src/initialization.rs', lines 12:0-12:20
+    Name pattern: [vdiff_contracts::initialization::InitOutcome]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::initialization::InitOutcome"]
+inductive vdiff_contracts.initialization.InitOutcome where
+| Yield : vdiff_contracts.initialization.InitOutcome
+| Complete : vdiff_contracts.initialization.InitOutcome
+| Failed : vdiff_contracts.initialization.InitOutcome
+
+/-- [vdiff_contracts::initialization::InitReport]
+    Source: 'crates/vdiff-contracts/src/initialization.rs', lines 19:0-19:21
+    Name pattern: [vdiff_contracts::initialization::InitReport]
+    Visibility: public -/
+@[rust_type "vdiff_contracts::initialization::InitReport"]
+structure vdiff_contracts.initialization.InitReport where
+  work_used : Std.Usize
+  outcome : vdiff_contracts.initialization.InitOutcome
+
 /-- [vdiff_contracts::slicing::DiffOutcome]
     Source: 'crates/vdiff-contracts/src/slicing.rs', lines 4:0-4:20
     Name pattern: [vdiff_contracts::slicing::DiffOutcome]
@@ -2884,6 +2912,132 @@ def vdiff_kernel.fuel.snapshot
       cleaning := ledger.cleaning
     }
 
+/-- [vdiff_kernel::initialization::Initialization]
+    Source: 'crates/vdiff-kernel/src/initialization.rs', lines 5:0-5:25
+    Name pattern: [vdiff_kernel::initialization::Initialization]
+    Visibility: public -/
+@[rust_type "vdiff_kernel::initialization::Initialization"]
+structure vdiff_kernel.initialization.Initialization where
+  cells : Std.Usize
+  spans : Std.Usize
+  failed : Bool
+
+/-- [vdiff_kernel::initialization::start]:
+    Source: 'crates/vdiff-kernel/src/initialization.rs', lines 11:0-11:58
+    Name pattern: [vdiff_kernel::initialization::start]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::initialization::start"]
+def vdiff_kernel.initialization.start
+  (cells : Std.Usize) (spans : Std.Usize) :
+  Result vdiff_kernel.initialization.Initialization
+  := do
+  ok { cells, spans, failed := false }
+
+/-- [vdiff_kernel::initialization::terminal]:
+    Source: 'crates/vdiff-kernel/src/initialization.rs', lines 19:0-19:43
+    Name pattern: [vdiff_kernel::initialization::terminal] -/
+@[rust_fun "vdiff_kernel::initialization::terminal"]
+def vdiff_kernel.initialization.terminal
+  (state : vdiff_kernel.initialization.Initialization) : Result Bool := do
+  if state.failed
+  then ok true
+  else if state.cells = 0#usize
+       then ok (state.spans = 0#usize)
+       else ok false
+
+/-- [vdiff_kernel::initialization::outcome]:
+    Source: 'crates/vdiff-kernel/src/initialization.rs', lines 23:0-23:53
+    Name pattern: [vdiff_kernel::initialization::outcome]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::initialization::outcome"]
+def vdiff_kernel.initialization.outcome
+  (state : vdiff_kernel.initialization.Initialization) :
+  Result vdiff_contracts.initialization.InitOutcome
+  := do
+  if state.failed
+  then ok vdiff_contracts.initialization.InitOutcome.Failed
+  else
+    if state.cells = 0#usize
+    then
+      if state.spans = 0#usize
+      then ok vdiff_contracts.initialization.InitOutcome.Complete
+      else ok vdiff_contracts.initialization.InitOutcome.Yield
+    else ok vdiff_contracts.initialization.InitOutcome.Yield
+
+/-- [vdiff_kernel::initialization::step]:
+    Source: 'crates/vdiff-kernel/src/initialization.rs', lines 34:0-34:72
+    Name pattern: [vdiff_kernel::initialization::step] -/
+@[rust_fun "vdiff_kernel::initialization::step"]
+def vdiff_kernel.initialization.step
+  {S : Type} (vdiff_contractsinitializationInitializationSinkInst :
+  vdiff_contracts.initialization.InitializationSink S)
+  (state : vdiff_kernel.initialization.Initialization) (sink : S) :
+  Result (vdiff_kernel.initialization.Initialization × S)
+  := do
+  if state.cells > 0#usize
+  then
+    let (b, sink1) ←
+      vdiff_contractsinitializationInitializationSinkInst.push_cell sink
+    if b
+    then let i ← state.cells - 1#usize
+         ok ({ state with cells := i }, sink1)
+    else ok ({ state with failed := true }, sink1)
+  else
+    let (b, sink1) ←
+      vdiff_contractsinitializationInitializationSinkInst.push_span sink
+    if b
+    then let i ← state.spans - 1#usize
+         ok ({ state with spans := i }, sink1)
+    else ok ({ state with failed := true }, sink1)
+
+/-- [vdiff_kernel::initialization::advance]: loop 0:
+    Source: 'crates/vdiff-kernel/src/initialization.rs', lines 56:4-62:5
+    Name pattern: [vdiff_kernel::initialization::advance]
+    Visibility: public -/
+@[rust_loop, rust_fun "vdiff_kernel::initialization::advance"]
+def vdiff_kernel.initialization.advance_loop
+  {S : Type} (vdiff_contractsinitializationInitializationSinkInst :
+  vdiff_contracts.initialization.InitializationSink S)
+  (state : vdiff_kernel.initialization.Initialization) (sink : S)
+  (grant : Std.Usize) (used : Std.Usize) :
+  Result (vdiff_kernel.initialization.Initialization × S × Std.Usize)
+  := do
+  if used < grant
+  then
+    let b ← vdiff_kernel.initialization.terminal state
+    if b
+    then ok (state, sink, used)
+    else
+      let (state1, sink1) ←
+        vdiff_kernel.initialization.step
+          vdiff_contractsinitializationInitializationSinkInst state sink
+      let used1 ← used + 1#usize
+      vdiff_kernel.initialization.advance_loop
+        vdiff_contractsinitializationInitializationSinkInst state1 sink1 grant
+        used1
+  else ok (state, sink, used)
+partial_fixpoint
+
+/-- [vdiff_kernel::initialization::advance]:
+    Source: 'crates/vdiff-kernel/src/initialization.rs', lines 50:0-54:15
+    Name pattern: [vdiff_kernel::initialization::advance]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::initialization::advance"]
+def vdiff_kernel.initialization.advance
+  {S : Type} (vdiff_contractsinitializationInitializationSinkInst :
+  vdiff_contracts.initialization.InitializationSink S)
+  (state : vdiff_kernel.initialization.Initialization) (sink : S)
+  (grant : Std.Usize) :
+  Result (vdiff_contracts.initialization.InitReport ×
+    vdiff_kernel.initialization.Initialization × S)
+  := do
+  let (state1, sink1, used) ←
+    vdiff_kernel.initialization.advance_loop
+      vdiff_contractsinitializationInitializationSinkInst state sink grant
+      0#usize
+  let io ← vdiff_kernel.initialization.outcome state1
+  ok ({ work_used := used, outcome := io }, state1, sink1)
+
 /-- [vdiff_kernel::workspace::buffer_bytes]:
     Source: 'crates/vdiff-kernel/src/workspace.rs', lines 7:0-11:32
     Name pattern: [vdiff_kernel::workspace::buffer_bytes]
@@ -3191,5 +3345,28 @@ def roots.diff_output
   := do
   let (o, s) ← vdiff_engine.sliced.into_output session
   ok (o, { session with table := s.table, out := s.out })
+
+/-- [vdiff_verify::roots::initialization_start]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 139:4-144:5
+    Visibility: public -/
+def roots.initialization_start
+  (cells : Std.Usize) (spans : Std.Usize) :
+  Result vdiff_kernel.initialization.Initialization
+  := do
+  vdiff_kernel.initialization.start cells spans
+
+/-- [vdiff_verify::roots::initialization_advance]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 145:4-151:5
+    Visibility: public -/
+def roots.initialization_advance
+  {S : Type} (vdiff_contractsinitializationInitializationSinkInst :
+  vdiff_contracts.initialization.InitializationSink S)
+  (state : vdiff_kernel.initialization.Initialization) (sink : S)
+  (grant : Std.Usize) :
+  Result (vdiff_contracts.initialization.InitReport ×
+    vdiff_kernel.initialization.Initialization × S)
+  := do
+  vdiff_kernel.initialization.advance
+    vdiff_contractsinitializationInitializationSinkInst state sink grant
 
 end VerifiedDiffRust

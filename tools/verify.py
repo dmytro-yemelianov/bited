@@ -12,7 +12,7 @@ import tempfile
 import tomllib
 from collections import Counter
 from datetime import datetime, timezone
-from fixtures import sliced_cases, fuel_cases, workspace_cases, admission_cases, finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
+from fixtures import initialization_cases, sliced_cases, fuel_cases, workspace_cases, admission_cases, finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = dict(line.split("=", 1) for line in (ROOT / "tools/toolchain.env").read_text().splitlines() if line and not line.startswith("#"))
@@ -25,11 +25,11 @@ MILESTONE = "M1e"
 SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming "
          "application, M1c bounded reference diff (dp-delete-first-v1), "
          "M1d strict Rust plan validation and bounded VDP1 encoding with host digest finalization and detached policy metadata; "
-         "M1e engine/checker separation, proved cell/byte workspace admission, native reference allocation, cumulative fuel ledger and bounded sliced DP/traceback (remaining kernel work pending)")
+         "M1e engine/checker separation, proved cell/byte workspace admission, native reference allocation, cumulative fuel ledger, bounded sliced DP/traceback and provider-backed initialization with native ledger adapters (remaining kernel work pending)")
 # Boundary and admission slices preserve previous claims; they do not close M1e.
 PENDING_OBLIGATIONS = [
     "job-wide snapshot/staging admission and native file storage",
-    "sliced initialization/checking/serialization/digest/cleanup execution and DP/traceback ledger integration",
+    "sliced checking/serialization/digest/cleanup and coordinator-owned job-wide ledger integration",
     "latched decoder errors",
     "pure kernel lifecycle, capability, cancellation and single-use commit transitions",
     "native staging/publication behavior and CLI",
@@ -42,6 +42,11 @@ MUTATION_LOGS = ROOT / f"evidence/{MILESTONE.lower()}-mutations"
 # Theorem statements, the definitions they read, and the gates that check them.
 # Any change makes the recorded independent review stale.
 REVIEWED = [
+    "spec/0011-m1e-reference-preparation.md", "conformance/initialization.tsv",
+    "crates/vdiff-contracts/src/initialization.rs", "crates/vdiff-kernel/src/initialization.rs",
+    "crates/vdiff-kernel/tests/initialization.rs",
+    "formal/VerifiedDiff/Spec/Initialization.lean", "formal/VerifiedDiff/Proofs/Initialization.lean",
+    "formal/VerifiedDiff/Refinement/Initialization.lean", "formal/VerifiedDiff/Refinement/Preparation.lean",
     "spec/0010-m1e-sliced-reference.md", "conformance/sliced.tsv",
     "crates/vdiff-contracts/src/slicing.rs", "crates/vdiff-engine/src/sliced.rs",
     "crates/vdiff-engine/tests/sliced.rs",
@@ -373,6 +378,29 @@ def coverage():
         'sliced-spec-partitions': 'VerifiedDiff.Spec.SlicedDiff.partitions_eq',
         'sliced-spec-complete': 'VerifiedDiff.Spec.SlicedDiff.advance_complete',
         'sliced-spec-initial': 'VerifiedDiff.Spec.SlicedDiff.initial_complete',
+        'initialization-start-refines': 'VerifiedDiff.Refinement.initialization_start_refines',
+        'initialization-terminal-refines': 'VerifiedDiff.Refinement.initialization_terminal_refines',
+        'initialization-outcome-refines': 'VerifiedDiff.Refinement.initialization_outcome_refines',
+        'initialization-step-refines': 'VerifiedDiff.Refinement.initialization_step_refines',
+        'initialization-loop-refines': 'VerifiedDiff.Refinement.initialization_loop_refines',
+        'initialization-advance-refines': 'VerifiedDiff.Refinement.initialization_advance_refines',
+        'initialization-run-refines': 'VerifiedDiff.Refinement.initialization_run_refines',
+        'initialization-observe-refines': 'VerifiedDiff.Refinement.initialization_observe_refines',
+        'initialization-advance-zero': 'VerifiedDiff.Refinement.initialization_advance_zero',
+        'initialization-advance-terminal': 'VerifiedDiff.Refinement.initialization_advance_terminal',
+        'initialization-advance-progress': 'VerifiedDiff.initialization_advance_progress',
+        'initialization-partitions-equivalent': 'VerifiedDiff.initialization_partitions_equivalent',
+        'initialization-run-complete': 'VerifiedDiff.initialization_run_complete',
+        'initialization-start-success': 'VerifiedDiff.initialization_start_success',
+        'fuel-settle-report': 'VerifiedDiff.Refinement.fuel_settle_report',
+        'sliced-settlement-bridge': 'VerifiedDiff.Refinement.sliced_settlement_bridge',
+        'initialization-settlement-bridge': 'VerifiedDiff.Refinement.initialization_settlement_bridge',
+        'initialization-spec-rank-decreases': 'VerifiedDiff.Spec.Initialization.rank_decreases',
+        'initialization-spec-advance-bounded': 'VerifiedDiff.Spec.Initialization.advance_bounded',
+        'initialization-spec-advance-progress': 'VerifiedDiff.Spec.Initialization.advance_progress',
+        'initialization-spec-partitions-eq': 'VerifiedDiff.Spec.Initialization.partitions_eq',
+        'initialization-spec-advance-complete': 'VerifiedDiff.Spec.Initialization.advance_complete',
+        'initialization-spec-accepts-success': 'VerifiedDiff.Spec.Initialization.accepts_success',
         'sliced-start-refines': 'VerifiedDiff.Refinement.sliced_start_refines',
         'sliced-terminal-refines': 'VerifiedDiff.Refinement.sliced_terminal_refines',
         'sliced-outcome-refines': 'VerifiedDiff.Refinement.sliced_outcome_refines',
@@ -495,7 +523,10 @@ def evidence():
         "standard_models_sha256": {str(p.relative_to(TOOL)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted((TOOL / "backends/lean/Aeneas/Std").rglob("*.lean"))},
         "proof_map": json.loads((ROOT / "evidence/proof-map.json").read_text()),
-        "fixtures": {"sliced_traces": len(list(sliced_cases(ROOT))),
+        "fixtures": {"initialization_traces": len(list(initialization_cases(ROOT))),
+                     "initialization_rust_instances": modules(ROOT)["formal/VerifiedDiff/InitializationFixtures.lean"].count("theorem rust_observes"),
+                     "initialization_exhaustive_traces": 20412,
+                     "sliced_traces": len(list(sliced_cases(ROOT))),
                      "sliced_rust_instances": modules(ROOT)["formal/VerifiedDiff/SlicedFixtures.lean"].count("theorem rust_"),
                      "sliced_exhaustive_binary_pairs": 65025,
                      "fuel_traces": len(list(fuel_cases(ROOT))),

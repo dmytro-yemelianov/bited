@@ -704,8 +704,67 @@ def render_sliced(root: Path) -> str:
     return "\n".join(lines)
 
 
+def initialization_cases(root: Path):
+    for line in (root / "conformance/initialization.tsv").read_text().splitlines():
+        if line and not line.startswith("#"):
+            fields = line.split()
+            if len(fields) != 8:
+                raise ValueError("initialization fixture must have eight fields")
+            yield fields
+
+
+def render_initialization(root: Path) -> str:
+    lines = ["-- Generated from conformance/initialization.tsv by tools/fixtures.py.",
+             "import VerifiedDiff.Public", "",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open VerifiedDiff VerifiedDiff.Refinement", "",
+             "namespace VerifiedDiff.InitializationFixtures", "",
+             "abbrev History := List (Spec.Initialization.Action × Bool)", "",
+             "def perform (failAfter : Option Nat) (action : Spec.Initialization.Action)",
+             "    (history : History) : Bool × History :=",
+             "  let accepted := failAfter != some history.length",
+             "  (accepted, history ++ [(action, accepted)])", "",
+             "def provider (failAfter : Option Nat) : vdiff_contracts.initialization.InitializationSink History :=",
+             "  ⟨fun h => ok (perform failAfter .cell h), fun h => ok (perform failAfter .span h)⟩", "",
+             "theorem provider_spec (failAfter : Option Nat) :",
+             "    InitializationSinkSpec (provider failAfter) id (perform failAfter) := by",
+             "  constructor <;> intro h <;> simp [InitializationSinkSpec, provider, perform, WP.spec_ok]", "",
+             "def count (action : Spec.Initialization.Action) (history : History) : Nat :=",
+             "  (history.filter (fun entry => entry.1 == action && entry.2)).length", ""]
+    for name, cells, spans, fail_after, grants, reports, made_cells, made_spans in initialization_cases(root):
+        fail = "none" if fail_after == "-" else "some " + fail_after
+        gs = list(map(int, grants.split(",")))
+        rs = reports.split(",")
+        if len(gs) != len(rs):
+            raise ValueError("initialization grants/reports lengths differ")
+        lines += [f"namespace {name}", f"def failAfter : Option Nat := {fail}",
+                  f"def s0 : Spec.Initialization.State History := Spec.Initialization.initial {cells} {spans} []"]
+        total = 0
+        for i, (grant, report) in enumerate(zip(gs, rs)):
+            used, status = report.split(":")
+            total += int(used)
+            outcome = {"Y": ".yielded", "C": ".complete", "F": ".failed"}[status]
+            lines += [f"def s{i+1} := (Spec.Initialization.advance (perform failAfter) {grant} s{i}).2",
+                      f"theorem report{i} : (Spec.Initialization.advance (perform failAfter) {grant} s{i}).1 = {used} ∧",
+                      f"    Spec.Initialization.outcome s{i+1} = {outcome} := by decide"]
+        final = f"s{len(gs)}"
+        lines += [f"theorem final_effects : count .cell {final}.storage = {made_cells} ∧",
+                  f"    count .span {final}.storage = {made_spans} ∧ {final}.storage.length = {total} := by decide",
+                  "def grants : List Usize := [" + ", ".join(f"{g}#usize" for g in gs) + "]",
+                  f"theorem rust_observes : vdiff_kernel.initialization.start {cells}#usize {spans}#usize ⦃ s =>",
+                  f"    observeInitialization (provider failAfter) id grants s [] ⦃ o => o = ({total}, {outcome}, {final}) ⦄ ⦄ := by",
+                  f"  let* ⟨s, hs⟩ ← initialization_start_refines {cells}#usize {spans}#usize ([] : History)",
+                  "  apply spec_mono (initialization_observe_refines (provider failAfter) id (perform failAfter)",
+                  "    (provider_spec failAfter) grants s [])",
+                  "  intro o ho", "  simp only [id_eq] at ho", "  rw [hs] at ho", "  rw [ho]", "  decide",
+                  f"end {name}", ""]
+    lines += ["end VerifiedDiff.InitializationFixtures", ""]
+    return "\n".join(lines)
+
+
 def modules(root: Path) -> dict:
-    return {"formal/VerifiedDiff/SlicedFixtures.lean": render_sliced(root),
+    return {"formal/VerifiedDiff/InitializationFixtures.lean": render_initialization(root),
+            "formal/VerifiedDiff/SlicedFixtures.lean": render_sliced(root),
             "formal/VerifiedDiff/FuelFixtures.lean": render_fuel(root),
             "formal/VerifiedDiff/WorkspaceFixtures.lean": render_workspace(root),
             "formal/VerifiedDiff/Fixtures.lean": render(root),

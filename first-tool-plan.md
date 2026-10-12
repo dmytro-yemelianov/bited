@@ -172,9 +172,12 @@ its independent state-sequence invariants and Rust refinement are specified in
 [ADR 0009](spec/0009-m1e-fuel-ledger.md). ADR 0010 now extracts and refines a
 borrowed DP/traceback session with one-cell/one-transition units, exact charging,
 latched capacity failure, positive progress and arbitrary finite partition
-equivalence of actual Rust calls. M1e remains open; next are bounded
-service execution and ledger integration, job-wide snapshot/staging admission
-and kernel transitions.
+equivalence of actual Rust calls. ADR 0011 replaces eager buffer initialization
+with provider-backed one-element preparation, exact ledger settlement and
+native admission/capacity/readiness guards; compatibility entry points stay
+synchronous. M1e remains open; next are bounded checker/codec/digest/cleanup
+with coordinator-owned job-wide ledger integration, job-wide snapshot/staging
+admission and kernel transitions.
 No M1e closure or release is claimed.
 
 M1b's streaming proof connects arbitrary chunk partitions to the semantic `PatchDocument`; large ADD literals never require a matching in-memory allocation. Test truncation and boundaries inside headers, length fields and literals. M1e distinguishes tentative header/plan admission from final artifact validation. Test cancellation before and after the single-use commit authorization, duplicate commit events and generation exhaustion.

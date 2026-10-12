@@ -1,0 +1,238 @@
++ cargo fmt --all -- --check
++ cargo test --workspace --locked --no-fail-fast --target aarch64-apple-darwin --no-default-features
+   Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_check-d079a1ddf8ef1c0e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/conformance.rs (target/aarch64-apple-darwin/debug/deps/conformance-e1d8e069ae1eeaaf)
+
+running 2 tests
+test range_boundaries ... ok
+test shared_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/encoding.rs (target/aarch64-apple-darwin/debug/deps/encoding-822a427f3346bcb0)
+
+running 6 tests
+test arithmetic_boundaries::header_preserves_every_digest_byte_and_full_width_length ... ok
+test arithmetic_boundaries::all_u64_bytes_and_output_boundaries ... ok
+test spool_tracks_target_across_multiple_insertions_and_wide_counts ... ok
+test provider_panic_leaves_invalid_staging ... ok
+test arithmetic_boundaries::native_overflow_boundaries ... ok
+test shared_storage_admission ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/normalize.rs (target/aarch64-apple-darwin/debug/deps/normalize-77ff8df8440b6a17)
+
+running 2 tests
+test shared_fixtures ... ok
+test exhaustive_small_programs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/plan.rs (target/aarch64-apple-darwin/debug/deps/plan-bc8b377203fabb7b)
+
+running 2 tests
+test shared_fixtures_and_input_binding ... ok
+test exhaustive_candidate_plans ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/vdp1.rs (target/aarch64-apple-darwin/debug/deps/vdp1-8519200339ab1ea0)
+
+running 5 tests
+test limit_rejection_does_not_complete_the_header ... ok
+test error_precedence_follows_stream_order ... ok
+test shared_fixtures_apply ... ok
+test shared_fixtures_in_fixed_chunks ... ok
+test shared_fixtures_split_everywhere ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_contracts-8e5082f53af37719)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_engine-c19c2c7139b94544)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/dp.rs (target/aarch64-apple-darwin/debug/deps/dp-e57ad0248d14b724)
+
+running 4 tests
+test workspace_is_checked_first ... ok
+test output_capacity_is_exact ... ok
+test golden_scripts ... ok
+test exhaustive_binary_pairs ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
+     Running tests/sliced.rs (target/aarch64-apple-darwin/debug/deps/sliced-8d7474f904337863)
+
+running 4 tests
+test boundary_work_and_latched_outcomes ... ok
+test zero_fuel_and_workspace_errors_do_not_write ... ok
+test shared_sliced_traces ... ok
+test exhaustive_policy_and_partition_comparison ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+
+     Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_host-3812d62f3f4c1bb1)
+
+running 14 tests
+test preparation_tests::exhausted_diff_never_exposes_partial_candidates ... ok
+test preparation_tests::admitted_limit_binds_before_surplus_capacity ... ok
+test preparation_tests::active_or_cleanup_ledgers_cannot_start_computation ... ok
+test preparation_tests::failed_engine_report_settles_actual_work ... ok
+test preparation_tests::insufficient_physical_capacity_latches_before_any_growth ... ok
+test preparation_tests::tampered_readiness_and_latched_faults_are_rejected ... ok
+test preparation_tests::reservation_is_empty_and_every_step_initializes_exactly_one_slot ... ok
+test tests::admission_precedes_both_allocations ... ok
+test tests::either_allocation_can_fail_without_returning_a_workspace ... ok
+test tests::mismatched_input_lengths_preserve_buffers ... ok
+test tests::actual_layout_exact_budget_and_reuse ... ok
+test preparation_tests::exhaustion_zero_requests_and_cleanup_preserve_pending_buffers ... FAILED
+test preparation_tests::failed_preparation_report_settles_actual_work ... FAILED
+test preparation_tests::one_ledger_covers_preparation_and_dp_without_replenishment ... FAILED
+
+failures:
+
+---- preparation_tests::exhaustion_zero_requests_and_cleanup_preserve_pending_buffers stdout ----
+
+thread 'preparation_tests::exhaustion_zero_requests_and_cleanup_preserve_pending_buffers' panicked at crates/vdiff-host/src/lib.rs:687:9:
+assertion `left == right` failed
+  left: (2, 5)
+ right: (2, 3)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- preparation_tests::failed_preparation_report_settles_actual_work stdout ----
+
+thread 'preparation_tests::failed_preparation_report_settles_actual_work' panicked at crates/vdiff-host/src/lib.rs:778:9:
+assertion `left == right` failed
+  left: (8, 2, 0, false, false)
+ right: (5, 2, 0, false, false)
+
+---- preparation_tests::one_ledger_covers_preparation_and_dp_without_replenishment stdout ----
+
+thread 'preparation_tests::one_ledger_covers_preparation_and_dp_without_replenishment' panicked at crates/vdiff-host/src/lib.rs:635:13:
+assertion `left == right` failed
+  left: (25, 4, 0, false, false)
+ right: (23, 4, 0, false, false)
+
+
+failures:
+    preparation_tests::exhaustion_zero_requests_and_cleanup_preserve_pending_buffers
+    preparation_tests::failed_preparation_report_settles_actual_work
+    preparation_tests::one_ledger_covers_preparation_and_dp_without_replenishment
+
+test result: FAILED. 11 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vdiff-host --lib`
+     Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_kernel-ff29905eeed88b3e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admission.rs (target/aarch64-apple-darwin/debug/deps/admission-bbe96738f4bb32e3)
+
+running 2 tests
+test shared_admission_cases ... ok
+test arithmetic_and_quota_oracle ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fuel.rs (target/aarch64-apple-darwin/debug/deps/fuel-31636abfbf4410ea)
+
+running 3 tests
+test shared_fuel_traces ... ok
+test repeated_slices_cannot_replenish_allowance ... ok
+test cumulative_spending_oracle ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/initialization.rs (target/aarch64-apple-darwin/debug/deps/initialization-23e249883ac98be8)
+
+running 3 tests
+test native_max_counts_do_not_require_aggregate_arithmetic_or_allocation ... ok
+test shared_initialization_traces ... ok
+test exhaustive_prefixes_match_closed_form_work_and_failures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/workspace.rs (target/aarch64-apple-darwin/debug/deps/workspace-4b03a693eec3ce4c)
+
+running 2 tests
+test shared_workspace_cases ... ok
+test independent_wide_arithmetic_oracle ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_verify-d45ff470fc8cde96)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admission.rs (target/aarch64-apple-darwin/debug/deps/admission-ffe69016ff17bcdb)
+
+running 1 test
+test admitted_count_drives_reference_engine ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/aarch64-apple-darwin/debug/deps/xtask-bc6ee71a13e025bd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vdiff_check
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vdiff_contracts
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vdiff_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vdiff_host
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vdiff_kernel
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vdiff_verify
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 1 target failed:
+    `-p vdiff-host --lib`
+gate failed: Command '['cargo', 'test', '--workspace', '--locked', '--no-fail-fast', '--target', 'aarch64-apple-darwin', '--no-default-features']' returned non-zero exit status 101.

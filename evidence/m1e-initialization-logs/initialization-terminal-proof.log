@@ -1,0 +1,54 @@
+✔ [1736/1738] Built VerifiedDiff.Generated.VdiffVerify (2.8s)
+✔ [1737/1738] Built VerifiedDiff.Refinement.Abstraction (1.5s)
+✖ [1738/1738] Building VerifiedDiff.Refinement.Initialization (1.6s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/Initialization.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Initialization.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Initialization.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Initialization.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Initialization.setup.json --json
+error: formal/VerifiedDiff/Refinement/Initialization.lean:27:30: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+Storage : Type
+s : initialization.Initialization
+storage : Storage
+h✝¹ : s.failed = false
+h✝ : s.cells = 0#usize
+h : s.spans = 1#usize
+⊢ ↑s.spans = 0
+error: formal/VerifiedDiff/Refinement/Initialization.lean:27:30: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+Storage : Type
+s : initialization.Initialization
+storage : Storage
+h✝¹ : s.failed = false
+h✝ : s.cells = 0#usize
+h : ↑s.spans = 0
+⊢ s.spans = 1#usize
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:35:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:35:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:66:35: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp_all [absInitialization,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:81:35: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp_all [absInitialization,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Initialization
+error: build failed

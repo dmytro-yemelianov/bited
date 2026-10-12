@@ -281,9 +281,78 @@ have explicit proof goals, and the final suite was rerun from an unchanged fresh
 snapshot. Only that complete run is retained as focused evidence. The full
 historical M1e suite and separate independent milestone review remain pending.
 
-Native physical initialization (`Vec::resize`), strict checking, encoding,
-digest scans and cleanup still need bounded adapters and shared ledger ownership.
-The synchronous host path is outside this slicing claim. Job-wide storage,
-decoder latching, lifecycle/capabilities/cancellation/single-use commit and native
+Strict checking, encoding, digest scans and cleanup still need bounded
+adapters and shared ledger ownership. The synchronous host path is outside
+this slicing claim. Job-wide storage, decoder latching,
+lifecycle/capabilities/cancellation/single-use commit and native
 publication/SHA-256/CLI also remain. Earlier focused records describe their own
 historical checkpoints. M1e remains open and untagged.
+
+## Bounded initialization and ledger adapters checkpoint
+
+[ADR 0011](../spec/0011-m1e-reference-preparation.md) replaces eager physical
+initialization of admitted native reference buffers with provider-backed,
+one-element preparation and exact ledger settlement. `vdiff-contracts::
+initialization` defines `InitializationSink`, `InitOutcome` and `InitReport`;
+`vdiff-kernel::initialization::{start, advance}` keeps private remaining
+cell/span counts and a latched failure flag. Every attempted callback,
+including rejection, costs one unit; zero and terminal calls make no
+callbacks. Cell slots precede span slots, so no aggregate native count is
+needed. Native allocation/deallocation latency and provider correctness are
+explicit boundaries, not hidden Lean assumptions.
+
+The independent `Spec/Initialization.lean` interprets a list of actions over
+provider state. `Proofs/Initialization.lean` proves bounds, progress,
+rank-based termination, partition equivalence and exact successful
+work/storage effects. `Refinement/Initialization.lean` proves all extracted
+helpers and public calls, concrete zero/terminal identity, and actual finite
+call composition. `Refinement/Preparation.lean` promotes the settlement
+bridge: actual bounded reports settle successfully against their matching
+valid active grants, charge exactly their reported work, release the grant,
+preserve validity and isolate the other budget pool.
+
+Twenty-three new Statements/Contract/proof-map bindings cover the sink
+contract, construction, a single step, terminal/outcome, bounded looping,
+advance, completion, useful progress, zero/terminal identity, arbitrary
+actual-call composition and nonvacuous constructor-to-success with an
+accepting provider; 195 obligations are registered in total.
+`runInitialization` and `observeInitialization` are proof-side sequences of
+actual extracted public calls. Equal total grants imply equal used work,
+outcome and storage.
+
+Executed clean controls pass all 195 required obligations, import all 63
+project modules and audit 8,482 project declarations under the unchanged
+three-axiom allowlist. All 50 Rust tests pass. Seventeen shared traces check
+each report in Rust and Lean and instantiate extracted Rust API
+correspondence, including admitted limits with surplus physical capacity,
+forced capacity failure and latching, settlement of failed preparation and
+engine reports, and rejection of tampered readiness and latched faults.
+Native exhaustive comparison covers 20,412 small four-grant traces against an
+independent closed-form oracle, plus MAX/MAX counters without aggregate
+overflow or allocation.
+
+[`m1e-initialization.json`](m1e-initialization.json) and
+`m1e-initialization-logs/` retain the complete 46-step focused run, including
+23 required rejections. All 148 source/configuration hashes and all 46 log
+hashes match. Each of eight kernel mutants extracts, fails semantic proof
+goals (`unsolved goals`, `omega could not prove` or `scalar_tac failed`), and
+fails the shared native traces: constructor field order, cell/span phase
+order, both failure latches, outcome selection, work charging, grant equality
+and terminal detection. Six native host mutants fail the full test gate:
+admission limits, cell/span capacity guards, readiness length checks, cleanup
+exclusion and exact settlement. A weakened public-success theorem fails its
+Contract binding. The three historical workspace host fault mutants were
+rechecked against the rewritten host and still reject; the restored control
+passes. [`m1e-workspace-recheck.json`](m1e-workspace-recheck.json) and
+`m1e-workspace-recheck-logs/` retain that 8-step recheck with matching
+source/log hashes. Full fresh verification and all native tests pass both
+before mutation and after restoration. Reproduce with
+`python3 evidence/m1e-initialization-runner.py` and
+`python3 evidence/m1e-workspace-recheck-runner.py`.
+
+Strict checking, encoding, digest scans and cleanup still need bounded
+adapters and coordinator-owned job-wide ledger integration. The synchronous
+compatibility host path is outside this slicing claim. Job-wide storage,
+decoder latching, lifecycle/capabilities/cancellation/single-use commit and
+native publication/SHA-256/CLI also remain. Earlier focused records describe
+their own historical checkpoints. M1e remains open and untagged.

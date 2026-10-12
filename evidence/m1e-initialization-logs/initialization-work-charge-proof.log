@@ -1,0 +1,92 @@
+✔ [1736/1738] Built VerifiedDiff.Generated.VdiffVerify (2.8s)
+✔ [1737/1738] Built VerifiedDiff.Refinement.Abstraction (1.5s)
+✖ [1738/1738] Building VerifiedDiff.Refinement.Initialization (1.7s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/Initialization.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Initialization.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Initialization.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Initialization.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Initialization.setup.json --json
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:35:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:35:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:66:35: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp_all [absInitialization,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:81:35: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp_all [absInitialization,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: formal/VerifiedDiff/Refinement/Initialization.lean:134:2: Could not unify the theorem with the target:
+- theorem: Std.bind (initialization.advance_loop inst s sink grant 0#usize) ?k ⦃ ?Pₖ ⦄
+- target: (do
+    let (state1, sink1, used) ← initialization.advance_loop inst s sink grant 1#usize
+    let io ← initialization.outcome state1
+    ok ({ work_used := used, outcome := io }, state1, sink1)) ⦃
+  report t next =>
+  absInitialization t (abstract next) =
+      (Spec.Initialization.advance perform (↑grant) (absInitialization s (abstract sink))).2 ∧
+    ↑report.work_used = (Spec.Initialization.advance perform (↑grant) (absInitialization s (abstract sink))).1 ∧
+      ↑report.work_used ≤ ↑grant ∧
+        absInitOutcome report.outcome =
+          Spec.Initialization.outcome
+            (Spec.Initialization.advance perform (↑grant) (absInitialization s (abstract sink))).2 ⦄
+error: formal/VerifiedDiff/Refinement/Initialization.lean:149:14: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+S : Type
+inst : vdiff_contracts.initialization.InitializationSink S
+s : initialization.Initialization
+sink : S
+h✝ : ¬1#usize < 0#usize
+o : vdiff_contracts.initialization.InitOutcome
+_ : [> let o ← initialization.outcome s <]
+ho : absInitOutcome o = Spec.Initialization.outcome (absInitialization s sink)
+⊢ ↑1#usize = 0
+error: formal/VerifiedDiff/Refinement/Initialization.lean:165:14: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+S : Type
+inst : vdiff_contracts.initialization.InitializationSink S
+s : initialization.Initialization
+sink : S
+grant : Usize
+hd : Spec.Initialization.done (absInitialization s sink) = true
+h✝ : 1#usize < grant
+_✝ : [> let true ← initialization.terminal s <]
+o : vdiff_contracts.initialization.InitOutcome
+_ : [> let o ← initialization.outcome s <]
+ho : absInitOutcome o = Spec.Initialization.outcome (absInitialization s sink)
+⊢ ↑1#usize = 0
+error: formal/VerifiedDiff/Refinement/Initialization.lean:167:14: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+S : Type
+inst : vdiff_contracts.initialization.InitializationSink S
+s : initialization.Initialization
+sink : S
+grant : Usize
+hd : Spec.Initialization.done (absInitialization s sink) = true
+h✝ : ¬1#usize < grant
+o : vdiff_contracts.initialization.InitOutcome
+_ : [> let o ← initialization.outcome s <]
+ho : absInitOutcome o = Spec.Initialization.outcome (absInitialization s sink)
+⊢ ↑1#usize = 0
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Initialization
+error: build failed
