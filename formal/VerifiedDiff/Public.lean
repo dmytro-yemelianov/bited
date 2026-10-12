@@ -5,6 +5,7 @@ import VerifiedDiff.Refinement.Vdp1Apply
 import VerifiedDiff.Spec.Cost
 import VerifiedDiff.Proofs.Plan
 import VerifiedDiff.Refinement.Plan
+import VerifiedDiff.Refinement.Checking
 import VerifiedDiff.Refinement.Encoding
 import VerifiedDiff.Refinement.Spool
 import VerifiedDiff.Refinement.Admission
@@ -1127,5 +1128,26 @@ theorem coordinator_errors_atomic (c : vdiff_kernel.coordinator.Coordinator)
     rintro ⟨r, t⟩ h e he
     subst he
     exact Spec.Coordinator.finish_error _ _ _ _ h.symm
+
+/-- A grant bounds the work charged to the checker, and the charged work is exactly
+    the specification's bounded work for that grant. -/
+theorem checking_advance_bounded (s : plan.CheckSession) (grant : Usize)
+    (hg : Good s.source s.target s.spans s.cursor) :
+    plan.advance s grant ⦃ (rep, _) => rep.work_used.val ≤ grant.val ⦄ := by
+  apply spec_mono (checking_advance_spec s grant hg)
+  rintro ⟨rep, s'⟩ h
+  show rep.work_used.val ≤ grant.val
+  rw [h.1]
+  exact Spec.Checking.drive_bounded grant.val (absSession s)
+
+/-- Two grant partitions with the same total leave the specification's machine in the
+    same state and charge the same work, so the strict result does not depend on
+    how the work was split. -/
+theorem checking_partitions_equivalent (grants₁ grants₂ : List ℕ) (st : Spec.Checking.State U8)
+    (h : grants₁.sum = grants₂.sum) :
+    Spec.Slicing.partition Spec.Checking.step Spec.Checking.terminal grants₁ st =
+      Spec.Slicing.partition Spec.Checking.step Spec.Checking.terminal grants₂ st :=
+  Spec.Checking.partitions_eq grants₁ grants₂ st h
+
 
 end VerifiedDiff

@@ -1,0 +1,218 @@
+⚠ [1735/1746] Replayed VerifiedDiff.Spec.Checking
+warning: formal/VerifiedDiff/Spec/Checking.lean:104:30: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [1742/1746] Replayed VerifiedDiff.Proofs.Checking
+warning: formal/VerifiedDiff/Proofs/Checking.lean:39:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.take_succ_of_getElem?`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:44:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.take_ne_of_getElem?`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:67:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.finish_terminal`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:90:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.compare_head`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:110:52: This simp argument is unused:
+  hpre
+
+Hint: Omit it from the simp argument list.
+  simp [meaning, he, hd, hs, checkFrom_keep, hn0, hpre,̵ ̵h̵p̵r̵e̵v, hal', hbl', htk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:161:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.terminal_of_error`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:165:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.rank_terminal_zero`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:208:67: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:217:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.rank_inspect_lt`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:273:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.inv_inspect`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:336:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.inv_finish`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:336:35: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:339:21: 'simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:339:21: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:377:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.initial_inv`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [1743/1746] Built VerifiedDiff.Generated.VdiffVerify (3.1s)
+✔ [1744/1746] Built VerifiedDiff.Refinement.Abstraction (1.6s)
+✔ [1745/1746] Built VerifiedDiff.Refinement.Normalization (2.2s)
+✖ [1746/1746] Building VerifiedDiff.Refinement.Checking (7.2s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/Checking.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Checking.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Checking.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Checking.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Checking.setup.json --json
+warning: formal/VerifiedDiff/Refinement/Checking.lean:15:8: This simp argument is unused:
+  List.isEmpty_iff
+
+Hint: Omit it from the simp argument list.
+  simp [List.i̵s̵E̵m̵p̵t̵y̵_̵i̵f̵f̵,̵ ̵L̵i̵s̵t̵.̵drop_eq_nil_iff, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:15:26: This simp argument is unused:
+  List.drop_eq_nil_iff
+
+Hint: Omit it from the simp argument list.
+  simp [List.isEmpty_iff, L̵i̵s̵t̵.̵d̵r̵o̵p̵_̵e̵q̵_̵n̵i̵l̵_̵i̵f̵f̵,̵ ̵h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:64:5: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:64:32: Variable name `he` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:64:54: Variable name `hd` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:91:23: This simp argument is unused:
+  absPlanError
+
+Hint: Omit it from the simp argument list.
+  simp [absCursor, a̵b̵s̵P̵l̵a̵n̵E̵r̵r̵o̵r̵,̵ ̵Spec.Checking.finishCoverage, checking_isEmpty_drop_of_le _ _ hsv.symm.le,
+          checking_isEmpty_drop_of_le _ _ htv.symm.le, hk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:132:2: 'all_goals (try simp_all [absCursor, absPlanError, absKind])' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:133:2: 'all_goals omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:132:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:133:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:160:4: This simp argument is unused:
+  hs'
+
+Hint: Omit it from the simp argument list.
+  simp_all [absCursor, Spec.Checking.inspectSpan, absPlanError, absKind, absSpan,
+      h̵s̵'̵,̵ ̵List.drop_drop, List.length_drop, UScalar.lt_equiv, UScalar.le_equiv, UScalar.eq_equiv]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:160:61: This simp argument is unused:
+  UScalar.le_equiv
+
+Hint: Omit it from the simp argument list.
+  simp_all [absCursor, Spec.Checking.inspectSpan, absPlanError, absKind, absSpan,
+      hs', List.drop_drop, List.length_drop, UScalar.lt_equiv, UScalar.l̵e_̵e̵qu̵i̵v̵,̵ ̵U̵S̵c̵a̵l̵a̵r̵.̵e̵q̵_equiv]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:161:69: This simp argument is unused:
+  absCursor
+
+Hint: Omit it from the simp argument list.
+  simp_all [absC̵u̵r̵s̵o̵r̵,̵ ̵a̵b̵s̵PlanError, absKind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:161:80: This simp argument is unused:
+  absPlanError
+
+Hint: Omit it from the simp argument list.
+  simp_all [absCursor, absP̵l̵a̵n̵E̵r̵r̵o̵r̵,̵ ̵a̵b̵s̵Kind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:161:94: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp_all [absCursor, absPlanError,̵ ̵a̵b̵s̵K̵i̵n̵d̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:163:2: 'all_goals (try simp_all [absCursor, absPlanError, absKind, List.length_drop])' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:164:2: 'all_goals (try omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:163:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:164:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+error: formal/VerifiedDiff/Refinement/Checking.lean:269:2: unsolved goals
+case none.true
+source target : Slice U8
+spans : Slice vdiff_contracts.span.Span
+c : plan.Cursor
+hc : c.error = none
+hcomp : c.complete = true
+⊢ False
+warning: formal/VerifiedDiff/Refinement/Checking.lean:285:56: This simp argument is unused:
+  Spec.Checking.terminal
+
+Hint: Omit it from the simp argument list.
+  simp [absSession, absCursor, Spec.Checking.meaning, S̵p̵e̵c̵.̵C̵h̵e̵c̵k̵i̵n̵g̵.̵t̵e̵r̵m̵i̵n̵a̵l̵,̵ ̵hc, hcomp, absPlanResult, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:287:56: This simp argument is unused:
+  Spec.Checking.terminal
+
+Hint: Omit it from the simp argument list.
+  simp [absSession, absCursor, Spec.Checking.meaning, S̵p̵e̵c̵.̵C̵h̵e̵c̵k̵i̵n̵g̵.̵t̵e̵r̵m̵i̵n̵a̵l̵,̵ ̵hc, absPlanResult, absPlanError,
+  ̲  ̲ ̲ ̲Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Checking
+error: build failed

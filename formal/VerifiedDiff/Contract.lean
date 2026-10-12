@@ -2,6 +2,7 @@ import VerifiedDiff.Statements
 import VerifiedDiff.Public
 import VerifiedDiff.Refinement.Vdp1Apply
 import VerifiedDiff.Proofs.Diff
+import VerifiedDiff.Proofs.Checking
 import VerifiedDiff.Proofs.Coordinator
 
 /-! Each claimed theorem must prove its reviewed statement from
@@ -600,5 +601,69 @@ theorem coordinator_settle_charges : VerifiedDiff.Statements.CoordinatorSettleCh
 
 theorem coordinator_errors_atomic : VerifiedDiff.Statements.CoordinatorErrorsAtomic :=
   @VerifiedDiff.coordinator_errors_atomic
+
+/-! M1e bounded checking refinement bindings. -/
+
+theorem checking_terminal_spec : VerifiedDiff.Statements.CheckingTerminalSpec :=
+  @VerifiedDiff.Refinement.checking_terminal_spec
+
+theorem checking_start_spec : VerifiedDiff.Statements.CheckingStartSpec :=
+  @VerifiedDiff.Refinement.checking_start_spec
+
+theorem checking_finish_spec : VerifiedDiff.Statements.CheckingFinishSpec :=
+  @VerifiedDiff.Refinement.checking_finish_spec
+
+theorem checking_compare_spec : VerifiedDiff.Statements.CheckingCompareSpec :=
+  @VerifiedDiff.Refinement.checking_compare_spec
+
+theorem checking_inspect_spec : VerifiedDiff.Statements.CheckingInspectSpec :=
+  @VerifiedDiff.Refinement.checking_inspect_spec
+
+theorem checking_unit_spec : VerifiedDiff.Statements.CheckingUnitSpec :=
+  @VerifiedDiff.Refinement.checking_unit_spec
+
+theorem checking_outcome_spec : VerifiedDiff.Statements.CheckingOutcomeSpec :=
+  @VerifiedDiff.Refinement.checking_outcome_spec
+
+theorem checking_conclude_spec : VerifiedDiff.Statements.CheckingConcludeSpec :=
+  @VerifiedDiff.Refinement.checking_conclude_spec
+
+theorem checking_validate_loop_aux : VerifiedDiff.Statements.CheckingValidateLoopAux :=
+  @VerifiedDiff.Refinement.checking_validate_loop_aux
+
+theorem checking_advance_loop_aux : VerifiedDiff.Statements.CheckingAdvanceLoopAux :=
+  @VerifiedDiff.Refinement.checking_advance_loop_aux
+
+theorem checking_advance_spec : VerifiedDiff.Statements.CheckingAdvanceSpec :=
+  @VerifiedDiff.Refinement.checking_advance_spec
+
+theorem checking_into_plan_spec : VerifiedDiff.Statements.CheckingIntoPlanSpec :=
+  @VerifiedDiff.Refinement.checking_into_plan_spec
+
+/-! M1e bounded strict checking bindings (ADR 0013). -/
+
+theorem checking_spec_run : VerifiedDiff.Statements.CheckingSpecRun :=
+  @VerifiedDiff.Spec.Checking.run_check
+
+theorem checking_spec_ok_iff : VerifiedDiff.Statements.CheckingSpecOkIff :=
+  @VerifiedDiff.Spec.Checking.run_check_ok_iff
+
+theorem checking_spec_partitions : VerifiedDiff.Statements.CheckingSpecPartitions :=
+  @VerifiedDiff.Spec.Checking.partitions_eq
+
+theorem checking_spec_completes : VerifiedDiff.Statements.CheckingSpecCompletes :=
+  @VerifiedDiff.Spec.Checking.partition_run
+
+theorem checking_spec_bounded : VerifiedDiff.Statements.CheckingSpecBounded :=
+  @VerifiedDiff.Spec.Checking.drive_bounded
+
+theorem checking_spec_step : VerifiedDiff.Statements.CheckingSpecStep :=
+  @VerifiedDiff.Spec.Checking.step_props
+
+theorem checking_advance_bounded : VerifiedDiff.Statements.CheckingAdvanceBounded :=
+  @VerifiedDiff.checking_advance_bounded
+
+theorem checking_partitions_equivalent : VerifiedDiff.Statements.CheckingPartitionsEquivalent :=
+  @VerifiedDiff.checking_partitions_equivalent
 
 end VerifiedDiff.Contract

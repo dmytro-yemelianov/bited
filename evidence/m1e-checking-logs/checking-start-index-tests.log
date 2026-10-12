@@ -1,0 +1,36 @@
+   Compiling vdiff-check v0.0.0 ($DISPOSABLE/crates/vdiff-check)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running tests/plan.rs (target/aarch64-apple-darwin/debug/deps/plan-be359596ccdb272f)
+
+running 3 tests
+test shared_fixtures_and_input_binding ... FAILED
+test session_partitions_match_validate ... FAILED
+test exhaustive_candidate_plans ... FAILED
+
+failures:
+
+---- shared_fixtures_and_input_binding stdout ----
+
+thread 'shared_fixtures_and_input_binding' panicked at crates/vdiff-check/src/plan.rs:104:16:
+index out of bounds: the len is 0 but the index is 1
+
+---- session_partitions_match_validate stdout ----
+
+thread 'session_partitions_match_validate' panicked at crates/vdiff-check/src/plan.rs:104:16:
+index out of bounds: the len is 0 but the index is 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- exhaustive_candidate_plans stdout ----
+
+thread 'exhaustive_candidate_plans' panicked at crates/vdiff-check/src/plan.rs:104:16:
+index out of bounds: the len is 0 but the index is 1
+
+
+failures:
+    exhaustive_candidate_plans
+    session_partitions_match_validate
+    shared_fixtures_and_input_binding
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vdiff-check --test plan`

@@ -412,6 +412,66 @@ def coordinator_mutations(dest, command):
     command("coordinator-restore-statement", ["lake", "build", "VerifiedDiff.Contract"], True)
 
 
+def checking_kernel_cases():
+    """Bounded strict checking: session start, span inspection, KEEP byte mode, the
+    completed-span cursor, coverage errors, unit charging and conclusion. Each mutant
+    keeps the extracted branch structure and changes an error value, a constant or an
+    assigned field, so a failure is a semantic goal rather than a proof-shape mismatch."""
+    return [
+        ("checking-start-index", "            index: 0,", "            index: 1,"),
+        ("checking-inspect-zero-error",
+         "        c.error = Some(PlanError::ZeroLength);",
+         "        c.error = Some(PlanError::AdjacentKind);"),
+        ("checking-inspect-delete-previous",
+         "            c.previous = Some(Kind::Delete);",
+         "            c.previous = Some(Kind::Insert);"),
+        ("checking-inspect-keep-offset",
+         "            c.comparing = true;\n            c.offset = 0;",
+         "            c.comparing = true;\n            c.offset = 1;"),
+        ("checking-compare-error",
+         "        c.error = Some(PlanError::UnequalKeep);",
+         "        c.error = Some(PlanError::SourceRemainder);"),
+        ("checking-compare-completed-previous",
+         "        c.previous = Some(Kind::Keep);",
+         "        c.previous = Some(Kind::Delete);"),
+        ("checking-finish-error",
+         "    if c.s != source.len() {\n        c.error = Some(PlanError::SourceRemainder);",
+         "    if c.s != source.len() {\n        c.error = Some(PlanError::TargetRemainder);"),
+        ("checking-outcome-complete", "                PlanOutcome::Complete", "                PlanOutcome::Yield"),
+        ("checking-conclude-error", "        Some(e) => Err(e),", "        Some(_) => Err(PlanError::ZeroLength),"),
+    ]
+
+
+def checking_mutations(dest, command):
+    """Each kernel-facing checker mutant must extract, fail its refinement with a semantic
+    goal and fail the native checker tests; the restored tree must pass again."""
+    rust = dest / "crates/vdiff-check/src/plan.rs"
+    original = rust.read_text()
+    command("checking-control-proof", ["lake", "build", "VerifiedDiff.Contract",
+                                       "VerifiedDiff.Public"], True)
+    command("checking-control-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+            "-p", "vdiff-check", "--test", "plan"], True)
+    cases = checking_kernel_cases()
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            rust.write_text(original.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Checking"], False,
+                    ("unsolved goals", "omega could not prove", "scalar_tac failed"))
+            command(name + "-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+                    "-p", "vdiff-check", "--test", "plan"], False,
+                    ("panicked at crates/vdiff-check/", "panicked at $DISPOSABLE/crates/vdiff-check/"))
+    finally:
+        rust.write_text(original)
+    command("checking-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("checking-restore-proof", ["lake", "build", "VerifiedDiff.Contract",
+                                       "VerifiedDiff.Public"], True)
+    command("checking-restore-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+            "-p", "vdiff-check", "--test", "plan"], True)
+
+
 def fuel_mutations(dest, command):
     """Cumulative fuel, useful grants, protected cleanup and single settlement."""
     rust = dest / "crates/vdiff-kernel/src/fuel.rs"
@@ -730,6 +790,7 @@ def run_mutations(root, logs, review_record):
         sliced_mutations(dest, command)
         initialization_mutations(dest, command)
         coordinator_mutations(dest, command)
+        checking_mutations(dest, command)
         rust = dest / "crates/vdiff-check/src/apply.rs"
         original = rust.read_text()
         cases = {

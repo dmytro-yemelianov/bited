@@ -11,6 +11,7 @@ import VerifiedDiff.Spec.Workspace
 import VerifiedDiff.Spec.Fuel
 import VerifiedDiff.Spec.Encoding
 import VerifiedDiff.Spec.Coordinator
+import VerifiedDiff.Spec.Checking
 
 open Aeneas Aeneas.Std
 open VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
@@ -460,5 +461,36 @@ theorem absCoordinator_inj {a b : vdiff_kernel.coordinator.Coordinator}
   have e3 := absCoordinatorPhase_inj h3
   subst e1; subst e2; subst e3
   rfl
+
+/-! Checking session abstraction (ADR 0013). -/
+
+/-- Abstract state of a session over the immutable inputs: the remaining spans
+    and input suffixes, with the cursor's flags and latched error. -/
+def absCursor (source target : Slice U8) (spans : Slice vdiff_contracts.span.Span)
+    (c : plan.Cursor) : Spec.Checking.State U8 :=
+  { spans := (spans.val.drop c.index.val).map absSpan,
+    a := source.val.drop c.s.val,
+    b := target.val.drop c.t.val,
+    previous := c.previous.map absKind,
+    offset := c.offset.val,
+    comparing := c.comparing,
+    error := c.error.map absPlanError,
+    done := c.complete }
+
+def absSession (s : plan.CheckSession) : Spec.Checking.State U8 :=
+  absCursor s.source s.target s.spans s.cursor
+
+/-- A reachable cursor: indices and consumed lengths are in range, and its
+    abstraction satisfies the specification invariant. Each unit preserves it. -/
+def Good (source target : Slice U8) (spans : Slice vdiff_contracts.span.Span)
+    (c : plan.Cursor) : Prop :=
+  c.index.val ≤ spans.val.length ∧ c.s.val ≤ source.val.length ∧
+    c.t.val ≤ target.val.length ∧ Spec.Checking.Inv (absCursor source target spans c)
+
+/-- Outcome of one bounded call, in the specification's vocabulary. -/
+def absOutcome : vdiff_contracts.plan.PlanOutcome → Option (Except Spec.Plan.Error Unit)
+  | .Yield => none
+  | .Complete => some (.ok ())
+  | .Failed e => some (.error (absPlanError e))
 
 end VerifiedDiff.Refinement

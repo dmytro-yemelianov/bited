@@ -181,8 +181,13 @@ the job/request/generation triple, phases advance in a fixed order, and cleanup 
 reachable from every computation phase and from failure. The Lean model proves
 44 specification theorems and six public claims, and all 65 are bound and audited.
 Fifteen shared traces are checked by Lean and by the native kernel test.
-M1e remains open; next are bounded checker/codec/digest/cleanup scans driven
-through the coordinator, job-wide snapshot/staging admission and kernel transitions.
+ADR 0013 replaces the synchronous strict checker with a bounded session: one unit
+inspects a span, compares one KEEP byte, or finishes coverage. The unit machine's
+meaning is `Plan.checkFrom`, proved equivalent to `Plan.check` for any sufficient
+budget, and grant partitions are observationally equal. The extracted session and
+`validate` refine it, with nine semantic mutants checked (`evidence/m1e-checking.json`).
+M1e remains open; next are coordinator-driven checking (ADR 0014), then bounded
+codec/digest/cleanup scans, job-wide snapshot/staging admission and kernel transitions.
 No M1e closure or release is claimed.
 
 M1b's streaming proof connects arbitrary chunk partitions to the semantic `PatchDocument`; large ADD literals never require a matching in-memory allocation. Test truncation and boundaries inside headers, length fields and literals. M1e distinguishes tentative header/plan admission from final artifact validation. Test cancellation before and after the single-use commit authorization, duplicate commit events and generation exhaustion.

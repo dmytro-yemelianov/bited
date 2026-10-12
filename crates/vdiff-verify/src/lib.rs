@@ -4,14 +4,14 @@
 
 pub mod roots {
     use vdiff_check::{
-        plan::ValidatedPlan,
+        plan::{CheckSession, ValidatedPlan},
         vdp1::{Applier, Decoder},
     };
     use vdiff_contracts::{
         diff::DiffError,
         encoding::{DigestProvider, EncodeError, Encoded},
         patch::{ApplyError, PatchProgram},
-        plan::{PlanError, PolicyId},
+        plan::{PlanError, PlanReport, PolicyId},
         span::{NormalizeError, Span},
         vdp1::{DecodeError, Event, Limits, PatchError},
     };
@@ -41,6 +41,25 @@ pub mod roots {
         policy: PolicyId,
     ) -> Result<ValidatedPlan<'a>, PlanError> {
         vdiff_check::plan::validate(source, target, spans, policy)
+    }
+    pub fn check_start<'a>(
+        source: &'a [u8],
+        target: &'a [u8],
+        spans: &'a [Span],
+        policy: PolicyId,
+    ) -> CheckSession<'a> {
+        vdiff_check::plan::start(source, target, spans, policy)
+    }
+    pub fn check_advance<'a>(
+        session: CheckSession<'a>,
+        grant: usize,
+    ) -> (PlanReport, CheckSession<'a>) {
+        vdiff_check::plan::advance(session, grant)
+    }
+    pub fn check_into_plan<'a>(
+        session: CheckSession<'a>,
+    ) -> Option<Result<ValidatedPlan<'a>, PlanError>> {
+        vdiff_check::plan::into_plan(session)
     }
     pub fn encode<D: DigestProvider>(
         validated: &ValidatedPlan<'_>,

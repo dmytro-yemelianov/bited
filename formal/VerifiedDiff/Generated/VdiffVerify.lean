@@ -803,40 +803,6 @@ def vdiff_check.normalize.normalize
   let i := Slice.len spans
   vdiff_check.normalize.normalize_loop spans head i
 
-/-- [vdiff_check::plan::equal_range]: loop 0:
-    Source: 'crates/vdiff-check/src/plan.rs', lines 37:4-44:1
-    Name pattern: [vdiff_check::plan::equal_range] -/
-@[rust_loop, rust_fun "vdiff_check::plan::equal_range"]
-def vdiff_check.plan.equal_range_loop
-  (source : Slice Std.U8) (target : Slice Std.U8) (s : Std.Usize)
-  (t : Std.Usize) (n : Std.Usize) (i : Std.Usize) :
-  Result Bool
-  := do
-  if i < n
-  then
-    let i1 ← s + i
-    let i2 ← Slice.index_usize source i1
-    let i3 ← t + i
-    let i4 ← Slice.index_usize target i3
-    if i2 != i4
-    then ok false
-    else
-      let i5 ← i + 1#usize
-      vdiff_check.plan.equal_range_loop source target s t n i5
-  else ok true
-partial_fixpoint
-
-/-- [vdiff_check::plan::equal_range]:
-    Source: 'crates/vdiff-check/src/plan.rs', lines 35:0-35:82
-    Name pattern: [vdiff_check::plan::equal_range] -/
-@[reducible, rust_fun "vdiff_check::plan::equal_range"]
-def vdiff_check.plan.equal_range
-  (source : Slice Std.U8) (target : Slice Std.U8) (s : Std.Usize)
-  (t : Std.Usize) (n : Std.Usize) :
-  Result Bool
-  := do
-  vdiff_check.plan.equal_range_loop source target s t n 0#usize
-
 /-- [vdiff_contracts::plan::PlanError]
     Source: 'crates/vdiff-contracts/src/plan.rs', lines 14:0-14:18
     Name pattern: [vdiff_contracts::plan::PlanError]
@@ -851,167 +817,478 @@ inductive vdiff_contracts.plan.PlanError where
 | SourceRemainder : vdiff_contracts.plan.PlanError
 | TargetRemainder : vdiff_contracts.plan.PlanError
 
-/-- [vdiff_check::plan::check_span]:
-    Source: 'crates/vdiff-check/src/plan.rs', lines 48:0-55:38
-    Name pattern: [vdiff_check::plan::check_span] -/
-@[rust_fun "vdiff_check::plan::check_span"]
-def vdiff_check.plan.check_span
+/-- [vdiff_check::plan::Cursor]
+    Source: 'crates/vdiff-check/src/plan.rs', lines 37:0-37:13
+    Name pattern: [vdiff_check::plan::Cursor] -/
+@[rust_type "vdiff_check::plan::Cursor"]
+structure vdiff_check.plan.Cursor where
+  index : Std.Usize
+  s : Std.Usize
+  t : Std.Usize
+  previous : Option vdiff_contracts.span.Kind
+  offset : Std.Usize
+  comparing : Bool
+  error : Option vdiff_contracts.plan.PlanError
+  complete : Bool
+
+/-- [vdiff_check::plan::CheckSession]
+    Source: 'crates/vdiff-check/src/plan.rs', lines 50:0-50:27
+    Name pattern: [vdiff_check::plan::CheckSession]
+    Visibility: public -/
+@[rust_type "vdiff_check::plan::CheckSession"]
+structure vdiff_check.plan.CheckSession where
+  source : Slice Std.U8
+  target : Slice Std.U8
+  spans : Slice vdiff_contracts.span.Span
+  policy : vdiff_contracts.plan.PolicyId
+  cursor : vdiff_check.plan.Cursor
+
+/-- [vdiff_check::plan::start]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 59:0-64:21
+    Name pattern: [vdiff_check::plan::start]
+    Visibility: public -/
+@[rust_fun "vdiff_check::plan::start"]
+def vdiff_check.plan.start
   (source : Slice Std.U8) (target : Slice Std.U8)
-  (span : vdiff_contracts.span.Span)
-  (previous : Option vdiff_contracts.span.Kind) (s : Std.Usize) (t : Std.Usize)
-  :
-  Result (core.result.Result (Std.Usize × Std.Usize)
-    vdiff_contracts.plan.PlanError)
+  (spans : Slice vdiff_contracts.span.Span)
+  (policy : vdiff_contracts.plan.PolicyId) :
+  Result vdiff_check.plan.CheckSession
   := do
+  ok
+    {
+      source,
+      target,
+      spans,
+      policy,
+      cursor :=
+        {
+          index := 0#usize,
+          s := 0#usize,
+          t := 0#usize,
+          previous := none,
+          offset := 0#usize,
+          comparing := false,
+          error := none,
+          complete := false
+        }
+    }
+
+/-- [vdiff_check::plan::terminal]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 83:0-83:36
+    Name pattern: [vdiff_check::plan::terminal] -/
+@[rust_fun "vdiff_check::plan::terminal"]
+def vdiff_check.plan.terminal
+  (cursor : vdiff_check.plan.Cursor) : Result Bool := do
+  let b := core.option.Option.is_some cursor.error
+  if b
+  then ok true
+  else ok cursor.complete
+
+/-- [vdiff_contracts::plan::PlanOutcome]
+    Source: 'crates/vdiff-contracts/src/plan.rs', lines 27:0-27:20
+    Name pattern: [vdiff_contracts::plan::PlanOutcome]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::plan::PlanOutcome"]
+inductive vdiff_contracts.plan.PlanOutcome where
+| Yield : vdiff_contracts.plan.PlanOutcome
+| Complete : vdiff_contracts.plan.PlanOutcome
+| Failed : vdiff_contracts.plan.PlanError → vdiff_contracts.plan.PlanOutcome
+
+/-- [vdiff_check::plan::outcome]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 87:0-87:42
+    Name pattern: [vdiff_check::plan::outcome] -/
+@[rust_fun "vdiff_check::plan::outcome"]
+def vdiff_check.plan.outcome
+  (cursor : vdiff_check.plan.Cursor) :
+  Result vdiff_contracts.plan.PlanOutcome
+  := do
+  match cursor.error with
+  | none =>
+    if cursor.complete
+    then ok vdiff_contracts.plan.PlanOutcome.Complete
+    else ok vdiff_contracts.plan.PlanOutcome.Yield
+  | some e => ok (vdiff_contracts.plan.PlanOutcome.Failed e)
+
+/-- [vdiff_check::plan::inspect]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 102:0-102:82
+    Name pattern: [vdiff_check::plan::inspect] -/
+@[rust_fun "vdiff_check::plan::inspect"]
+def vdiff_check.plan.inspect
+  (source : Slice Std.U8) (target : Slice Std.U8)
+  (spans : Slice vdiff_contracts.span.Span) (cursor : vdiff_check.plan.Cursor)
+  :
+  Result vdiff_check.plan.Cursor
+  := do
+  let span ← Slice.index_usize spans cursor.index
   if span.len = 0#usize
-  then ok (core.result.Result.Err vdiff_contracts.plan.PlanError.ZeroLength)
+  then
+    ok
+      { cursor with error := (some vdiff_contracts.plan.PlanError.ZeroLength) }
   else
-    match previous with
+    match cursor.previous with
     | none =>
       match span.kind with
       | vdiff_contracts.span.Kind.Keep =>
         let i := Slice.len source
-        let i1 ← i - s
+        let i1 ← i - cursor.s
         if span.len > i1
         then
-          ok (core.result.Result.Err
-            vdiff_contracts.plan.PlanError.SourceOverrun)
+          ok
+            {
+              cursor
+                with
+                error := (some vdiff_contracts.plan.PlanError.SourceOverrun)
+            }
         else
           let i2 := Slice.len target
-          let i3 ← i2 - t
+          let i3 ← i2 - cursor.t
           if span.len > i3
           then
-            ok (core.result.Result.Err
-              vdiff_contracts.plan.PlanError.TargetOverrun)
-          else
-            let b ← vdiff_check.plan.equal_range source target s t span.len
-            if b
-            then
-              let i4 ← s + span.len
-              let i5 ← t + span.len
-              ok (core.result.Result.Ok (i4, i5))
-            else
-              ok (core.result.Result.Err
-                vdiff_contracts.plan.PlanError.UnequalKeep)
+            ok
+              {
+                cursor
+                  with
+                  error := (some vdiff_contracts.plan.PlanError.TargetOverrun)
+              }
+          else ok { cursor with offset := 0#usize, comparing := true }
       | vdiff_contracts.span.Kind.Delete =>
         let i := Slice.len source
-        let i1 ← i - s
+        let i1 ← i - cursor.s
         if span.len > i1
         then
-          ok (core.result.Result.Err
-            vdiff_contracts.plan.PlanError.SourceOverrun)
-        else let i2 ← s + span.len
-             ok (core.result.Result.Ok (i2, t))
+          ok
+            {
+              cursor
+                with
+                error := (some vdiff_contracts.plan.PlanError.SourceOverrun)
+            }
+        else
+          let i2 ← cursor.s + span.len
+          let i3 ← cursor.index + 1#usize
+          ok
+            {
+              cursor
+                with
+                index := i3,
+                s := i2,
+                previous := (some vdiff_contracts.span.Kind.Delete)
+            }
       | vdiff_contracts.span.Kind.Insert =>
         let i := Slice.len target
-        let i1 ← i - t
+        let i1 ← i - cursor.t
         if span.len > i1
         then
-          ok (core.result.Result.Err
-            vdiff_contracts.plan.PlanError.TargetOverrun)
-        else let i2 ← t + span.len
-             ok (core.result.Result.Ok (s, i2))
+          ok
+            {
+              cursor
+                with
+                error := (some vdiff_contracts.plan.PlanError.TargetOverrun)
+            }
+        else
+          let i2 ← cursor.t + span.len
+          let i3 ← cursor.index + 1#usize
+          ok
+            {
+              cursor
+                with
+                index := i3,
+                t := i2,
+                previous := (some vdiff_contracts.span.Kind.Insert)
+            }
     | some kind =>
       let b ← vdiff_contracts.span.same_kind kind span.kind
       if b
       then
-        ok (core.result.Result.Err vdiff_contracts.plan.PlanError.AdjacentKind)
+        ok
+          {
+            cursor
+              with
+              error := (some vdiff_contracts.plan.PlanError.AdjacentKind)
+          }
       else
         match span.kind with
         | vdiff_contracts.span.Kind.Keep =>
           let i := Slice.len source
-          let i1 ← i - s
+          let i1 ← i - cursor.s
           if span.len > i1
           then
-            ok (core.result.Result.Err
-              vdiff_contracts.plan.PlanError.SourceOverrun)
+            ok
+              {
+                cursor
+                  with
+                  error := (some vdiff_contracts.plan.PlanError.SourceOverrun)
+              }
           else
             let i2 := Slice.len target
-            let i3 ← i2 - t
+            let i3 ← i2 - cursor.t
             if span.len > i3
             then
-              ok (core.result.Result.Err
-                vdiff_contracts.plan.PlanError.TargetOverrun)
-            else
-              let b1 ←
-                vdiff_check.plan.equal_range source target s t span.len
-              if b1
-              then
-                let i4 ← s + span.len
-                let i5 ← t + span.len
-                ok (core.result.Result.Ok (i4, i5))
-              else
-                ok (core.result.Result.Err
-                  vdiff_contracts.plan.PlanError.UnequalKeep)
+              ok
+                {
+                  cursor
+                    with
+                    error :=
+                      (some vdiff_contracts.plan.PlanError.TargetOverrun)
+                }
+            else ok { cursor with offset := 0#usize, comparing := true }
         | vdiff_contracts.span.Kind.Delete =>
           let i := Slice.len source
-          let i1 ← i - s
+          let i1 ← i - cursor.s
           if span.len > i1
           then
-            ok (core.result.Result.Err
-              vdiff_contracts.plan.PlanError.SourceOverrun)
-          else let i2 ← s + span.len
-               ok (core.result.Result.Ok (i2, t))
+            ok
+              {
+                cursor
+                  with
+                  error := (some vdiff_contracts.plan.PlanError.SourceOverrun)
+              }
+          else
+            let i2 ← cursor.s + span.len
+            let i3 ← cursor.index + 1#usize
+            ok
+              {
+                cursor
+                  with
+                  index := i3,
+                  s := i2,
+                  previous := (some vdiff_contracts.span.Kind.Delete)
+              }
         | vdiff_contracts.span.Kind.Insert =>
           let i := Slice.len target
-          let i1 ← i - t
+          let i1 ← i - cursor.t
           if span.len > i1
           then
-            ok (core.result.Result.Err
-              vdiff_contracts.plan.PlanError.TargetOverrun)
-          else let i2 ← t + span.len
-               ok (core.result.Result.Ok (s, i2))
+            ok
+              {
+                cursor
+                  with
+                  error := (some vdiff_contracts.plan.PlanError.TargetOverrun)
+              }
+          else
+            let i2 ← cursor.t + span.len
+            let i3 ← cursor.index + 1#usize
+            ok
+              {
+                cursor
+                  with
+                  index := i3,
+                  t := i2,
+                  previous := (some vdiff_contracts.span.Kind.Insert)
+              }
 
-/-- [vdiff_check::plan::check]: loop 0:
-    Source: 'crates/vdiff-check/src/plan.rs', lines 97:4-116:1
-    Name pattern: [vdiff_check::plan::check] -/
-@[rust_loop, rust_fun "vdiff_check::plan::check"]
-def vdiff_check.plan.check_loop
+/-- [vdiff_check::plan::compare]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 153:0-153:82
+    Name pattern: [vdiff_check::plan::compare] -/
+@[rust_fun "vdiff_check::plan::compare"]
+def vdiff_check.plan.compare
   (source : Slice Std.U8) (target : Slice Std.U8)
-  (spans : Slice vdiff_contracts.span.Span) (s : Std.Usize) (t : Std.Usize)
-  (i : Std.Usize) (previous : Option vdiff_contracts.span.Kind) :
-  Result (core.result.Result Unit vdiff_contracts.plan.PlanError)
+  (spans : Slice vdiff_contracts.span.Span) (cursor : vdiff_check.plan.Cursor)
+  :
+  Result vdiff_check.plan.Cursor
   := do
-  let i1 := Slice.len spans
-  if i < i1
+  let span ← Slice.index_usize spans cursor.index
+  let i ← cursor.s + cursor.offset
+  let i1 ← Slice.index_usize source i
+  let i2 ← cursor.t + cursor.offset
+  let i3 ← Slice.index_usize target i2
+  if i1 != i3
   then
-    let span ← Slice.index_usize spans i
-    let r ← vdiff_check.plan.check_span source target span previous s t
-    match r with
-    | core.result.Result.Ok p =>
-      let (next_s, next_t) := p
-      let i2 ← i + 1#usize
-      vdiff_check.plan.check_loop source target spans next_s next_t i2 (some
-        span.kind)
-    | core.result.Result.Err e => ok (core.result.Result.Err e)
+    ok
+      { cursor with error := (some vdiff_contracts.plan.PlanError.UnequalKeep)
+      }
   else
-    let i2 := Slice.len source
-    if s != i2
+    let i4 ← cursor.offset + 1#usize
+    if i4 = span.len
     then
-      ok (core.result.Result.Err
-        vdiff_contracts.plan.PlanError.SourceRemainder)
+      let i5 ← cursor.s + span.len
+      let i6 ← cursor.t + span.len
+      let i7 ← cursor.index + 1#usize
+      ok
+        {
+          cursor
+            with
+            index := i7,
+            s := i5,
+            t := i6,
+            previous := (some vdiff_contracts.span.Kind.Keep),
+            offset := 0#usize,
+            comparing := false
+        }
+    else ok { cursor with offset := i4 }
+
+/-- [vdiff_check::plan::finish]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 175:0-175:65
+    Name pattern: [vdiff_check::plan::finish] -/
+@[rust_fun "vdiff_check::plan::finish"]
+def vdiff_check.plan.finish
+  (source : Slice Std.U8) (target : Slice Std.U8)
+  (cursor : vdiff_check.plan.Cursor) :
+  Result vdiff_check.plan.Cursor
+  := do
+  let i := Slice.len source
+  if cursor.s != i
+  then
+    ok
+      {
+        cursor
+          with
+          error := (some vdiff_contracts.plan.PlanError.SourceRemainder)
+      }
+  else
+    let i1 := Slice.len target
+    if cursor.t != i1
+    then
+      ok
+        {
+          cursor
+            with
+            error := (some vdiff_contracts.plan.PlanError.TargetRemainder)
+        }
+    else ok { cursor with complete := true }
+
+/-- [vdiff_check::plan::unit]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 190:0-190:58
+    Name pattern: [vdiff_check::plan::unit] -/
+@[rust_fun "vdiff_check::plan::unit"]
+def vdiff_check.plan.unit
+  (session : vdiff_check.plan.CheckSession) :
+  Result vdiff_check.plan.CheckSession
+  := do
+  let b ← vdiff_check.plan.terminal session.cursor
+  if b
+  then ok session
+  else
+    if session.cursor.comparing
+    then
+      let next ←
+        vdiff_check.plan.compare session.source session.target session.spans
+          session.cursor
+      ok { session with cursor := next }
     else
-      let i3 := Slice.len target
-      if t != i3
+      let i := Slice.len session.spans
+      if session.cursor.index = i
       then
-        ok (core.result.Result.Err
-          vdiff_contracts.plan.PlanError.TargetRemainder)
-      else ok (core.result.Result.Ok ())
+        let next ←
+          vdiff_check.plan.finish session.source session.target session.cursor
+        ok { session with cursor := next }
+      else
+        let next ←
+          vdiff_check.plan.inspect session.source session.target session.spans
+            session.cursor
+        ok { session with cursor := next }
+
+/-- [vdiff_contracts::plan::PlanReport]
+    Source: 'crates/vdiff-contracts/src/plan.rs', lines 35:0-35:21
+    Name pattern: [vdiff_contracts::plan::PlanReport]
+    Visibility: public -/
+@[rust_type "vdiff_contracts::plan::PlanReport"]
+structure vdiff_contracts.plan.PlanReport where
+  work_used : Std.Usize
+  outcome : vdiff_contracts.plan.PlanOutcome
+
+/-- [vdiff_check::plan::advance]: loop 0:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 221:4-224:5
+    Name pattern: [vdiff_check::plan::advance]
+    Visibility: public -/
+@[rust_loop, rust_fun "vdiff_check::plan::advance"]
+def vdiff_check.plan.advance_loop
+  (grant : Std.Usize) (s : Slice Std.U8) (s1 : Slice Std.U8)
+  (s2 : Slice vdiff_contracts.span.Span) (pi : vdiff_contracts.plan.PolicyId)
+  (c : vdiff_check.plan.Cursor) (used : Std.Usize) :
+  Result ((Slice Std.U8) × (Slice Std.U8) × (Slice vdiff_contracts.span.Span)
+    × vdiff_contracts.plan.PolicyId × vdiff_check.plan.Cursor × Std.Usize)
+  := do
+  if used < grant
+  then
+    let b ← vdiff_check.plan.terminal c
+    if b
+    then ok (s, s1, s2, pi, c, used)
+    else
+      let cs ←
+        vdiff_check.plan.unit
+          { source := s, target := s1, spans := s2, policy := pi, cursor := c }
+      let used1 ← used + 1#usize
+      vdiff_check.plan.advance_loop grant cs.source cs.target cs.spans
+        cs.policy cs.cursor used1
+  else ok (s, s1, s2, pi, c, used)
 partial_fixpoint
 
-/-- [vdiff_check::plan::check]:
-    Source: 'crates/vdiff-check/src/plan.rs', lines 92:0-92:79
-    Name pattern: [vdiff_check::plan::check] -/
-@[reducible, rust_fun "vdiff_check::plan::check"]
-def vdiff_check.plan.check
-  (source : Slice Std.U8) (target : Slice Std.U8)
-  (spans : Slice vdiff_contracts.span.Span) :
-  Result (core.result.Result Unit vdiff_contracts.plan.PlanError)
+/-- [vdiff_check::plan::advance]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 218:0-218:93
+    Name pattern: [vdiff_check::plan::advance]
+    Visibility: public -/
+@[rust_fun "vdiff_check::plan::advance"]
+def vdiff_check.plan.advance
+  (session : vdiff_check.plan.CheckSession) (grant : Std.Usize) :
+  Result (vdiff_contracts.plan.PlanReport × vdiff_check.plan.CheckSession)
   := do
-  vdiff_check.plan.check_loop source target spans 0#usize 0#usize 0#usize none
+  let (s, s1, s2, pi, c, used) ←
+    vdiff_check.plan.advance_loop grant session.source session.target
+      session.spans session.policy session.cursor 0#usize
+  let po ← vdiff_check.plan.outcome c
+  ok ({ work_used := used, outcome := po },
+    { source := s, target := s1, spans := s2, policy := pi, cursor := c })
+
+/-- [vdiff_check::plan::conclude]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 233:0-233:82
+    Name pattern: [vdiff_check::plan::conclude] -/
+@[rust_fun "vdiff_check::plan::conclude"]
+def vdiff_check.plan.conclude
+  (session : vdiff_check.plan.CheckSession) :
+  Result (core.result.Result vdiff_check.plan.ValidatedPlan
+    vdiff_contracts.plan.PlanError)
+  := do
+  match session.cursor.error with
+  | none =>
+    ok (core.result.Result.Ok
+      {
+        source := session.source,
+        target := session.target,
+        spans := session.spans,
+        policy := session.policy
+      })
+  | some e => ok (core.result.Result.Err e)
+
+/-- [vdiff_check::plan::into_plan]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 254:0-254:95
+    Name pattern: [vdiff_check::plan::into_plan]
+    Visibility: public -/
+@[rust_fun "vdiff_check::plan::into_plan"]
+def vdiff_check.plan.into_plan
+  (session : vdiff_check.plan.CheckSession) :
+  Result (Option (core.result.Result vdiff_check.plan.ValidatedPlan
+    vdiff_contracts.plan.PlanError))
+  := do
+  let b ← vdiff_check.plan.terminal session.cursor
+  if b
+  then let r ← vdiff_check.plan.conclude session
+       ok (some r)
+  else ok none
+
+/-- [vdiff_check::plan::validate]: loop 0:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 276:4-278:5
+    Name pattern: [vdiff_check::plan::validate]
+    Visibility: public -/
+@[rust_loop, rust_fun "vdiff_check::plan::validate"]
+def vdiff_check.plan.validate_loop
+  (s : Slice Std.U8) (s1 : Slice Std.U8) (s2 : Slice vdiff_contracts.span.Span)
+  (pi : vdiff_contracts.plan.PolicyId) (c : vdiff_check.plan.Cursor) :
+  Result ((Slice Std.U8) × (Slice Std.U8) × (Slice vdiff_contracts.span.Span)
+    × vdiff_contracts.plan.PolicyId × vdiff_check.plan.Cursor)
+  := do
+  let b ← vdiff_check.plan.terminal c
+  if b
+  then ok (s, s1, s2, pi, c)
+  else
+    let cs ←
+      vdiff_check.plan.unit
+        { source := s, target := s1, spans := s2, policy := pi, cursor := c }
+    vdiff_check.plan.validate_loop cs.source cs.target cs.spans cs.policy
+      cs.cursor
+partial_fixpoint
 
 /-- [vdiff_check::plan::validate]:
-    Source: 'crates/vdiff-check/src/plan.rs', lines 124:0-129:41
+    Source: 'crates/vdiff-check/src/plan.rs', lines 269:0-274:41
     Name pattern: [vdiff_check::plan::validate]
     Visibility: public -/
 @[rust_fun "vdiff_check::plan::validate"]
@@ -1022,15 +1299,12 @@ def vdiff_check.plan.validate
   Result (core.result.Result vdiff_check.plan.ValidatedPlan
     vdiff_contracts.plan.PlanError)
   := do
-  let r ← vdiff_check.plan.check source target spans
-  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-  match cf with
-  | core.ops.control_flow.ControlFlow.Continue _ =>
-    ok (core.result.Result.Ok { source, target, spans, policy })
-  | core.ops.control_flow.ControlFlow.Break residual =>
-    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-      vdiff_check.plan.ValidatedPlan (core.convert.FromSame
-      vdiff_contracts.plan.PlanError) residual
+  let session ← vdiff_check.plan.start source target spans policy
+  let (s, s1, s2, pi, c) ←
+    vdiff_check.plan.validate_loop session.source session.target session.spans
+      session.policy session.cursor
+  vdiff_check.plan.conclude
+    { source := s, target := s1, spans := s2, policy := pi, cursor := c }
 
 /-- [vdiff_check::vdp1::FIXED]
     Source: 'crates/vdiff-check/src/vdp1.rs', lines 6:0-6:21
@@ -3691,8 +3965,38 @@ def roots.validate
   := do
   vdiff_check.plan.validate source target spans policy
 
-/-- [vdiff_verify::roots::encode]:
+/-- [vdiff_verify::roots::check_start]:
     Source: 'crates/vdiff-verify/src/lib.rs', lines 45:4-52:5
+    Visibility: public -/
+def roots.check_start
+  (source : Slice Std.U8) (target : Slice Std.U8)
+  (spans : Slice vdiff_contracts.span.Span)
+  (policy : vdiff_contracts.plan.PolicyId) :
+  Result vdiff_check.plan.CheckSession
+  := do
+  vdiff_check.plan.start source target spans policy
+
+/-- [vdiff_verify::roots::check_advance]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 53:4-58:5
+    Visibility: public -/
+def roots.check_advance
+  (session : vdiff_check.plan.CheckSession) (grant : Std.Usize) :
+  Result (vdiff_contracts.plan.PlanReport × vdiff_check.plan.CheckSession)
+  := do
+  vdiff_check.plan.advance session grant
+
+/-- [vdiff_verify::roots::check_into_plan]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 59:4-63:5
+    Visibility: public -/
+def roots.check_into_plan
+  (session : vdiff_check.plan.CheckSession) :
+  Result (Option (core.result.Result vdiff_check.plan.ValidatedPlan
+    vdiff_contracts.plan.PlanError))
+  := do
+  vdiff_check.plan.into_plan session
+
+/-- [vdiff_verify::roots::encode]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 64:4-71:5
     Visibility: public -/
 def roots.encode
   {D : Type} (vdiff_contractsencodingDigestProviderInst :
@@ -3706,14 +4010,14 @@ def roots.encode
     validated limits out provider
 
 /-- [vdiff_verify::roots::header_bytes]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 53:4-55:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 72:4-74:5
     Visibility: public -/
 def roots.header_bytes
   (d : vdiff_check.vdp1.Decoder) : Result (Array Std.U8 144#usize) := do
   vdiff_check.vdp1.header_bytes d
 
 /-- [vdiff_verify::roots::next]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 56:4-58:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 75:4-77:5
     Visibility: public -/
 def roots.next
   (d : vdiff_check.vdp1.Decoder) (chunk : Slice Std.U8) :
@@ -3724,13 +4028,13 @@ def roots.next
   vdiff_check.vdp1.next d chunk
 
 /-- [vdiff_verify::roots::written]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 59:4-61:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 78:4-80:5
     Visibility: public -/
 def roots.written (a : vdiff_check.vdp1.Applier) : Result Std.Usize := do
   vdiff_check.vdp1.written a
 
 /-- [vdiff_verify::roots::apply_patch]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 62:4-69:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 81:4-88:5
     Visibility: public -/
 def roots.apply_patch
   (source : Slice Std.U8) (patch : Slice Std.U8) (out : Slice Std.U8)
@@ -3741,7 +4045,7 @@ def roots.apply_patch
   vdiff_check.vdp1.apply_patch source patch out limits
 
 /-- [vdiff_verify::roots::reference_cells]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 70:4-76:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 89:4-95:5
     Visibility: public -/
 def roots.reference_cells
   (n : Std.Usize) (m : Std.Usize) (max_cells : Std.Usize) :
@@ -3751,7 +4055,7 @@ def roots.reference_cells
   vdiff_kernel.admission.reference_cells n m max_cells
 
 /-- [vdiff_verify::roots::reference_storage]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 77:4-87:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 96:4-106:5
     Visibility: public -/
 def roots.reference_storage
   (n : Std.Usize) (m : Std.Usize)
@@ -3763,7 +4067,7 @@ def roots.reference_storage
   vdiff_kernel.workspace.reference_storage n m layout limits
 
 /-- [vdiff_verify::roots::fuel_new_ledger]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 89:4-94:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 108:4-113:5
     Visibility: public -/
 def roots.fuel_new_ledger
   (total : Std.Usize) (cleanup : Std.Usize) :
@@ -3773,7 +4077,7 @@ def roots.fuel_new_ledger
   vdiff_kernel.fuel.new_ledger total cleanup
 
 /-- [vdiff_verify::roots::fuel_reserve]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 95:4-101:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 114:4-120:5
     Visibility: public -/
 def roots.fuel_reserve
   (ledger : vdiff_kernel.fuel.Ledger) (requested : Std.Usize)
@@ -3784,7 +4088,7 @@ def roots.fuel_reserve
   vdiff_kernel.fuel.reserve ledger requested minimum
 
 /-- [vdiff_verify::roots::fuel_settle]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 102:4-107:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 121:4-126:5
     Visibility: public -/
 def roots.fuel_settle
   (ledger : vdiff_kernel.fuel.Ledger) (used : Std.Usize) :
@@ -3794,7 +4098,7 @@ def roots.fuel_settle
   vdiff_kernel.fuel.settle ledger used
 
 /-- [vdiff_verify::roots::fuel_start_cleanup]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 108:4-112:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 127:4-131:5
     Visibility: public -/
 def roots.fuel_start_cleanup
   (ledger : vdiff_kernel.fuel.Ledger) :
@@ -3804,7 +4108,7 @@ def roots.fuel_start_cleanup
   vdiff_kernel.fuel.start_cleanup ledger
 
 /-- [vdiff_verify::roots::fuel_snapshot]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 113:4-117:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 132:4-136:5
     Visibility: public -/
 def roots.fuel_snapshot
   (ledger : vdiff_kernel.fuel.Ledger) :
@@ -3813,7 +4117,7 @@ def roots.fuel_snapshot
   vdiff_kernel.fuel.snapshot ledger
 
 /-- [vdiff_verify::roots::coordinator_admit]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 119:4-128:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 138:4-147:5
     Visibility: public -/
 def roots.coordinator_admit
   (job : vdiff_contracts.coordinator.JobRef) (total : Std.Usize)
@@ -3824,7 +4128,7 @@ def roots.coordinator_admit
   vdiff_kernel.coordinator.admit job total cleanup
 
 /-- [vdiff_verify::roots::coordinator_reserve]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 129:4-136:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 148:4-155:5
     Visibility: public -/
 def roots.coordinator_reserve
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -3837,7 +4141,7 @@ def roots.coordinator_reserve
   vdiff_kernel.coordinator.reserve c who requested minimum
 
 /-- [vdiff_verify::roots::coordinator_settle]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 137:4-143:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 156:4-162:5
     Visibility: public -/
 def roots.coordinator_settle
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -3849,7 +4153,7 @@ def roots.coordinator_settle
   vdiff_kernel.coordinator.settle c who used
 
 /-- [vdiff_verify::roots::coordinator_enter_diffing]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 144:4-149:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 163:4-168:5
     Visibility: public -/
 def roots.coordinator_enter_diffing
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -3861,7 +4165,7 @@ def roots.coordinator_enter_diffing
   vdiff_kernel.coordinator.enter_diffing c who
 
 /-- [vdiff_verify::roots::coordinator_enter_checking]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 150:4-155:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 169:4-174:5
     Visibility: public -/
 def roots.coordinator_enter_checking
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -3873,7 +4177,7 @@ def roots.coordinator_enter_checking
   vdiff_kernel.coordinator.enter_checking c who
 
 /-- [vdiff_verify::roots::coordinator_enter_encoding]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 156:4-161:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 175:4-180:5
     Visibility: public -/
 def roots.coordinator_enter_encoding
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -3885,7 +4189,7 @@ def roots.coordinator_enter_encoding
   vdiff_kernel.coordinator.enter_encoding c who
 
 /-- [vdiff_verify::roots::coordinator_start_cleanup]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 162:4-167:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 181:4-186:5
     Visibility: public -/
 def roots.coordinator_start_cleanup
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -3897,7 +4201,7 @@ def roots.coordinator_start_cleanup
   vdiff_kernel.coordinator.start_cleanup c who
 
 /-- [vdiff_verify::roots::coordinator_fail]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 168:4-173:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 187:4-192:5
     Visibility: public -/
 def roots.coordinator_fail
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -3909,7 +4213,7 @@ def roots.coordinator_fail
   vdiff_kernel.coordinator.fail c who
 
 /-- [vdiff_verify::roots::coordinator_finish]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 174:4-179:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 193:4-198:5
     Visibility: public -/
 def roots.coordinator_finish
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -3921,7 +4225,7 @@ def roots.coordinator_finish
   vdiff_kernel.coordinator.finish c who
 
 /-- [vdiff_verify::roots::coordinator_snapshot]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 180:4-184:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 199:4-203:5
     Visibility: public -/
 def roots.coordinator_snapshot
   (c : vdiff_kernel.coordinator.Coordinator) :
@@ -3930,7 +4234,7 @@ def roots.coordinator_snapshot
   vdiff_kernel.coordinator.snapshot c
 
 /-- [vdiff_verify::roots::diff_start]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 186:4-193:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 205:4-212:5
     Visibility: public -/
 def roots.diff_start
   (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
@@ -3943,7 +4247,7 @@ def roots.diff_start
   vdiff_engine.sliced.start source target table out
 
 /-- [vdiff_verify::roots::diff_advance]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 194:4-202:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 213:4-221:5
     Visibility: public -/
 def roots.diff_advance
   (session : vdiff_engine.sliced.Session) (grant : Std.Usize) :
@@ -3963,7 +4267,7 @@ def roots.diff_advance
   ok ((dr, s), back)
 
 /-- [vdiff_verify::roots::diff_output]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 203:4-205:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 222:4-224:5
     Visibility: public -/
 def roots.diff_output
   (session : vdiff_engine.sliced.Session) :
@@ -3974,7 +4278,7 @@ def roots.diff_output
   ok (o, { session with table := s.table, out := s.out })
 
 /-- [vdiff_verify::roots::initialization_start]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 206:4-211:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 225:4-230:5
     Visibility: public -/
 def roots.initialization_start
   (cells : Std.Usize) (spans : Std.Usize) :
@@ -3983,7 +4287,7 @@ def roots.initialization_start
   vdiff_kernel.initialization.start cells spans
 
 /-- [vdiff_verify::roots::initialization_advance]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 212:4-218:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 231:4-237:5
     Visibility: public -/
 def roots.initialization_advance
   {S : Type} (vdiff_contractsinitializationInitializationSinkInst :

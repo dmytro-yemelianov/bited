@@ -1530,4 +1530,109 @@ def CoordinatorErrorsAtomic : Prop :=
     (vdiff_kernel.coordinator.finish c who ⦃ r t =>
       ∀ e, r = .Err e → absCoordinator t = absCoordinator c ⦄)
 
+/-! M1e bounded strict checking (ADR 0013): refinement claims. -/
+
+def CheckingTerminalSpec : Prop :=
+  ∀ (source target : Slice U8) (spans : Slice vdiff_contracts.span.Span) (c : plan.Cursor),
+    plan.terminal c ⦃ b => b = Spec.Checking.terminal (absCursor source target spans c) ⦄
+
+def CheckingStartSpec : Prop :=
+  ∀ (source target : Slice U8) (spans : Slice vdiff_contracts.span.Span) (policy : vdiff_contracts.plan.PolicyId),
+    plan.start source target spans policy ⦃ s => s.source = source ∧ s.target = target ∧ s.spans = spans ∧ s.policy = policy ∧ absSession s = Spec.Checking.initial (spans.val.map absSpan) source.val target.val ∧ Good source target spans s.cursor ⦄
+
+def CheckingFinishSpec : Prop :=
+  ∀ (source target : Slice U8) (spans : Slice vdiff_contracts.span.Span) (c : plan.Cursor) (hg : Good source target spans c) (hi : c.index.val = spans.val.length) (hc : c.comparing = false) (he : c.error = none) (hd : c.complete = false),
+    plan.finish source target c ⦃ c' => absCursor source target spans c' = Spec.Checking.finishCoverage (absCursor source target spans c) ∧ c'.index = c.index ∧ c'.s = c.s ∧ c'.t = c.t ∧ c'.comparing = c.comparing ⦄
+
+def CheckingCompareSpec : Prop :=
+  ∀ (source target : Slice U8) (spans : Slice vdiff_contracts.span.Span) (c : plan.Cursor) (hg : Good source target spans c) (hc : c.comparing = true) (he : c.error = none) (hd : c.complete = false),
+    plan.compare source target spans c ⦃ c' => absCursor source target spans c' = Spec.Checking.compareByte (absCursor source target spans c) ∧ c'.index.val ≤ spans.val.length ∧ c'.s.val ≤ source.val.length ∧ c'.t.val ≤ target.val.length ⦄
+
+def CheckingInspectSpec : Prop :=
+  ∀ (source target : Slice U8) (spans : Slice vdiff_contracts.span.Span) (c : plan.Cursor) (hg : Good source target spans c) (hidx : c.index.val < spans.val.length) (hc : c.comparing = false) (he : c.error = none) (hd : c.complete = false),
+    plan.inspect source target spans c ⦃ c' => absCursor source target spans c' = Spec.Checking.inspectSpan (absCursor source target spans c) ∧ c'.index.val ≤ spans.val.length ∧ c'.s.val ≤ source.val.length ∧ c'.t.val ≤ target.val.length ⦄
+
+def CheckingUnitSpec : Prop :=
+  ∀ (s : plan.CheckSession) (hg : Good s.source s.target s.spans s.cursor),
+    plan.unit s ⦃ s' => s'.source = s.source ∧ s'.target = s.target ∧ s'.spans = s.spans ∧ s'.policy = s.policy ∧ absSession s' = Spec.Checking.step (absSession s) ∧ Good s'.source s'.target s'.spans s'.cursor ⦄
+
+def CheckingOutcomeSpec : Prop :=
+  ∀ (source target : Slice U8) (spans : Slice vdiff_contracts.span.Span) (c : plan.Cursor),
+    plan.outcome c ⦃ o => absOutcome o = if Spec.Checking.terminal (absCursor source target spans c) then some (Spec.Checking.meaning (absCursor source target spans c)) else none ⦄
+
+def CheckingConcludeSpec : Prop :=
+  ∀ (s : plan.CheckSession) (ht : Spec.Checking.terminal (absSession s) = true),
+    plan.conclude s ⦃ r => absPlanResult id r = (Spec.Checking.meaning (absSession s)).map (fun _ => ({ source := s.source, target := s.target, spans := s.spans, policy := s.policy } : plan.ValidatedPlan)) ⦄
+
+def CheckingValidateLoopAux : Prop :=
+  ∀ (n : ℕ),
+    ∀ (src tgt : Slice U8) (sp : Slice vdiff_contracts.span.Span) (pol : vdiff_contracts.plan.PolicyId) (c : plan.Cursor), Good src tgt sp c → Spec.Checking.rank (absCursor src tgt sp c) ≤ n → plan.validate_loop src tgt sp pol c ⦃ r => r.1 = src ∧ r.2.1 = tgt ∧ r.2.2.1 = sp ∧ r.2.2.2.1 = pol ∧ Spec.Checking.terminal (absCursor src tgt sp r.2.2.2.2) = true ∧ Spec.Checking.meaning (absCursor src tgt sp r.2.2.2.2) = Spec.Checking.meaning (absCursor src tgt sp c) ∧ Good src tgt sp r.2.2.2.2 ⦄
+
+def CheckingAdvanceLoopAux : Prop :=
+  ∀ (k : ℕ),
+    ∀ (grant used : Usize) (src tgt : Slice U8) (sp : Slice vdiff_contracts.span.Span) (pol : vdiff_contracts.plan.PolicyId) (c : plan.Cursor), Good src tgt sp c → grant.val - used.val = k → used.val ≤ grant.val → plan.advance_loop grant src tgt sp pol c used ⦃ r => r.1 = src ∧ r.2.1 = tgt ∧ r.2.2.1 = sp ∧ r.2.2.2.1 = pol ∧ r.2.2.2.2.2.val = used.val + (Spec.Slicing.drive Spec.Checking.step Spec.Checking.terminal k (absCursor src tgt sp c)).1 ∧ absCursor src tgt sp r.2.2.2.2.1 = (Spec.Slicing.drive Spec.Checking.step Spec.Checking.terminal k (absCursor src tgt sp c)).2 ∧ Good src tgt sp r.2.2.2.2.1 ⦄
+
+def CheckingAdvanceSpec : Prop :=
+  ∀ (s : plan.CheckSession) (grant : Usize) (hg : Good s.source s.target s.spans s.cursor),
+    plan.advance s grant ⦃ (rep, s') => rep.work_used.val = (Spec.Slicing.drive Spec.Checking.step Spec.Checking.terminal grant.val (absSession s)).1 ∧ absSession s' = (Spec.Slicing.drive Spec.Checking.step Spec.Checking.terminal grant.val (absSession s)).2 ∧ absOutcome rep.outcome = (if Spec.Checking.terminal (absSession s') then some (Spec.Checking.meaning (absSession s')) else none) ∧ Good s'.source s'.target s'.spans s'.cursor ∧ s'.source = s.source ∧ s'.target = s.target ∧ s'.spans = s.spans ∧ s'.policy = s.policy ⦄
+
+def CheckingIntoPlanSpec : Prop :=
+  ∀ (s : plan.CheckSession),
+    plan.into_plan s ⦃ r => r.isSome = Spec.Checking.terminal (absSession s) ∧ ∀ res, r = some res → absPlanResult id res = (Spec.Checking.meaning (absSession s)).map (fun _ => ({ source := s.source, target := s.target, spans := s.spans, policy := s.policy } : plan.ValidatedPlan)) ⦄
+
+/-! M1e bounded strict checking (ADR 0013): specification claims. -/
+
+def CheckingSpecRun : Prop :=
+  ∀ {α : Type} [DecidableEq α] (spans : List Spec.Span) (a b : List α) (fuel : ℕ),
+    Spec.Checking.rank (Spec.Checking.initial spans a b) ≤ fuel →
+    Spec.Checking.terminal (Spec.Slicing.drive Spec.Checking.step Spec.Checking.terminal fuel
+      (Spec.Checking.initial spans a b)).2 = true ∧
+    Spec.Checking.meaning (Spec.Slicing.drive Spec.Checking.step Spec.Checking.terminal fuel
+      (Spec.Checking.initial spans a b)).2 = Spec.Plan.check a b spans
+
+def CheckingSpecOkIff : Prop :=
+  ∀ {α : Type} [DecidableEq α] (spans : List Spec.Span) (a b : List α) (fuel : ℕ),
+    Spec.Checking.rank (Spec.Checking.initial spans a b) ≤ fuel →
+    (Spec.Checking.meaning (Spec.Slicing.drive Spec.Checking.step Spec.Checking.terminal fuel
+      (Spec.Checking.initial spans a b)).2 = .ok () ↔ Spec.Plan.Valid a b spans)
+
+def CheckingSpecPartitions : Prop :=
+  ∀ {α : Type} [DecidableEq α] (grants₁ grants₂ : List ℕ) (st : Spec.Checking.State α),
+    grants₁.sum = grants₂.sum →
+    Spec.Slicing.partition Spec.Checking.step Spec.Checking.terminal grants₁ st =
+      Spec.Slicing.partition Spec.Checking.step Spec.Checking.terminal grants₂ st
+
+def CheckingSpecCompletes : Prop :=
+  ∀ {α : Type} [DecidableEq α] (grants : List ℕ) (st : Spec.Checking.State α),
+    Spec.Checking.Inv st → Spec.Checking.rank st ≤ grants.sum →
+    Spec.Checking.terminal (Spec.Slicing.partition Spec.Checking.step Spec.Checking.terminal
+      grants st).2 = true ∧
+    Spec.Checking.meaning (Spec.Slicing.partition Spec.Checking.step Spec.Checking.terminal
+      grants st).2 = Spec.Checking.meaning st ∧
+    (Spec.Slicing.partition Spec.Checking.step Spec.Checking.terminal grants st).1 ≤
+      Spec.Checking.rank st
+
+def CheckingSpecBounded : Prop :=
+  ∀ {α : Type} [DecidableEq α] (fuel : ℕ) (st : Spec.Checking.State α),
+    (Spec.Slicing.drive Spec.Checking.step Spec.Checking.terminal fuel st).1 ≤ fuel
+
+def CheckingSpecStep : Prop :=
+  ∀ {α : Type} [DecidableEq α] (st : Spec.Checking.State α),
+    Spec.Checking.Inv st → Spec.Checking.terminal st = false →
+    Spec.Checking.Inv (Spec.Checking.step st) ∧
+    Spec.Checking.rank (Spec.Checking.step st) < Spec.Checking.rank st ∧
+    Spec.Checking.meaning (Spec.Checking.step st) = Spec.Checking.meaning st
+
+def CheckingAdvanceBounded : Prop :=
+  ∀ (s : plan.CheckSession) (grant : Usize),
+    Good s.source s.target s.spans s.cursor →
+    plan.advance s grant ⦃ (rep, _) => rep.work_used.val ≤ grant.val ⦄
+
+def CheckingPartitionsEquivalent : Prop :=
+  ∀ (grants₁ grants₂ : List ℕ) (st : Spec.Checking.State U8),
+    grants₁.sum = grants₂.sum →
+    Spec.Slicing.partition Spec.Checking.step Spec.Checking.terminal grants₁ st =
+      Spec.Slicing.partition Spec.Checking.step Spec.Checking.terminal grants₂ st
+
+
 end VerifiedDiff.Statements

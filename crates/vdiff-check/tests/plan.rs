@@ -144,3 +144,63 @@ fn exhaustive_candidate_plans() {
         }
     }
 }
+
+/// Runs one session under the given grant prefix, then to completion. Returns the
+/// total work charged and the typed result, as `validate` would report it.
+fn drive_session(
+    source: &[u8],
+    target: &[u8],
+    ops: &[Span],
+    policy: PolicyId,
+    grants: &[usize],
+) -> (usize, Result<(), &'static str>) {
+    use vdiff_check::plan::{advance, into_plan, start};
+    use vdiff_contracts::plan::PlanOutcome;
+
+    let mut session = start(source, target, ops, policy);
+    let mut total = 0;
+    for &grant in grants {
+        let (report, next) = advance(session, grant);
+        assert!(report.work_used <= grant, "work exceeds grant");
+        total += report.work_used;
+        session = next;
+    }
+    let (report, next) = advance(session, usize::MAX);
+    total += report.work_used;
+    assert!(
+        !matches!(report.outcome, PlanOutcome::Yield),
+        "terminal under any grant"
+    );
+    let (again, after) = advance(next, 7);
+    assert_eq!(again.work_used, 0, "terminal sessions charge nothing");
+    let result = match into_plan(after) {
+        Some(Ok(_)) => Ok(()),
+        Some(Err(e)) => Err(error(e)),
+        None => panic!("completed session has no result"),
+    };
+    (total, result)
+}
+
+#[test]
+fn session_partitions_match_validate() {
+    let patterns: [&[usize]; 5] = [&[], &[1], &[2, 3], &[7], &[1; 10]];
+    for line in include_str!("../../../conformance/plan.tsv").lines() {
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let row: Vec<_> = line.split('\t').collect();
+        let (source, target, ops) = (hex(row[1]), hex(row[2]), spans(row[3]));
+        for policy in [PolicyId::Unspecified, PolicyId::DpDeleteFirstV1] {
+            let expected = validate(&source, &target, &ops, policy)
+                .map(|_| ())
+                .map_err(error);
+            let (whole_work, whole) = drive_session(&source, &target, &ops, policy, &[]);
+            assert_eq!(whole, expected, "{} whole grant", row[0]);
+            for grants in patterns {
+                let (work, result) = drive_session(&source, &target, &ops, policy, grants);
+                assert_eq!(work, whole_work, "{} work under {grants:?}", row[0]);
+                assert_eq!(result, expected, "{} result under {grants:?}", row[0]);
+            }
+        }
+    }
+}

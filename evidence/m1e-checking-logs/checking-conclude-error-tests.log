@@ -1,0 +1,26 @@
+   Compiling vdiff-check v0.0.0 ($DISPOSABLE/crates/vdiff-check)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.45s
+     Running tests/plan.rs (target/aarch64-apple-darwin/debug/deps/plan-be359596ccdb272f)
+
+running 3 tests
+test session_partitions_match_validate ... ok
+test shared_fixtures_and_input_binding ... FAILED
+test exhaustive_candidate_plans ... ok
+
+failures:
+
+---- shared_fixtures_and_input_binding stdout ----
+
+thread 'shared_fixtures_and_input_binding' panicked at crates/vdiff-check/tests/plan.rs:77:27:
+assertion `left == right` failed: adjacency_before_bounds
+  left: "zeroLength"
+ right: "adjacentKind"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    shared_fixtures_and_input_binding
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p vdiff-check --test plan`

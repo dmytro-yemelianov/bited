@@ -380,6 +380,43 @@ and staging, decoder latching, lifecycle and capabilities, publication and CLI,
 the full historical mutation suite and independent review remain pending. No
 M1e tag is present.
 
+## M1e bounded strict checking session
+
+ADR 0013 replaces the synchronous strict checker's loops with an owned,
+borrowed `vdiff-check::plan::CheckSession`. Each unit inspects one span, compares
+one KEEP byte, or finishes coverage. Errors latch, a terminal session charges no
+work, and a grant bounds the units performed. `advance` reports the work and the
+outcome. `into_plan` consumes a terminal session and yields the validated handle
+or the typed error. `validate` keeps its public signature and statement and now
+drives the units to terminal. The old unbounded `equal_range`, `check_span`,
+`check_loop` and `check` are removed, so no second implementation remains.
+
+The Lean unit machine (`Spec/Checking.lean`) carries the strict reading through
+a semantic invariant. Every unit preserves `meaning`, which is `Plan.checkFrom`
+on the remaining plan. Driving the machine gives the same result as `Plan.check`
+for any budget covering the rank, and grant partitions with equal sums are
+observationally equal, from the generic slicing lemmas. The refinement module
+(`Refinement/Checking.lean`) relates each extracted unit, the loops and the
+session API to that machine; `validate` refines `Spec.Plan.check` as before.
+Termination uses the Lean rank of remaining work, not a Rust `usize` bound,
+because the model's `Slice` guarantees only `length ≤ Usize.max`.
+
+Evidence is in `evidence/m1e-checking.json` and `evidence/m1e-checking-logs/`:
+34 focused steps, with 9 semantic kernel mutants (each must fail a
+refinement goal and the native plan tests), clean and restored controls, and
+matching source and log hashes. Reproduce with
+`PATH=/opt/homebrew/bin:$PATH /opt/homebrew/bin/python3.13 evidence/m1e-checking-runner.py`.
+Each checker mutant also fails the native plan tests, including a session test
+that compares every grant pattern with `validate`; the unmutated tree passes them.
+
+Scope and decisions: coordinator-driven checking (`wire checking after the
+engine under the same ledger`) is deferred to the next slice (ADR 0014); the
+Lean machine is not yet integrated with the coordinator's phase accounting.
+M1e remains open. Codec, digest and cleanup scans, job-wide snapshot and staging,
+decoder latching, lifecycle and capabilities, publication, CLI, the full
+historical mutation suite and independent review remain pending. No M1e tag is
+present.
+
 ## M1d foundation and Rust checker implemented
 
 - `Spec/Plan.lean` and `Proofs/Plan.lean` define and prove strict checking, exact coverage, the bridge from M1c reconstruction to strict validity, and lowering to the existing VDP1 `Document`.
@@ -546,7 +583,8 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
   equivalence for the actual extracted session (ADR 0010).
 - [x] Bounded initialization with native ledger adapters (ADR 0011).
 - [x] Cumulative job coordinator owning one ledger across preparation and DP (ADR 0012).
-- [ ] Bounded checker/codec/digest scans and cleanup, driven through the coordinator.
+- [x] Bounded strict checking session with unit-by-unit proof and shared-precedence checks (ADR 0013).
+- [ ] Bounded codec/digest/cleanup scans, driven through the coordinator.
 - [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage.
 - [ ] Latched decoder errors.
 - [ ] Pure lifecycle and generational capabilities; tentative versus final

@@ -20,3 +20,19 @@ pub enum PlanError {
     SourceRemainder,
     TargetRemainder,
 }
+
+/// Typed outcome of one bounded checking call. `Yield` means the grant ran out
+/// before the session reached a terminal state.
+#[derive(Clone, Copy)]
+pub enum PlanOutcome {
+    Yield,
+    Complete,
+    Failed(PlanError),
+}
+
+/// Work charged by one bounded checking call, and the outcome it reached.
+#[derive(Clone, Copy)]
+pub struct PlanReport {
+    pub work_used: usize,
+    pub outcome: PlanOutcome,
+}

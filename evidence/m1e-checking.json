@@ -1,0 +1,622 @@
+{
+  "milestone": "M1e",
+  "slice": "bounded strict checking session",
+  "milestone_closed": false,
+  "independent_review": "pending",
+  "generated_utc": "2026-10-12T22:55:53.222629+00:00",
+  "inputs_sha256": {
+    ".cargo/config.toml": "470d789b0b63b2a32096007ea7d329dcc4e9a2c421b69cb9a1fa6c8ab7007608",
+    "Cargo.lock": "c4d9dc0e0a2694b34aa1c7007a154567ef34a5575944347c0f43cb41d8f57c1c",
+    "Cargo.toml": "9310f2b019e525866df8f81f6e87662fd81867a561881a692df388a2ce4e1d31",
+    "conformance/admission.tsv": "f0ed0cb0d2c167ac1c5dd0ba156f062d6c2ba7548eb4101dae14fa29c32953fb",
+    "conformance/apply.tsv": "5ee734ff4891acb658698bb79ee595585f108f5763b7827242127e4d70ddfe5f",
+    "conformance/coordinator.tsv": "1c3d084697db5a42c8445cc977cf044c688a403d39a302fac1362bfbaa0b382e",
+    "conformance/diff.tsv": "72e9c2e6dff5e0cf41545d97f54769158f2c63052b9f5ef55db6a56bd20d44b1",
+    "conformance/encoding.tsv": "3939df87e1abcca61dfeeeaca9e11664b09ec28801689f45fac5c0b6bc22c95b",
+    "conformance/finalized.tsv": "8607c2af75ebd94397ac4c73d8c5efe3b2272073133ad7337b0ce21edc551d5b",
+    "conformance/fuel.tsv": "9cf65054bf0baef972cbf9c4826b59033924fa0d088d458f93d0d92bd20166c1",
+    "conformance/initialization.tsv": "ae1556a20c6441d037a3067ab164a8f8d5a2719caa19ec9779d77657d4aa2613",
+    "conformance/normalize.tsv": "5d02a7c247e20d3370fab91c4523210e436ee75d5046d75a6bf83b98b13686dc",
+    "conformance/plan.tsv": "bb2746e06a755d0a1e53c8c85d91e7fefec9a6b1a472ec1e0bc76bb1f385e2f4",
+    "conformance/sliced.tsv": "4f1eac637efbf2075a75c548f0a5381664ddda7771037ba3a0c23f1640f3068d",
+    "conformance/vdp1.tsv": "3d05ff38e55b7a3e8d4178b0ba606a59b695ac48333032bfebd999ff5ff273a8",
+    "conformance/workspace.tsv": "80d7ba459bd9ccbce95a8bb51553b066a3ba0684b4e15668229d7c7ae8895393",
+    "crates/vdiff-check/Cargo.toml": "9ecf2ff67641bf58ba8e4f7a20fa28727b1b4625044bd3f5f207c5449d5ac777",
+    "crates/vdiff-check/src/apply.rs": "358ef8b0003ac46f0e79ba3e059b3b9a5d446980c4ded8d1cdaff8e6b780202e",
+    "crates/vdiff-check/src/encoding.rs": "3ca308398e9b73da16c7d906ba2bcbfba03bb5c0ff5d2888143f2d8e357ace91",
+    "crates/vdiff-check/src/lib.rs": "831d845378a589d63a6e4ed755fa555ce36c9f17a55a01bad89d1b7af751dc1b",
+    "crates/vdiff-check/src/normalize.rs": "1d448c2000ff8dbc5b5a72fb0d5b7f9708dd02d1e97dfecaa5e2f0e554d59f03",
+    "crates/vdiff-check/src/plan.rs": "55600977202a845f20bcf87b066c23f395bc73e2236388d807a15ef696d04076",
+    "crates/vdiff-check/src/vdp1.rs": "92c3f664ddf1619cd4e69a9de632f5b92c2ffd121821f66f3b6ad62df2bd0148",
+    "crates/vdiff-check/tests/conformance.rs": "aa2f5fe6dbf8dd43ba1288089984bc78bc084e4bdc902f84f0116ee76021696a",
+    "crates/vdiff-check/tests/encoding.rs": "10c6a43a355f9c0c78c247f3381d6af5c74655933e312ca07a6d5514e1aee3cc",
+    "crates/vdiff-check/tests/normalize.rs": "d9a3557c0503bac89389fc862ed83922a282a8c5c6b7f50766f7b22d2e9daf8d",
+    "crates/vdiff-check/tests/plan.rs": "5e4c902efc72e46265c54b8576834087f4d355d5acced52070298f2a8199727e",
+    "crates/vdiff-check/tests/vdp1.rs": "fcf4feb9c8396995c05d2ce79be86881f6ec86353fd622ba1183d2bca71525d4",
+    "crates/vdiff-contracts/Cargo.toml": "3fb2f19fd71c6b7f7068558d9d4a498c3cf9363dedb0e9e419f287d69f35d02e",
+    "crates/vdiff-contracts/src/coordinator.rs": "7c77fc881f41a7be9443e3d7382c2d4d6ef7e6d018093cfef57040357e165410",
+    "crates/vdiff-contracts/src/diff.rs": "ec8bfd85239fd84a28758e26b2afcafb2705d9c9b7bb4b1d440f1e235eb4b7f6",
+    "crates/vdiff-contracts/src/encoding.rs": "8b0ce1a85f9bba2fe7ff853e2ce55e4352b72e4c2cd5484e7603c3b122ab180d",
+    "crates/vdiff-contracts/src/fuel.rs": "6918f3aa0f80f28969cd441b51a3e2cd71daf62928190820e6efcf91e518040a",
+    "crates/vdiff-contracts/src/initialization.rs": "f2791c8a8b0ba3d68c56414db4db1d611bcc9da1b56bf5b45c00810aab8e371d",
+    "crates/vdiff-contracts/src/lib.rs": "fdffd630baeebc118fa0f7054ddfe647cc9205be1c6225370034d017db1e54c5",
+    "crates/vdiff-contracts/src/patch.rs": "841cf5a73099746c763c43618a0003cd5586d56d8094a98d8669b67a1c0afd2c",
+    "crates/vdiff-contracts/src/plan.rs": "10c15bf26fa3f5c8fdc40d2ac7ecd630ef83ed4720c874c7dcdb0ede34385fba",
+    "crates/vdiff-contracts/src/slicing.rs": "87ea39965e210b720001c55cf0259de22efd8a03b20285ae40dd9fcc97ffe359",
+    "crates/vdiff-contracts/src/span.rs": "32257bae92e36e7d7a919250cc7833030b7d126f0c3774b589efc9343f5463b2",
+    "crates/vdiff-contracts/src/vdp1.rs": "1082740b3e5251d2ca9d3301c431ced04431ccf757132708c6a1e01a438abac9",
+    "crates/vdiff-contracts/src/workspace.rs": "6a495ced7cec247d69417adbb148bcf0b3cc5baca96433976652022f6f44b137",
+    "crates/vdiff-engine/Cargo.toml": "968f4a543df0a59b4c390aef84da78b7775d204ba09b49ebbcde2edf022d6e7c",
+    "crates/vdiff-engine/src/dp.rs": "b0c01eb226964f18d8ccb4969fa03eb4e18826b7caeaba62b0c8b7462f67124b",
+    "crates/vdiff-engine/src/lib.rs": "43d2b8cdd82aa55e697f85c5e1412d70094af4bc4ce31622ab60a92edb1982cd",
+    "crates/vdiff-engine/src/sliced.rs": "5fd6b6ea37e8874ba2eaff8d4bc1b8da857b024f3673d0a0c4a0bfbd835643da",
+    "crates/vdiff-engine/tests/dp.rs": "7ca8a2fe7d221d4e14bcca5713375a81a36e32a8e68cf685a9343a2cecd6452f",
+    "crates/vdiff-engine/tests/sliced.rs": "01c4233b0bd4baf5ca98e3871cc54572edcd061029a3963eda422795488f8aa4",
+    "crates/vdiff-host/Cargo.toml": "60e6d9271321fb4c1383b70381d52720894c27fc41a256904f87336ab7ffb6a9",
+    "crates/vdiff-host/src/lib.rs": "c9cc4ddbb299f2a907f36d3bda550cfa32b1e5850fb47658bf849c811c99ff2b",
+    "crates/vdiff-kernel/Cargo.toml": "49ee54e04dfd5c5928bf7dc3ecbdc27d44bc569226d3c09827dc62bbb6be80db",
+    "crates/vdiff-kernel/src/admission.rs": "de8c3956872d5f6073bbd11fa8c8b82fb384f228ab14ee916b866d98c935428f",
+    "crates/vdiff-kernel/src/coordinator.rs": "ad4f1eff39fedb535113cf3c3ba5769fc9901ea7f19ea1b720c7bf3558e5317b",
+    "crates/vdiff-kernel/src/fuel.rs": "dc7ebc6db342830109db3eb4793db6c805767f690f8ab8fac5891a6dc76529a3",
+    "crates/vdiff-kernel/src/initialization.rs": "a845bcff395ea8c965ee0109675c8a8d89cef80dc57c56e850b520fc9afcdd3e",
+    "crates/vdiff-kernel/src/lib.rs": "86f0475b8233e4064c3f3a51a0691f72c20e8ebab2a58e35ec45e77e58d20b87",
+    "crates/vdiff-kernel/src/workspace.rs": "a678534203ee4c27fb5dc6aec586afeef4bf4f202b3c69225f9e9f5082951a20",
+    "crates/vdiff-kernel/tests/admission.rs": "db2aab6197a3666bd81d8987cf34125c492fefc23d37c927e338d835825488b3",
+    "crates/vdiff-kernel/tests/coordinator.rs": "878c44eaf6d47bded906abe7a92a2906bb579058d74bde11abef0ee4f484c477",
+    "crates/vdiff-kernel/tests/fuel.rs": "85b4154de5c67610b037a10905a3ef08dccf7852a02d3ccf3799fd22dde009e4",
+    "crates/vdiff-kernel/tests/initialization.rs": "10fe43213b054bd938e4952bdc857056d69f5e23fbcfa7a2bf9e002c2daa1198",
+    "crates/vdiff-kernel/tests/workspace.rs": "1897e42c8e4be2423a4a926ada1703763ea716a5e3d7defcd220a92b3c10cf9b",
+    "crates/vdiff-verify/Cargo.toml": "5ef0f8bee4a481267d2106ee4dc52f53a398529194f432663cc8e847062372de",
+    "crates/vdiff-verify/src/lib.rs": "b8f0c81a8e7f875353dd893f18b8ff6bcf68d137fbcefd06a0a2b8fac785943a",
+    "crates/vdiff-verify/tests/admission.rs": "d814ff5419692f316289bf3f35fd5018fb9e760fb0b9afba2e5f9893fe6eaf94",
+    "evidence/proof-map.json": "cb834630591b96dadac3abba9ba4c780549d43e0b33cd1e95aa33446ba2b4cf2",
+    "formal/VerifiedDiff/AdmissionFixtures.lean": "6b70b137943445a4de82370ce17b3289a5d244f1f09a13352d663c6238becf08",
+    "formal/VerifiedDiff/Audit.lean": "bd45bd2d19d635d44eb77b98507a7ddda40becfa2cf99a02516c3464c6f33d53",
+    "formal/VerifiedDiff/Contract.lean": "7d5e187514a43d1e24b67ff4a5decdf31f762c629a3874425cd24c8027cccebe",
+    "formal/VerifiedDiff/CoordinatorFixtures.lean": "ebb8b5defe796333426a1991208d03fed7e50a7e5c26d61bf8bb2a1e8dd85f72",
+    "formal/VerifiedDiff/DiffFixtures.lean": "fc3b8f50ccfdcfdb0f13a0a9b8d9c1734feee14c6d1c6397477a77a58cc3d7ac",
+    "formal/VerifiedDiff/DiffPublicFixtures.lean": "538134046a73d28a07136ff3c7447994eb4953c0e13fd9aa2344dff55a36df09",
+    "formal/VerifiedDiff/EncodingFixtures.lean": "be3636ee57948b3cbb1865e4c0e5617d703751c22d62197c0a12c149a801deed",
+    "formal/VerifiedDiff/FinalizedFixtures.lean": "a7c232dbf0d25cd0fcbb7f06e500909d97cea9bdbbbe811faf184b65790a78fa",
+    "formal/VerifiedDiff/Fixtures.lean": "afa60dceb43ab9cb981e137cc44cf57f542e5a0e82be62efcc4edccd9b9ce116",
+    "formal/VerifiedDiff/FuelFixtures.lean": "b3da3fe775c03b131c1658faf0b0f827545e140c9a22c4e39b2c94ed0fe037b3",
+    "formal/VerifiedDiff/Generated/VdiffVerify.lean": "200d17c58aeb204194a53f656c95d458a5d04dad7350aa1e4c50c9178b006ff8",
+    "formal/VerifiedDiff/InitializationFixtures.lean": "331a66a9ddd8ee6881e7ea19c3444f8938fb94b063ae2413c78e4894abb58569",
+    "formal/VerifiedDiff/NormalizeFixtures.lean": "e46942a3b2fb737a795a447ff34c03e952a5bfe69c8c9bdca170850e8de07126",
+    "formal/VerifiedDiff/PlanFixtures.lean": "bcdb45a4f90c719f08842d1474a1db58ec0ce139dbf21690e2c3cc04a178ae28",
+    "formal/VerifiedDiff/PlanPublicFixtures.lean": "3d612042112002c080e4dbc1f5a0a229677a5ff32c2924ebd915ad9647fff6ad",
+    "formal/VerifiedDiff/Proofs/Admission.lean": "64fcd3d1d61290b258a27a761c1dbc926b3af418d42b5267af96f310c6d74e03",
+    "formal/VerifiedDiff/Proofs/Apply.lean": "25edbc5572e224a4451e129aa12d98409c3c83d00ac9dfcc7e7cf5fec0ee8df6",
+    "formal/VerifiedDiff/Proofs/Checking.lean": "ce183bf63ac55e8d3134dc69f71af270d3d267f3c9d433eba68a0a09ea171346",
+    "formal/VerifiedDiff/Proofs/Coordinator.lean": "0b2e0f4c47fe8ecd6de8d45fabebfb6259d1bb15493f13d0586fa1c2f3e07b07",
+    "formal/VerifiedDiff/Proofs/Diff.lean": "304c64340536e6bcb3d8c3010f66899952229a2b42737decdfc4ccd1e85dcdc7",
+    "formal/VerifiedDiff/Proofs/Encoding.lean": "824aed6b550077777c690b54a6930bba62d876450f6263148b8d781f57df93d7",
+    "formal/VerifiedDiff/Proofs/Fuel.lean": "9337f459ace55b38837c980c0433c34b536536c4eae59198e69285f0d4f7be1f",
+    "formal/VerifiedDiff/Proofs/Initialization.lean": "b023c669ca65fb23889c115935fa7b4fa2e7c8aa795413c6557dd24252293f8a",
+    "formal/VerifiedDiff/Proofs/Normalization.lean": "8aed0edf375223c8667639e64719d1e4c06687f70d5f7bcd1617ff988d64cbab",
+    "formal/VerifiedDiff/Proofs/Plan.lean": "39f352da8c1a9cc9a1725c29e9ca95e6c4dc16dadf95a3b56315a0f88abff7a8",
+    "formal/VerifiedDiff/Proofs/SlicedDiff.lean": "2df257e98c73b5ee32c636bec6a39b5a09ad93b065d524b1ceaba41287b92d31",
+    "formal/VerifiedDiff/Proofs/Slicing.lean": "636981c138fd9924636b9aac65eb8825f24f6019eba33b211f1e2aac996c0bc9",
+    "formal/VerifiedDiff/Proofs/Vdp1.lean": "a41561f039037830ece77a8860f1727c9347a5979d904150a1f7165b139d3283",
+    "formal/VerifiedDiff/Proofs/Workspace.lean": "ce90811329fb5cee5bf1fcd18bfceb86c7f4347d52c9f66d4708192ebcde98df",
+    "formal/VerifiedDiff/Public.lean": "ba1295242834f0fe200c0f482ced25f7033b62d0adec229b856dde2ab6194ce0",
+    "formal/VerifiedDiff/PublicFixtures.lean": "ad704a9febf71f4d2e1be989eb1c5b6aff04430149d0652fe6893ae10414daf8",
+    "formal/VerifiedDiff/Refinement/Abstraction.lean": "6ce968565011b3beda96bbed17788c159296a7c2b4edd2c5499ce5e54f8ccb61",
+    "formal/VerifiedDiff/Refinement/Admission.lean": "dc4fd91e8411cebfd93c02bd7c41db932fc2e60fd34ed5b99dd0a4053ef2739a",
+    "formal/VerifiedDiff/Refinement/Apply.lean": "751a6d2089a7240d91f3782bf369af46963d2090565f74c9c3fd9c3c44c19090",
+    "formal/VerifiedDiff/Refinement/Checking.lean": "98d7c7bc09b79611594d22062b37394517e02ed12507be3a704067ca6ea89e2f",
+    "formal/VerifiedDiff/Refinement/Coordinator.lean": "ff30815bf93a7ce1a3fa3814d77a7f65fa1242e7945e3b835e74f3ac7c66a05d",
+    "formal/VerifiedDiff/Refinement/Diff.lean": "87369a51f91214220fae9aed107b24ee81965b07906745f2c4a904522a9588d9",
+    "formal/VerifiedDiff/Refinement/Encoding.lean": "1d3de50d93f178ee8679db6b6d47ec899283f2df1face04476cc052dfaa0ead2",
+    "formal/VerifiedDiff/Refinement/Finalize.lean": "339ad011055c84e8fa8cf6741f711f09fa872155b6b957d6de05639bc1ee28fd",
+    "formal/VerifiedDiff/Refinement/Fuel.lean": "99d7ff68854463e2f61241c9dd09e4db85a137bf9d28a29ad6fa84c35e4454f8",
+    "formal/VerifiedDiff/Refinement/Initialization.lean": "10cd0e37cbd26e0a83a4b2873378f594c0d675f29ff4eb5fb7684baa0a9df2db",
+    "formal/VerifiedDiff/Refinement/Normalization.lean": "33ef90577d6d73d40826c8458dc087e312ecdeaf924a8b544444542b5ffe9eca",
+    "formal/VerifiedDiff/Refinement/Plan.lean": "e7afa232b5f87e52df73ad5d8729587cd1aaa88d438235591c2a36e5e88efd05",
+    "formal/VerifiedDiff/Refinement/Preparation.lean": "e937b2cf64d4fcf03db3e556507f5ca98c7e89d4bbe3ab49bb3672efedf341e2",
+    "formal/VerifiedDiff/Refinement/SlicedDiff.lean": "499adce08cea7d13cd9ea820d63181157dd51fde6c868e6acc0e1b125f5136ae",
+    "formal/VerifiedDiff/Refinement/Spool.lean": "e89d8c0a54a17bc5e1caa33fb3779c91108071798373012807e8ab9b4d0072c3",
+    "formal/VerifiedDiff/Refinement/Vdp1.lean": "a1e28679cfb783e587986c86396ae7f6c5dc85abd0b967930e9ae56c55692f45",
+    "formal/VerifiedDiff/Refinement/Vdp1Apply.lean": "b5936e74ed03409732ae4379b0bac916643f9d5f04dd1d168421383e78e890ba",
+    "formal/VerifiedDiff/Refinement/Workspace.lean": "a4159f7872f7819d899b8dc348e0d0099a6f3992fc5ec4a6bfb1809bcb1b1715",
+    "formal/VerifiedDiff/SlicedFixtures.lean": "4fdfd1eeff241b3833707cb8032d78b5d021280ce46dcfd2de9958911d5f2add",
+    "formal/VerifiedDiff/Spec/Admission.lean": "2ac8b4ac11f658c1eeb82067cc40e63e036d1aa4974faff661c7010b74759c9a",
+    "formal/VerifiedDiff/Spec/Checking.lean": "95506aa9efa42410de91ac48f9361beecf8db6b8f02ef57a3f9fad0c4be947bd",
+    "formal/VerifiedDiff/Spec/Coordinator.lean": "1daf57a0bbcb3ccf166e0c482df57ee235dea50cbafe559dd282dbd5dbe50b2b",
+    "formal/VerifiedDiff/Spec/Cost.lean": "b65f4cf5590c3a2cf131bd51dc247bb8b10f104a7c8c5dfc81ef636573947679",
+    "formal/VerifiedDiff/Spec/Diff.lean": "916272b16d055e1bc694465635ee7847d471b588d4e296db719409067e0e15a8",
+    "formal/VerifiedDiff/Spec/Edit.lean": "91633eb7e3a8498513d214c467a3a6bb9c3ceec414d0e786327e346ecee6d764",
+    "formal/VerifiedDiff/Spec/Encoding.lean": "2eca93ee524f383d353d2f7b18bcc6f8fc1da7405adc1bb3a4f1fb9fbf5ea995",
+    "formal/VerifiedDiff/Spec/Fuel.lean": "07676bd1df3ec3edc60774ef1c976c7fd24d696c545a3ba5450fd2d9f0f542ec",
+    "formal/VerifiedDiff/Spec/Initialization.lean": "84eb9a32ed957bed350d7aa323a8e3568f2bf80d6a06ae99e74cdddee928a1aa",
+    "formal/VerifiedDiff/Spec/Normalization.lean": "e5164e439d26c1f4cf8844da0dfc66b9396c223b5e19f4143e62c537bc1afd7d",
+    "formal/VerifiedDiff/Spec/Patch.lean": "1d0c5605d927425bd292ab0703cee786ae3f4f6114dd5a303b66f252bcc56430",
+    "formal/VerifiedDiff/Spec/Plan.lean": "b9dbe94d632359a94b2436f00d9987204bd77808762e4b166be81c6c9fc3e52a",
+    "formal/VerifiedDiff/Spec/SlicedDiff.lean": "a5457ef3848fa13412828266cf37f08fdee6d854588684e8f88609c234234c43",
+    "formal/VerifiedDiff/Spec/Slicing.lean": "7f329687648ef3b00b1ad9bea333c6bae3b4c4f6cc641ab8bf74cbc6a1b52549",
+    "formal/VerifiedDiff/Spec/Vdp1.lean": "41bea435edd44b35586153b287466273bce1beacdfef5039b0e7a2ebbad43dff",
+    "formal/VerifiedDiff/Spec/Workspace.lean": "6f4920ea6b62ff20dc07b2c50f764f1fee1132ae947368efa449361239b25a26",
+    "formal/VerifiedDiff/Statements.lean": "5f91d5108c54fe1e1fa7af1f17e5c1031a2544104fe54f20eacfff588b5b2e63",
+    "formal/VerifiedDiff/Vdp1Fixtures.lean": "fdbb35e396f4c237ed84b44cd1624273420cda91e375dc8392ac030246647d22",
+    "formal/VerifiedDiff/Vdp1PublicFixtures.lean": "35629de067d0d3b91c6019458ff7a6a3686f411dc2aad4283be85ff92ef30bd3",
+    "formal/VerifiedDiff/WorkspaceFixtures.lean": "7c3177a6a4735a951e80977dab6a05ea7179e81b0e61641421a252159b997731",
+    "formal/VerifiedDiff.lean": "282e019f6f57ce4d2c725d9c8e20935997c16d4567fdb72eeb0429fa08a849c1",
+    "formal/VerifiedDiffAudit.lean": "d7b2aeb097514a03f2e25936c417969a82d0e2352fe2891c0bc92ead12bfbae6",
+    "lake-manifest.json": "08470913ec8311034148e0b856313a9e4b33592a918aa0055c78872211bf409f",
+    "lakefile.toml": "5c80c917b40fba581ad43fd2e827803f30fc84fad6cab16d51e6b7e00036cec1",
+    "lean-toolchain": "efac0b94923b2d8b6840cd35be9177ad0fc5ab2332f4f4311c98712cee92fdee",
+    "rust-toolchain.toml": "f551701b35d5a41f19bfed8c68b13a03a703590ba30bfa4cf820b193db0ee103",
+    "spec/0001-m0-representation.md": "9a8ffb229b6e4ac22cde95f22c29b2c2ef6781e7a31ea958593771ca54f0e805",
+    "spec/0002-m1a-normalization.md": "6751915710d5dc786c368f86b6b1294caa20ef816b8cab9e62bac739d85cc8d3",
+    "spec/0003-m1b-vdp1.md": "7b4a5cb030b96cffa8aaec6196cac9e2610307e2f4c82450413191537b39359c",
+    "spec/0004-m1c-reference-diff.md": "cbfec1c17fa47d1e121e8fd2a5d00d209ea7df21e17f0a139d04d39179c103ff",
+    "spec/0005-m1d-plan-lowering.md": "45d9af13d30e327d901b65ffbc989d8a11c9afb953ecc81187750aa936e91c84",
+    "spec/0006-m1e-kernel-boundary.md": "bb8aa253c7923c90c23d8ee75d91e5a9bec541f94b4b7c0d2ddc7e7b3182354e",
+    "spec/0007-m1e-reference-admission.md": "57c3092c7876e1282d141e7b62b64c7d1223f650bd3057bfa3a19289aa2ecc28",
+    "spec/0008-m1e-reference-storage.md": "a932c2d878fb1159a47e78221831ebc4bb57822a44f1f0f52f056e5f9da7d98a",
+    "spec/0009-m1e-fuel-ledger.md": "2c01a17258ba8240120dfe87cf043229fd4db5655c2524d79096fed063360498",
+    "spec/0010-m1e-sliced-reference.md": "9d30ae003055d5540b154b20e1603ee51ca869c1dfdf4ee1fea5bffb3e481612",
+    "spec/0011-m1e-reference-preparation.md": "4213610d676e9131e2384901e043354c1fc39f8c02a34b4b205d978321364783",
+    "spec/0012-m1e-job-coordinator.md": "4da91d4a2d4cfce70add323377cb58065df5ad79fbaf5c6546849ef3a0680806",
+    "spec/0013-m1e-bounded-checking.md": "4e7df06c792632ab9173f7afba6925802e9238fe2e6fb696c56719c37f3ae1a5",
+    "tools/bootstrap.py": "c6ce65b71bfe32d8b167660b6e98a84a3c27430532066940a40b159b327424d6",
+    "tools/fixtures.py": "37060cd5871f5d8b508bf4e43c8ead77025b1445be1a93c9d75060fb9a479be4",
+    "tools/mutations.py": "b5e2591df5dcc23c342508bfaba27282c2f2c117d400f96572982e911be4ec9f",
+    "tools/toolchain.env": "4c9cc1addda64b91bf7e8aaec52c8d3ff392b9222d6dc2fe0d01f4566fdb27c7",
+    "tools/verify.py": "7c396e11561686bc3c8a15fb91835a5e90bf985a2d23f4974401e9972f4ed244",
+    "xtask/Cargo.toml": "85b458ab2531f3feb0c65ca79f0e63b78275f888f4b1754bc88e892ea9a54623",
+    "xtask/src/main.rs": "47d80e22accec23da6267cd447dbbe319ca35ba63bc8bf68bf8602e816674b2b"
+  },
+  "steps": [
+    {
+      "name": "clean-control-verify",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "verify"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "5bed9930f649abd885224ac8113b873acfbbe051d59da185e1c128080f91669f"
+    },
+    {
+      "name": "checking-control-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Contract",
+        "VerifiedDiff.Public"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "94bbc76e7cf9407a71b5e40e6ce8d684422d9c708880f0d095d564e48eb1c5d4"
+    },
+    {
+      "name": "checking-control-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "vdiff-check",
+        "--test",
+        "plan"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "c1e8e4378a868f5ff4ad5d2d07e4599353bec80bf1be7c34b5e756314f192e93"
+    },
+    {
+      "name": "checking-start-index-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "d82a9c3d5505221313e6a221943ba37c15f6f4e1b57562b6aca62b5a5aa03226"
+    },
+    {
+      "name": "checking-start-index-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Checking"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "08e3aea27b8b480e606afcf8293a5094185ff49669beb52e057c4caf48888739"
+    },
+    {
+      "name": "checking-start-index-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "vdiff-check",
+        "--test",
+        "plan"
+      ],
+      "exit_code": 101,
+      "expected_success": false,
+      "log_sha256": "ada27ac63ff31cca00b34a31eb68aac0844d07ad814ea804c59327c36494264d"
+    },
+    {
+      "name": "checking-inspect-zero-error-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "1b10dc4381e3cd56599ba263e6f2a3779137797482e97c3599dcee468f0f5cbe"
+    },
+    {
+      "name": "checking-inspect-zero-error-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Checking"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "abac6cb7607b6d1160a70c789a6c471b0a89c14621b9773cc5bc4ea637be5560"
+    },
+    {
+      "name": "checking-inspect-zero-error-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "vdiff-check",
+        "--test",
+        "plan"
+      ],
+      "exit_code": 101,
+      "expected_success": false,
+      "log_sha256": "0a984d182fa58ae8877a3893805e069aca9ea235509449f95e52c95c4d87bb28"
+    },
+    {
+      "name": "checking-inspect-delete-previous-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "8c2ddd58a87f1f9d63064de829dd7a55e07b344dd65bc7a038e14f3df9a0031a"
+    },
+    {
+      "name": "checking-inspect-delete-previous-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Checking"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "02561efc1bc909af2524906154a8e8ac2fd3b50edec24da0e0b1e26040ba42e0"
+    },
+    {
+      "name": "checking-inspect-delete-previous-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "vdiff-check",
+        "--test",
+        "plan"
+      ],
+      "exit_code": 101,
+      "expected_success": false,
+      "log_sha256": "979313700c35e402dfef247dcc0731e81d89a9e2f913dcd930ce930d2457b616"
+    },
+    {
+      "name": "checking-inspect-keep-offset-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "06161913926eb8d4ceb7faebc1ea353c54a69a8b0279442a41bb478ca298b6aa"
+    },
+    {
+      "name": "checking-inspect-keep-offset-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Checking"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "b462219f3d75df7b80a6e331a4416c618c8f5374b5e858236eafc0c58e78dc52"
+    },
+    {
+      "name": "checking-inspect-keep-offset-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "vdiff-check",
+        "--test",
+        "plan"
+      ],
+      "exit_code": 101,
+      "expected_success": false,
+      "log_sha256": "1bae3fbb965b61a6b175c04f9099ca1b9d0069bef0fcb7e408aa6ee12c755135"
+    },
+    {
+      "name": "checking-compare-error-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "d6f69f213fd92e478b6e3446658b24ffab78095863a8f9f0e0b783c6f75c91ad"
+    },
+    {
+      "name": "checking-compare-error-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Checking"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "d75e3bb8bb4560593aa130c0121798a3bc43b18bc013ef7b7889a7341977e307"
+    },
+    {
+      "name": "checking-compare-error-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "vdiff-check",
+        "--test",
+        "plan"
+      ],
+      "exit_code": 101,
+      "expected_success": false,
+      "log_sha256": "82c81d69c5d62be1292abe651e043e23170e9c94b2480585f482d8be5aad4da5"
+    },
+    {
+      "name": "checking-compare-completed-previous-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "7c58d749706a7b5bb01121fe7b15d907cec809dddb881bb2e527c625fa322a6f"
+    },
+    {
+      "name": "checking-compare-completed-previous-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Checking"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "3aa0d6d6a1595d89bf4f6a545acb4e776b0f2f5254cdb68e25d671678ce36c57"
+    },
+    {
+      "name": "checking-compare-completed-previous-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "vdiff-check",
+        "--test",
+        "plan"
+      ],
+      "exit_code": 101,
+      "expected_success": false,
+      "log_sha256": "ecc4f45b50e73ef8e293f1185e68f1882881b339b01f71cc9e990f7f44a26e87"
+    },
+    {
+      "name": "checking-finish-error-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "3b4d42365fa29081c314bee52fcab474bb0a5983ae47813884631ec502ac7b8f"
+    },
+    {
+      "name": "checking-finish-error-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Checking"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "2e30c7acfe3c581501cc34539b0e63a3f380fbf43c5a55eabd87aadbadd09e21"
+    },
+    {
+      "name": "checking-finish-error-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "vdiff-check",
+        "--test",
+        "plan"
+      ],
+      "exit_code": 101,
+      "expected_success": false,
+      "log_sha256": "fcac7a8cc564ed580df02d30975aeafb1b5657dcb850981b7d4e82423e295f5c"
+    },
+    {
+      "name": "checking-outcome-complete-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "b23777610f66012aed41eb8aa7993830b9bd19c5c1361d34c71b653613339245"
+    },
+    {
+      "name": "checking-outcome-complete-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Checking"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "d5880789905047399e78002a20e3490acf4a4963b5d609f03a7ebff95288dd62"
+    },
+    {
+      "name": "checking-outcome-complete-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "vdiff-check",
+        "--test",
+        "plan"
+      ],
+      "exit_code": 101,
+      "expected_success": false,
+      "log_sha256": "0236c6755f32bfeac8b9ae31fc8516c9a590c0e224e3eec1b8c128adab58fe54"
+    },
+    {
+      "name": "checking-conclude-error-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "66ec4cfefa909945b7d79816c2e69b8413c06220f481ff348012386f2f3f0f03"
+    },
+    {
+      "name": "checking-conclude-error-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Refinement.Checking"
+      ],
+      "exit_code": 1,
+      "expected_success": false,
+      "log_sha256": "1e41235653cc42ec6f0048d461612329181c6b96fa8c9ab0228d90a77dd3ecb0"
+    },
+    {
+      "name": "checking-conclude-error-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "vdiff-check",
+        "--test",
+        "plan"
+      ],
+      "exit_code": 101,
+      "expected_success": false,
+      "log_sha256": "f22890192777e7f0f6e390b8bac326df9fe00ff0416c438212136507f0d02985"
+    },
+    {
+      "name": "checking-restore-extract",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "extract"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "4af3828fe3c6c77e2d2b5ad2885b7910973ca32fd407dcdc003c9be2dd13bcfd"
+    },
+    {
+      "name": "checking-restore-proof",
+      "command": [
+        "lake",
+        "build",
+        "VerifiedDiff.Contract",
+        "VerifiedDiff.Public"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "c0c0558f9d2025499c91f2777b51a3c69ab29fa2d1b972f6390c5319f02bffc2"
+    },
+    {
+      "name": "checking-restore-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "vdiff-check",
+        "--test",
+        "plan"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "d8f55147b4363cff230f471cd941af466d0bbbcb66f068b94b784a3c9845d153"
+    },
+    {
+      "name": "restored-verify",
+      "command": [
+        "python3",
+        "tools/verify.py",
+        "verify"
+      ],
+      "exit_code": 0,
+      "expected_success": true,
+      "log_sha256": "22ac42f0b6d4764e4639ed61b7d627947e9e9d0727ce9de014e19de0813b5d16"
+    }
+  ],
+  "pending_obligations": [
+    "job-wide snapshot/staging admission and native file storage",
+    "serialization/digest/cleanup scans and their coordinator-driven phases",
+    "latched decoder errors",
+    "pure kernel lifecycle, capability, cancellation and single-use commit transitions",
+    "native staging/publication behavior and CLI",
+    "full M1e mutation evidence and independent review"
+  ]
+}
