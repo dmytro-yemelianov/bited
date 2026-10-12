@@ -6,3 +6,4 @@ pub mod patch;
 pub mod plan;
 pub mod span;
 pub mod vdp1;
+pub mod workspace;

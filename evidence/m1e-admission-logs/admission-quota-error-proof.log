@@ -1,0 +1,44 @@
+⚠ [1729/1732] Replayed VerifiedDiff.Proofs.Admission
+warning: formal/VerifiedDiff/Proofs/Admission.lean:11:25: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1730/1732] Built VerifiedDiff.Generated.VdiffVerify (2.6s)
+✔ [1731/1732] Built VerifiedDiff.Refinement.Abstraction (1.4s)
+✖ [1732/1732] Building VerifiedDiff.Refinement.Admission (2.1s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/Admission.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Admission.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Admission.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Admission.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Admission.setup.json --json
+error: formal/VerifiedDiff/Refinement/Admission.lean:59:18: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+n m limit : Usize
+hn' : ↑n < Usize.max
+hm' : ↑m < Usize.max
+rows : Usize
+_✝² : [> let rows ← n + 1#usize <]
+rows_post : ↑rows = ↑n + 1
+width : Usize
+_✝¹ : [> let width ← m + 1#usize <]
+width_post : ↑width = ↑m + 1
+q : Usize
+_✝ : [> let q ← core.num.Usize.MAX / width <]
+count : Usize
+_ : [> let count ← rows * width <]
+q_post : ↑q = Usize.max / (↑m + 1)
+hle : ↑n < Usize.max / (↑m + 1)
+hmul : (↑n + 1) * (↑m + 1) ≤ Usize.max
+count_post : Spec.cells ↑n ↑m = (↑n + 1) * (↑m + 1)
+hcount : ↑count = (↑n + 1) * (↑m + 1)
+h✝ : ↑limit < (↑n + 1) * (↑m + 1)
+⊢ False
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Admission
+error: build failed

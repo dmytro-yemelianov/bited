@@ -1,0 +1,21 @@
+# name n m max_cells expected count; MAX is native usize::MAX (recorded target: 64 bit).
+empty 0 0 1 ok 1
+empty_zero_limit 0 0 0 cellLimit -
+nonempty_exact 2 3 12 ok 12
+nonempty_below 2 3 11 cellLimit -
+nonempty_above 2 3 13 ok 12
+insert_only 0 7 8 ok 8
+delete_only 7 0 8 ok 8
+insert_limit 0 7 7 cellLimit -
+asymmetric 3 6 28 ok 28
+zero_limit 5 9 0 cellLimit -
+maximum_count MAX-1 0 MAX ok MAX
+maximum_count_short MAX-1 0 MAX-1 cellLimit -
+maximum_count_transposed 0 MAX-1 MAX ok MAX
+successor_source MAX 0 MAX sizeOverflow -
+successor_target 0 MAX MAX sizeOverflow -
+product_overflow MAX-1 1 MAX sizeOverflow -
+product_overflow_transposed 1 MAX-1 MAX sizeOverflow -
+overflow_before_limit MAX 0 0 sizeOverflow -
+product_before_limit MAX-1 1 0 sizeOverflow -
+both_max MAX MAX MAX sizeOverflow -

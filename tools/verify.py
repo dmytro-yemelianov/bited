@@ -12,7 +12,7 @@ import tempfile
 import tomllib
 from collections import Counter
 from datetime import datetime, timezone
-from fixtures import finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
+from fixtures import admission_cases, finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = dict(line.split("=", 1) for line in (ROOT / "tools/toolchain.env").read_text().splitlines() if line and not line.startswith("#"))
@@ -25,10 +25,10 @@ MILESTONE = "M1e"
 SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming "
          "application, M1c bounded reference diff (dp-delete-first-v1), "
          "M1d strict Rust plan validation and bounded VDP1 encoding with host digest finalization and detached policy metadata; "
-         "M1e engine/checker separation through a unified extraction root (kernel implementation pending)")
-# This architecture slice preserves previous claims; it does not close M1e.
+         "M1e engine/checker separation and pure configured reference-table cell admission (remaining kernel work pending)")
+# Boundary and admission slices preserve previous claims; they do not close M1e.
 PENDING_OBLIGATIONS = [
-    "configured cell/workspace admission before allocation",
+    "native allocation using proved cell admission, plus byte-size/workspace admission",
     "fuel accounting and sliced DP execution",
     "latched decoder errors",
     "pure kernel lifecycle, capability, cancellation and single-use commit transitions",
@@ -45,6 +45,11 @@ REVIEWED = [
     "formal/VerifiedDiff/Spec/Edit.lean", "formal/VerifiedDiff/Spec/Cost.lean",
     "formal/VerifiedDiff/Spec/Patch.lean", "formal/VerifiedDiff/Spec/Normalization.lean",
     "formal/VerifiedDiff/Spec/Vdp1.lean", "formal/VerifiedDiff/Spec/Diff.lean",
+    "formal/VerifiedDiff/Spec/Admission.lean", "spec/0007-m1e-reference-admission.md",
+    "crates/vdiff-kernel/Cargo.toml", "crates/vdiff-kernel/src/lib.rs",
+    "crates/vdiff-kernel/src/admission.rs",
+    "crates/vdiff-contracts/src/workspace.rs", "crates/vdiff-kernel/tests/admission.rs",
+    "crates/vdiff-verify/tests/admission.rs", "conformance/admission.tsv",
     "formal/VerifiedDiff/Spec/Plan.lean", "formal/VerifiedDiff/Spec/Encoding.lean",
     "formal/VerifiedDiff/Refinement/Abstraction.lean",
     "formal/VerifiedDiff/Statements.lean", "formal/VerifiedDiff/Contract.lean",
@@ -105,7 +110,8 @@ COVERED_CRATES = {
     "vdiff-contracts": (),
     "vdiff-check": ("vdiff-contracts",),
     "vdiff-engine": ("vdiff-contracts",),
-    "vdiff-verify": ("vdiff-contracts", "vdiff-check", "vdiff-engine"),
+    "vdiff-kernel": ("vdiff-contracts",),
+    "vdiff-verify": ("vdiff-contracts", "vdiff-check", "vdiff-engine", "vdiff-kernel"),
 }
 
 
@@ -161,8 +167,8 @@ def extract(dest):
     env = compiler_env(PINS["EXTRACTION_RUST"])
     env["CARGO_TARGET_DIR"] = str(work / "charon-target")
     run([TOOL / "charon/bin/charon", "cargo", "--preset=aeneas", "--error-on-warnings",
-         "--include", "vdiff_contracts", "--include", "vdiff_check", "--include", "vdiff_engine",
-         "--start-from", "vdiff_verify", "--start-from", "vdiff_check", "--start-from", "vdiff_engine",
+         "--include", "vdiff_contracts", "--include", "vdiff_check", "--include", "vdiff_engine", "--include", "vdiff_kernel",
+         "--start-from", "vdiff_verify", "--start-from", "vdiff_check", "--start-from", "vdiff_engine", "--start-from", "vdiff_kernel",
          "--dest-file", llbc, "--", "--package", "vdiff-verify",
          "--lib", "--target", PINS["TARGET"], "--no-default-features", "--locked"], env=env)
     if not llbc.is_file():
@@ -299,7 +305,15 @@ def coverage():
         "encoding-finalized-success": "VerifiedDiff.encode_success",
         "encoding-finalized-rejects": "VerifiedDiff.encode_rejects",
         "encoding-digest-range": "VerifiedDiff.Spec.Encoding.staged_payload",
-        "encoding-header-replacement": "VerifiedDiff.Spec.Encoding.finalize_staged"}
+        "encoding-header-replacement": "VerifiedDiff.Spec.Encoding.finalize_staged",
+        'reference-cells-characterized': 'VerifiedDiff.Spec.Admission.referenceCells_ok_iff',
+        'reference-cells-errors': 'VerifiedDiff.Spec.Admission.referenceCells_error_iff',
+        'reference-cells-refines': 'VerifiedDiff.Refinement.reference_cells_refines',
+        'reference-cells-terminates': 'VerifiedDiff.reference_cells_terminates',
+        'reference-cells-success': 'VerifiedDiff.reference_cells_success',
+        'reference-cells-sound': 'VerifiedDiff.reference_cells_sound',
+        'reference-cells-rejects': 'VerifiedDiff.reference_cells_rejects',
+        'reference-cells-engine': 'VerifiedDiff.reference_cells_engine'}
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):
@@ -396,7 +410,7 @@ def evidence():
         "pending_obligations": PENDING_OBLIGATIONS,
         "inputs_sha256": before, "pins": PINS, "effective_configuration": cfg,
         "features": [], "profile": "dev/test; explicit overflow checks enabled",
-        "code_selection": "No cfg/cfg_attr/cfg! or build.rs or feature declarations in all four covered crates; reviewed inward path dependencies and one target. Verification-only root reaches actual dependency bodies in one model; dependency MIR is optimized.",
+        "code_selection": "No cfg/cfg_attr/cfg! or build.rs or feature declarations in all five covered crates; reviewed inward path dependencies and one target. Verification-only root reaches actual dependency bodies in one model; dependency MIR is optimized.",
         "lean": capture(["lake", "env", "lean", "--version"]),
         "aeneas_binary_sha256": hashlib.sha256((TOOL / "bin/aeneas").read_bytes()).hexdigest(),
         "charon_binary_sha256": hashlib.sha256((TOOL / "charon/bin/charon").read_bytes()).hexdigest(),
@@ -418,6 +432,9 @@ def evidence():
                      "diff_golden_scripts": len(diff_fixtures),
                      "diff_public_success_instances": modules(ROOT)["formal/VerifiedDiff/DiffPublicFixtures.lean"].count("theorem success"),
                      "plan_specification_cases": len(list(plan_cases(ROOT))),
+                     "admission_cases": len(list(admission_cases(ROOT))),
+                     "admission_rust_instances": modules(ROOT)["formal/VerifiedDiff/AdmissionFixtures.lean"].count("_rust :"),
+                     "admission_native_arithmetic_cases": 17536,
                      "encoding_storage_cases": len(list(encoding_cases(ROOT))),
                      "encoding_native_arithmetic_cases": 2700,
                      "encoding_spool_cases": len(list(encoding_cases(ROOT))),
@@ -437,7 +454,7 @@ def evidence():
             "Runtime rustc/code generation and the target execute Rust as specified",
             "The supplied DigestProvider terminates normally and computes the chosen digest of exactly its input; VDP1 production use requires SHA-256"],
         "excluded": ["Myers and other diff engines (M2)", "fuel accounting and sliced execution of the reference diff (M1e)",
-            "configured cell/workspace limit enforcement and allocation of the reference diff's table (caller; M1e admission)",
+            "native integration of proved cell admission, byte/workspace limits and allocation of the reference diff's table (M1e)",
             "SHA-256 provider and digest checks (host)",
             "filesystem publication", "budgeted/resumable kernel", "other target/build configurations"]}
     (ROOT / f"evidence/{MILESTONE.lower()}.json").write_text(json.dumps(report, indent=2) + "\n")

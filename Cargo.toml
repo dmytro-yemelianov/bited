@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/vdiff-contracts", "crates/vdiff-check", "crates/vdiff-engine", "crates/vdiff-verify", "xtask"]
+members = ["crates/vdiff-contracts", "crates/vdiff-check", "crates/vdiff-engine", "crates/vdiff-verify", "crates/vdiff-kernel", "xtask"]
 resolver = "2"
 
 [workspace.package]

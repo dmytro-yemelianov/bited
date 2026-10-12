@@ -1,0 +1,4 @@
+//! Pure admission and (in later slices) job transitions.
+#![no_std]
+#![forbid(unsafe_code)]
+pub mod admission;

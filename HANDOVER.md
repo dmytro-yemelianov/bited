@@ -4,7 +4,7 @@
 
 - **Location:** worktree `/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f`, branch `casual-greeting-95b91c5f`. The repository has no remote. Nothing has been pushed, and `main` is untouched.
 - **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice is `b3913c1`. The payload-spooling slice is `0bac1d3`; complete encoder finalization and milestone closure are at tag `m1d` on this branch. Local tags are `m0`, `m1a`, `m1b`, `m1c` and `m1d`.
-- **Current work:** M1e has started with the engine/checker extraction boundary; see the new M1e section below. The tools now target M1e and keep it open with explicit pending obligations.
+- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`) and pure configured table-cell admission; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations.
 - **Closed baseline gates:** M1d is closed at tag `m1d`. `cargo xtask evidence` passed the full historical and M1d suite; independent review is pinned and current, pending obligations are empty, and `evidence/m1d.json` reports `milestone_closed: true`. All source/configuration hashes and all 309 retained mutation-log hashes match. These are the historical M1d closure records; reproduce them from tag `m1d`. See `evidence/m1d-review.md` for the executed checks.
 
 | Milestone | Scope | Records |
@@ -59,9 +59,47 @@ tests. `evidence/m1e-boundary.json` retains 21 focused steps and 11 required
 rejections with matching source/log hashes. Restored controls pass. The full
 M1e suite/review remain pending, and `review-status` intentionally reports pending.
 
-Next: specify configured workspace admission and fuel/sliced execution before
+At that checkpoint, next was configured workspace admission and fuel/sliced execution before
 implementing kernel transitions. Keep M1e open for all remaining obligations
 below; do not tag or claim closure based on this architecture slice.
+
+## M1e pure reference-table cell admission
+
+`vdiff-kernel::admission::reference_cells(n, m, max_cells)` returns exactly
+`(n + 1) * (m + 1)`, rejecting native overflow before the inclusive cell quota.
+The kernel depends only on contracts. It is allocation-free; the count is a
+request, not a reservation, capability or job token. A Lean bridge proves it
+agrees with the separate engine's extracted `cells` function. The specification
+uses Nat multiplication independently of the Rust division guard.
+
+See `spec/0007-m1e-reference-admission.md`. Eight new proof-map obligations
+cover specification characterization and errors, total Rust refinement,
+termination, success, soundness, rejection and engine agreement. The root now
+has ten thin calls and extraction/configuration gates cover five crates.
+`conformance/admission.tsv` has 20 shared cases; 10 portable cases instantiate
+the Rust refinement in Lean. MAX cases use the native 64-bit target and Nat
+fixtures because Aeneas keeps usize width abstract. The native u128 oracle
+checks 17,536 arithmetic/quota combinations without large allocations. A
+cross-crate test uses an admitted table for diff and strict plan validation.
+
+Fresh `cargo xtask verify` passes all 118 obligations, imports 44 project
+modules and audits 5,741 declarations under the unchanged axiom allowlist.
+All 24 Rust tests pass. The focused runner is
+`python3 evidence/m1e-admission-runner.py`; it creates a unique disposable
+directory under `.work/` and retains exact commands and log/source hashes.
+`evidence/m1e-admission.json` and `evidence/m1e-admission-logs/` retain all 27
+focused steps, including 13 required rejections. Every source/configuration and
+log hash matches. Clean and restored full verification and native controls pass;
+all three Rust mutants reject semantically and in native tests. The weakened
+success statement fails Contract, and a kernel-to-engine dependency is rejected.
+This is focused slice evidence; the full historical M1e mutation run is pending.
+
+Next: specify byte-size/workspace admission and integrate the returned count
+with native allocation, then fuel/sliced execution. The current helper does
+not enforce total workspace bytes or allocator success. Decoder error latching,
+lifecycle/capability/cancellation/single-use commit transitions, native staging,
+publication and CLI still remain. Full M1e evidence and separate independent
+review are required before closure; no M1e tag is authorized by this slice.
 
 ## M1d foundation and Rust checker implemented
 
@@ -207,10 +245,10 @@ the independent reviewer re-reviewed and re-pinned this gate repair. Partial
 attempt logs are retained in `.work/m1d-evidence-attempt1*`; the complete rerun
 has 309 unique names and every log matches its recorded hash.
 
-The initial M1e extraction bridge and engine move are now implemented in the
-section above. Next specify configured workspace admission and fuel/sliced
-execution before implementing kernel transitions. The remaining M1e
-obligations are listed below.
+The M1e extraction bridge, engine move and pure cell admission are implemented
+in the sections above. Next specify byte/workspace admission and integrate
+native allocation, followed by fuel/sliced execution and kernel transitions.
+The original M1e assignments are listed below; those sections record progress.
 
 The encoder does not add a production SHA-256 provider, disk spool, lifecycle
 publication, or engine optimality claim. Digest-provider correctness and normal

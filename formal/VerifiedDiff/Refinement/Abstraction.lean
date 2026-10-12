@@ -4,6 +4,7 @@ import VerifiedDiff.Spec.Normalization
 import VerifiedDiff.Spec.Vdp1
 import VerifiedDiff.Spec.Diff
 import VerifiedDiff.Spec.Plan
+import VerifiedDiff.Spec.Admission
 import VerifiedDiff.Spec.Encoding
 
 open Aeneas Aeneas.Std
@@ -210,5 +211,14 @@ def EncodedPolicy (policy : vdiff_contracts.plan.PolicyId) :
     core.result.Result vdiff_contracts.encoding.Encoded vdiff_contracts.encoding.EncodeError → Prop
   | .Ok r => r.policy = policy
   | .Err _ => True
+
+def absWorkspaceError : vdiff_contracts.workspace.WorkspaceError → Spec.Admission.Error
+  | .SizeOverflow => .sizeOverflow
+  | .CellLimit => .cellLimit
+
+def absWorkspaceResult {α β} (f : α → β) :
+    core.result.Result α vdiff_contracts.workspace.WorkspaceError → Except Spec.Admission.Error β
+  | .Ok x => .ok (f x)
+  | .Err e => .error (absWorkspaceError e)
 
 end VerifiedDiff.Refinement

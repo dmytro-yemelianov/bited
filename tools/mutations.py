@@ -29,6 +29,8 @@ def extraction_boundary_mutations(dest, command):
     cases = [
         ("boundary-checker-engine", "crates/vdiff-check/Cargo.toml",
          '\nvdiff-engine = { path = "../vdiff-engine" }\n', "covered crate dependency boundary changed"),
+        ("boundary-kernel-engine", "crates/vdiff-kernel/Cargo.toml",
+         '\nvdiff-engine = { path = "../vdiff-engine" }\n', "covered crate dependency boundary changed"),
         ("boundary-engine-cfg", "crates/vdiff-engine/src/lib.rs",
          '\n#[cfg(target_pointer_width = "64")]\npub fn selected() {}\n', "conditional covered code"),
         ("boundary-root-features", "crates/vdiff-verify/Cargo.toml",
@@ -58,6 +60,49 @@ def extraction_boundary_mutations(dest, command):
     root.write_text(original)
     command("boundary-restore-extract", ["python3", "tools/verify.py", "extract"], True)
     command("boundary-restored-control", check, True)
+
+
+def admission_mutations(dest, command):
+    """Cell admission: inclusive quota, exact error/count, nonvacuous success."""
+    rust = dest / "crates/vdiff-kernel/src/admission.rs"
+    original = rust.read_text()
+    command("admission-control-proof", ["lake", "build", "VerifiedDiff.Contract",
+                                        "VerifiedDiff.AdmissionFixtures"], True)
+    command("admission-control-tests", ["python3", "tools/verify.py", "test"], True)
+    cases = [
+        ("admission-quota-equality", "if count > max_cells {", "if count >= max_cells {"),
+        ("admission-quota-error", "return Err(WorkspaceError::CellLimit);",
+         "return Err(WorkspaceError::SizeOverflow);"),
+        ("admission-reported-count", "    Ok(count)", "    Ok(rows)"),
+    ]
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            rust.write_text(original.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Admission"], False,
+                    ("unsolved goals", "omega could not prove", "scalar_tac failed"))
+            command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
+                    "panicked at crates/vdiff-kernel/tests/admission.rs")
+    finally:
+        rust.write_text(original)
+    command("admission-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("admission-restore-proof", ["lake", "build", "VerifiedDiff.Contract",
+                                        "VerifiedDiff.AdmissionFixtures"], True)
+    command("admission-restore-tests", ["python3", "tools/verify.py", "test"], True)
+    public = dest / "formal/VerifiedDiff/Public.lean"
+    original_public = public.read_text()
+    anchor = "theorem reference_cells_success (n m limit : Usize)"
+    if original_public.count(anchor) != 1:
+        raise RuntimeError("mutation anchor admission-weakened-statement is ambiguous or missing")
+    try:
+        public.write_text(original_public.replace(anchor, anchor + " (vacuous : False)"))
+        command("admission-weakened-statement", ["lake", "build", "VerifiedDiff.Contract"], False,
+                "error: formal/VerifiedDiff/Contract.lean:")
+    finally:
+        public.write_text(original_public)
+    command("admission-restore-statement", ["lake", "build", "VerifiedDiff.Contract"], True)
 
 
 def plan_spec_mutations(dest, command):
@@ -323,6 +368,7 @@ def run_mutations(root, logs, review_record):
         command("clean-control-runtime", ["python3", "tools/verify.py", "test"], True)
         command("clean-control", ["python3", "tools/verify.py", "verify"], True)
         extraction_boundary_mutations(dest, command)
+        admission_mutations(dest, command)
         rust = dest / "crates/vdiff-check/src/apply.rs"
         original = rust.read_text()
         cases = {

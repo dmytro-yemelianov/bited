@@ -161,4 +161,21 @@ theorem encode_success : VerifiedDiff.Statements.EncodeSuccess :=
   @VerifiedDiff.encode_success
 theorem encode_rejects : VerifiedDiff.Statements.EncodeRejects :=
   @VerifiedDiff.encode_rejects
+theorem reference_cells_characterized : VerifiedDiff.Statements.ReferenceCellsCharacterized :=
+  VerifiedDiff.Spec.Admission.referenceCells_ok_iff
+theorem reference_cells_errors : VerifiedDiff.Statements.ReferenceCellsErrors :=
+  VerifiedDiff.Spec.Admission.referenceCells_error_iff
+theorem reference_cells_refines : VerifiedDiff.Statements.ReferenceCellsRefines :=
+  VerifiedDiff.Refinement.reference_cells_refines
+theorem reference_cells_terminates : VerifiedDiff.Statements.ReferenceCellsTerminates :=
+  VerifiedDiff.reference_cells_terminates
+theorem reference_cells_success : VerifiedDiff.Statements.ReferenceCellsSuccess :=
+  VerifiedDiff.reference_cells_success
+theorem reference_cells_sound : VerifiedDiff.Statements.ReferenceCellsSound :=
+  VerifiedDiff.reference_cells_sound
+theorem reference_cells_rejects : VerifiedDiff.Statements.ReferenceCellsRejects :=
+  VerifiedDiff.reference_cells_rejects
+theorem reference_cells_engine : VerifiedDiff.Statements.ReferenceCellsEngine :=
+  VerifiedDiff.reference_cells_engine
+
 end VerifiedDiff.Contract

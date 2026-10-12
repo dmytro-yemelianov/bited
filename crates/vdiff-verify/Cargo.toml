@@ -10,3 +10,4 @@ publish = false
 vdiff-check = { path = "../vdiff-check" }
 vdiff-engine = { path = "../vdiff-engine" }
 vdiff-contracts = { path = "../vdiff-contracts" }
+vdiff-kernel = { path = "../vdiff-kernel" }

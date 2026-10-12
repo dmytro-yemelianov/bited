@@ -7,6 +7,7 @@ import VerifiedDiff.Proofs.Plan
 import VerifiedDiff.Refinement.Plan
 import VerifiedDiff.Refinement.Encoding
 import VerifiedDiff.Refinement.Spool
+import VerifiedDiff.Refinement.Admission
 import VerifiedDiff.Refinement.Finalize
 
 open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
@@ -602,5 +603,69 @@ theorem encode_rejects {D : Type} (inst : vdiff_contracts.encoding.DigestProvide
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual]
     step*
     exact ⟨r_post, r_post1, r_post2⟩
+
+/-- Pure cell admission always returns normally, including rejection. -/
+theorem reference_cells_terminates (n m limit : Usize) :
+    vdiff_kernel.admission.reference_cells n m limit ⦃ _ => True ⦄ := by
+  apply spec_mono (reference_cells_refines n m limit)
+  simp
+
+/-- Inclusive limits admit every representable table that fits the quota. -/
+theorem reference_cells_success (n m limit : Usize)
+    (fits : Spec.Admission.Fits Usize.max limit.val n.val m.val) :
+    vdiff_kernel.admission.reference_cells n m limit ⦃ r => ∃ count : Usize,
+      r = .Ok count ∧ count.val = Spec.cells n.val m.val ∧ count.val ≤ limit.val ⦄ := by
+  apply spec_mono (reference_cells_refines n m limit)
+  intro r h
+  have hs := (Spec.Admission.referenceCells_ok_iff Usize.max limit.val n.val m.val
+    (Spec.cells n.val m.val)).mpr ⟨fits, rfl⟩
+  rw [hs] at h
+  cases r with
+  | Ok count =>
+    simp only [absWorkspaceResult, Except.ok.injEq] at h
+    exact ⟨count, rfl, h, h ▸ fits.2⟩
+  | Err e => simp [absWorkspaceResult] at h
+
+/-- A successful request is the exact table size and obeys the caller's quota. -/
+theorem reference_cells_sound (n m limit : Usize) :
+    vdiff_kernel.admission.reference_cells n m limit ⦃ r => ∀ count, r = .Ok count →
+      count.val = Spec.cells n.val m.val ∧ count.val ≤ limit.val ⦄ := by
+  apply spec_mono (reference_cells_refines n m limit)
+  intro r h count he
+  rw [he] at h
+  simp only [absWorkspaceResult] at h
+  obtain ⟨hf, hc⟩ := (Spec.Admission.referenceCells_ok_iff _ _ _ _ _).mp h.symm
+  exact ⟨hc, hc ▸ hf.2⟩
+
+/-- Overflow precedes quota rejection, including when both fail. -/
+theorem reference_cells_rejects (n m limit : Usize) :
+    vdiff_kernel.admission.reference_cells n m limit ⦃ r => ∀ e, r = .Err e →
+      (e = .SizeOverflow ∧ Usize.max < Spec.cells n.val m.val) ∨
+      (e = .CellLimit ∧ Spec.cells n.val m.val ≤ Usize.max ∧ limit.val < Spec.cells n.val m.val) ⦄ := by
+  apply spec_mono (reference_cells_refines n m limit)
+  intro r h e he
+  rw [he] at h
+  simp only [absWorkspaceResult] at h
+  have herr := (Spec.Admission.referenceCells_error_iff _ _ _ _ _).mp h.symm
+  cases e <;> simpa [absWorkspaceError] using herr
+
+/-- Kernel admission and the separate engine agree on the exact table count. -/
+theorem reference_cells_engine (n m limit : Usize) :
+    vdiff_kernel.admission.reference_cells n m limit ⦃ r => ∀ count, r = .Ok count →
+      dp.cells n m ⦃ engineResult => engineResult = .Ok count ⦄ ⦄ := by
+  apply spec_mono (reference_cells_sound n m limit)
+  intro r h count he
+  obtain ⟨hc, _⟩ := h count he
+  apply spec_mono (cells_spec n m)
+  intro engineResult hengine
+  cases engineResult with
+  | Ok actual =>
+    have ha := hengine.1 actual rfl
+    have heq : actual = count := UScalar.eq_of_val_eq (ha.trans hc.symm)
+    rw [heq]
+  | Err e =>
+    have hover := (hengine.2 e rfl).2
+    have hrep : count.val ≤ Usize.max := by scalar_tac
+    omega
 
 end VerifiedDiff

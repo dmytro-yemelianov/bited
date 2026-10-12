@@ -641,4 +641,44 @@ def EncodeRejects : Prop :=
     encoding.encode inst p limits out provider ⦃ r buffer => absEncodeResult absEncoded r = .error e ∧
       buffer.val.map (·.val) = out.val.map (·.val) ∧ buffer.length = out.length ⦄
 
+def ReferenceCellsCharacterized : Prop :=
+  ∀ max limit n m count : Nat,
+    VerifiedDiff.Spec.Admission.referenceCells max limit n m = .ok count ↔
+      VerifiedDiff.Spec.Admission.Fits max limit n m ∧ count = VerifiedDiff.Spec.cells n m
+
+def ReferenceCellsErrors : Prop :=
+  ∀ (max limit n m : Nat) (e : VerifiedDiff.Spec.Admission.Error),
+    VerifiedDiff.Spec.Admission.referenceCells max limit n m = .error e ↔
+      (e = .sizeOverflow ∧ max < VerifiedDiff.Spec.cells n m) ∨
+      (e = .cellLimit ∧ VerifiedDiff.Spec.cells n m ≤ max ∧ limit < VerifiedDiff.Spec.cells n m)
+
+def ReferenceCellsRefines : Prop :=
+  ∀ n m limit : Usize, vdiff_kernel.admission.reference_cells n m limit ⦃ r =>
+    absWorkspaceResult (·.val) r =
+      VerifiedDiff.Spec.Admission.referenceCells Usize.max limit.val n.val m.val ⦄
+
+def ReferenceCellsTerminates : Prop :=
+  ∀ n m limit : Usize, vdiff_kernel.admission.reference_cells n m limit ⦃ _ => True ⦄
+
+def ReferenceCellsSuccess : Prop :=
+  ∀ n m limit : Usize,
+    VerifiedDiff.Spec.Admission.Fits Usize.max limit.val n.val m.val →
+    vdiff_kernel.admission.reference_cells n m limit ⦃ r => ∃ count : Usize,
+      r = .Ok count ∧ count.val = VerifiedDiff.Spec.cells n.val m.val ∧ count.val ≤ limit.val ⦄
+
+def ReferenceCellsSound : Prop :=
+  ∀ n m limit : Usize, vdiff_kernel.admission.reference_cells n m limit ⦃ r =>
+    ∀ count, r = .Ok count →
+      count.val = VerifiedDiff.Spec.cells n.val m.val ∧ count.val ≤ limit.val ⦄
+
+def ReferenceCellsRejects : Prop :=
+  ∀ n m limit : Usize, vdiff_kernel.admission.reference_cells n m limit ⦃ r => ∀ e, r = .Err e →
+      (e = .SizeOverflow ∧ Usize.max < VerifiedDiff.Spec.cells n.val m.val) ∨
+      (e = .CellLimit ∧ VerifiedDiff.Spec.cells n.val m.val ≤ Usize.max ∧
+        limit.val < VerifiedDiff.Spec.cells n.val m.val) ⦄
+
+def ReferenceCellsEngine : Prop :=
+  ∀ n m limit : Usize, vdiff_kernel.admission.reference_cells n m limit ⦃ r =>
+    ∀ count, r = .Ok count → dp.cells n m ⦃ engineResult => engineResult = .Ok count ⦄ ⦄
+
 end VerifiedDiff.Statements

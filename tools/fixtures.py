@@ -485,6 +485,46 @@ def render_finalized(root: Path) -> str:
     return "\n".join(lines)
 
 
+def admission_cases(root: Path):
+    for line in (root / "conformance/admission.tsv").read_text().splitlines():
+        if line and not line.startswith("#"):
+            name, n, m, limit, expected, count = line.split()
+            yield name, n, m, limit, expected, count
+
+
+def render_admission(root: Path) -> str:
+    lines = ["-- Generated from conformance/admission.tsv by tools/fixtures.py.",
+             "import VerifiedDiff.Public", "",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open VerifiedDiff VerifiedDiff.Refinement", "",
+             "namespace VerifiedDiff.AdmissionFixtures", ""]
+    for name, n, m, limit, expected, count in admission_cases(root):
+        def number(s):
+            if s == "MAX":
+                return USIZE_MAX
+            if s.startswith("MAX-"):
+                return USIZE_MAX - int(s[4:])
+            return int(s)
+        result = f".ok {number(count)}" if expected == "ok" else f".error .{expected}"
+        lines += [f"theorem {name}_spec : Spec.Admission.referenceCells {USIZE_MAX} {number(limit)}",
+                  f"    {number(n)} {number(m)} = {result} := by decide", ""]
+        # MAX cases use the recorded 64-bit target in Nat and native tests;
+        # Aeneas keeps usize width abstract. The general refinement covers both.
+        if any("MAX" in s for s in (n, m, limit)):
+            continue
+        lines += [f"theorem {name}_rust : vdiff_kernel.admission.reference_cells {n}#usize {m}#usize {limit}#usize",
+                  f"    ⦃ r => absWorkspaceResult (·.val) r = {result} ⦄ := by",
+                  f"  apply spec_mono (reference_cells_refines {n}#usize {m}#usize {limit}#usize)",
+                  "  intro r h",
+                  f"  have hs : Spec.Admission.referenceCells Usize.max {limit} {n} {m} = {result} := by",
+                  "    have hm : 65535 ≤ Usize.max := by scalar_tac",
+                  "    unfold Spec.Admission.referenceCells Spec.cells",
+                  "    norm_num", "    omega",
+                  "  exact h.trans hs", ""]
+    lines += ["end VerifiedDiff.AdmissionFixtures", ""]
+    return "\n".join(lines)
+
+
 def modules(root: Path) -> dict:
     return {"formal/VerifiedDiff/Fixtures.lean": render(root),
             "formal/VerifiedDiff/PublicFixtures.lean": render_public(root),
@@ -496,7 +536,8 @@ def modules(root: Path) -> dict:
             "formal/VerifiedDiff/PlanFixtures.lean": render_plan(root),
             "formal/VerifiedDiff/PlanPublicFixtures.lean": render_plan_public(root),
             "formal/VerifiedDiff/EncodingFixtures.lean": render_encoding(root),
-            "formal/VerifiedDiff/FinalizedFixtures.lean": render_finalized(root)}
+            "formal/VerifiedDiff/FinalizedFixtures.lean": render_finalized(root),
+            "formal/VerifiedDiff/AdmissionFixtures.lean": render_admission(root)}
 
 
 if __name__ == "__main__":

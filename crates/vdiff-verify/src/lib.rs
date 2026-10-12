@@ -67,4 +67,11 @@ pub mod roots {
     ) -> Result<usize, PatchError> {
         vdiff_check::vdp1::apply_patch(source, patch, out, limits)
     }
+    pub fn reference_cells(
+        n: usize,
+        m: usize,
+        max_cells: usize,
+    ) -> Result<usize, vdiff_contracts::workspace::WorkspaceError> {
+        vdiff_kernel::admission::reference_cells(n, m, max_cells)
+    }
 }

@@ -1999,6 +1999,15 @@ inductive vdiff_contracts.diff.DiffError where
 | Workspace : vdiff_contracts.diff.DiffError
 | OutputCapacity : vdiff_contracts.diff.DiffError
 
+/-- [vdiff_contracts::workspace::WorkspaceError]
+    Source: 'crates/vdiff-contracts/src/workspace.rs', lines 4:0-4:23
+    Name pattern: [vdiff_contracts::workspace::WorkspaceError]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::workspace::WorkspaceError"]
+inductive vdiff_contracts.workspace.WorkspaceError where
+| SizeOverflow : vdiff_contracts.workspace.WorkspaceError
+| CellLimit : vdiff_contracts.workspace.WorkspaceError
+
 /-- [vdiff_engine::dp::cells]:
     Source: 'crates/vdiff-engine/src/dp.rs', lines 14:0-14:60
     Name pattern: [vdiff_engine::dp::cells]
@@ -2310,6 +2319,41 @@ def vdiff_engine.dp.diff
       ok (r1, table1, out1)
   | core.result.Result.Err _ => ok (r, table, out)
 
+/-- [vdiff_kernel::admission::reference_cells]:
+    Source: 'crates/vdiff-kernel/src/admission.rs', lines 7:0-7:93
+    Name pattern: [vdiff_kernel::admission::reference_cells]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::admission::reference_cells"]
+def vdiff_kernel.admission.reference_cells
+  (n : Std.Usize) (m : Std.Usize) (max_cells : Std.Usize) :
+  Result (core.result.Result Std.Usize
+    vdiff_contracts.workspace.WorkspaceError)
+  := do
+  if n = core.num.Usize.MAX
+  then
+    ok (core.result.Result.Err
+      vdiff_contracts.workspace.WorkspaceError.SizeOverflow)
+  else
+    if m = core.num.Usize.MAX
+    then
+      ok (core.result.Result.Err
+        vdiff_contracts.workspace.WorkspaceError.SizeOverflow)
+    else
+      let rows ← n + 1#usize
+      let width ← m + 1#usize
+      let i ← core.num.Usize.MAX / width
+      if rows > i
+      then
+        ok (core.result.Result.Err
+          vdiff_contracts.workspace.WorkspaceError.SizeOverflow)
+      else
+        let count ← rows * width
+        if count > max_cells
+        then
+          ok (core.result.Result.Err
+            vdiff_contracts.workspace.WorkspaceError.CellLimit)
+        else ok (core.result.Result.Ok count)
+
 /-- [vdiff_verify::roots::apply]:
     Source: 'crates/vdiff-verify/src/lib.rs', lines 19:4-25:5
     Visibility: public -/
@@ -2402,5 +2446,15 @@ def roots.apply_patch
     (Slice Std.U8))
   := do
   vdiff_check.vdp1.apply_patch source patch out limits
+
+/-- [vdiff_verify::roots::reference_cells]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 70:4-76:5
+    Visibility: public -/
+def roots.reference_cells
+  (n : Std.Usize) (m : Std.Usize) (max_cells : Std.Usize) :
+  Result (core.result.Result Std.Usize
+    vdiff_contracts.workspace.WorkspaceError)
+  := do
+  vdiff_kernel.admission.reference_cells n m max_cells
 
 end VerifiedDiffRust
