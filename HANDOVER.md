@@ -4,7 +4,7 @@
 
 - **Location:** worktree `/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f`, branch `casual-greeting-95b91c5f`. The repository has no remote. Nothing has been pushed, and `main` is untouched.
 - **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice is `b3913c1`. The payload-spooling slice is `0bac1d3`; complete encoder finalization and milestone closure are at tag `m1d` on this branch. Local tags are `m0`, `m1a`, `m1b`, `m1c` and `m1d`.
-- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`), pure configured table-cell admission (`7b81e9a`), byte workspace admission with native reference-buffer allocation (`f3c3784`), the cumulative fuel ledger (`efb67b9`), the bounded DP/traceback session (`a12e622`), and the bounded reference preparation described below; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations.
+- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`), pure configured table-cell admission (`7b81e9a`), byte workspace admission with native reference-buffer allocation (`f3c3784`), the cumulative fuel ledger (`efb67b9`), the bounded DP/traceback session (`a12e622`), and the bounded reference preparation described below; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations. The coordinator slice (spec/0012) is implemented, verified and recorded in the coordinator section below; it is committed locally on top of `0ef9e26`.
 - **Closed baseline gates:** M1d is closed at tag `m1d`. `cargo xtask evidence` passed the full historical and M1d suite; independent review is pinned and current, pending obligations are empty, and `evidence/m1d.json` reports `milestone_closed: true`. All source/configuration hashes and all 309 retained mutation-log hashes match. These are the historical M1d closure records; reproduce them from tag `m1d`. See `evidence/m1d-review.md` for the executed checks.
 
 | Milestone | Scope | Records |
@@ -335,6 +335,51 @@ publication/SHA-256/CLI, and full M1e evidence/review. Strict checking remains
 synchronous in the host; the compatibility entry points do not enforce a
 job-wide budget. All other goal items remain tracked below.
 
+## M1e job coordinator with an owned cumulative ledger
+
+ADR 0012 adds `vdiff-kernel::coordinator`, a pure, allocation-free machine.
+`admit` binds the job/request/generation triple and the total/cleanup split and
+creates the one `fuel::Ledger` for the job. The ledger is private and never
+swapped, reset, cloned or replenished. Every transition checks the triple;
+a mismatch is a typed error that preserves the entire coordinator. The fixed
+phase order is preparing, diffing, checking, encoding, cleaning and done. A
+worker fault latches failed. Cleanup is reachable from every computation phase
+and from failure. A live reservation blocks phase changes and dispatch.
+`vdiff-host::JobCoordinator` drives preparation and the DP session through the
+owned ledger.
+
+The Lean model (`Spec/Coordinator.lean`) has 44 specification theorems, with
+no-replenishment over every finite action sequence in `run_bounded`. The 15
+extracted operations are refined. Six public claims cover admission success and
+rejection, reservation success and bounds, exact settlement charging across
+phases, and error atomicity. All 65 are bound in `Statements.lean` and
+`Contract.lean`. `evidence/proof-map.json` has 260 obligations, and
+`coverage()` and the axiom audit pass for every one.
+
+`conformance/coordinator.tsv` holds 15 transition traces. The generated Lean
+module checks each step against the Spec and the extracted refinements, and the
+native kernel test `shared_coordinator_traces` reads the same file. The traces
+cover phase order and skips, cleanup from each computation phase and from
+failure, correlation mismatch, a reservation blocking a phase change, a
+conservative fault, zero grants, overreport, a grant blocking cleanup,
+repeated terminal calls and a long cycle.
+
+Decisions, taken without a further review round, are in ADR 0012. Refinement
+lemmas carry a `coordinator_` prefix because `finish_refines` already names a
+VDP1 lemma in the same namespace. The kernel test reads the shared TSV rather
+than remaining self-contained, because the task asks for shared fixtures.
+
+Focused evidence is in `evidence/m1e-coordinator.json` and
+`evidence/m1e-coordinator-logs/`. Reproduce with
+`PATH=/opt/homebrew/bin:$PATH /opt/homebrew/bin/python3.13 evidence/m1e-coordinator-runner.py`.
+It has the clean and restored controls, eight kernel mutants that must extract,
+fail a semantic refinement goal and fail the shared native traces, and a weakened
+public claim that must fail its Contract binding. The M1e milestone is still
+open. The sliced checking, codec, digest and cleanup scans, job-wide snapshot
+and staging, decoder latching, lifecycle and capabilities, publication and CLI,
+the full historical mutation suite and independent review remain pending. No
+M1e tag is present.
+
 ## M1d foundation and Rust checker implemented
 
 - `Spec/Plan.lean` and `Proofs/Plan.lean` define and prove strict checking, exact coverage, the bridge from M1c reconstruction to strict validity, and lowering to the existing VDP1 `Document`.
@@ -500,8 +545,8 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
 - [x] Bounded DP/traceback, useful-grant progress and arbitrary finite partition
   equivalence for the actual extracted session (ADR 0010).
 - [x] Bounded initialization with native ledger adapters (ADR 0011).
-- [ ] Bounded checker/codec/digest scans and cleanup, and coordinator-owned
-  cumulative ledger integration across services.
+- [x] Cumulative job coordinator owning one ledger across preparation and DP (ADR 0012).
+- [ ] Bounded checker/codec/digest scans and cleanup, driven through the coordinator.
 - [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage.
 - [ ] Latched decoder errors.
 - [ ] Pure lifecycle and generational capabilities; tentative versus final

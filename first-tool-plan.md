@@ -175,9 +175,14 @@ latched capacity failure, positive progress and arbitrary finite partition
 equivalence of actual Rust calls. ADR 0011 replaces eager buffer initialization
 with provider-backed one-element preparation, exact ledger settlement and
 native admission/capacity/readiness guards; compatibility entry points stay
-synchronous. M1e remains open; next are bounded checker/codec/digest/cleanup
-with coordinator-owned job-wide ledger integration, job-wide snapshot/staging
-admission and kernel transitions.
+synchronous. ADR 0012 adds `vdiff-kernel::coordinator`, which admits one job and
+owns its single cumulative ledger for the job's whole life. Every transition checks
+the job/request/generation triple, phases advance in a fixed order, and cleanup is
+reachable from every computation phase and from failure. The Lean model proves
+44 specification theorems and six public claims, and all 65 are bound and audited.
+Fifteen shared traces are checked by Lean and by the native kernel test.
+M1e remains open; next are bounded checker/codec/digest/cleanup scans driven
+through the coordinator, job-wide snapshot/staging admission and kernel transitions.
 No M1e closure or release is claimed.
 
 M1b's streaming proof connects arbitrary chunk partitions to the semantic `PatchDocument`; large ADD literals never require a matching in-memory allocation. Test truncation and boundaries inside headers, length fields and literals. M1e distinguishes tentative header/plan admission from final artifact validation. Test cancellation before and after the single-use commit authorization, duplicate commit events and generation exhaustion.

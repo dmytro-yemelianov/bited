@@ -10,6 +10,7 @@ import VerifiedDiff.Spec.Admission
 import VerifiedDiff.Spec.Workspace
 import VerifiedDiff.Spec.Fuel
 import VerifiedDiff.Spec.Encoding
+import VerifiedDiff.Spec.Coordinator
 
 open Aeneas Aeneas.Std
 open VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
@@ -386,5 +387,78 @@ def SettledReport (before after : vdiff_kernel.fuel.Ledger) (used : Usize)
     after.active = false ∧ after.grant.val = 0 ∧ after.cleaning = before.cleaning ∧
     (before.cleaning = false → after.cleanup = before.cleanup) ∧
     (before.cleaning = true → after.computation = before.computation)
+
+/-! Job coordinator abstraction. -/
+
+def absJobRef (j : vdiff_contracts.coordinator.JobRef) : Spec.Coordinator.JobRef :=
+  ⟨j.job.val, j.request.val, j.generation.val⟩
+
+def absCoordinatorPhase : vdiff_contracts.coordinator.Phase → Spec.Coordinator.Phase
+  | .Preparing => .preparing
+  | .Diffing => .diffing
+  | .Checking => .checking
+  | .Encoding => .encoding
+  | .Cleaning => .cleaning
+  | .Done => .done
+  | .Failed => .failed
+
+def absCoordinatorError :
+    vdiff_contracts.coordinator.CoordinatorError → Spec.Coordinator.Error
+  | .CleanupLimit => .cleanupLimit
+  | .Correlation => .correlation
+  | .Terminal => .terminal
+  | .Phase => .phase
+  | .Fuel e => .fuel (absFuelError e)
+
+def absCoordinatorResult {α β} (f : α → β) :
+    core.result.Result α vdiff_contracts.coordinator.CoordinatorError →
+      Except Spec.Coordinator.Error β
+  | .Ok x => .ok (f x)
+  | .Err e => .error (absCoordinatorError e)
+
+def absCoordinator (c : vdiff_kernel.coordinator.Coordinator) :
+    Spec.Coordinator.Coordinator :=
+  ⟨absJobRef c.job, absLedger c.ledger, absCoordinatorPhase c.phase⟩
+
+def absCoordinatorSnapshot (s : vdiff_contracts.coordinator.CoordinatorSnapshot) :
+    Spec.Coordinator.Snapshot :=
+  ⟨absJobRef s.job, absCoordinatorPhase s.phase, absFuelSnapshot s.fuel⟩
+
+theorem absJobRef_inj {a b : vdiff_contracts.coordinator.JobRef}
+    (h : absJobRef a = absJobRef b) : a = b := by
+  cases a; cases b
+  simp only [absJobRef, Spec.Coordinator.JobRef.mk.injEq] at h
+  obtain ⟨h1, h2, h3⟩ := h
+  have e1 := UScalar.eq_of_val_eq h1
+  have e2 := UScalar.eq_of_val_eq h2
+  have e3 := UScalar.eq_of_val_eq h3
+  subst e1; subst e2; subst e3
+  rfl
+
+theorem absLedger_inj {a b : vdiff_kernel.fuel.Ledger}
+    (h : absLedger a = absLedger b) : a = b := by
+  cases a; cases b
+  simp only [absLedger, Spec.Fuel.Ledger.mk.injEq] at h
+  obtain ⟨h1, h2, h3, h4, h5⟩ := h
+  have e1 := UScalar.eq_of_val_eq h1
+  have e2 := UScalar.eq_of_val_eq h2
+  have e3 := UScalar.eq_of_val_eq h3
+  subst e1; subst e2; subst e3; subst h4; subst h5
+  rfl
+
+theorem absCoordinatorPhase_inj {a b : vdiff_contracts.coordinator.Phase}
+    (h : absCoordinatorPhase a = absCoordinatorPhase b) : a = b := by
+  cases a <;> cases b <;> simp_all [absCoordinatorPhase]
+
+theorem absCoordinator_inj {a b : vdiff_kernel.coordinator.Coordinator}
+    (h : absCoordinator a = absCoordinator b) : a = b := by
+  cases a; cases b
+  simp only [absCoordinator, Spec.Coordinator.Coordinator.mk.injEq] at h
+  obtain ⟨h1, h2, h3⟩ := h
+  have e1 := absJobRef_inj h1
+  have e2 := absLedger_inj h2
+  have e3 := absCoordinatorPhase_inj h3
+  subst e1; subst e2; subst e3
+  rfl
 
 end VerifiedDiff.Refinement

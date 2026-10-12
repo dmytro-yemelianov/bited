@@ -1230,4 +1230,304 @@ def InitializationSpecSuccess : Prop :=
     advance perform fuel ⟨pending, storage, false⟩ =
       (pending.length, ⟨[], execute perform pending storage, false⟩)
 
+/-! M1e job coordinator claims: the independent Nat model (44 specification
+    statements), the extracted refinements (15) and six public claims. -/
+
+def CoordinatorSpecAdmitOkIff : Prop :=
+  ∀ (job : Spec.Coordinator.JobRef) (total cleanup : Nat) (c : Spec.Coordinator.Coordinator),
+    Spec.Coordinator.admit job total cleanup = .ok c ↔ cleanup ≤ total ∧ c = ⟨job, ⟨total - cleanup, cleanup, 0, false, false⟩, .preparing⟩
+
+def CoordinatorSpecAdmitValid : Prop :=
+  ∀ (job : Spec.Coordinator.JobRef) (total cleanup max : Nat) (c : Spec.Coordinator.Coordinator) (ht : total ≤ max) (h : Spec.Coordinator.admit job total cleanup = .ok c),
+    Spec.Coordinator.Valid max c ∧ Spec.Fuel.potential c.ledger = total ∧ c.phase = .preparing ∧ c.job = job
+
+def CoordinatorSpecReserveValid : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (requested minimum max : Nat) (h : Spec.Coordinator.Valid max c),
+    Spec.Coordinator.Valid max (Spec.Coordinator.reserve c who requested minimum).2 ∧ Spec.Fuel.potential (Spec.Coordinator.reserve c who requested minimum).2.ledger = Spec.Fuel.potential c.ledger
+
+def CoordinatorSpecReserveSuccess : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (requested minimum grant : Nat) (t : Spec.Coordinator.Coordinator) (h : Spec.Coordinator.reserve c who requested minimum = (.ok grant, t)),
+    grant ≤ requested ∧ grant ≤ Spec.Fuel.balance c.ledger ∧ minimum > 0 ∧ (requested > 0 → minimum ≤ grant) ∧ t.phase = c.phase ∧ t.job = c.job ∧ t.ledger = { c.ledger with grant, active := true }
+
+def CoordinatorSpecReserveTerminal : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (requested minimum : Nat) (hcorr : Spec.Coordinator.correlated c who = true) (hp : c.phase = .done ∨ c.phase = .failed),
+    Spec.Coordinator.reserve c who requested minimum = (.error .terminal, c)
+
+def CoordinatorSpecReserveCorrelation : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (requested minimum : Nat) (hcorr : Spec.Coordinator.correlated c who = false),
+    Spec.Coordinator.reserve c who requested minimum = (.error .correlation, c)
+
+def CoordinatorSpecReserveError : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (requested minimum : Nat) (e : Spec.Coordinator.Error) (t : Spec.Coordinator.Coordinator) (h : Spec.Coordinator.reserve c who requested minimum = (.error e, t)),
+    t = c
+
+def CoordinatorSpecSettleValid : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (used max : Nat) (h : Spec.Coordinator.Valid max c),
+    Spec.Coordinator.Valid max (Spec.Coordinator.settle c who used).2 ∧ Spec.Fuel.potential (Spec.Coordinator.settle c who used).2.ledger ≤ Spec.Fuel.potential c.ledger
+
+def CoordinatorSpecSettleCharges : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (used max : Nat) (t : Spec.Coordinator.Coordinator) (hv : Spec.Coordinator.Valid max c) (h : Spec.Coordinator.settle c who used = (.ok (), t)),
+    Spec.Fuel.potential t.ledger + used = Spec.Fuel.potential c.ledger ∧ t.phase = c.phase ∧ t.job = c.job ∧ t.ledger.active = false ∧ t.ledger.grant = 0 ∧ t.ledger.cleaning = c.ledger.cleaning ∧ (c.ledger.cleaning = false → t.ledger.cleanup = c.ledger.cleanup) ∧ (c.ledger.cleaning = true → t.ledger.computation = c.ledger.computation)
+
+def CoordinatorSpecSettleError : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (used : Nat) (e : Spec.Coordinator.Error) (t : Spec.Coordinator.Coordinator) (h : Spec.Coordinator.settle c who used = (.error e, t)),
+    t = c
+
+def CoordinatorSpecEnterSuccess : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (prev dst : Spec.Coordinator.Phase) (hcorr : Spec.Coordinator.correlated c who = true) (hp : c.phase = prev) (ha : c.ledger.active = false),
+    Spec.Coordinator.enter c who prev dst = (.ok (), { c with phase := dst })
+
+def CoordinatorSpecEnterWrongPhase : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (prev dst : Spec.Coordinator.Phase) (hcorr : Spec.Coordinator.correlated c who = true) (hp : c.phase != prev),
+    Spec.Coordinator.enter c who prev dst = (.error .phase, c)
+
+def CoordinatorSpecEnterBlocked : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (prev dst : Spec.Coordinator.Phase) (hcorr : Spec.Coordinator.correlated c who = true) (hp : c.phase = prev) (ha : c.ledger.active = true),
+    Spec.Coordinator.enter c who prev dst = (.error (.fuel .activeGrant), c)
+
+def CoordinatorSpecEnterCorrelation : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (prev dst : Spec.Coordinator.Phase) (hcorr : Spec.Coordinator.correlated c who = false),
+    Spec.Coordinator.enter c who prev dst = (.error .correlation, c)
+
+def CoordinatorSpecEnterError : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (prev dst : Spec.Coordinator.Phase) (e : Spec.Coordinator.Error) (t : Spec.Coordinator.Coordinator) (h : Spec.Coordinator.enter c who prev dst = (.error e, t)),
+    t = c
+
+def CoordinatorSpecEnterValid : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (prev dst : Spec.Coordinator.Phase) (max : Nat) (h : Spec.Coordinator.Valid max c),
+    Spec.Coordinator.Valid max (Spec.Coordinator.enter c who prev dst).2 ∧ Spec.Fuel.potential (Spec.Coordinator.enter c who prev dst).2.ledger = Spec.Fuel.potential c.ledger
+
+def CoordinatorSpecCleanupSuccess : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (hcorr : Spec.Coordinator.correlated c who = true) (hp : c.phase ≠ .done) (ha : c.ledger.active = false),
+    Spec.Coordinator.startCleanup c who = (.ok (), { c with ledger := { c.ledger with cleaning := true }, phase := .cleaning })
+
+def CoordinatorSpecCleanupIdempotent : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (hcorr : Spec.Coordinator.correlated c who = true) (hp : c.phase = .cleaning) (hcl : c.ledger.cleaning = true) (ha : c.ledger.active = false),
+    Spec.Coordinator.startCleanup c who = (.ok (), c)
+
+def CoordinatorSpecCleanupTerminal : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (hcorr : Spec.Coordinator.correlated c who = true) (hp : c.phase = .done),
+    Spec.Coordinator.startCleanup c who = (.error .terminal, c)
+
+def CoordinatorSpecCleanupError : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (e : Spec.Coordinator.Error) (t : Spec.Coordinator.Coordinator) (h : Spec.Coordinator.startCleanup c who = (.error e, t)),
+    t = c
+
+def CoordinatorSpecCleanupValid : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (max : Nat) (h : Spec.Coordinator.Valid max c),
+    Spec.Coordinator.Valid max (Spec.Coordinator.startCleanup c who).2 ∧ Spec.Fuel.potential (Spec.Coordinator.startCleanup c who).2.ledger = Spec.Fuel.potential c.ledger
+
+def CoordinatorSpecFailLatches : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (hcorr : Spec.Coordinator.correlated c who = true) (hp : Spec.Coordinator.computation c.phase = true) (ha : c.ledger.active = false),
+    Spec.Coordinator.fail c who = (.ok (), { c with phase := .failed })
+
+def CoordinatorSpecFailIdempotent : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (hcorr : Spec.Coordinator.correlated c who = true) (hp : c.phase = .failed) (ha : c.ledger.active = false),
+    Spec.Coordinator.fail c who = (.ok (), c)
+
+def CoordinatorSpecFailRejects : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (hcorr : Spec.Coordinator.correlated c who = true) (hp : Spec.Coordinator.computation c.phase = false) (hne : c.phase != .failed),
+    Spec.Coordinator.fail c who = (.error .phase, c)
+
+def CoordinatorSpecFailBlocked : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (hcorr : Spec.Coordinator.correlated c who = true) (hp : Spec.Coordinator.computation c.phase = true) (ha : c.ledger.active = true),
+    Spec.Coordinator.fail c who = (.error (.fuel .activeGrant), c)
+
+def CoordinatorSpecFailBlocksReserve : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (requested minimum : Nat) (hcorr : Spec.Coordinator.correlated c who = true) (hp : c.phase = .failed),
+    Spec.Coordinator.reserve c who requested minimum = (.error .terminal, c)
+
+def CoordinatorSpecFailError : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (e : Spec.Coordinator.Error) (t : Spec.Coordinator.Coordinator) (h : Spec.Coordinator.fail c who = (.error e, t)),
+    t = c
+
+def CoordinatorSpecFailValid : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (max : Nat) (h : Spec.Coordinator.Valid max c),
+    Spec.Coordinator.Valid max (Spec.Coordinator.fail c who).2 ∧ Spec.Fuel.potential (Spec.Coordinator.fail c who).2.ledger = Spec.Fuel.potential c.ledger
+
+def CoordinatorSpecFinishSuccess : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (hcorr : Spec.Coordinator.correlated c who = true) (hp : c.phase = .cleaning) (ha : c.ledger.active = false),
+    Spec.Coordinator.finish c who = (.ok (), { c with phase := .done })
+
+def CoordinatorSpecFinishError : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (e : Spec.Coordinator.Error) (t : Spec.Coordinator.Coordinator) (h : Spec.Coordinator.finish c who = (.error e, t)),
+    t = c
+
+def CoordinatorSpecFinishValid : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (max : Nat) (h : Spec.Coordinator.Valid max c),
+    Spec.Coordinator.Valid max (Spec.Coordinator.finish c who).2 ∧ Spec.Fuel.potential (Spec.Coordinator.finish c who).2.ledger = Spec.Fuel.potential c.ledger
+
+def CoordinatorSpecTerminalIdentity : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (requested minimum used : Nat) (hcorr : Spec.Coordinator.correlated c who = true) (hp : c.phase = .done) (ha : c.ledger.active = false),
+    Spec.Coordinator.reserve c who requested minimum = (.error .terminal, c) ∧ Spec.Coordinator.settle c who used = (.error (.fuel .noGrant), c) ∧ Spec.Coordinator.enterDiffing c who = (.error .phase, c) ∧ Spec.Coordinator.enterChecking c who = (.error .phase, c) ∧ Spec.Coordinator.enterEncoding c who = (.error .phase, c) ∧ Spec.Coordinator.startCleanup c who = (.error .terminal, c) ∧ Spec.Coordinator.fail c who = (.error .phase, c) ∧ Spec.Coordinator.finish c who = (.error .phase, c)
+
+def CoordinatorSpecReservePhase : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (requested minimum : Nat),
+    (Spec.Coordinator.reserve c who requested minimum).2.phase = c.phase
+
+def CoordinatorSpecSettlePhase : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (who : Spec.Coordinator.JobRef) (used : Nat),
+    (Spec.Coordinator.settle c who used).2.phase = c.phase
+
+def CoordinatorSpecNextValid : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (a : Spec.Coordinator.Action) (max : Nat) (h : Spec.Coordinator.Valid max c),
+    Spec.Coordinator.Valid max (Spec.Coordinator.next c a) ∧ Spec.Fuel.potential (Spec.Coordinator.next c a).ledger ≤ Spec.Fuel.potential c.ledger
+
+def CoordinatorSpecRunBounded : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (actions : List Spec.Coordinator.Action) (max : Nat) (h : Spec.Coordinator.Valid max c),
+    Spec.Coordinator.Valid max (Spec.Coordinator.run c actions) ∧ Spec.Fuel.potential (Spec.Coordinator.run c actions).ledger ≤ Spec.Fuel.potential c.ledger
+
+def CoordinatorSpecNextCleaning : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (a : Spec.Coordinator.Action) (h : c.ledger.cleaning = true),
+    (Spec.Coordinator.next c a).ledger.cleaning = true
+
+def CoordinatorSpecRunCleanup : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (actions : List Spec.Coordinator.Action) (h : c.ledger.cleaning = true),
+    (Spec.Coordinator.run c actions).ledger.cleaning = true
+
+def CoordinatorSpecNextDone : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (a : Spec.Coordinator.Action) (h : c.phase = .done),
+    (Spec.Coordinator.next c a).phase = .done
+
+def CoordinatorSpecRunDone : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (actions : List Spec.Coordinator.Action) (h : c.phase = .done),
+    (Spec.Coordinator.run c actions).phase = .done
+
+def CoordinatorSpecNextFailed : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (a : Spec.Coordinator.Action) (h : c.phase = .failed),
+    (Spec.Coordinator.next c a).phase = .failed ∨ (Spec.Coordinator.next c a).phase = .cleaning
+
+def CoordinatorSpecNextCleaningPhase : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (a : Spec.Coordinator.Action) (h : c.phase = .cleaning),
+    (Spec.Coordinator.next c a).phase = .cleaning ∨ (Spec.Coordinator.next c a).phase = .done
+
+def CoordinatorSpecRunCleaningPhase : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (actions : List Spec.Coordinator.Action) (h : c.phase = .cleaning),
+    (Spec.Coordinator.run c actions).phase = .cleaning ∨ (Spec.Coordinator.run c actions).phase = .done
+
+def CoordinatorSpecRunFailed : Prop :=
+  ∀ (c : Spec.Coordinator.Coordinator) (actions : List Spec.Coordinator.Action) (h : c.phase = .failed),
+    (Spec.Coordinator.run c actions).phase = .failed ∨ (Spec.Coordinator.run c actions).phase = .cleaning ∨ (Spec.Coordinator.run c actions).phase = .done
+
+def CoordinatorPhaseEqSpec : Prop :=
+  ∀ (a b : vdiff_contracts.coordinator.Phase),
+    vdiff_contracts.coordinator.phase_eq a b ⦃ r => r = decide (absCoordinatorPhase a = absCoordinatorPhase b) ⦄
+
+def CoordinatorComputationPhaseSpec : Prop :=
+  ∀ (p : vdiff_contracts.coordinator.Phase),
+    vdiff_contracts.coordinator.computation_phase p ⦃ r => r = Spec.Coordinator.computation (absCoordinatorPhase p) ⦄
+
+def CoordinatorCorrelatedSpec : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef),
+    vdiff_kernel.coordinator.correlated c who ⦃ r => r = Spec.Coordinator.correlated (absCoordinator c) (absJobRef who) ⦄
+
+def CoordinatorActiveSpec : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator),
+    vdiff_kernel.coordinator.active c ⦃ r => r = (absLedger c.ledger).active ⦄
+
+def CoordinatorAdmitRefines : Prop :=
+  ∀ (job : vdiff_contracts.coordinator.JobRef) (total cleanup : Usize),
+    vdiff_kernel.coordinator.admit job total cleanup ⦃ r => absCoordinatorResult absCoordinator r = Spec.Coordinator.admit (absJobRef job) total.val cleanup.val ⦄
+
+def CoordinatorReserveRefines : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef) (requested minimum : Usize),
+    vdiff_kernel.coordinator.reserve c who requested minimum ⦃ r t => (absCoordinatorResult (·.val) r, absCoordinator t) = Spec.Coordinator.reserve (absCoordinator c) (absJobRef who) requested.val minimum.val ⦄
+
+def CoordinatorSettleRefines : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef) (used : Usize) (hv : Spec.Coordinator.Valid Usize.max (absCoordinator c)),
+    vdiff_kernel.coordinator.settle c who used ⦃ r t => (absCoordinatorResult id r, absCoordinator t) = Spec.Coordinator.settle (absCoordinator c) (absJobRef who) used.val ⦄
+
+def CoordinatorEnterRefines : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef) (prev dst : vdiff_contracts.coordinator.Phase),
+    vdiff_kernel.coordinator.enter c who prev dst ⦃ r t => (absCoordinatorResult id r, absCoordinator t) = Spec.Coordinator.enter (absCoordinator c) (absJobRef who) (absCoordinatorPhase prev) (absCoordinatorPhase dst) ⦄
+
+def CoordinatorEnterDiffingRefines : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef),
+    vdiff_kernel.coordinator.enter_diffing c who ⦃ r t => (absCoordinatorResult id r, absCoordinator t) = Spec.Coordinator.enterDiffing (absCoordinator c) (absJobRef who) ⦄
+
+def CoordinatorEnterCheckingRefines : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef),
+    vdiff_kernel.coordinator.enter_checking c who ⦃ r t => (absCoordinatorResult id r, absCoordinator t) = Spec.Coordinator.enterChecking (absCoordinator c) (absJobRef who) ⦄
+
+def CoordinatorEnterEncodingRefines : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef),
+    vdiff_kernel.coordinator.enter_encoding c who ⦃ r t => (absCoordinatorResult id r, absCoordinator t) = Spec.Coordinator.enterEncoding (absCoordinator c) (absJobRef who) ⦄
+
+def CoordinatorStartCleanupRefines : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef),
+    vdiff_kernel.coordinator.start_cleanup c who ⦃ r t => (absCoordinatorResult id r, absCoordinator t) = Spec.Coordinator.startCleanup (absCoordinator c) (absJobRef who) ⦄
+
+def CoordinatorFailRefines : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef),
+    vdiff_kernel.coordinator.fail c who ⦃ r t => (absCoordinatorResult id r, absCoordinator t) = Spec.Coordinator.fail (absCoordinator c) (absJobRef who) ⦄
+
+def CoordinatorFinishRefines : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef),
+    vdiff_kernel.coordinator.finish c who ⦃ r t => (absCoordinatorResult id r, absCoordinator t) = Spec.Coordinator.finish (absCoordinator c) (absJobRef who) ⦄
+
+def CoordinatorSnapshotRefines : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator),
+    vdiff_kernel.coordinator.snapshot c ⦃ r => absCoordinatorSnapshot r = Spec.Coordinator.observe (absCoordinator c) ⦄
+
+def CoordinatorAdmitSuccess : Prop :=
+  ∀ (job : vdiff_contracts.coordinator.JobRef) (total cleanup : Usize) (hc : cleanup.val ≤ total.val),
+    vdiff_kernel.coordinator.admit job total cleanup ⦃ r => ∃ c, r = .Ok c ∧
+      Spec.Coordinator.Valid Usize.max (absCoordinator c) ∧
+      Spec.Fuel.potential (absLedger c.ledger) = total.val ∧
+      (absCoordinator c).phase = .preparing ∧
+      (absCoordinator c).job = absJobRef job ⦄
+
+def CoordinatorAdmitRejects : Prop :=
+  ∀ (job : vdiff_contracts.coordinator.JobRef) (total cleanup : Usize) (hc : total.val < cleanup.val),
+    vdiff_kernel.coordinator.admit job total cleanup ⦃ r => r = .Err .CleanupLimit ⦄
+
+def CoordinatorReserveSuccess : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef)
+    (requested minimum : Usize)
+    (hc : Spec.Coordinator.correlated (absCoordinator c) (absJobRef who) = true)
+    (hd : (absCoordinator c).phase ≠ .done) (hf : (absCoordinator c).phase ≠ .failed)
+    (ha : c.ledger.active = false) (hm : minimum.val > 0)
+    (hr : minimum.val ≤ requested.val) (hb : minimum.val ≤ Spec.Fuel.balance (absLedger c.ledger)),
+    vdiff_kernel.coordinator.reserve c who requested minimum ⦃ r t => ∃ grant,
+      r = .Ok grant ∧ grant.val = min requested.val (Spec.Fuel.balance (absLedger c.ledger)) ∧
+      absLedger t.ledger = { absLedger c.ledger with grant := grant.val, active := true } ∧
+      (absCoordinator t).phase = (absCoordinator c).phase ⦄
+
+def CoordinatorReserveBounds : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef)
+    (requested minimum : Usize),
+    vdiff_kernel.coordinator.reserve c who requested minimum ⦃ r t => ∀ grant, r = .Ok grant →
+      grant.val ≤ requested.val ∧ grant.val ≤ Spec.Fuel.balance (absLedger c.ledger) ∧
+      minimum.val > 0 ∧ (requested.val > 0 → minimum.val ≤ grant.val) ∧
+      (absCoordinator t).phase = (absCoordinator c).phase ∧
+      absLedger t.ledger = { absLedger c.ledger with grant := grant.val, active := true } ⦄
+
+def CoordinatorSettleCharges : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef)
+    (used : Usize) (hv : Spec.Coordinator.Valid Usize.max (absCoordinator c)),
+    vdiff_kernel.coordinator.settle c who used ⦃ r t => r = .Ok () →
+      Spec.Fuel.potential (absLedger t.ledger) + used.val = Spec.Fuel.potential (absLedger c.ledger) ∧
+      (absCoordinator t).phase = (absCoordinator c).phase ∧
+      t.ledger.active = false ∧ t.ledger.grant.val = 0 ∧
+      t.ledger.cleaning = c.ledger.cleaning ∧
+      (c.ledger.cleaning = false → t.ledger.cleanup = c.ledger.cleanup) ∧
+      (c.ledger.cleaning = true → t.ledger.computation = c.ledger.computation) ⦄
+
+def CoordinatorErrorsAtomic : Prop :=
+  ∀ (c : vdiff_kernel.coordinator.Coordinator) (who : vdiff_contracts.coordinator.JobRef)
+    (requested minimum used : Usize) (prev dst : vdiff_contracts.coordinator.Phase)
+    (hv : Spec.Coordinator.Valid Usize.max (absCoordinator c)),
+    (vdiff_kernel.coordinator.reserve c who requested minimum ⦃ r t =>
+      ∀ e, r = .Err e → absCoordinator t = absCoordinator c ⦄) ∧
+    (vdiff_kernel.coordinator.settle c who used ⦃ r t =>
+      ∀ e, r = .Err e → absCoordinator t = absCoordinator c ⦄) ∧
+    (vdiff_kernel.coordinator.enter c who prev dst ⦃ r t =>
+      ∀ e, r = .Err e → absCoordinator t = absCoordinator c ⦄) ∧
+    (vdiff_kernel.coordinator.start_cleanup c who ⦃ r t =>
+      ∀ e, r = .Err e → absCoordinator t = absCoordinator c ⦄) ∧
+    (vdiff_kernel.coordinator.fail c who ⦃ r t =>
+      ∀ e, r = .Err e → absCoordinator t = absCoordinator c ⦄) ∧
+    (vdiff_kernel.coordinator.finish c who ⦃ r t =>
+      ∀ e, r = .Err e → absCoordinator t = absCoordinator c ⦄)
+
 end VerifiedDiff.Statements

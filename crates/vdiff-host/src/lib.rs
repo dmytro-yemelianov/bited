@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 use vdiff_check::plan::{validate, ValidatedPlan};
+use vdiff_contracts::coordinator::{CoordinatorError, CoordinatorSnapshot, JobRef, Phase};
 use vdiff_contracts::diff::DiffError;
 use vdiff_contracts::fuel::{FuelError, FuelSnapshot};
 use vdiff_contracts::initialization::{InitOutcome, InitReport, InitializationSink};
@@ -13,7 +14,7 @@ use vdiff_contracts::workspace::{
 };
 use vdiff_engine::sliced;
 use vdiff_kernel::workspace::reference_storage;
-use vdiff_kernel::{fuel, initialization};
+use vdiff_kernel::{coordinator, fuel, initialization};
 
 pub enum WorkspaceFailure {
     Admission(StorageError),
@@ -24,6 +25,7 @@ pub enum WorkspaceFailure {
     Plan(PlanError),
     Fuel(FuelError),
     CleanupPhase,
+    Coordinator(CoordinatorError),
 }
 
 /// Reserved, private buffers. Only completed preparation can expose a workspace.
@@ -176,6 +178,29 @@ impl PendingWorkspace {
             return Err(WorkspaceFailure::Fuel(error));
         }
         Ok(report)
+    }
+
+    /// Start the DP session once preparation is complete and the input lengths
+    /// match the admitted request. The pending buffers stay owned here; the
+    /// session only borrows them.
+    fn start_session<'a>(
+        &'a mut self,
+        source: &'a [u8],
+        target: &'a [u8],
+    ) -> Result<sliced::Session<'a>, WorkspaceFailure> {
+        if !matches!(
+            initialization::outcome(&self.initialization),
+            InitOutcome::Complete
+        ) || self.table.len() != self.storage.cells
+            || self.spans.len() != self.storage.spans
+        {
+            return Err(WorkspaceFailure::Initialization);
+        }
+        if source.len() != self.source_len || target.len() != self.target_len {
+            return Err(WorkspaceFailure::InputLengths);
+        }
+        sliced::start(source, target, &mut self.table, &mut self.spans)
+            .map_err(WorkspaceFailure::Engine)
     }
 
     /// An incomplete or failed preparation retains ownership for recovery.
@@ -368,6 +393,220 @@ pub struct ReferenceCandidate<'a> {
 impl<'a> ReferenceCandidate<'a> {
     pub fn into_parts(self) -> (&'a [u8], &'a [u8], &'a [Span], &'a mut fuel::Ledger) {
         (self.source, self.target, self.spans, self.ledger)
+    }
+}
+
+/// Native job adapter: owns the kernel coordinator and the job workspace.
+/// The coordinator owns the job's only ledger; phase services reserve and
+/// settle through it on every step, and no operation exposes the ledger.
+pub struct JobCoordinator {
+    job: JobRef,
+    coordinator: coordinator::Coordinator,
+    pending: PendingWorkspace,
+    budget_fault: Option<CoordinatorError>,
+}
+
+impl JobCoordinator {
+    pub fn admit(
+        job: JobRef,
+        n: usize,
+        m: usize,
+        limits: WorkspaceLimits,
+        total: usize,
+        cleanup: usize,
+    ) -> Result<Self, WorkspaceFailure> {
+        Self::admit_with_reserver(job, n, m, limits, total, cleanup, &mut SystemReserve)
+    }
+
+    fn admit_with_reserver<R: Reserve>(
+        job: JobRef,
+        n: usize,
+        m: usize,
+        limits: WorkspaceLimits,
+        total: usize,
+        cleanup: usize,
+        reserve: &mut R,
+    ) -> Result<Self, WorkspaceFailure> {
+        // Storage and ledger are admitted before either fallible reservation;
+        // a failure drops partial buffers and leaves no coordinator behind.
+        let pending = PendingWorkspace::with_reserver(n, m, limits, reserve)?;
+        let coordinator =
+            coordinator::admit(job, total, cleanup).map_err(WorkspaceFailure::Coordinator)?;
+        Ok(Self {
+            job,
+            coordinator,
+            pending,
+            budget_fault: None,
+        })
+    }
+
+    pub fn snapshot(&self) -> CoordinatorSnapshot {
+        coordinator::snapshot(&self.coordinator)
+    }
+
+    /// Preparation step: reserve, initialize and settle through the owned
+    /// ledger. Terminal calls report the current outcome and charge nothing.
+    pub fn initialize(&mut self, requested: usize) -> Result<InitReport, WorkspaceFailure> {
+        if let Some(error) = self.budget_fault {
+            return Err(WorkspaceFailure::Coordinator(error));
+        }
+        let status = initialization::outcome(&self.pending.initialization);
+        if !matches!(status, InitOutcome::Yield) {
+            return Ok(InitReport {
+                work_used: 0,
+                outcome: status,
+            });
+        }
+        if !matches!(self.snapshot().phase, Phase::Preparing) {
+            return Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase));
+        }
+        let grant = coordinator::reserve(&mut self.coordinator, self.job, requested, 1)
+            .map_err(WorkspaceFailure::Coordinator)?;
+        let report = self.pending.initialize(grant);
+        // Settlement precedes observing/returning completion or failure.
+        if let Err(error) = coordinator::settle(&mut self.coordinator, self.job, report.work_used) {
+            self.budget_fault = Some(error);
+            return Err(WorkspaceFailure::Coordinator(error));
+        }
+        Ok(report)
+    }
+
+    pub fn enter_diffing(&mut self) -> Result<(), WorkspaceFailure> {
+        coordinator::enter_diffing(&mut self.coordinator, self.job)
+            .map_err(WorkspaceFailure::Coordinator)
+    }
+
+    pub fn enter_checking(&mut self) -> Result<(), WorkspaceFailure> {
+        coordinator::enter_checking(&mut self.coordinator, self.job)
+            .map_err(WorkspaceFailure::Coordinator)
+    }
+
+    pub fn enter_encoding(&mut self) -> Result<(), WorkspaceFailure> {
+        coordinator::enter_encoding(&mut self.coordinator, self.job)
+            .map_err(WorkspaceFailure::Coordinator)
+    }
+
+    pub fn start_cleanup(&mut self) -> Result<(), WorkspaceFailure> {
+        coordinator::start_cleanup(&mut self.coordinator, self.job)
+            .map_err(WorkspaceFailure::Coordinator)
+    }
+
+    /// Latch a worker fault. Every reservation is settled inside its own
+    /// step, so no grant can be outstanding here.
+    pub fn fail(&mut self) -> Result<(), WorkspaceFailure> {
+        coordinator::fail(&mut self.coordinator, self.job).map_err(WorkspaceFailure::Coordinator)
+    }
+
+    pub fn finish(&mut self) -> Result<(), WorkspaceFailure> {
+        coordinator::finish(&mut self.coordinator, self.job).map_err(WorkspaceFailure::Coordinator)
+    }
+
+    /// The DP phase execution borrows this coordinator exclusively for its
+    /// lifetime, the same discipline as ReferenceExecution borrowing the
+    /// caller's ledger. The workspace stays with its owner.
+    pub fn start_diffing<'a>(
+        &'a mut self,
+        source: &'a [u8],
+        target: &'a [u8],
+    ) -> Result<JobExecution<'a>, WorkspaceFailure> {
+        if !matches!(self.snapshot().phase, Phase::Diffing) {
+            return Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase));
+        }
+        let session = self.pending.start_session(source, target)?;
+        Ok(JobExecution {
+            session,
+            source,
+            target,
+            coordinator: &mut self.coordinator,
+            job: self.job,
+            latest: DiffOutcome::Yield,
+            budget_fault: None,
+        })
+    }
+}
+
+/// The DP phase execution holds the borrowed session and reserves and settles
+/// through the coordinator on every advance.
+pub struct JobExecution<'a> {
+    session: sliced::Session<'a>,
+    source: &'a [u8],
+    target: &'a [u8],
+    coordinator: &'a mut coordinator::Coordinator,
+    job: JobRef,
+    latest: DiffOutcome,
+    budget_fault: Option<CoordinatorError>,
+}
+
+impl<'a> JobExecution<'a> {
+    pub fn snapshot(&self) -> CoordinatorSnapshot {
+        coordinator::snapshot(self.coordinator)
+    }
+
+    pub fn advance(mut self, requested: usize) -> (Result<DiffReport, WorkspaceFailure>, Self) {
+        if let Some(error) = self.budget_fault {
+            return (Err(WorkspaceFailure::Coordinator(error)), self);
+        }
+        if !matches!(self.latest, DiffOutcome::Yield) {
+            let report = DiffReport {
+                work_used: 0,
+                outcome: self.latest,
+            };
+            return (Ok(report), self);
+        }
+        let grant = match coordinator::reserve(self.coordinator, self.job, requested, 1) {
+            Ok(grant) => grant,
+            Err(error) => return (Err(WorkspaceFailure::Coordinator(error)), self),
+        };
+        let (report, session) = sliced::advance(self.session, grant);
+        self.session = session;
+        // Settlement precedes observing/returning completion or failure.
+        match coordinator::settle(self.coordinator, self.job, report.work_used) {
+            Ok(()) => {
+                self.latest = report.outcome;
+                (Ok(report), self)
+            }
+            Err(error) => {
+                self.budget_fault = Some(error);
+                (Err(WorkspaceFailure::Coordinator(error)), self)
+            }
+        }
+    }
+
+    /// Consuming incomplete execution cancels it without exposing partial spans.
+    /// The candidate carries its input binding; the ledger stays owned by the
+    /// coordinator and is only borrowed here.
+    pub fn into_candidate(self) -> Option<JobCandidate<'a>> {
+        if self.budget_fault.is_some() {
+            return None;
+        }
+        let spans = sliced::into_output(self.session)?;
+        Some(JobCandidate {
+            source: self.source,
+            target: self.target,
+            spans,
+            coordinator: self.coordinator,
+        })
+    }
+}
+
+/// Candidate data, not a validated plan or publication authority.
+pub struct JobCandidate<'a> {
+    source: &'a [u8],
+    target: &'a [u8],
+    spans: &'a [Span],
+    coordinator: &'a mut coordinator::Coordinator,
+}
+
+impl<'a> JobCandidate<'a> {
+    pub fn into_parts(
+        self,
+    ) -> (
+        &'a [u8],
+        &'a [u8],
+        &'a [Span],
+        &'a mut coordinator::Coordinator,
+    ) {
+        (self.source, self.target, self.spans, self.coordinator)
     }
 }
 
@@ -851,5 +1090,355 @@ mod preparation_tests {
         ));
         assert_eq!(snapshot(fuel::snapshot(&budget)), (4, 1, 0, false, false));
         assert!(pending.into_workspace().is_err());
+    }
+}
+
+#[cfg(test)]
+mod coordinator_tests {
+    use super::*;
+
+    fn limits() -> WorkspaceLimits {
+        WorkspaceLimits {
+            cells: 100,
+            spans: 20,
+            bytes: 4096,
+        }
+    }
+
+    fn job() -> JobRef {
+        JobRef {
+            job: 7,
+            request: 3,
+            generation: 1,
+        }
+    }
+
+    fn fuel_view(s: FuelSnapshot) -> (usize, usize, usize, bool, bool) {
+        (s.computation, s.cleanup, s.grant, s.active, s.cleaning)
+    }
+
+    fn phase_name(p: Phase) -> &'static str {
+        match p {
+            Phase::Preparing => "preparing",
+            Phase::Diffing => "diffing",
+            Phase::Checking => "checking",
+            Phase::Encoding => "encoding",
+            Phase::Cleaning => "cleaning",
+            Phase::Done => "done",
+            Phase::Failed => "failed",
+        }
+    }
+
+    fn init_outcome(o: InitOutcome) -> u8 {
+        match o {
+            InitOutcome::Yield => 0,
+            InitOutcome::Complete => 1,
+            InitOutcome::Failed => 2,
+        }
+    }
+
+    struct FaultReserve {
+        fail_at: usize,
+        calls: usize,
+    }
+    impl Reserve for FaultReserve {
+        fn reserve<T>(&mut self, buffer: &mut Vec<T>, count: usize) -> Result<(), ()> {
+            self.calls += 1;
+            if self.calls == self.fail_at {
+                Err(())
+            } else {
+                SystemReserve.reserve(buffer, count)
+            }
+        }
+    }
+
+    #[test]
+    fn admission_binds_storage_ledger_and_job() {
+        let job = job();
+        let job_coord =
+            JobCoordinator::admit(job, 2, 2, limits(), 29, 4).unwrap_or_else(|_| panic!("admit"));
+        let s = job_coord.snapshot();
+        assert_eq!((s.job.job, s.job.request, s.job.generation), (7, 3, 1));
+        assert_eq!(phase_name(s.phase), "preparing");
+        assert_eq!(fuel_view(s.fuel), (25, 4, 0, false, false));
+        assert!(matches!(
+            JobCoordinator::admit(job, 2, 2, limits(), 2, 3),
+            Err(WorkspaceFailure::Coordinator(
+                CoordinatorError::CleanupLimit
+            ))
+        ));
+        // A failed reservation drops partial buffers and leaves no coordinator.
+        let mut reserve = FaultReserve {
+            fail_at: 1,
+            calls: 0,
+        };
+        assert!(matches!(
+            JobCoordinator::admit_with_reserver(job, 2, 2, limits(), 29, 4, &mut reserve),
+            Err(WorkspaceFailure::Allocation)
+        ));
+        assert_eq!(reserve.calls, 1);
+    }
+
+    #[test]
+    fn one_ledger_covers_preparation_and_dp_without_replenishment() {
+        let job = job();
+        let mut job_coord =
+            JobCoordinator::admit(job, 2, 2, limits(), 29, 4).unwrap_or_else(|_| panic!("admit"));
+        let mut init_work = 0;
+        for request in [0, 2, 5, 100] {
+            let report = job_coord
+                .initialize(request)
+                .unwrap_or_else(|_| panic!("initialize"));
+            init_work += report.work_used;
+            assert_eq!(
+                fuel_view(job_coord.snapshot().fuel),
+                (25 - init_work, 4, 0, false, false)
+            );
+        }
+        assert_eq!(init_work, 13);
+        let report = job_coord
+            .initialize(usize::MAX)
+            .unwrap_or_else(|_| panic!("terminal init"));
+        assert_eq!((report.work_used, init_outcome(report.outcome)), (0, 1));
+        job_coord
+            .enter_diffing()
+            .unwrap_or_else(|_| panic!("enter diffing"));
+        assert_eq!(phase_name(job_coord.snapshot().phase), "diffing");
+        let mut execution = job_coord
+            .start_diffing(b"ab", b"bb")
+            .unwrap_or_else(|_| panic!("start"));
+        let mut diff_work = 0;
+        for request in [0, 3, 2, 100] {
+            let (report, next) = execution.advance(request);
+            execution = next;
+            let report = report.unwrap_or_else(|_| panic!("advance"));
+            diff_work += report.work_used;
+            assert_eq!(
+                fuel_view(execution.snapshot().fuel),
+                (12 - diff_work, 4, 0, false, false)
+            );
+        }
+        assert_eq!(diff_work, 12);
+        let (report, execution) = execution.advance(usize::MAX);
+        let report = report.unwrap_or_else(|_| panic!("terminal diff"));
+        assert_eq!(report.work_used, 0);
+        assert!(matches!(report.outcome, DiffOutcome::Complete(3)));
+        let candidate = execution
+            .into_candidate()
+            .unwrap_or_else(|| panic!("candidate"));
+        let (source, target, spans, kernel) = candidate.into_parts();
+        assert_eq!((source, target), (b"ab".as_slice(), b"bb".as_slice()));
+        assert!(validate(source, target, spans, PolicyId::DpDeleteFirstV1).is_ok());
+        assert_eq!(
+            fuel_view(coordinator::snapshot(kernel).fuel),
+            (0, 4, 0, false, false)
+        );
+        // The candidate borrow ends here; the coordinator drives the rest.
+        job_coord
+            .enter_checking()
+            .unwrap_or_else(|_| panic!("enter checking"));
+        job_coord
+            .enter_encoding()
+            .unwrap_or_else(|_| panic!("enter encoding"));
+        job_coord
+            .start_cleanup()
+            .unwrap_or_else(|_| panic!("cleanup"));
+        job_coord.finish().unwrap_or_else(|_| panic!("finish"));
+        let s = job_coord.snapshot();
+        assert_eq!(phase_name(s.phase), "done");
+        assert_eq!(fuel_view(s.fuel), (0, 4, 0, false, true));
+        // Done is terminal for computation.
+        assert!(matches!(
+            coordinator::reserve(&mut job_coord.coordinator, job, 1, 1),
+            Err(CoordinatorError::Terminal)
+        ));
+    }
+
+    #[test]
+    fn faults_at_each_reservation_position_preserve_state() {
+        let job = job();
+        // Preparation reservation fault: exhaustion.
+        let mut job_coord =
+            JobCoordinator::admit(job, 2, 2, limits(), 7, 2).unwrap_or_else(|_| panic!("admit"));
+        let first = job_coord.initialize(2).unwrap_or_else(|_| panic!("first"));
+        let second = job_coord
+            .initialize(100)
+            .unwrap_or_else(|_| panic!("second"));
+        assert_eq!((first.work_used, second.work_used), (2, 3));
+        assert_eq!(
+            (job_coord.pending.table.len(), job_coord.pending.spans.len()),
+            (5, 0)
+        );
+        let before = job_coord.snapshot();
+        assert!(matches!(
+            job_coord.initialize(1),
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Fuel(
+                FuelError::Exhausted
+            )))
+        ));
+        assert_eq!(fuel_view(job_coord.snapshot().fuel), fuel_view(before.fuel));
+        assert_eq!(phase_name(job_coord.snapshot().phase), "preparing");
+        // A zero grant is still outstanding and must be settled.
+        let zero = job_coord.initialize(0).unwrap_or_else(|_| panic!("zero"));
+        assert_eq!((zero.work_used, init_outcome(zero.outcome)), (0, 0));
+        assert_eq!(
+            fuel_view(job_coord.snapshot().fuel),
+            (0, 2, 0, false, false)
+        );
+        // Cleanup stays reachable; preparation cannot burn the cleanup pool.
+        job_coord
+            .start_cleanup()
+            .unwrap_or_else(|_| panic!("cleanup"));
+        assert!(matches!(
+            job_coord.initialize(1),
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase))
+        ));
+        assert_eq!(fuel_view(job_coord.snapshot().fuel), (0, 2, 0, false, true));
+        assert_eq!(
+            (job_coord.pending.table.len(), job_coord.pending.spans.len()),
+            (5, 0)
+        );
+    }
+
+    #[test]
+    fn exhausted_diff_never_exposes_partial_candidates() {
+        let job = job();
+        let mut job_coord =
+            JobCoordinator::admit(job, 2, 2, limits(), 16, 1).unwrap_or_else(|_| panic!("admit"));
+        // Preparation: 13 units, leaving 2 for the DP session.
+        let report = job_coord
+            .initialize(usize::MAX)
+            .unwrap_or_else(|_| panic!("prepare"));
+        assert_eq!((report.work_used, init_outcome(report.outcome)), (13, 1));
+        job_coord
+            .enter_diffing()
+            .unwrap_or_else(|_| panic!("enter diffing"));
+        let mut execution = job_coord
+            .start_diffing(b"ab", b"bb")
+            .unwrap_or_else(|_| panic!("start"));
+        let (report, next) = execution.advance(10);
+        execution = next;
+        let report = report.unwrap_or_else(|_| panic!("first"));
+        assert_eq!(report.work_used, 2);
+        assert!(matches!(report.outcome, DiffOutcome::Yield));
+        let before = execution.snapshot();
+        let (report, execution) = execution.advance(1);
+        assert!(matches!(
+            report,
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Fuel(
+                FuelError::Exhausted
+            )))
+        ));
+        assert_eq!(fuel_view(execution.snapshot().fuel), fuel_view(before.fuel));
+        assert!(execution.into_candidate().is_none());
+        assert_eq!(
+            fuel_view(job_coord.snapshot().fuel),
+            (0, 1, 0, false, false)
+        );
+    }
+
+    #[test]
+    fn failed_preparation_settles_actual_work_and_cleanup_stays_reachable() {
+        let job = job();
+        let mut job_coord =
+            JobCoordinator::admit(job, 1, 1, limits(), 10, 2).unwrap_or_else(|_| panic!("admit"));
+        let first = job_coord.initialize(3).unwrap_or_else(|_| panic!("first"));
+        assert_eq!((first.work_used, init_outcome(first.outcome)), (3, 0));
+        assert_eq!(
+            fuel_view(job_coord.snapshot().fuel),
+            (5, 2, 0, false, false)
+        );
+        // The provider rejects the next cell; the failed attempt is still charged.
+        job_coord.pending.table = Vec::new();
+        let failed = job_coord.initialize(5).unwrap_or_else(|_| panic!("failed"));
+        assert_eq!((failed.work_used, init_outcome(failed.outcome)), (1, 2));
+        assert_eq!(
+            fuel_view(job_coord.snapshot().fuel),
+            (4, 2, 0, false, false)
+        );
+        // Failure is latched: terminal calls charge nothing.
+        let again = job_coord.initialize(5).unwrap_or_else(|_| panic!("again"));
+        assert_eq!((again.work_used, init_outcome(again.outcome)), (0, 2));
+        assert_eq!(
+            fuel_view(job_coord.snapshot().fuel),
+            (4, 2, 0, false, false)
+        );
+        // The worker fault latches Failed; cleanup remains reachable.
+        job_coord.fail().unwrap_or_else(|_| panic!("fail"));
+        assert_eq!(phase_name(job_coord.snapshot().phase), "failed");
+        let blocked = job_coord
+            .initialize(1)
+            .unwrap_or_else(|_| panic!("blocked"));
+        assert_eq!((blocked.work_used, init_outcome(blocked.outcome)), (0, 2));
+        job_coord
+            .start_cleanup()
+            .unwrap_or_else(|_| panic!("cleanup"));
+        job_coord.finish().unwrap_or_else(|_| panic!("finish"));
+        assert_eq!(phase_name(job_coord.snapshot().phase), "done");
+        assert_eq!(fuel_view(job_coord.snapshot().fuel), (4, 2, 0, false, true));
+    }
+
+    #[test]
+    fn correlation_and_phase_errors_preserve_the_coordinator() {
+        let job = job();
+        let stranger = JobRef {
+            job: 7,
+            request: 3,
+            generation: 2,
+        };
+        let mut job_coord =
+            JobCoordinator::admit(job, 2, 2, limits(), 29, 4).unwrap_or_else(|_| panic!("admit"));
+        // Correlation is checked identity only.
+        let before = job_coord.snapshot();
+        assert!(matches!(
+            coordinator::reserve(&mut job_coord.coordinator, stranger, 1, 1),
+            Err(CoordinatorError::Correlation)
+        ));
+        assert!(matches!(
+            coordinator::enter_diffing(&mut job_coord.coordinator, stranger),
+            Err(CoordinatorError::Correlation)
+        ));
+        assert_eq!(fuel_view(job_coord.snapshot().fuel), fuel_view(before.fuel));
+        // Phase order is fixed.
+        assert!(matches!(
+            job_coord.enter_checking(),
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase))
+        ));
+        assert!(matches!(
+            job_coord.finish(),
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase))
+        ));
+        // The DP session requires the Diffing phase.
+        assert!(matches!(
+            job_coord.start_diffing(b"ab", b"bb"),
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase))
+        ));
+        job_coord
+            .enter_diffing()
+            .unwrap_or_else(|_| panic!("enter diffing"));
+        // Preparation cannot continue outside the Preparing phase.
+        assert!(matches!(
+            job_coord.initialize(1),
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase))
+        ));
+        assert_eq!(
+            fuel_view(job_coord.snapshot().fuel),
+            (25, 4, 0, false, false)
+        );
+        // A completed preparation still binds the admitted input lengths.
+        let mut ready =
+            JobCoordinator::admit(job, 2, 2, limits(), 29, 4).unwrap_or_else(|_| panic!("admit"));
+        let report = ready
+            .initialize(usize::MAX)
+            .unwrap_or_else(|_| panic!("prepare"));
+        assert_eq!((report.work_used, init_outcome(report.outcome)), (13, 1));
+        ready
+            .enter_diffing()
+            .unwrap_or_else(|_| panic!("enter diffing"));
+        assert!(matches!(
+            ready.start_diffing(b"a", b"bb"),
+            Err(WorkspaceFailure::InputLengths)
+        ));
+        assert!(ready.start_diffing(b"ab", b"bb").is_ok());
     }
 }

@@ -116,6 +116,73 @@ pub mod roots {
         vdiff_kernel::fuel::snapshot(ledger)
     }
 
+    pub fn coordinator_admit(
+        job: vdiff_contracts::coordinator::JobRef,
+        total: usize,
+        cleanup: usize,
+    ) -> Result<
+        vdiff_kernel::coordinator::Coordinator,
+        vdiff_contracts::coordinator::CoordinatorError,
+    > {
+        vdiff_kernel::coordinator::admit(job, total, cleanup)
+    }
+    pub fn coordinator_reserve(
+        c: &mut vdiff_kernel::coordinator::Coordinator,
+        who: vdiff_contracts::coordinator::JobRef,
+        requested: usize,
+        minimum: usize,
+    ) -> Result<usize, vdiff_contracts::coordinator::CoordinatorError> {
+        vdiff_kernel::coordinator::reserve(c, who, requested, minimum)
+    }
+    pub fn coordinator_settle(
+        c: &mut vdiff_kernel::coordinator::Coordinator,
+        who: vdiff_contracts::coordinator::JobRef,
+        used: usize,
+    ) -> Result<(), vdiff_contracts::coordinator::CoordinatorError> {
+        vdiff_kernel::coordinator::settle(c, who, used)
+    }
+    pub fn coordinator_enter_diffing(
+        c: &mut vdiff_kernel::coordinator::Coordinator,
+        who: vdiff_contracts::coordinator::JobRef,
+    ) -> Result<(), vdiff_contracts::coordinator::CoordinatorError> {
+        vdiff_kernel::coordinator::enter_diffing(c, who)
+    }
+    pub fn coordinator_enter_checking(
+        c: &mut vdiff_kernel::coordinator::Coordinator,
+        who: vdiff_contracts::coordinator::JobRef,
+    ) -> Result<(), vdiff_contracts::coordinator::CoordinatorError> {
+        vdiff_kernel::coordinator::enter_checking(c, who)
+    }
+    pub fn coordinator_enter_encoding(
+        c: &mut vdiff_kernel::coordinator::Coordinator,
+        who: vdiff_contracts::coordinator::JobRef,
+    ) -> Result<(), vdiff_contracts::coordinator::CoordinatorError> {
+        vdiff_kernel::coordinator::enter_encoding(c, who)
+    }
+    pub fn coordinator_start_cleanup(
+        c: &mut vdiff_kernel::coordinator::Coordinator,
+        who: vdiff_contracts::coordinator::JobRef,
+    ) -> Result<(), vdiff_contracts::coordinator::CoordinatorError> {
+        vdiff_kernel::coordinator::start_cleanup(c, who)
+    }
+    pub fn coordinator_fail(
+        c: &mut vdiff_kernel::coordinator::Coordinator,
+        who: vdiff_contracts::coordinator::JobRef,
+    ) -> Result<(), vdiff_contracts::coordinator::CoordinatorError> {
+        vdiff_kernel::coordinator::fail(c, who)
+    }
+    pub fn coordinator_finish(
+        c: &mut vdiff_kernel::coordinator::Coordinator,
+        who: vdiff_contracts::coordinator::JobRef,
+    ) -> Result<(), vdiff_contracts::coordinator::CoordinatorError> {
+        vdiff_kernel::coordinator::finish(c, who)
+    }
+    pub fn coordinator_snapshot(
+        c: &vdiff_kernel::coordinator::Coordinator,
+    ) -> vdiff_contracts::coordinator::CoordinatorSnapshot {
+        vdiff_kernel::coordinator::snapshot(c)
+    }
+
     pub fn diff_start<'a>(
         source: &'a [u8],
         target: &'a [u8],

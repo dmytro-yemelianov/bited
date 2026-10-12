@@ -1,0 +1,19 @@
+# name total cleanup actions outcomes phase computation cleanup grant active cleaning
+# Actions: R:requested:minimum reserve, S:used settle, D/K/E enter diffing/checking/encoding,
+# C start cleanup, F fail, X finish. A leading `w` submits the action as a stranger job.
+# Outcomes: ok (unit success), ok:n (reserve grant n), or a typed error name.
+empty 0 0 - - preparing 0 0 0 false false
+bad_cleanup 2 3 - cleanupLimit - - - - - -
+phase_order 8 2 D,K,E,C,X ok,ok,ok,ok,ok done 6 2 0 false true
+phase_skip 8 2 K,D phase,ok diffing 6 2 0 false false
+cleanup_from_diffing 8 2 D,C,X ok,ok,ok done 6 2 0 false true
+cleanup_from_failure 8 2 F,C,X ok,ok,ok done 6 2 0 false true
+correlation_mismatch 8 2 wR:1:1,R:1:1,wS:0,S:0,wC,wD,D correlation,ok:1,correlation,ok,correlation,correlation,ok diffing 6 2 0 false false
+reservation_blocks_phase 8 2 R:2:2,D,S:2,D ok:2,fuel.activeGrant,ok,ok diffing 4 2 0 false false
+conservative_fault 8 2 D,R:3:1,F,S:3,F,C,X ok,ok:3,fuel.activeGrant,ok,ok,ok,ok done 3 2 0 false true
+zero_grants 8 2 R:0:0,R:0:1,S:0,R:6:6,S:6,R:1:1 fuel.zeroMinimum,ok:0,ok,ok:6,ok,fuel.exhausted preparing 0 2 0 false false
+settle_overreport 8 2 R:2:2,S:3,S:2 ok:2,fuel.overreported,ok preparing 4 2 0 false false
+grant_blocks_cleanup 8 2 R:1:1,C,S:1,C,X ok:1,fuel.activeGrant,ok,ok,ok done 5 2 0 false true
+repeated_terminal 8 2 C,X,X,C,R:1:1,S:0,D,F ok,ok,phase,terminal,terminal,fuel.noGrant,phase,phase done 6 2 0 false true
+fail_then_terminal 8 2 F,F,R:1:1,C,X,D ok,ok,terminal,ok,ok,phase done 6 2 0 false true
+long_cycle 8 2 D,R:2:1,S:2,K,R:3:3,S:1,E,C,X ok,ok:2,ok,ok,ok:3,ok,ok,ok,ok done 3 2 0 false true

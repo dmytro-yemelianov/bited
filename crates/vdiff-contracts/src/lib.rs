@@ -1,5 +1,6 @@
 #![no_std]
 #![forbid(unsafe_code)]
+pub mod coordinator;
 pub mod diff;
 pub mod encoding;
 pub mod fuel;

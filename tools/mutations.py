@@ -341,6 +341,77 @@ def initialization_mutations(dest, command):
     command("initialization-host-restored-tests", ["python3", "tools/verify.py", "test"], True)
 
 
+def coordinator_kernel_cases():
+    """Job correlation, phase order, reservation blocking, terminal dispatch,
+    conservative fault latching, cleanup phase and finish. Each mutant keeps the
+    extracted branch structure (same conditions, same calls), changing only an
+    error value or an assigned phase, so a failure is a semantic goal rather
+    than a proof-shape mismatch."""
+    return [
+        # Correlation must check the generation as well as the job and request.
+        ("coordinator-correlation-generation",
+         "c.job.request == who.request && c.job.generation == who.generation",
+         "c.job.request == who.request"),
+        ("coordinator-settle-correlation-terminal",
+         "    if !correlated(c, who) {\n        return Err(CoordinatorError::Correlation);\n    }\n    match fuel::settle",
+         "    if !correlated(c, who) {\n        return Err(CoordinatorError::Terminal);\n    }\n    match fuel::settle"),
+        ("coordinator-admit-phase", "            phase: Phase::Preparing,", "            phase: Phase::Diffing,"),
+        ("coordinator-reserve-terminal-error",
+         "    if phase_eq(c.phase, Phase::Done) || phase_eq(c.phase, Phase::Failed) {\n        return Err(CoordinatorError::Terminal);",
+         "    if phase_eq(c.phase, Phase::Done) || phase_eq(c.phase, Phase::Failed) {\n        return Err(CoordinatorError::Phase);"),
+        ("coordinator-enter-active-error",
+         "        return Err(CoordinatorError::Fuel(FuelError::ActiveGrant));\n    }\n    c.phase = dst;",
+         "        return Err(CoordinatorError::Phase);\n    }\n    c.phase = dst;"),
+        ("coordinator-fail-latch", "    c.phase = Phase::Failed;", "    c.phase = Phase::Preparing;"),
+        ("coordinator-finish-error",
+         "    if !phase_eq(c.phase, Phase::Cleaning) {\n        return Err(CoordinatorError::Phase);",
+         "    if !phase_eq(c.phase, Phase::Cleaning) {\n        return Err(CoordinatorError::Terminal);"),
+        ("coordinator-cleanup-phase", "            c.phase = Phase::Cleaning;", "            c.phase = Phase::Preparing;"),
+    ]
+
+def coordinator_mutations(dest, command):
+    """Each kernel mutant must extract, fail its refinement with a semantic goal and
+    fail the shared coordinator traces natively; a weakened public claim must fail
+    the Contract binding; the restored tree must pass again."""
+    rust = dest / "crates/vdiff-kernel/src/coordinator.rs"
+    original = rust.read_text()
+    command("coordinator-control-proof", ["lake", "build", "VerifiedDiff.Contract",
+                                          "VerifiedDiff.CoordinatorFixtures"], True)
+    command("coordinator-control-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+            "-p", "vdiff-kernel", "--test", "coordinator", "shared_coordinator_traces"], True)
+    cases = coordinator_kernel_cases()
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            rust.write_text(original.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Coordinator"], False,
+                    ("unsolved goals", "omega could not prove", "scalar_tac failed"))
+            command(name + "-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+                    "-p", "vdiff-kernel", "--test", "coordinator", "shared_coordinator_traces"], False,
+                    ("panicked at crates/vdiff-kernel/", "panicked at $DISPOSABLE/crates/vdiff-kernel/"))
+    finally:
+        rust.write_text(original)
+    command("coordinator-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("coordinator-restore-proof", ["lake", "build", "VerifiedDiff.Contract",
+                                          "VerifiedDiff.CoordinatorFixtures"], True)
+    command("coordinator-restore-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+            "-p", "vdiff-kernel", "--test", "coordinator", "shared_coordinator_traces"], True)
+    public = dest / "formal/VerifiedDiff/Public.lean"
+    original_public = public.read_text()
+    anchor = "theorem coordinator_settle_charges (c : vdiff_kernel.coordinator.Coordinator)"
+    if original_public.count(anchor) != 1:
+        raise RuntimeError("mutation anchor coordinator-weakened-statement is ambiguous or missing")
+    try:
+        public.write_text(original_public.replace(anchor, anchor + " (vacuous : False)"))
+        command("coordinator-weakened-statement", ["lake", "build", "VerifiedDiff.Contract"], False,
+                "error: formal/VerifiedDiff/Contract.lean:")
+    finally:
+        public.write_text(original_public)
+    command("coordinator-restore-statement", ["lake", "build", "VerifiedDiff.Contract"], True)
+
+
 def fuel_mutations(dest, command):
     """Cumulative fuel, useful grants, protected cleanup and single settlement."""
     rust = dest / "crates/vdiff-kernel/src/fuel.rs"
@@ -658,6 +729,7 @@ def run_mutations(root, logs, review_record):
         fuel_mutations(dest, command)
         sliced_mutations(dest, command)
         initialization_mutations(dest, command)
+        coordinator_mutations(dest, command)
         rust = dest / "crates/vdiff-check/src/apply.rs"
         original = rust.read_text()
         cases = {

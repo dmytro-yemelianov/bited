@@ -14,6 +14,7 @@ import VerifiedDiff.Refinement.Preparation
 import VerifiedDiff.Refinement.Fuel
 import VerifiedDiff.Refinement.SlicedDiff
 import VerifiedDiff.Refinement.Finalize
+import VerifiedDiff.Refinement.Coordinator
 
 open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
 open VerifiedDiff.Refinement
@@ -981,5 +982,150 @@ theorem initialization_start_success {S Storage : Type}
   simp only [Spec.Initialization.initial] at hh he
   rw [hh] at he
   simpa [Spec.Initialization.initial, Spec.Initialization.outcome] using he
+
+/-- Admission with a cleanup reserve within the total yields a valid preparing
+    coordinator whose computation and cleanup balances sum to the total. -/
+theorem coordinator_admit_success (job : vdiff_contracts.coordinator.JobRef)
+    (total cleanup : Usize) (hc : cleanup.val ≤ total.val) :
+    vdiff_kernel.coordinator.admit job total cleanup ⦃ r => ∃ c, r = .Ok c ∧
+      Spec.Coordinator.Valid Usize.max (absCoordinator c) ∧
+      Spec.Fuel.potential (absLedger c.ledger) = total.val ∧
+      (absCoordinator c).phase = .preparing ∧
+      (absCoordinator c).job = absJobRef job ⦄ := by
+  apply spec_mono (coordinator_admit_refines job total cleanup)
+  intro r h
+  have hs : Spec.Coordinator.admit (absJobRef job) total.val cleanup.val =
+      .ok ⟨absJobRef job, ⟨total.val - cleanup.val, cleanup.val, 0, false, false⟩, .preparing⟩ := by
+    simp [Spec.Coordinator.admit, Spec.Fuel.create, Nat.not_lt.mpr hc]
+  rw [hs] at h
+  cases r with
+  | Err e => simp [absCoordinatorResult] at h
+  | Ok c =>
+    refine ⟨c, rfl, ?_⟩
+    simp only [absCoordinatorResult, Except.ok.injEq] at h
+    have hok : Spec.Coordinator.admit (absJobRef job) total.val cleanup.val =
+        .ok (absCoordinator c) := by
+      rw [hs, h]
+    exact Spec.Coordinator.admit_valid (absJobRef job) total.val cleanup.val
+      Usize.max (absCoordinator c) (by scalar_tac) hok
+
+theorem coordinator_admit_rejects (job : vdiff_contracts.coordinator.JobRef)
+    (total cleanup : Usize) (hc : total.val < cleanup.val) :
+    vdiff_kernel.coordinator.admit job total cleanup ⦃ r => r = .Err .CleanupLimit ⦄ := by
+  apply spec_mono (coordinator_admit_refines job total cleanup)
+  intro r h
+  cases r with
+  | Ok s => simp [absCoordinatorResult, Spec.Coordinator.admit, Spec.Fuel.create, hc] at h
+  | Err e => cases e <;> simp_all [absCoordinatorResult, absCoordinatorError, Spec.Coordinator.admit, Spec.Fuel.create]
+
+theorem coordinator_reserve_success (c : vdiff_kernel.coordinator.Coordinator)
+    (who : vdiff_contracts.coordinator.JobRef) (requested minimum : Usize)
+    (hc : Spec.Coordinator.correlated (absCoordinator c) (absJobRef who) = true)
+    (hd : (absCoordinator c).phase ≠ .done) (hf : (absCoordinator c).phase ≠ .failed)
+    (ha : c.ledger.active = false) (hm : minimum.val > 0)
+    (hr : minimum.val ≤ requested.val) (hb : minimum.val ≤ Spec.Fuel.balance (absLedger c.ledger)) :
+    vdiff_kernel.coordinator.reserve c who requested minimum ⦃ r t => ∃ grant,
+      r = .Ok grant ∧ grant.val = min requested.val (Spec.Fuel.balance (absLedger c.ledger)) ∧
+      absLedger t.ledger = { absLedger c.ledger with grant := grant.val, active := true } ∧
+      (absCoordinator t).phase = (absCoordinator c).phase ⦄ := by
+  have ha' : (absLedger c.ledger).active = false := by simp [absLedger, ha]
+  have hp := Spec.Fuel.reserve_progress (absLedger c.ledger) requested.val minimum.val ha' hm hr hb
+  have hl : (absCoordinator c).ledger = absLedger c.ledger := rfl
+  have hs : Spec.Coordinator.reserve (absCoordinator c) (absJobRef who) requested.val minimum.val =
+      (.ok (min requested.val (Spec.Fuel.balance (absLedger c.ledger))),
+        { absCoordinator c with ledger := { absLedger c.ledger with
+          grant := min requested.val (Spec.Fuel.balance (absLedger c.ledger)), active := true } }) := by
+    simp [Spec.Coordinator.reserve, hc, hd, hf, hl, hp]
+  apply spec_mono (coordinator_reserve_refines c who requested minimum)
+  rintro ⟨r, t⟩ h
+  rw [hs] at h
+  cases r with
+  | Err e => simp [absCoordinatorResult] at h
+  | Ok grant =>
+    simp only [absCoordinatorResult, Prod.mk.injEq] at h
+    obtain ⟨hg, ht⟩ := h
+    have hgv : grant.val = min requested.val (Spec.Fuel.balance (absLedger c.ledger)) := by
+      simpa using hg
+    refine ⟨grant, rfl, hgv, ?_, ?_⟩
+    · have hl' := congrArg Spec.Coordinator.Coordinator.ledger ht
+      rw [← hgv] at hl'
+      simpa [absCoordinator] using hl'
+    · have hph := congrArg Spec.Coordinator.Coordinator.phase ht
+      simpa [absCoordinator] using hph
+
+theorem coordinator_reserve_bounds (c : vdiff_kernel.coordinator.Coordinator)
+    (who : vdiff_contracts.coordinator.JobRef) (requested minimum : Usize) :
+    vdiff_kernel.coordinator.reserve c who requested minimum ⦃ r t => ∀ grant, r = .Ok grant →
+      grant.val ≤ requested.val ∧ grant.val ≤ Spec.Fuel.balance (absLedger c.ledger) ∧
+      minimum.val > 0 ∧ (requested.val > 0 → minimum.val ≤ grant.val) ∧
+      (absCoordinator t).phase = (absCoordinator c).phase ∧
+      absLedger t.ledger = { absLedger c.ledger with grant := grant.val, active := true } ⦄ := by
+  apply spec_mono (coordinator_reserve_refines c who requested minimum)
+  rintro ⟨r, t⟩ h grant hr
+  subst hr
+  have hs := Spec.Coordinator.reserve_success (absCoordinator c) (absJobRef who)
+    requested.val minimum.val grant.val (absCoordinator t) h.symm
+  exact ⟨hs.1, hs.2.1, hs.2.2.1, hs.2.2.2.1, hs.2.2.2.2.1, hs.2.2.2.2.2.2⟩
+
+theorem coordinator_settle_charges (c : vdiff_kernel.coordinator.Coordinator)
+    (who : vdiff_contracts.coordinator.JobRef) (used : Usize)
+    (hv : Spec.Coordinator.Valid Usize.max (absCoordinator c)) :
+    vdiff_kernel.coordinator.settle c who used ⦃ r t => r = .Ok () →
+      Spec.Fuel.potential (absLedger t.ledger) + used.val = Spec.Fuel.potential (absLedger c.ledger) ∧
+      (absCoordinator t).phase = (absCoordinator c).phase ∧
+      t.ledger.active = false ∧ t.ledger.grant.val = 0 ∧
+      t.ledger.cleaning = c.ledger.cleaning ∧
+      (c.ledger.cleaning = false → t.ledger.cleanup = c.ledger.cleanup) ∧
+      (c.ledger.cleaning = true → t.ledger.computation = c.ledger.computation) ⦄ := by
+  apply spec_mono (coordinator_settle_refines c who used hv)
+  rintro ⟨r, t⟩ h hr
+  subst hr
+  have hc := Spec.Coordinator.settle_charges (absCoordinator c) (absJobRef who) used.val
+    Usize.max (absCoordinator t) hv h.symm
+  exact ⟨hc.1, hc.2.1, hc.2.2.2.1, hc.2.2.2.2.1, hc.2.2.2.2.2.1,
+    fun hs => UScalar.eq_of_val_eq (hc.2.2.2.2.2.2.1 hs),
+    fun hs => UScalar.eq_of_val_eq (hc.2.2.2.2.2.2.2 hs)⟩
+
+theorem coordinator_errors_atomic (c : vdiff_kernel.coordinator.Coordinator)
+    (who : vdiff_contracts.coordinator.JobRef) (requested minimum used : Usize)
+    (prev dst : vdiff_contracts.coordinator.Phase)
+    (hv : Spec.Coordinator.Valid Usize.max (absCoordinator c)) :
+    (vdiff_kernel.coordinator.reserve c who requested minimum ⦃ r t =>
+      ∀ e, r = .Err e → absCoordinator t = absCoordinator c ⦄) ∧
+    (vdiff_kernel.coordinator.settle c who used ⦃ r t =>
+      ∀ e, r = .Err e → absCoordinator t = absCoordinator c ⦄) ∧
+    (vdiff_kernel.coordinator.enter c who prev dst ⦃ r t =>
+      ∀ e, r = .Err e → absCoordinator t = absCoordinator c ⦄) ∧
+    (vdiff_kernel.coordinator.start_cleanup c who ⦃ r t =>
+      ∀ e, r = .Err e → absCoordinator t = absCoordinator c ⦄) ∧
+    (vdiff_kernel.coordinator.fail c who ⦃ r t =>
+      ∀ e, r = .Err e → absCoordinator t = absCoordinator c ⦄) ∧
+    (vdiff_kernel.coordinator.finish c who ⦃ r t =>
+      ∀ e, r = .Err e → absCoordinator t = absCoordinator c ⦄) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · apply spec_mono (coordinator_reserve_refines c who requested minimum)
+    rintro ⟨r, t⟩ h e he
+    subst he
+    exact Spec.Coordinator.reserve_error _ _ _ _ _ _ h.symm
+  · apply spec_mono (coordinator_settle_refines c who used hv)
+    rintro ⟨r, t⟩ h e he
+    subst he
+    exact Spec.Coordinator.settle_error _ _ _ _ _ h.symm
+  · apply spec_mono (coordinator_enter_refines c who prev dst)
+    rintro ⟨r, t⟩ h e he
+    subst he
+    exact Spec.Coordinator.enter_error _ _ _ _ _ _ h.symm
+  · apply spec_mono (coordinator_start_cleanup_refines c who)
+    rintro ⟨r, t⟩ h e he
+    subst he
+    exact Spec.Coordinator.cleanup_error _ _ _ _ h.symm
+  · apply spec_mono (coordinator_fail_refines c who)
+    rintro ⟨r, t⟩ h e he
+    subst he
+    exact Spec.Coordinator.fail_error _ _ _ _ h.symm
+  · apply spec_mono (coordinator_finish_refines c who)
+    rintro ⟨r, t⟩ h e he
+    subst he
+    exact Spec.Coordinator.finish_error _ _ _ _ h.symm
 
 end VerifiedDiff

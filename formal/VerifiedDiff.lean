@@ -16,3 +16,4 @@ import VerifiedDiff.WorkspaceFixtures
 import VerifiedDiff.FuelFixtures
 import VerifiedDiff.SlicedFixtures
 import VerifiedDiff.InitializationFixtures
+import VerifiedDiff.CoordinatorFixtures

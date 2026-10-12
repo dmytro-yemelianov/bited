@@ -645,6 +645,125 @@ def render_fuel(root: Path) -> str:
     return "\n".join(lines)
 
 
+def coordinator_cases(root: Path):
+    for line in (root / "conformance/coordinator.tsv").read_text().splitlines():
+        if line and not line.startswith("#"):
+            fields = line.split()
+            if len(fields) != 11:
+                raise ValueError("coordinator fixture must have eleven fields")
+            yield fields
+
+
+# Per action letter: Spec function, Rust function, refinement lemma, abstraction of the result.
+COORDINATOR_OPS = {
+    "R": ("reserve", "reserve", "coordinator_reserve_refines", "(·.val)"),
+    "S": ("settle", "settle", "coordinator_settle_refines", "id"),
+    "D": ("enterDiffing", "enter_diffing", "coordinator_enter_diffing_refines", "id"),
+    "K": ("enterChecking", "enter_checking", "coordinator_enter_checking_refines", "id"),
+    "E": ("enterEncoding", "enter_encoding", "coordinator_enter_encoding_refines", "id"),
+    "C": ("startCleanup", "start_cleanup", "coordinator_start_cleanup_refines", "id"),
+    "F": ("fail", "fail", "coordinator_fail_refines", "id"),
+    "X": ("finish", "finish", "coordinator_finish_refines", "id"),
+}
+COORDINATOR_PHASES = {"preparing": "Preparing", "diffing": "Diffing", "checking": "Checking",
+                      "encoding": "Encoding", "cleaning": "Cleaning", "done": "Done", "failed": "Failed"}
+
+
+def coordinator_result(outcome: str, letter: str) -> str:
+    if outcome.startswith("ok"):
+        if letter == "R":
+            return f".ok {outcome.split(':')[1] if ':' in outcome else 0}"
+        return ".ok ()"
+    if outcome.startswith("fuel."):
+        return f".error (.fuel .{outcome[len('fuel.'):]})"
+    return f".error .{outcome}"
+
+
+def render_coordinator(root: Path) -> str:
+    lines = ["-- Generated from conformance/coordinator.tsv by tools/fixtures.py.",
+             "import VerifiedDiff.Refinement.Coordinator", "",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open VerifiedDiff VerifiedDiff.Refinement", "",
+             "namespace VerifiedDiff.CoordinatorFixtures", "",
+             "def jobRef : Spec.Coordinator.JobRef := ⟨7, 3, 1⟩",
+             "def stranger : Spec.Coordinator.JobRef := ⟨7, 3, 2⟩",
+             "def rustJob : vdiff_contracts.coordinator.JobRef :=",
+             "  { job := Usize.ofNat 7 (by decide), request := Usize.ofNat 3 (by decide),",
+             "    generation := Usize.ofNat 1 (by decide) }",
+             "def rustStranger : vdiff_contracts.coordinator.JobRef :=",
+             "  { job := Usize.ofNat 7 (by decide), request := Usize.ofNat 3 (by decide),",
+             "    generation := Usize.ofNat 2 (by decide) }", "",
+             "def rustPhase : Spec.Coordinator.Phase → vdiff_contracts.coordinator.Phase",
+             "  | .preparing => .Preparing",
+             "  | .diffing => .Diffing",
+             "  | .checking => .Checking",
+             "  | .encoding => .Encoding",
+             "  | .cleaning => .Cleaning",
+             "  | .done => .Done",
+             "  | .failed => .Failed", "",
+             "private theorem valid_small (c : vdiff_kernel.coordinator.Coordinator)",
+             "    (h : Spec.Coordinator.Valid 65535 (absCoordinator c)) :",
+             "    Spec.Coordinator.Valid Usize.max (absCoordinator c) :=",
+             "  ⟨h.1.trans (by scalar_tac), h.2⟩", ""]
+    for f in coordinator_cases(root):
+        name, total, cleanup, actions, outcomes, phase, comp, clean, grant, active, cleaning = f
+        total_n, cleanup_n = int(total), int(cleanup)
+        if outcomes == "cleanupLimit":
+            lines += [f"theorem {name}_spec_admit : Spec.Coordinator.admit jobRef {total} {cleanup} = .error .cleanupLimit := by decide",
+                      f"theorem {name}_rust_admit : vdiff_kernel.coordinator.admit rustJob {total}#usize {cleanup}#usize",
+                      "    ⦃ r => absCoordinatorResult absCoordinator r = .error .cleanupLimit ⦄ := by",
+                      f"  apply spec_mono (coordinator_admit_refines rustJob {total}#usize {cleanup}#usize)",
+                      "  intro r h",
+                      "  exact h.trans (by decide)", ""]
+            continue
+        lines += [f"def {name}_c0 : Spec.Coordinator.Coordinator :=",
+                  f"  ⟨jobRef, ⟨{total_n - cleanup_n}, {cleanup_n}, 0, false, false⟩, Spec.Coordinator.Phase.preparing⟩",
+                  f"theorem {name}_spec_admit : Spec.Coordinator.admit jobRef {total} {cleanup} = .ok {name}_c0 := by decide",
+                  f"theorem {name}_rust_admit : vdiff_kernel.coordinator.admit rustJob {total}#usize {cleanup}#usize",
+                  f"    ⦃ r => absCoordinatorResult absCoordinator r = .ok {name}_c0 ⦄ := by",
+                  f"  apply spec_mono (coordinator_admit_refines rustJob {total}#usize {cleanup}#usize)",
+                  "  intro r h",
+                  "  exact h.trans (by decide)", ""]
+        steps = [] if actions == "-" else actions.split(",")
+        expected = [] if outcomes == "-" else outcomes.split(",")
+        if len(steps) != len(expected):
+            raise ValueError(f"{name}: coordinator action/outcome lengths differ")
+        for i, (step, outcome) in enumerate(zip(steps, expected)):
+            stranger_step = step.startswith("w")
+            body = step[1:] if stranger_step else step
+            parts = body.split(":")
+            letter = parts[0]
+            spec_fn, rust_fn, refine, abstract = COORDINATOR_OPS[letter]
+            args = parts[1:]
+            who_spec = "stranger" if stranger_step else "jobRef"
+            who_rust = "rustStranger" if stranger_step else "rustJob"
+            result = coordinator_result(outcome, letter)
+            nat_args = "".join(f" {x}" for x in args)
+            rust_args = "".join(f" {x}#usize" for x in args)
+            hv = (f" (valid_small {name}_r{i} (by unfold Spec.Coordinator.Valid Spec.Fuel.Valid "
+                  "Spec.Fuel.potential Spec.Fuel.balance absCoordinator absLedger; decide))") if letter == "S" else ""
+            lines += [
+                f"def {name}_r{i} : vdiff_kernel.coordinator.Coordinator :=",
+                f"  ⟨rustJob, ⟨Usize.ofNat {name}_c{i}.ledger.computation (by decide),",
+                f"    Usize.ofNat {name}_c{i}.ledger.cleanup (by decide),",
+                f"    Usize.ofNat {name}_c{i}.ledger.grant (by decide),",
+                f"    {name}_c{i}.ledger.active, {name}_c{i}.ledger.cleaning⟩, rustPhase {name}_c{i}.phase⟩",
+                f"def {name}_c{i+1} : Spec.Coordinator.Coordinator :=",
+                f"  (Spec.Coordinator.{spec_fn} {name}_c{i} {who_spec}{nat_args}).2",
+                f"theorem {name}_step{i} : (Spec.Coordinator.{spec_fn} {name}_c{i} {who_spec}{nat_args}).1 = {result} := by decide",
+                f"theorem {name}_rust{i} : vdiff_kernel.coordinator.{rust_fn} {name}_r{i} {who_rust}{rust_args}",
+                f"    ⦃ r t => (absCoordinatorResult {abstract} r, absCoordinator t) = ({result}, {name}_c{i+1}) ⦄ := by",
+                f"  apply spec_mono ({refine} {name}_r{i} {who_rust}{rust_args}{hv})",
+                "  rintro ⟨r, t⟩ h",
+                f"  have hs : Spec.Coordinator.{spec_fn} (absCoordinator {name}_r{i}) (absJobRef {who_rust}){nat_args}",
+                f"      = ({result}, {name}_c{i+1}) := by decide",
+                "  exact h.trans hs", ""]
+        lines += [f"theorem {name}_final : {name}_c{len(steps)} =",
+                  f"  ⟨jobRef, ⟨{comp}, {clean}, {grant}, {active}, {cleaning}⟩, Spec.Coordinator.Phase.{phase}⟩ := by decide", ""]
+    lines += ["end VerifiedDiff.CoordinatorFixtures", ""]
+    return "\n".join(lines)
+
+
 def sliced_cases(root: Path):
     for line in (root / "conformance/sliced.tsv").read_text().splitlines():
         if line and not line.startswith("#"):
@@ -763,7 +882,8 @@ def render_initialization(root: Path) -> str:
 
 
 def modules(root: Path) -> dict:
-    return {"formal/VerifiedDiff/InitializationFixtures.lean": render_initialization(root),
+    return {"formal/VerifiedDiff/CoordinatorFixtures.lean": render_coordinator(root),
+            "formal/VerifiedDiff/InitializationFixtures.lean": render_initialization(root),
             "formal/VerifiedDiff/SlicedFixtures.lean": render_sliced(root),
             "formal/VerifiedDiff/FuelFixtures.lean": render_fuel(root),
             "formal/VerifiedDiff/WorkspaceFixtures.lean": render_workspace(root),

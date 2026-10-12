@@ -12,7 +12,7 @@ import tempfile
 import tomllib
 from collections import Counter
 from datetime import datetime, timezone
-from fixtures import initialization_cases, sliced_cases, fuel_cases, workspace_cases, admission_cases, finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
+from fixtures import coordinator_cases, initialization_cases, sliced_cases, fuel_cases, workspace_cases, admission_cases, finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = dict(line.split("=", 1) for line in (ROOT / "tools/toolchain.env").read_text().splitlines() if line and not line.startswith("#"))
@@ -25,11 +25,11 @@ MILESTONE = "M1e"
 SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming "
          "application, M1c bounded reference diff (dp-delete-first-v1), "
          "M1d strict Rust plan validation and bounded VDP1 encoding with host digest finalization and detached policy metadata; "
-         "M1e engine/checker separation, proved cell/byte workspace admission, native reference allocation, cumulative fuel ledger, bounded sliced DP/traceback and provider-backed initialization with native ledger adapters (remaining kernel work pending)")
+         "M1e engine/checker separation, proved cell/byte workspace admission, native reference allocation, cumulative fuel ledger, bounded sliced DP/traceback, provider-backed initialization with native ledger adapters and the job coordinator owning one cumulative ledger (remaining kernel work pending)")
 # Boundary and admission slices preserve previous claims; they do not close M1e.
 PENDING_OBLIGATIONS = [
     "job-wide snapshot/staging admission and native file storage",
-    "sliced checking/serialization/digest/cleanup and coordinator-owned job-wide ledger integration",
+    "sliced checking/serialization/digest/cleanup scans and their coordinator-driven phases",
     "latched decoder errors",
     "pure kernel lifecycle, capability, cancellation and single-use commit transitions",
     "native staging/publication behavior and CLI",
@@ -45,6 +45,11 @@ REVIEWED = [
     "spec/0011-m1e-reference-preparation.md", "conformance/initialization.tsv",
     "crates/vdiff-contracts/src/initialization.rs", "crates/vdiff-kernel/src/initialization.rs",
     "crates/vdiff-kernel/tests/initialization.rs",
+    "spec/0012-m1e-job-coordinator.md", "conformance/coordinator.tsv",
+    "crates/vdiff-contracts/src/coordinator.rs", "crates/vdiff-kernel/src/coordinator.rs",
+    "crates/vdiff-kernel/tests/coordinator.rs",
+    "formal/VerifiedDiff/Spec/Coordinator.lean", "formal/VerifiedDiff/Proofs/Coordinator.lean",
+    "formal/VerifiedDiff/Refinement/Coordinator.lean", "formal/VerifiedDiff/Public.lean",
     "formal/VerifiedDiff/Spec/Initialization.lean", "formal/VerifiedDiff/Proofs/Initialization.lean",
     "formal/VerifiedDiff/Refinement/Initialization.lean", "formal/VerifiedDiff/Refinement/Preparation.lean",
     "spec/0010-m1e-sliced-reference.md", "conformance/sliced.tsv",
@@ -201,7 +206,9 @@ def extract(dest):
     run([TOOL / "bin/aeneas", "-backend", "lean", "-loops-to-rec", "-abort-on-error",
          "-warnings-as-errors", "-no-progress-bar", "-namespace", "VerifiedDiffRust", "-dest", dest, llbc])
     for path in dest.rglob("*.lean"):
-        if re.search(r"\b(axiom|sorry|admit)\b", path.read_text()):
+        # A bare placeholder word, not a dotted or `::`-separated name such as
+        # the extracted `vdiff_kernel.coordinator.admit` definition.
+        if re.search(r"(?<![\w.:])(axiom|sorry|admit)\b", path.read_text()):
             raise RuntimeError(f"unapproved generated axiom/placeholder in {path}")
 
     extracted_model_coverage(dest)
@@ -418,6 +425,71 @@ def coverage():
         'sliced-partitions-equivalent': 'VerifiedDiff.sliced_partitions_equivalent',
         'sliced-run-complete': 'VerifiedDiff.sliced_run_complete',
         'sliced-start-observe': 'VerifiedDiff.sliced_start_observe',
+        'coordinator-spec-admit-ok-iff': 'VerifiedDiff.Spec.Coordinator.admit_ok_iff',
+        'coordinator-spec-admit-valid': 'VerifiedDiff.Spec.Coordinator.admit_valid',
+        'coordinator-spec-reserve-valid': 'VerifiedDiff.Spec.Coordinator.reserve_valid',
+        'coordinator-spec-reserve-success': 'VerifiedDiff.Spec.Coordinator.reserve_success',
+        'coordinator-spec-reserve-terminal': 'VerifiedDiff.Spec.Coordinator.reserve_terminal',
+        'coordinator-spec-reserve-correlation': 'VerifiedDiff.Spec.Coordinator.reserve_correlation',
+        'coordinator-spec-reserve-error': 'VerifiedDiff.Spec.Coordinator.reserve_error',
+        'coordinator-spec-settle-valid': 'VerifiedDiff.Spec.Coordinator.settle_valid',
+        'coordinator-spec-settle-charges': 'VerifiedDiff.Spec.Coordinator.settle_charges',
+        'coordinator-spec-settle-error': 'VerifiedDiff.Spec.Coordinator.settle_error',
+        'coordinator-spec-enter-success': 'VerifiedDiff.Spec.Coordinator.enter_success',
+        'coordinator-spec-enter-wrong-phase': 'VerifiedDiff.Spec.Coordinator.enter_wrong_phase',
+        'coordinator-spec-enter-blocked': 'VerifiedDiff.Spec.Coordinator.enter_blocked',
+        'coordinator-spec-enter-correlation': 'VerifiedDiff.Spec.Coordinator.enter_correlation',
+        'coordinator-spec-enter-error': 'VerifiedDiff.Spec.Coordinator.enter_error',
+        'coordinator-spec-enter-valid': 'VerifiedDiff.Spec.Coordinator.enter_valid',
+        'coordinator-spec-cleanup-success': 'VerifiedDiff.Spec.Coordinator.cleanup_success',
+        'coordinator-spec-cleanup-idempotent': 'VerifiedDiff.Spec.Coordinator.cleanup_idempotent',
+        'coordinator-spec-cleanup-terminal': 'VerifiedDiff.Spec.Coordinator.cleanup_terminal',
+        'coordinator-spec-cleanup-error': 'VerifiedDiff.Spec.Coordinator.cleanup_error',
+        'coordinator-spec-cleanup-valid': 'VerifiedDiff.Spec.Coordinator.cleanup_valid',
+        'coordinator-spec-fail-latches': 'VerifiedDiff.Spec.Coordinator.fail_latches',
+        'coordinator-spec-fail-idempotent': 'VerifiedDiff.Spec.Coordinator.fail_idempotent',
+        'coordinator-spec-fail-rejects': 'VerifiedDiff.Spec.Coordinator.fail_rejects',
+        'coordinator-spec-fail-blocked': 'VerifiedDiff.Spec.Coordinator.fail_blocked',
+        'coordinator-spec-fail-blocks-reserve': 'VerifiedDiff.Spec.Coordinator.fail_blocks_reserve',
+        'coordinator-spec-fail-error': 'VerifiedDiff.Spec.Coordinator.fail_error',
+        'coordinator-spec-fail-valid': 'VerifiedDiff.Spec.Coordinator.fail_valid',
+        'coordinator-spec-finish-success': 'VerifiedDiff.Spec.Coordinator.finish_success',
+        'coordinator-spec-finish-error': 'VerifiedDiff.Spec.Coordinator.finish_error',
+        'coordinator-spec-finish-valid': 'VerifiedDiff.Spec.Coordinator.finish_valid',
+        'coordinator-spec-terminal-identity': 'VerifiedDiff.Spec.Coordinator.terminal_identity',
+        'coordinator-spec-reserve-phase': 'VerifiedDiff.Spec.Coordinator.reserve_phase',
+        'coordinator-spec-settle-phase': 'VerifiedDiff.Spec.Coordinator.settle_phase',
+        'coordinator-spec-next-valid': 'VerifiedDiff.Spec.Coordinator.next_valid',
+        'coordinator-spec-run-bounded': 'VerifiedDiff.Spec.Coordinator.run_bounded',
+        'coordinator-spec-next-cleaning': 'VerifiedDiff.Spec.Coordinator.next_cleaning',
+        'coordinator-spec-run-cleanup': 'VerifiedDiff.Spec.Coordinator.run_cleanup',
+        'coordinator-spec-next-done': 'VerifiedDiff.Spec.Coordinator.next_done',
+        'coordinator-spec-run-done': 'VerifiedDiff.Spec.Coordinator.run_done',
+        'coordinator-spec-next-failed': 'VerifiedDiff.Spec.Coordinator.next_failed',
+        'coordinator-spec-next-cleaning-phase': 'VerifiedDiff.Spec.Coordinator.next_cleaning_phase',
+        'coordinator-spec-run-cleaning-phase': 'VerifiedDiff.Spec.Coordinator.run_cleaning_phase',
+        'coordinator-spec-run-failed': 'VerifiedDiff.Spec.Coordinator.run_failed',
+        'coordinator-phase-eq-spec': 'VerifiedDiff.Refinement.coordinator_phase_eq_spec',
+        'coordinator-computation-phase-spec': 'VerifiedDiff.Refinement.coordinator_computation_phase_spec',
+        'coordinator-correlated-spec': 'VerifiedDiff.Refinement.coordinator_correlated_spec',
+        'coordinator-active-spec': 'VerifiedDiff.Refinement.coordinator_active_spec',
+        'coordinator-admit-refines': 'VerifiedDiff.Refinement.coordinator_admit_refines',
+        'coordinator-reserve-refines': 'VerifiedDiff.Refinement.coordinator_reserve_refines',
+        'coordinator-settle-refines': 'VerifiedDiff.Refinement.coordinator_settle_refines',
+        'coordinator-enter-refines': 'VerifiedDiff.Refinement.coordinator_enter_refines',
+        'coordinator-enter-diffing-refines': 'VerifiedDiff.Refinement.coordinator_enter_diffing_refines',
+        'coordinator-enter-checking-refines': 'VerifiedDiff.Refinement.coordinator_enter_checking_refines',
+        'coordinator-enter-encoding-refines': 'VerifiedDiff.Refinement.coordinator_enter_encoding_refines',
+        'coordinator-start-cleanup-refines': 'VerifiedDiff.Refinement.coordinator_start_cleanup_refines',
+        'coordinator-fail-refines': 'VerifiedDiff.Refinement.coordinator_fail_refines',
+        'coordinator-finish-refines': 'VerifiedDiff.Refinement.coordinator_finish_refines',
+        'coordinator-snapshot-refines': 'VerifiedDiff.Refinement.coordinator_snapshot_refines',
+        'coordinator-admit-success': 'VerifiedDiff.coordinator_admit_success',
+        'coordinator-admit-rejects': 'VerifiedDiff.coordinator_admit_rejects',
+        'coordinator-reserve-success': 'VerifiedDiff.coordinator_reserve_success',
+        'coordinator-reserve-bounds': 'VerifiedDiff.coordinator_reserve_bounds',
+        'coordinator-settle-charges': 'VerifiedDiff.coordinator_settle_charges',
+        'coordinator-errors-atomic': 'VerifiedDiff.coordinator_errors_atomic',
     })
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
@@ -529,6 +601,8 @@ def evidence():
                      "sliced_traces": len(list(sliced_cases(ROOT))),
                      "sliced_rust_instances": modules(ROOT)["formal/VerifiedDiff/SlicedFixtures.lean"].count("theorem rust_"),
                      "sliced_exhaustive_binary_pairs": 65025,
+                     "coordinator_traces": len(list(coordinator_cases(ROOT))),
+                     "coordinator_rust_instances": modules(ROOT)["formal/VerifiedDiff/CoordinatorFixtures.lean"].count("_rust_admit"),
                      "fuel_traces": len(list(fuel_cases(ROOT))),
                      "fuel_rust_transition_instances": modules(ROOT)["formal/VerifiedDiff/FuelFixtures.lean"].count("_rust"),
                      "fuel_native_oracle_traces": 87846,
@@ -571,7 +645,7 @@ def evidence():
             "Pinned Aeneas scalar, result, and slice models correspond to Rust standard-library behavior",
             "Runtime rustc/code generation and the target execute Rust as specified",
             "The supplied DigestProvider terminates normally and computes the chosen digest of exactly its input; VDP1 production use requires SHA-256"],
-        "excluded": ["Myers and other diff engines (M2)", "sliced initialization/checking/codec/digest/cleanup and cumulative fuel ledger integration (M1e)",
+        "excluded": ["Myers and other diff engines (M2)", "sliced checking/codec/digest/cleanup scans and their coordinator-driven phases (M1e)",
             "native ABI/layout and allocator behavior (tested host boundary); job-wide snapshot/staging quotas",
             "SHA-256 provider and digest checks (host)",
             "filesystem publication", "budgeted/resumable kernel", "other target/build configurations"]}

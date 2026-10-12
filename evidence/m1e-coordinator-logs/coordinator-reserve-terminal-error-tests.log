@@ -1,0 +1,24 @@
+   Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running tests/coordinator.rs (target/aarch64-apple-darwin/debug/deps/coordinator-0d5698acd5502e4f)
+
+running 1 test
+test shared_coordinator_traces ... FAILED
+
+failures:
+
+---- shared_coordinator_traces stdout ----
+
+thread 'shared_coordinator_traces' panicked at crates/vdiff-kernel/tests/coordinator.rs:636:17:
+assertion `left == right` failed: repeated_terminal R:1:1
+  left: Err("phase")
+ right: Err("terminal")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    shared_coordinator_traces
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vdiff-kernel --test coordinator`

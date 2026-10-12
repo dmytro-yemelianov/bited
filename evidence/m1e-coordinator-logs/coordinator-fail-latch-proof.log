@@ -1,0 +1,108 @@
+✔ [1737/1740] Built VerifiedDiff.Generated.VdiffVerify (3.8s)
+✔ [1738/1740] Built VerifiedDiff.Refinement.Abstraction (2.9s)
+⚠ [1739/1740] Built VerifiedDiff.Refinement.Fuel (2.9s)
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:15:2: 'all_goals try split_ifs <;> simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:16:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:15:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:16:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:43:2: 'all_goals try split_ifs at *' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:44:2: 'all_goals try simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✖ [1740/1740] Building VerifiedDiff.Refinement.Coordinator (6.2s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/Coordinator.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Coordinator.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Coordinator.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Coordinator.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Coordinator.setup.json --json
+error: formal/VerifiedDiff/Refinement/Coordinator.lean:201:6: unsolved goals
+case neg
+c : vdiff_kernel.coordinator.Coordinator
+who : vdiff_contracts.coordinator.JobRef
+b : Bool
+_✝¹ : [> let b ← vdiff_kernel.coordinator.correlated c who <]
+b1 : Bool
+_✝ : [> let b1 ← vdiff_contracts.coordinator.computation_phase c.phase <]
+b2 : Bool
+_ : [> let b2 ← vdiff_kernel.coordinator.active c <]
+hb :
+  Spec.Coordinator.correlated
+      { job := { job := ↑c.job.job, request := ↑c.job.request, generation := ↑c.job.generation },
+        ledger :=
+          { computation := ↑c.ledger.computation, cleanup := ↑c.ledger.cleanup, grant := ↑c.ledger.grant,
+            active := false, cleaning := c.ledger.cleaning },
+        phase :=
+          match c.phase with
+          | vdiff_contracts.coordinator.Phase.Preparing => Spec.Coordinator.Phase.preparing
+          | vdiff_contracts.coordinator.Phase.Diffing => Spec.Coordinator.Phase.diffing
+          | vdiff_contracts.coordinator.Phase.Checking => Spec.Coordinator.Phase.checking
+          | vdiff_contracts.coordinator.Phase.Encoding => Spec.Coordinator.Phase.encoding
+          | vdiff_contracts.coordinator.Phase.Cleaning => Spec.Coordinator.Phase.cleaning
+          | vdiff_contracts.coordinator.Phase.Done => Spec.Coordinator.Phase.done
+          | vdiff_contracts.coordinator.Phase.Failed => Spec.Coordinator.Phase.failed }
+      { job := ↑who.job, request := ↑who.request, generation := ↑who.generation } =
+    true
+hcorr : b = true
+hb1 :
+  Spec.Coordinator.computation
+      (match c.phase with
+      | vdiff_contracts.coordinator.Phase.Preparing => Spec.Coordinator.Phase.preparing
+      | vdiff_contracts.coordinator.Phase.Diffing => Spec.Coordinator.Phase.diffing
+      | vdiff_contracts.coordinator.Phase.Checking => Spec.Coordinator.Phase.checking
+      | vdiff_contracts.coordinator.Phase.Encoding => Spec.Coordinator.Phase.encoding
+      | vdiff_contracts.coordinator.Phase.Cleaning => Spec.Coordinator.Phase.cleaning
+      | vdiff_contracts.coordinator.Phase.Done => Spec.Coordinator.Phase.done
+      | vdiff_contracts.coordinator.Phase.Failed => Spec.Coordinator.Phase.failed) =
+    true
+hcomp : b1 = true
+hb2 : c.ledger.active = false
+hact : b2 = false
+⊢ False
+error: formal/VerifiedDiff/Refinement/Coordinator.lean:209:8: unsolved goals
+case neg
+c : vdiff_kernel.coordinator.Coordinator
+who : vdiff_contracts.coordinator.JobRef
+b : Bool
+_✝² : [> let b ← vdiff_kernel.coordinator.correlated c who <]
+b1 : Bool
+_✝¹ : [> let b1 ← vdiff_contracts.coordinator.computation_phase c.phase <]
+b2 : Bool
+_✝ : [> let b2 ← vdiff_contracts.coordinator.phase_eq c.phase vdiff_contracts.coordinator.Phase.Failed <]
+b3 : Bool
+_ : [> let b3 ← vdiff_kernel.coordinator.active c <]
+hb :
+  Spec.Coordinator.correlated
+      { job := { job := ↑c.job.job, request := ↑c.job.request, generation := ↑c.job.generation },
+        ledger :=
+          { computation := ↑c.ledger.computation, cleanup := ↑c.ledger.cleanup, grant := ↑c.ledger.grant,
+            active := false, cleaning := c.ledger.cleaning },
+        phase := Spec.Coordinator.Phase.failed }
+      { job := ↑who.job, request := ↑who.request, generation := ↑who.generation } =
+    true
+hcorr : b = true
+hb1 : Spec.Coordinator.computation Spec.Coordinator.Phase.failed = false
+hcomp : b1 = false
+hb2 :
+  (match c.phase with
+    | vdiff_contracts.coordinator.Phase.Preparing => Spec.Coordinator.Phase.preparing
+    | vdiff_contracts.coordinator.Phase.Diffing => Spec.Coordinator.Phase.diffing
+    | vdiff_contracts.coordinator.Phase.Checking => Spec.Coordinator.Phase.checking
+    | vdiff_contracts.coordinator.Phase.Encoding => Spec.Coordinator.Phase.encoding
+    | vdiff_contracts.coordinator.Phase.Cleaning => Spec.Coordinator.Phase.cleaning
+    | vdiff_contracts.coordinator.Phase.Done => Spec.Coordinator.Phase.done
+    | vdiff_contracts.coordinator.Phase.Failed => Spec.Coordinator.Phase.failed) =
+    Spec.Coordinator.Phase.failed
+hfailed : b2 = true
+hb3 : c.ledger.active = false
+hact : b3 = false
+⊢ False
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Coordinator
+error: build failed

@@ -2,6 +2,7 @@ import VerifiedDiff.Statements
 import VerifiedDiff.Public
 import VerifiedDiff.Refinement.Vdp1Apply
 import VerifiedDiff.Proofs.Diff
+import VerifiedDiff.Proofs.Coordinator
 
 /-! Each claimed theorem must prove its reviewed statement from
     `Statements.lean`, so weakening or otherwise changing a claim fails this
@@ -402,5 +403,202 @@ theorem initialization_spec_advance_complete : VerifiedDiff.Statements.Initializ
 
 theorem initialization_spec_accepts_success : VerifiedDiff.Statements.InitializationSpecSuccess :=
   @VerifiedDiff.Spec.Initialization.accepts_success
+
+/-! M1e job coordinator bindings. -/
+
+theorem coordinator_spec_admit_ok_iff : VerifiedDiff.Statements.CoordinatorSpecAdmitOkIff :=
+  @VerifiedDiff.Spec.Coordinator.admit_ok_iff
+
+theorem coordinator_spec_admit_valid : VerifiedDiff.Statements.CoordinatorSpecAdmitValid :=
+  @VerifiedDiff.Spec.Coordinator.admit_valid
+
+theorem coordinator_spec_reserve_valid : VerifiedDiff.Statements.CoordinatorSpecReserveValid :=
+  @VerifiedDiff.Spec.Coordinator.reserve_valid
+
+theorem coordinator_spec_reserve_success : VerifiedDiff.Statements.CoordinatorSpecReserveSuccess :=
+  @VerifiedDiff.Spec.Coordinator.reserve_success
+
+theorem coordinator_spec_reserve_terminal : VerifiedDiff.Statements.CoordinatorSpecReserveTerminal :=
+  @VerifiedDiff.Spec.Coordinator.reserve_terminal
+
+theorem coordinator_spec_reserve_correlation : VerifiedDiff.Statements.CoordinatorSpecReserveCorrelation :=
+  @VerifiedDiff.Spec.Coordinator.reserve_correlation
+
+theorem coordinator_spec_reserve_error : VerifiedDiff.Statements.CoordinatorSpecReserveError :=
+  @VerifiedDiff.Spec.Coordinator.reserve_error
+
+theorem coordinator_spec_settle_valid : VerifiedDiff.Statements.CoordinatorSpecSettleValid :=
+  @VerifiedDiff.Spec.Coordinator.settle_valid
+
+theorem coordinator_spec_settle_charges : VerifiedDiff.Statements.CoordinatorSpecSettleCharges :=
+  @VerifiedDiff.Spec.Coordinator.settle_charges
+
+theorem coordinator_spec_settle_error : VerifiedDiff.Statements.CoordinatorSpecSettleError :=
+  @VerifiedDiff.Spec.Coordinator.settle_error
+
+theorem coordinator_spec_enter_success : VerifiedDiff.Statements.CoordinatorSpecEnterSuccess :=
+  @VerifiedDiff.Spec.Coordinator.enter_success
+
+theorem coordinator_spec_enter_wrong_phase : VerifiedDiff.Statements.CoordinatorSpecEnterWrongPhase :=
+  @VerifiedDiff.Spec.Coordinator.enter_wrong_phase
+
+theorem coordinator_spec_enter_blocked : VerifiedDiff.Statements.CoordinatorSpecEnterBlocked :=
+  @VerifiedDiff.Spec.Coordinator.enter_blocked
+
+theorem coordinator_spec_enter_correlation : VerifiedDiff.Statements.CoordinatorSpecEnterCorrelation :=
+  @VerifiedDiff.Spec.Coordinator.enter_correlation
+
+theorem coordinator_spec_enter_error : VerifiedDiff.Statements.CoordinatorSpecEnterError :=
+  @VerifiedDiff.Spec.Coordinator.enter_error
+
+theorem coordinator_spec_enter_valid : VerifiedDiff.Statements.CoordinatorSpecEnterValid :=
+  @VerifiedDiff.Spec.Coordinator.enter_valid
+
+theorem coordinator_spec_cleanup_success : VerifiedDiff.Statements.CoordinatorSpecCleanupSuccess :=
+  @VerifiedDiff.Spec.Coordinator.cleanup_success
+
+theorem coordinator_spec_cleanup_idempotent : VerifiedDiff.Statements.CoordinatorSpecCleanupIdempotent :=
+  @VerifiedDiff.Spec.Coordinator.cleanup_idempotent
+
+theorem coordinator_spec_cleanup_terminal : VerifiedDiff.Statements.CoordinatorSpecCleanupTerminal :=
+  @VerifiedDiff.Spec.Coordinator.cleanup_terminal
+
+theorem coordinator_spec_cleanup_error : VerifiedDiff.Statements.CoordinatorSpecCleanupError :=
+  @VerifiedDiff.Spec.Coordinator.cleanup_error
+
+theorem coordinator_spec_cleanup_valid : VerifiedDiff.Statements.CoordinatorSpecCleanupValid :=
+  @VerifiedDiff.Spec.Coordinator.cleanup_valid
+
+theorem coordinator_spec_fail_latches : VerifiedDiff.Statements.CoordinatorSpecFailLatches :=
+  @VerifiedDiff.Spec.Coordinator.fail_latches
+
+theorem coordinator_spec_fail_idempotent : VerifiedDiff.Statements.CoordinatorSpecFailIdempotent :=
+  @VerifiedDiff.Spec.Coordinator.fail_idempotent
+
+theorem coordinator_spec_fail_rejects : VerifiedDiff.Statements.CoordinatorSpecFailRejects :=
+  @VerifiedDiff.Spec.Coordinator.fail_rejects
+
+theorem coordinator_spec_fail_blocked : VerifiedDiff.Statements.CoordinatorSpecFailBlocked :=
+  @VerifiedDiff.Spec.Coordinator.fail_blocked
+
+theorem coordinator_spec_fail_blocks_reserve : VerifiedDiff.Statements.CoordinatorSpecFailBlocksReserve :=
+  @VerifiedDiff.Spec.Coordinator.fail_blocks_reserve
+
+theorem coordinator_spec_fail_error : VerifiedDiff.Statements.CoordinatorSpecFailError :=
+  @VerifiedDiff.Spec.Coordinator.fail_error
+
+theorem coordinator_spec_fail_valid : VerifiedDiff.Statements.CoordinatorSpecFailValid :=
+  @VerifiedDiff.Spec.Coordinator.fail_valid
+
+theorem coordinator_spec_finish_success : VerifiedDiff.Statements.CoordinatorSpecFinishSuccess :=
+  @VerifiedDiff.Spec.Coordinator.finish_success
+
+theorem coordinator_spec_finish_error : VerifiedDiff.Statements.CoordinatorSpecFinishError :=
+  @VerifiedDiff.Spec.Coordinator.finish_error
+
+theorem coordinator_spec_finish_valid : VerifiedDiff.Statements.CoordinatorSpecFinishValid :=
+  @VerifiedDiff.Spec.Coordinator.finish_valid
+
+theorem coordinator_spec_terminal_identity : VerifiedDiff.Statements.CoordinatorSpecTerminalIdentity :=
+  @VerifiedDiff.Spec.Coordinator.terminal_identity
+
+theorem coordinator_spec_reserve_phase : VerifiedDiff.Statements.CoordinatorSpecReservePhase :=
+  @VerifiedDiff.Spec.Coordinator.reserve_phase
+
+theorem coordinator_spec_settle_phase : VerifiedDiff.Statements.CoordinatorSpecSettlePhase :=
+  @VerifiedDiff.Spec.Coordinator.settle_phase
+
+theorem coordinator_spec_next_valid : VerifiedDiff.Statements.CoordinatorSpecNextValid :=
+  @VerifiedDiff.Spec.Coordinator.next_valid
+
+theorem coordinator_spec_run_bounded : VerifiedDiff.Statements.CoordinatorSpecRunBounded :=
+  @VerifiedDiff.Spec.Coordinator.run_bounded
+
+theorem coordinator_spec_next_cleaning : VerifiedDiff.Statements.CoordinatorSpecNextCleaning :=
+  @VerifiedDiff.Spec.Coordinator.next_cleaning
+
+theorem coordinator_spec_run_cleanup : VerifiedDiff.Statements.CoordinatorSpecRunCleanup :=
+  @VerifiedDiff.Spec.Coordinator.run_cleanup
+
+theorem coordinator_spec_next_done : VerifiedDiff.Statements.CoordinatorSpecNextDone :=
+  @VerifiedDiff.Spec.Coordinator.next_done
+
+theorem coordinator_spec_run_done : VerifiedDiff.Statements.CoordinatorSpecRunDone :=
+  @VerifiedDiff.Spec.Coordinator.run_done
+
+theorem coordinator_spec_next_failed : VerifiedDiff.Statements.CoordinatorSpecNextFailed :=
+  @VerifiedDiff.Spec.Coordinator.next_failed
+
+theorem coordinator_spec_next_cleaning_phase : VerifiedDiff.Statements.CoordinatorSpecNextCleaningPhase :=
+  @VerifiedDiff.Spec.Coordinator.next_cleaning_phase
+
+theorem coordinator_spec_run_cleaning_phase : VerifiedDiff.Statements.CoordinatorSpecRunCleaningPhase :=
+  @VerifiedDiff.Spec.Coordinator.run_cleaning_phase
+
+theorem coordinator_spec_run_failed : VerifiedDiff.Statements.CoordinatorSpecRunFailed :=
+  @VerifiedDiff.Spec.Coordinator.run_failed
+
+theorem coordinator_phase_eq_spec : VerifiedDiff.Statements.CoordinatorPhaseEqSpec :=
+  @VerifiedDiff.Refinement.coordinator_phase_eq_spec
+
+theorem coordinator_computation_phase_spec : VerifiedDiff.Statements.CoordinatorComputationPhaseSpec :=
+  @VerifiedDiff.Refinement.coordinator_computation_phase_spec
+
+theorem coordinator_correlated_spec : VerifiedDiff.Statements.CoordinatorCorrelatedSpec :=
+  @VerifiedDiff.Refinement.coordinator_correlated_spec
+
+theorem coordinator_active_spec : VerifiedDiff.Statements.CoordinatorActiveSpec :=
+  @VerifiedDiff.Refinement.coordinator_active_spec
+
+theorem coordinator_admit_refines : VerifiedDiff.Statements.CoordinatorAdmitRefines :=
+  @VerifiedDiff.Refinement.coordinator_admit_refines
+
+theorem coordinator_reserve_refines : VerifiedDiff.Statements.CoordinatorReserveRefines :=
+  @VerifiedDiff.Refinement.coordinator_reserve_refines
+
+theorem coordinator_settle_refines : VerifiedDiff.Statements.CoordinatorSettleRefines :=
+  @VerifiedDiff.Refinement.coordinator_settle_refines
+
+theorem coordinator_enter_refines : VerifiedDiff.Statements.CoordinatorEnterRefines :=
+  @VerifiedDiff.Refinement.coordinator_enter_refines
+
+theorem coordinator_enter_diffing_refines : VerifiedDiff.Statements.CoordinatorEnterDiffingRefines :=
+  @VerifiedDiff.Refinement.coordinator_enter_diffing_refines
+
+theorem coordinator_enter_checking_refines : VerifiedDiff.Statements.CoordinatorEnterCheckingRefines :=
+  @VerifiedDiff.Refinement.coordinator_enter_checking_refines
+
+theorem coordinator_enter_encoding_refines : VerifiedDiff.Statements.CoordinatorEnterEncodingRefines :=
+  @VerifiedDiff.Refinement.coordinator_enter_encoding_refines
+
+theorem coordinator_start_cleanup_refines : VerifiedDiff.Statements.CoordinatorStartCleanupRefines :=
+  @VerifiedDiff.Refinement.coordinator_start_cleanup_refines
+
+theorem coordinator_fail_refines : VerifiedDiff.Statements.CoordinatorFailRefines :=
+  @VerifiedDiff.Refinement.coordinator_fail_refines
+
+theorem coordinator_finish_refines : VerifiedDiff.Statements.CoordinatorFinishRefines :=
+  @VerifiedDiff.Refinement.coordinator_finish_refines
+
+theorem coordinator_snapshot_refines : VerifiedDiff.Statements.CoordinatorSnapshotRefines :=
+  @VerifiedDiff.Refinement.coordinator_snapshot_refines
+
+theorem coordinator_admit_success : VerifiedDiff.Statements.CoordinatorAdmitSuccess :=
+  @VerifiedDiff.coordinator_admit_success
+
+theorem coordinator_admit_rejects : VerifiedDiff.Statements.CoordinatorAdmitRejects :=
+  @VerifiedDiff.coordinator_admit_rejects
+
+theorem coordinator_reserve_success : VerifiedDiff.Statements.CoordinatorReserveSuccess :=
+  @VerifiedDiff.coordinator_reserve_success
+
+theorem coordinator_reserve_bounds : VerifiedDiff.Statements.CoordinatorReserveBounds :=
+  @VerifiedDiff.coordinator_reserve_bounds
+
+theorem coordinator_settle_charges : VerifiedDiff.Statements.CoordinatorSettleCharges :=
+  @VerifiedDiff.coordinator_settle_charges
+
+theorem coordinator_errors_atomic : VerifiedDiff.Statements.CoordinatorErrorsAtomic :=
+  @VerifiedDiff.coordinator_errors_atomic
 
 end VerifiedDiff.Contract

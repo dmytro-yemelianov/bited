@@ -1990,14 +1990,29 @@ def vdiff_check.vdp1.apply_patch
   let a ← vdiff_check.vdp1.applier
   vdiff_check.vdp1.apply_patch_loop source patch out d a 0#usize
 
-/-- [vdiff_contracts::diff::DiffError]
-    Source: 'crates/vdiff-contracts/src/diff.rs', lines 4:0-4:18
-    Name pattern: [vdiff_contracts::diff::DiffError]
+/-- [vdiff_contracts::coordinator::JobRef]
+    Source: 'crates/vdiff-contracts/src/coordinator.rs', lines 7:0-7:17
+    Name pattern: [vdiff_contracts::coordinator::JobRef]
     Visibility: public -/
-@[discriminant isize, rust_type "vdiff_contracts::diff::DiffError"]
-inductive vdiff_contracts.diff.DiffError where
-| Workspace : vdiff_contracts.diff.DiffError
-| OutputCapacity : vdiff_contracts.diff.DiffError
+@[rust_type "vdiff_contracts::coordinator::JobRef"]
+structure vdiff_contracts.coordinator.JobRef where
+  job : Std.Usize
+  request : Std.Usize
+  generation : Std.Usize
+
+/-- [vdiff_contracts::coordinator::Phase]
+    Source: 'crates/vdiff-contracts/src/coordinator.rs', lines 16:0-16:14
+    Name pattern: [vdiff_contracts::coordinator::Phase]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::coordinator::Phase"]
+inductive vdiff_contracts.coordinator.Phase where
+| Preparing : vdiff_contracts.coordinator.Phase
+| Diffing : vdiff_contracts.coordinator.Phase
+| Checking : vdiff_contracts.coordinator.Phase
+| Encoding : vdiff_contracts.coordinator.Phase
+| Cleaning : vdiff_contracts.coordinator.Phase
+| Done : vdiff_contracts.coordinator.Phase
+| Failed : vdiff_contracts.coordinator.Phase
 
 /-- [vdiff_contracts::fuel::FuelError]
     Source: 'crates/vdiff-contracts/src/fuel.rs', lines 4:0-4:18
@@ -2013,6 +2028,21 @@ inductive vdiff_contracts.fuel.FuelError where
 | NoGrant : vdiff_contracts.fuel.FuelError
 | Overreported : vdiff_contracts.fuel.FuelError
 
+/-- [vdiff_contracts::coordinator::CoordinatorError]
+    Source: 'crates/vdiff-contracts/src/coordinator.rs', lines 28:0-28:25
+    Name pattern: [vdiff_contracts::coordinator::CoordinatorError]
+    Visibility: public -/
+@[discriminant isize, rust_type
+  "vdiff_contracts::coordinator::CoordinatorError"]
+inductive vdiff_contracts.coordinator.CoordinatorError where
+| CleanupLimit : vdiff_contracts.coordinator.CoordinatorError
+| Correlation : vdiff_contracts.coordinator.CoordinatorError
+| Terminal : vdiff_contracts.coordinator.CoordinatorError
+| Phase : vdiff_contracts.coordinator.CoordinatorError
+| Fuel :
+  vdiff_contracts.fuel.FuelError →
+  vdiff_contracts.coordinator.CoordinatorError
+
 /-- [vdiff_contracts::fuel::FuelSnapshot]
     Source: 'crates/vdiff-contracts/src/fuel.rs', lines 16:0-16:23
     Name pattern: [vdiff_contracts::fuel::FuelSnapshot]
@@ -2024,6 +2054,116 @@ structure vdiff_contracts.fuel.FuelSnapshot where
   grant : Std.Usize
   active : Bool
   cleaning : Bool
+
+/-- [vdiff_contracts::coordinator::CoordinatorSnapshot]
+    Source: 'crates/vdiff-contracts/src/coordinator.rs', lines 38:0-38:30
+    Name pattern: [vdiff_contracts::coordinator::CoordinatorSnapshot]
+    Visibility: public -/
+@[rust_type "vdiff_contracts::coordinator::CoordinatorSnapshot"]
+structure vdiff_contracts.coordinator.CoordinatorSnapshot where
+  job : vdiff_contracts.coordinator.JobRef
+  phase : vdiff_contracts.coordinator.Phase
+  fuel : vdiff_contracts.fuel.FuelSnapshot
+
+/-- [vdiff_contracts::coordinator::phase_eq]:
+    Source: 'crates/vdiff-contracts/src/coordinator.rs', lines 45:0-45:43
+    Name pattern: [vdiff_contracts::coordinator::phase_eq]
+    Visibility: public -/
+@[rust_fun "vdiff_contracts::coordinator::phase_eq"]
+def vdiff_contracts.coordinator.phase_eq
+  (a : vdiff_contracts.coordinator.Phase)
+  (b : vdiff_contracts.coordinator.Phase) :
+  Result Bool
+  := do
+  match a with
+  | vdiff_contracts.coordinator.Phase.Preparing =>
+    match b with
+    | vdiff_contracts.coordinator.Phase.Preparing => ok true
+    | vdiff_contracts.coordinator.Phase.Diffing => ok false
+    | vdiff_contracts.coordinator.Phase.Checking => ok false
+    | vdiff_contracts.coordinator.Phase.Encoding => ok false
+    | vdiff_contracts.coordinator.Phase.Cleaning => ok false
+    | vdiff_contracts.coordinator.Phase.Done => ok false
+    | vdiff_contracts.coordinator.Phase.Failed => ok false
+  | vdiff_contracts.coordinator.Phase.Diffing =>
+    match b with
+    | vdiff_contracts.coordinator.Phase.Preparing => ok false
+    | vdiff_contracts.coordinator.Phase.Diffing => ok true
+    | vdiff_contracts.coordinator.Phase.Checking => ok false
+    | vdiff_contracts.coordinator.Phase.Encoding => ok false
+    | vdiff_contracts.coordinator.Phase.Cleaning => ok false
+    | vdiff_contracts.coordinator.Phase.Done => ok false
+    | vdiff_contracts.coordinator.Phase.Failed => ok false
+  | vdiff_contracts.coordinator.Phase.Checking =>
+    match b with
+    | vdiff_contracts.coordinator.Phase.Preparing => ok false
+    | vdiff_contracts.coordinator.Phase.Diffing => ok false
+    | vdiff_contracts.coordinator.Phase.Checking => ok true
+    | vdiff_contracts.coordinator.Phase.Encoding => ok false
+    | vdiff_contracts.coordinator.Phase.Cleaning => ok false
+    | vdiff_contracts.coordinator.Phase.Done => ok false
+    | vdiff_contracts.coordinator.Phase.Failed => ok false
+  | vdiff_contracts.coordinator.Phase.Encoding =>
+    match b with
+    | vdiff_contracts.coordinator.Phase.Preparing => ok false
+    | vdiff_contracts.coordinator.Phase.Diffing => ok false
+    | vdiff_contracts.coordinator.Phase.Checking => ok false
+    | vdiff_contracts.coordinator.Phase.Encoding => ok true
+    | vdiff_contracts.coordinator.Phase.Cleaning => ok false
+    | vdiff_contracts.coordinator.Phase.Done => ok false
+    | vdiff_contracts.coordinator.Phase.Failed => ok false
+  | vdiff_contracts.coordinator.Phase.Cleaning =>
+    match b with
+    | vdiff_contracts.coordinator.Phase.Preparing => ok false
+    | vdiff_contracts.coordinator.Phase.Diffing => ok false
+    | vdiff_contracts.coordinator.Phase.Checking => ok false
+    | vdiff_contracts.coordinator.Phase.Encoding => ok false
+    | vdiff_contracts.coordinator.Phase.Cleaning => ok true
+    | vdiff_contracts.coordinator.Phase.Done => ok false
+    | vdiff_contracts.coordinator.Phase.Failed => ok false
+  | vdiff_contracts.coordinator.Phase.Done =>
+    match b with
+    | vdiff_contracts.coordinator.Phase.Preparing => ok false
+    | vdiff_contracts.coordinator.Phase.Diffing => ok false
+    | vdiff_contracts.coordinator.Phase.Checking => ok false
+    | vdiff_contracts.coordinator.Phase.Encoding => ok false
+    | vdiff_contracts.coordinator.Phase.Cleaning => ok false
+    | vdiff_contracts.coordinator.Phase.Done => ok true
+    | vdiff_contracts.coordinator.Phase.Failed => ok false
+  | vdiff_contracts.coordinator.Phase.Failed =>
+    match b with
+    | vdiff_contracts.coordinator.Phase.Preparing => ok false
+    | vdiff_contracts.coordinator.Phase.Diffing => ok false
+    | vdiff_contracts.coordinator.Phase.Checking => ok false
+    | vdiff_contracts.coordinator.Phase.Encoding => ok false
+    | vdiff_contracts.coordinator.Phase.Cleaning => ok false
+    | vdiff_contracts.coordinator.Phase.Done => ok false
+    | vdiff_contracts.coordinator.Phase.Failed => ok true
+
+/-- [vdiff_contracts::coordinator::computation_phase]:
+    Source: 'crates/vdiff-contracts/src/coordinator.rs', lines 58:0-58:42
+    Name pattern: [vdiff_contracts::coordinator::computation_phase]
+    Visibility: public -/
+@[rust_fun "vdiff_contracts::coordinator::computation_phase"]
+def vdiff_contracts.coordinator.computation_phase
+  (p : vdiff_contracts.coordinator.Phase) : Result Bool := do
+  match p with
+  | vdiff_contracts.coordinator.Phase.Preparing => ok true
+  | vdiff_contracts.coordinator.Phase.Diffing => ok true
+  | vdiff_contracts.coordinator.Phase.Checking => ok true
+  | vdiff_contracts.coordinator.Phase.Encoding => ok true
+  | vdiff_contracts.coordinator.Phase.Cleaning => ok false
+  | vdiff_contracts.coordinator.Phase.Done => ok false
+  | vdiff_contracts.coordinator.Phase.Failed => ok false
+
+/-- [vdiff_contracts::diff::DiffError]
+    Source: 'crates/vdiff-contracts/src/diff.rs', lines 4:0-4:18
+    Name pattern: [vdiff_contracts::diff::DiffError]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::diff::DiffError"]
+inductive vdiff_contracts.diff.DiffError where
+| Workspace : vdiff_contracts.diff.DiffError
+| OutputCapacity : vdiff_contracts.diff.DiffError
 
 /-- Trait declaration: [vdiff_contracts::initialization::InitializationSink]
     Source: 'crates/vdiff-contracts/src/initialization.rs', lines 6:0-6:28
@@ -2771,6 +2911,59 @@ structure vdiff_kernel.fuel.Ledger where
   active : Bool
   cleaning : Bool
 
+/-- [vdiff_kernel::coordinator::Coordinator]
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 13:0-13:22
+    Name pattern: [vdiff_kernel::coordinator::Coordinator]
+    Visibility: public -/
+@[rust_type "vdiff_kernel::coordinator::Coordinator"]
+structure vdiff_kernel.coordinator.Coordinator where
+  job : vdiff_contracts.coordinator.JobRef
+  ledger : vdiff_kernel.fuel.Ledger
+  phase : vdiff_contracts.coordinator.Phase
+
+/-- [vdiff_kernel::coordinator::correlated]:
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 19:0-19:51
+    Name pattern: [vdiff_kernel::coordinator::correlated] -/
+@[rust_fun "vdiff_kernel::coordinator::correlated"]
+def vdiff_kernel.coordinator.correlated
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) :
+  Result Bool
+  := do
+  if c.job.job = who.job
+  then
+    if c.job.request = who.request
+    then ok (c.job.generation = who.generation)
+    else ok false
+  else ok false
+
+/-- [vdiff_kernel::fuel::snapshot]:
+    Source: 'crates/vdiff-kernel/src/fuel.rs', lines 96:0-96:48
+    Name pattern: [vdiff_kernel::fuel::snapshot]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::fuel::snapshot"]
+def vdiff_kernel.fuel.snapshot
+  (ledger : vdiff_kernel.fuel.Ledger) :
+  Result vdiff_contracts.fuel.FuelSnapshot
+  := do
+  ok
+    {
+      computation := ledger.computation,
+      cleanup := ledger.cleanup,
+      grant := ledger.grant,
+      active := ledger.active,
+      cleaning := ledger.cleaning
+    }
+
+/-- [vdiff_kernel::coordinator::active]:
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 23:0-23:34
+    Name pattern: [vdiff_kernel::coordinator::active] -/
+@[rust_fun "vdiff_kernel::coordinator::active"]
+def vdiff_kernel.coordinator.active
+  (c : vdiff_kernel.coordinator.Coordinator) : Result Bool := do
+  let fs ← vdiff_kernel.fuel.snapshot c.ledger
+  ok fs.active
+
 /-- [vdiff_kernel::fuel::new_ledger]:
     Source: 'crates/vdiff-kernel/src/fuel.rs', lines 16:0-16:76
     Name pattern: [vdiff_kernel::fuel::new_ledger]
@@ -2793,6 +2986,52 @@ def vdiff_kernel.fuel.new_ledger
         active := false,
         cleaning := false
       })
+
+/-- [vdiff_kernel::coordinator::admit]:
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 29:0-29:96
+    Name pattern: [vdiff_kernel::coordinator::admit]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::coordinator::admit"]
+def vdiff_kernel.coordinator.admit
+  (job : vdiff_contracts.coordinator.JobRef) (total : Std.Usize)
+  (cleanup : Std.Usize) :
+  Result (core.result.Result vdiff_kernel.coordinator.Coordinator
+    vdiff_contracts.coordinator.CoordinatorError)
+  := do
+  let r ← vdiff_kernel.fuel.new_ledger total cleanup
+  match r with
+  | core.result.Result.Ok ledger =>
+    ok (core.result.Result.Ok
+      { job, ledger, phase := vdiff_contracts.coordinator.Phase.Preparing })
+  | core.result.Result.Err fe =>
+    match fe with
+    | vdiff_contracts.fuel.FuelError.CleanupLimit =>
+      ok (core.result.Result.Err
+        vdiff_contracts.coordinator.CoordinatorError.CleanupLimit)
+    | vdiff_contracts.fuel.FuelError.ActiveGrant =>
+      ok (core.result.Result.Err
+        (vdiff_contracts.coordinator.CoordinatorError.Fuel
+        vdiff_contracts.fuel.FuelError.ActiveGrant))
+    | vdiff_contracts.fuel.FuelError.ZeroMinimum =>
+      ok (core.result.Result.Err
+        (vdiff_contracts.coordinator.CoordinatorError.Fuel
+        vdiff_contracts.fuel.FuelError.ZeroMinimum))
+    | vdiff_contracts.fuel.FuelError.Exhausted =>
+      ok (core.result.Result.Err
+        (vdiff_contracts.coordinator.CoordinatorError.Fuel
+        vdiff_contracts.fuel.FuelError.Exhausted))
+    | vdiff_contracts.fuel.FuelError.BelowMinimum =>
+      ok (core.result.Result.Err
+        (vdiff_contracts.coordinator.CoordinatorError.Fuel
+        vdiff_contracts.fuel.FuelError.BelowMinimum))
+    | vdiff_contracts.fuel.FuelError.NoGrant =>
+      ok (core.result.Result.Err
+        (vdiff_contracts.coordinator.CoordinatorError.Fuel
+        vdiff_contracts.fuel.FuelError.NoGrant))
+    | vdiff_contracts.fuel.FuelError.Overreported =>
+      ok (core.result.Result.Err
+        (vdiff_contracts.coordinator.CoordinatorError.Fuel
+        vdiff_contracts.fuel.FuelError.Overreported))
 
 /-- [vdiff_kernel::fuel::balance]:
     Source: 'crates/vdiff-kernel/src/fuel.rs', lines 29:0-29:36
@@ -2849,6 +3088,50 @@ def vdiff_kernel.fuel.reserve
               ok (core.result.Result.Ok remaining,
                 { ledger with grant := remaining, active := true })
 
+/-- [vdiff_kernel::coordinator::reserve]:
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 43:0-48:36
+    Name pattern: [vdiff_kernel::coordinator::reserve]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::coordinator::reserve"]
+def vdiff_kernel.coordinator.reserve
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) (requested : Std.Usize)
+  (minimum : Std.Usize) :
+  Result ((core.result.Result Std.Usize
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  let b ← vdiff_kernel.coordinator.correlated c who
+  if b
+  then
+    let b1 ←
+      vdiff_contracts.coordinator.phase_eq c.phase
+        vdiff_contracts.coordinator.Phase.Done
+    if b1
+    then
+      ok (core.result.Result.Err
+        vdiff_contracts.coordinator.CoordinatorError.Terminal, c)
+    else
+      let b2 ←
+        vdiff_contracts.coordinator.phase_eq c.phase
+          vdiff_contracts.coordinator.Phase.Failed
+      if b2
+      then
+        ok (core.result.Result.Err
+          vdiff_contracts.coordinator.CoordinatorError.Terminal, c)
+      else
+        let (r, l) ← vdiff_kernel.fuel.reserve c.ledger requested minimum
+        match r with
+        | core.result.Result.Ok grant =>
+          ok (core.result.Result.Ok grant, { c with ledger := l })
+        | core.result.Result.Err e =>
+          ok (core.result.Result.Err
+            (vdiff_contracts.coordinator.CoordinatorError.Fuel e),
+            { c with ledger := l })
+  else
+    ok (core.result.Result.Err
+      vdiff_contracts.coordinator.CoordinatorError.Correlation, c)
+
 /-- [vdiff_kernel::fuel::settle]:
     Source: 'crates/vdiff-kernel/src/fuel.rs', lines 70:0-70:72
     Name pattern: [vdiff_kernel::fuel::settle]
@@ -2878,6 +3161,114 @@ def vdiff_kernel.fuel.settle
   else
     ok (core.result.Result.Err vdiff_contracts.fuel.FuelError.NoGrant, ledger)
 
+/-- [vdiff_kernel::coordinator::settle]:
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 62:0-62:92
+    Name pattern: [vdiff_kernel::coordinator::settle]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::coordinator::settle"]
+def vdiff_kernel.coordinator.settle
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) (used : Std.Usize) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  let b ← vdiff_kernel.coordinator.correlated c who
+  if b
+  then
+    let (r, l) ← vdiff_kernel.fuel.settle c.ledger used
+    match r with
+    | core.result.Result.Ok _ =>
+      ok (core.result.Result.Ok (), { c with ledger := l })
+    | core.result.Result.Err e =>
+      ok (core.result.Result.Err
+        (vdiff_contracts.coordinator.CoordinatorError.Fuel e),
+        { c with ledger := l })
+  else
+    ok (core.result.Result.Err
+      vdiff_contracts.coordinator.CoordinatorError.Correlation, c)
+
+/-- [vdiff_kernel::coordinator::enter]:
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 73:0-78:33
+    Name pattern: [vdiff_kernel::coordinator::enter] -/
+@[rust_fun "vdiff_kernel::coordinator::enter"]
+def vdiff_kernel.coordinator.enter
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef)
+  (prev : vdiff_contracts.coordinator.Phase)
+  (dst : vdiff_contracts.coordinator.Phase) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  let b ← vdiff_kernel.coordinator.correlated c who
+  if b
+  then
+    let b1 ← vdiff_contracts.coordinator.phase_eq c.phase prev
+    if b1
+    then
+      let b2 ← vdiff_kernel.coordinator.active c
+      if b2
+      then
+        ok (core.result.Result.Err
+          (vdiff_contracts.coordinator.CoordinatorError.Fuel
+          vdiff_contracts.fuel.FuelError.ActiveGrant), c)
+      else ok (core.result.Result.Ok (), { c with phase := dst })
+    else
+      ok (core.result.Result.Err
+        vdiff_contracts.coordinator.CoordinatorError.Phase, c)
+  else
+    ok (core.result.Result.Err
+      vdiff_contracts.coordinator.CoordinatorError.Correlation, c)
+
+/-- [vdiff_kernel::coordinator::enter_diffing]:
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 92:0-92:86
+    Name pattern: [vdiff_kernel::coordinator::enter_diffing]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::coordinator::enter_diffing"]
+def vdiff_kernel.coordinator.enter_diffing
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  vdiff_kernel.coordinator.enter c who
+    vdiff_contracts.coordinator.Phase.Preparing
+    vdiff_contracts.coordinator.Phase.Diffing
+
+/-- [vdiff_kernel::coordinator::enter_checking]:
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 96:0-96:87
+    Name pattern: [vdiff_kernel::coordinator::enter_checking]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::coordinator::enter_checking"]
+def vdiff_kernel.coordinator.enter_checking
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  vdiff_kernel.coordinator.enter c who
+    vdiff_contracts.coordinator.Phase.Diffing
+    vdiff_contracts.coordinator.Phase.Checking
+
+/-- [vdiff_kernel::coordinator::enter_encoding]:
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 100:0-100:87
+    Name pattern: [vdiff_kernel::coordinator::enter_encoding]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::coordinator::enter_encoding"]
+def vdiff_kernel.coordinator.enter_encoding
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  vdiff_kernel.coordinator.enter c who
+    vdiff_contracts.coordinator.Phase.Checking
+    vdiff_contracts.coordinator.Phase.Encoding
+
 /-- [vdiff_kernel::fuel::start_cleanup]:
     Source: 'crates/vdiff-kernel/src/fuel.rs', lines 88:0-88:66
     Name pattern: [vdiff_kernel::fuel::start_cleanup]
@@ -2894,23 +3285,142 @@ def vdiff_kernel.fuel.start_cleanup
       ledger)
   else ok (core.result.Result.Ok (), { ledger with cleaning := true })
 
-/-- [vdiff_kernel::fuel::snapshot]:
-    Source: 'crates/vdiff-kernel/src/fuel.rs', lines 96:0-96:48
-    Name pattern: [vdiff_kernel::fuel::snapshot]
+/-- [vdiff_kernel::coordinator::start_cleanup]:
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 106:0-106:86
+    Name pattern: [vdiff_kernel::coordinator::start_cleanup]
     Visibility: public -/
-@[rust_fun "vdiff_kernel::fuel::snapshot"]
-def vdiff_kernel.fuel.snapshot
-  (ledger : vdiff_kernel.fuel.Ledger) :
-  Result vdiff_contracts.fuel.FuelSnapshot
+@[rust_fun "vdiff_kernel::coordinator::start_cleanup"]
+def vdiff_kernel.coordinator.start_cleanup
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
   := do
-  ok
-    {
-      computation := ledger.computation,
-      cleanup := ledger.cleanup,
-      grant := ledger.grant,
-      active := ledger.active,
-      cleaning := ledger.cleaning
-    }
+  let b ← vdiff_kernel.coordinator.correlated c who
+  if b
+  then
+    let b1 ←
+      vdiff_contracts.coordinator.phase_eq c.phase
+        vdiff_contracts.coordinator.Phase.Done
+    if b1
+    then
+      ok (core.result.Result.Err
+        vdiff_contracts.coordinator.CoordinatorError.Terminal, c)
+    else
+      let (r, l) ← vdiff_kernel.fuel.start_cleanup c.ledger
+      match r with
+      | core.result.Result.Ok _ =>
+        ok (core.result.Result.Ok (),
+          {
+            c
+              with
+              ledger := l, phase := vdiff_contracts.coordinator.Phase.Cleaning
+          })
+      | core.result.Result.Err e =>
+        ok (core.result.Result.Err
+          (vdiff_contracts.coordinator.CoordinatorError.Fuel e),
+          { c with ledger := l })
+  else
+    ok (core.result.Result.Err
+      vdiff_contracts.coordinator.CoordinatorError.Correlation, c)
+
+/-- [vdiff_kernel::coordinator::fail]:
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 124:0-124:77
+    Name pattern: [vdiff_kernel::coordinator::fail]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::coordinator::fail"]
+def vdiff_kernel.coordinator.fail
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  let b ← vdiff_kernel.coordinator.correlated c who
+  if b
+  then
+    let b1 ← vdiff_contracts.coordinator.computation_phase c.phase
+    if b1
+    then
+      let b2 ← vdiff_kernel.coordinator.active c
+      if b2
+      then
+        ok (core.result.Result.Err
+          (vdiff_contracts.coordinator.CoordinatorError.Fuel
+          vdiff_contracts.fuel.FuelError.ActiveGrant), c)
+      else
+        ok (core.result.Result.Ok (),
+          { c with phase := vdiff_contracts.coordinator.Phase.Failed })
+    else
+      let b2 ←
+        vdiff_contracts.coordinator.phase_eq c.phase
+          vdiff_contracts.coordinator.Phase.Failed
+      if b2
+      then
+        let b3 ← vdiff_kernel.coordinator.active c
+        if b3
+        then
+          ok (core.result.Result.Err
+            (vdiff_contracts.coordinator.CoordinatorError.Fuel
+            vdiff_contracts.fuel.FuelError.ActiveGrant), c)
+        else
+          ok (core.result.Result.Ok (),
+            { c with phase := vdiff_contracts.coordinator.Phase.Failed })
+      else
+        ok (core.result.Result.Err
+          vdiff_contracts.coordinator.CoordinatorError.Phase, c)
+  else
+    ok (core.result.Result.Err
+      vdiff_contracts.coordinator.CoordinatorError.Correlation, c)
+
+/-- [vdiff_kernel::coordinator::finish]:
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 139:0-139:79
+    Name pattern: [vdiff_kernel::coordinator::finish]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::coordinator::finish"]
+def vdiff_kernel.coordinator.finish
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  let b ← vdiff_kernel.coordinator.correlated c who
+  if b
+  then
+    let b1 ←
+      vdiff_contracts.coordinator.phase_eq c.phase
+        vdiff_contracts.coordinator.Phase.Cleaning
+    if b1
+    then
+      let b2 ← vdiff_kernel.coordinator.active c
+      if b2
+      then
+        ok (core.result.Result.Err
+          (vdiff_contracts.coordinator.CoordinatorError.Fuel
+          vdiff_contracts.fuel.FuelError.ActiveGrant), c)
+      else
+        ok (core.result.Result.Ok (),
+          { c with phase := vdiff_contracts.coordinator.Phase.Done })
+    else
+      ok (core.result.Result.Err
+        vdiff_contracts.coordinator.CoordinatorError.Phase, c)
+  else
+    ok (core.result.Result.Err
+      vdiff_contracts.coordinator.CoordinatorError.Correlation, c)
+
+/-- [vdiff_kernel::coordinator::snapshot]:
+    Source: 'crates/vdiff-kernel/src/coordinator.rs', lines 154:0-154:55
+    Name pattern: [vdiff_kernel::coordinator::snapshot]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::coordinator::snapshot"]
+def vdiff_kernel.coordinator.snapshot
+  (c : vdiff_kernel.coordinator.Coordinator) :
+  Result vdiff_contracts.coordinator.CoordinatorSnapshot
+  := do
+  let fs ← vdiff_kernel.fuel.snapshot c.ledger
+  ok { job := c.job, phase := c.phase, fuel := fs }
 
 /-- [vdiff_kernel::initialization::Initialization]
     Source: 'crates/vdiff-kernel/src/initialization.rs', lines 5:0-5:25
@@ -3302,8 +3812,125 @@ def roots.fuel_snapshot
   := do
   vdiff_kernel.fuel.snapshot ledger
 
+/-- [vdiff_verify::roots::coordinator_admit]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 119:4-128:5
+    Visibility: public -/
+def roots.coordinator_admit
+  (job : vdiff_contracts.coordinator.JobRef) (total : Std.Usize)
+  (cleanup : Std.Usize) :
+  Result (core.result.Result vdiff_kernel.coordinator.Coordinator
+    vdiff_contracts.coordinator.CoordinatorError)
+  := do
+  vdiff_kernel.coordinator.admit job total cleanup
+
+/-- [vdiff_verify::roots::coordinator_reserve]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 129:4-136:5
+    Visibility: public -/
+def roots.coordinator_reserve
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) (requested : Std.Usize)
+  (minimum : Std.Usize) :
+  Result ((core.result.Result Std.Usize
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  vdiff_kernel.coordinator.reserve c who requested minimum
+
+/-- [vdiff_verify::roots::coordinator_settle]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 137:4-143:5
+    Visibility: public -/
+def roots.coordinator_settle
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) (used : Std.Usize) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  vdiff_kernel.coordinator.settle c who used
+
+/-- [vdiff_verify::roots::coordinator_enter_diffing]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 144:4-149:5
+    Visibility: public -/
+def roots.coordinator_enter_diffing
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  vdiff_kernel.coordinator.enter_diffing c who
+
+/-- [vdiff_verify::roots::coordinator_enter_checking]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 150:4-155:5
+    Visibility: public -/
+def roots.coordinator_enter_checking
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  vdiff_kernel.coordinator.enter_checking c who
+
+/-- [vdiff_verify::roots::coordinator_enter_encoding]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 156:4-161:5
+    Visibility: public -/
+def roots.coordinator_enter_encoding
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  vdiff_kernel.coordinator.enter_encoding c who
+
+/-- [vdiff_verify::roots::coordinator_start_cleanup]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 162:4-167:5
+    Visibility: public -/
+def roots.coordinator_start_cleanup
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  vdiff_kernel.coordinator.start_cleanup c who
+
+/-- [vdiff_verify::roots::coordinator_fail]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 168:4-173:5
+    Visibility: public -/
+def roots.coordinator_fail
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  vdiff_kernel.coordinator.fail c who
+
+/-- [vdiff_verify::roots::coordinator_finish]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 174:4-179:5
+    Visibility: public -/
+def roots.coordinator_finish
+  (c : vdiff_kernel.coordinator.Coordinator)
+  (who : vdiff_contracts.coordinator.JobRef) :
+  Result ((core.result.Result Unit
+    vdiff_contracts.coordinator.CoordinatorError) ×
+    vdiff_kernel.coordinator.Coordinator)
+  := do
+  vdiff_kernel.coordinator.finish c who
+
+/-- [vdiff_verify::roots::coordinator_snapshot]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 180:4-184:5
+    Visibility: public -/
+def roots.coordinator_snapshot
+  (c : vdiff_kernel.coordinator.Coordinator) :
+  Result vdiff_contracts.coordinator.CoordinatorSnapshot
+  := do
+  vdiff_kernel.coordinator.snapshot c
+
 /-- [vdiff_verify::roots::diff_start]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 119:4-126:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 186:4-193:5
     Visibility: public -/
 def roots.diff_start
   (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
@@ -3316,7 +3943,7 @@ def roots.diff_start
   vdiff_engine.sliced.start source target table out
 
 /-- [vdiff_verify::roots::diff_advance]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 127:4-135:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 194:4-202:5
     Visibility: public -/
 def roots.diff_advance
   (session : vdiff_engine.sliced.Session) (grant : Std.Usize) :
@@ -3336,7 +3963,7 @@ def roots.diff_advance
   ok ((dr, s), back)
 
 /-- [vdiff_verify::roots::diff_output]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 136:4-138:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 203:4-205:5
     Visibility: public -/
 def roots.diff_output
   (session : vdiff_engine.sliced.Session) :
@@ -3347,7 +3974,7 @@ def roots.diff_output
   ok (o, { session with table := s.table, out := s.out })
 
 /-- [vdiff_verify::roots::initialization_start]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 139:4-144:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 206:4-211:5
     Visibility: public -/
 def roots.initialization_start
   (cells : Std.Usize) (spans : Std.Usize) :
@@ -3356,7 +3983,7 @@ def roots.initialization_start
   vdiff_kernel.initialization.start cells spans
 
 /-- [vdiff_verify::roots::initialization_advance]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 145:4-151:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 212:4-218:5
     Visibility: public -/
 def roots.initialization_advance
   {S : Type} (vdiff_contractsinitializationInitializationSinkInst :

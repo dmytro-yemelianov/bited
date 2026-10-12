@@ -1,0 +1,10 @@
+   Compiling vdiff-contracts v0.0.0 ($DISPOSABLE/crates/vdiff-contracts)
+   Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
+     Running tests/coordinator.rs (target/aarch64-apple-darwin/debug/deps/coordinator-0d5698acd5502e4f)
+
+running 1 test
+test shared_coordinator_traces ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
