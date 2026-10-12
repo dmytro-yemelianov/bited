@@ -9,6 +9,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
+from collections import Counter
 from datetime import datetime, timezone
 from fixtures import finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
 
@@ -19,13 +21,20 @@ GENERATED = ROOT / "formal/VerifiedDiff/Generated"
 # The milestone whose evidence and review this tree produces. Closed
 # milestones keep their records under evidence/ and are reproducible from
 # their tags (M0: tag m0).
-MILESTONE = "M1d"
+MILESTONE = "M1e"
 SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming "
          "application, M1c bounded reference diff (dp-delete-first-v1), "
-         "M1d strict Rust plan validation and bounded VDP1 encoding with host digest finalization and detached policy metadata")
-# All implementation obligations have landed. Closure still requires the full
-# technical evidence run and a current independent review.
-PENDING_OBLIGATIONS = []
+         "M1d strict Rust plan validation and bounded VDP1 encoding with host digest finalization and detached policy metadata; "
+         "M1e engine/checker separation through a unified extraction root (kernel implementation pending)")
+# This architecture slice preserves previous claims; it does not close M1e.
+PENDING_OBLIGATIONS = [
+    "configured cell/workspace admission before allocation",
+    "fuel accounting and sliced DP execution",
+    "latched decoder errors",
+    "pure kernel lifecycle, capability, cancellation and single-use commit transitions",
+    "native staging/publication behavior and CLI",
+    "full M1e mutation evidence and independent review",
+]
 REVIEW_PIN = ROOT / f"evidence/{MILESTONE.lower()}-review-pin.json"
 REVIEW_RECORD = f"evidence/{MILESTONE.lower()}-independent-review.md"
 MUTATION_RECORDS = ROOT / f"evidence/{MILESTONE.lower()}-mutations.json"
@@ -41,12 +50,15 @@ REVIEWED = [
     "formal/VerifiedDiff/Statements.lean", "formal/VerifiedDiff/Contract.lean",
     "spec/0001-m0-representation.md", "spec/0002-m1a-normalization.md", "spec/0003-m1b-vdp1.md",
     "spec/0004-m1c-reference-diff.md",
-    "spec/0005-m1d-plan-lowering.md", "conformance/plan.tsv",
+    "spec/0005-m1d-plan-lowering.md", "spec/0006-m1e-kernel-boundary.md",
+    "Cargo.toml", "Cargo.lock", "crates/vdiff-contracts/Cargo.toml", "crates/vdiff-check/Cargo.toml",
+    "crates/vdiff-engine/Cargo.toml", "crates/vdiff-verify/Cargo.toml",
+    "crates/vdiff-verify/src/lib.rs", "crates/vdiff-engine/src/lib.rs", "crates/vdiff-check/src/lib.rs", "conformance/plan.tsv",
     "crates/vdiff-contracts/src/encoding.rs", "crates/vdiff-check/tests/encoding.rs",
     "conformance/encoding.tsv", "conformance/finalized.tsv", "crates/vdiff-contracts/src/plan.rs", "crates/vdiff-check/tests/plan.rs",
     "crates/vdiff-contracts/src/patch.rs", "crates/vdiff-contracts/src/span.rs",
     "crates/vdiff-contracts/src/vdp1.rs", "crates/vdiff-check/tests/vdp1.rs", "conformance/vdp1.tsv",
-    "crates/vdiff-contracts/src/diff.rs", "crates/vdiff-check/tests/dp.rs", "conformance/diff.tsv",
+    "crates/vdiff-contracts/src/diff.rs", "crates/vdiff-engine/tests/dp.rs", "conformance/diff.tsv",
     "crates/vdiff-check/tests/conformance.rs", "crates/vdiff-check/tests/normalize.rs",
     "conformance/apply.tsv", "conformance/normalize.tsv", "evidence/proof-map.json", REVIEW_RECORD,
     "formal/VerifiedDiff.lean", "formal/VerifiedDiffAudit.lean", "formal/VerifiedDiff/Audit.lean",
@@ -88,16 +100,70 @@ def compiler_env(version):
     return env
 
 
+# Every crate that contributes code or extraction roots is checked before extraction.
+COVERED_CRATES = {
+    "vdiff-contracts": (),
+    "vdiff-check": ("vdiff-contracts",),
+    "vdiff-engine": ("vdiff-contracts",),
+    "vdiff-verify": ("vdiff-contracts", "vdiff-check", "vdiff-engine"),
+}
+
+
+def configuration():
+    """Keep production dependencies inward and runtime/extraction code selection equal."""
+    for crate, dependencies in COVERED_CRATES.items():
+        directory = ROOT / "crates" / crate
+        manifest = tomllib.loads((directory / "Cargo.toml").read_text())
+        if ((directory / "build.rs").exists() or "build" in manifest["package"] or
+                any(key in manifest for key in ("features", "build-dependencies", "target"))):
+            raise RuntimeError(f"new build configuration needs correspondence review: {crate}")
+        expected = {name: {"path": "../" + name} for name in dependencies}
+        dev = {"vdiff-check": {"path": "../vdiff-check"}} if crate == "vdiff-engine" else {}
+        if manifest.get("dependencies", {}) != expected or manifest.get("dev-dependencies", {}) != dev:
+            raise RuntimeError(f"covered crate dependency boundary changed: {crate}")
+        if crate == "vdiff-verify" and manifest["package"].get("publish") is not False:
+            raise RuntimeError("verification root must remain unpublished")
+        for path in (directory / "src").rglob("*.rs"):
+            if re.search(r"\b(cfg|cfg_attr)\s*[!(]", path.read_text()):
+                raise RuntimeError(f"conditional covered code needs correspondence review: {path}")
+
+
+def extracted_model_coverage(dest):
+    """An empty/partial successful extraction is not a correspondence result."""
+    text = "\n".join(path.read_text() for path in sorted(dest.rglob("*.lean")))
+    definitions = Counter(re.findall(r"(?m)^def ([\w.]+)\b", text))
+    entries = json.loads((ROOT / "evidence/proof-map.json").read_text())
+    for entry in entries:
+        model = entry["model"]
+        if model == "-":
+            continue
+        prefix = "VerifiedDiffRust."
+        if not model.startswith(prefix):
+            raise RuntimeError(f"unexpected extracted model name: {model}")
+        name = model[len(prefix):]
+        names = ([name[:-1] + field for field in ("source", "target", "spans", "policy")]
+                 if name == "vdiff_check.plan.ValidatedPlan.impl.*" else [name])
+        for required in names:
+            if definitions[required] != 1:
+                raise RuntimeError(f"extracted model must define exactly once: {prefix}{required}")
+    types = Counter(re.findall(r'rust_type "(vdiff_contracts::[^"\n]+)"', text))
+    if not types or any(count != 1 for count in types.values()):
+        raise RuntimeError("extracted model must have one shared contract type universe")
+
+
 def extract(dest):
+    configuration()
     toolchain()
     work = ROOT / ".work"
     work.mkdir(exist_ok=True)
-    llbc = work / "vdiff_check.llbc"
+    llbc = work / "vdiff_verify.llbc"
     llbc.unlink(missing_ok=True)
     env = compiler_env(PINS["EXTRACTION_RUST"])
     env["CARGO_TARGET_DIR"] = str(work / "charon-target")
     run([TOOL / "charon/bin/charon", "cargo", "--preset=aeneas", "--error-on-warnings",
-         "--include", "vdiff_contracts", "--dest-file", llbc, "--", "--package", "vdiff-check",
+         "--include", "vdiff_contracts", "--include", "vdiff_check", "--include", "vdiff_engine",
+         "--start-from", "vdiff_verify", "--start-from", "vdiff_check", "--start-from", "vdiff_engine",
+         "--dest-file", llbc, "--", "--package", "vdiff-verify",
          "--lib", "--target", PINS["TARGET"], "--no-default-features", "--locked"], env=env)
     if not llbc.is_file():
         raise RuntimeError("Charon did not emit fresh LLBC")
@@ -107,6 +173,8 @@ def extract(dest):
     for path in dest.rglob("*.lean"):
         if re.search(r"\b(axiom|sorry|admit)\b", path.read_text()):
             raise RuntimeError(f"unapproved generated axiom/placeholder in {path}")
+
+    extracted_model_coverage(dest)
 
 
 def files(path):
@@ -249,15 +317,7 @@ def coverage():
 
 
 def verify():
-    # The covered crates have no conditional compilation or features. Refuse new code selection
-    # mechanisms until their runtime/extraction correspondence is reviewed.
-    for crate in ["vdiff-contracts", "vdiff-check"]:
-        directory = ROOT / "crates" / crate
-        if (directory / "build.rs").exists() or "[features]" in (directory / "Cargo.toml").read_text():
-            raise RuntimeError("new build configuration needs correspondence review")
-        for path in (directory / "src").rglob("*.rs"):
-            if re.search(r"\b(cfg|cfg_attr)\s*[!(]", path.read_text()):
-                raise RuntimeError("conditional covered code needs correspondence review")
+    configuration()
     fresh()
     for path, text in modules(ROOT).items():
         if (ROOT / path).read_text() != text:
@@ -336,11 +396,11 @@ def evidence():
         "pending_obligations": PENDING_OBLIGATIONS,
         "inputs_sha256": before, "pins": PINS, "effective_configuration": cfg,
         "features": [], "profile": "dev/test; explicit overflow checks enabled",
-        "code_selection": "No cfg/cfg_attr/cfg! or build.rs or feature declarations in covered crates; both use the same path dependency and target.",
+        "code_selection": "No cfg/cfg_attr/cfg! or build.rs or feature declarations in all four covered crates; reviewed inward path dependencies and one target. Verification-only root reaches actual dependency bodies in one model; dependency MIR is optimized.",
         "lean": capture(["lake", "env", "lean", "--version"]),
         "aeneas_binary_sha256": hashlib.sha256((TOOL / "bin/aeneas").read_bytes()).hexdigest(),
         "charon_binary_sha256": hashlib.sha256((TOOL / "charon/bin/charon").read_bytes()).hexdigest(),
-        "llbc_sha256": hashlib.sha256((ROOT / ".work/vdiff_check.llbc").read_bytes()).hexdigest(),
+        "llbc_sha256": hashlib.sha256((ROOT / ".work/vdiff_verify.llbc").read_bytes()).hexdigest(),
         "standard_models_sha256": {str(p.relative_to(TOOL)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted((TOOL / "backends/lean/Aeneas/Std").rglob("*.lean"))},
         "proof_map": json.loads((ROOT / "evidence/proof-map.json").read_text()),

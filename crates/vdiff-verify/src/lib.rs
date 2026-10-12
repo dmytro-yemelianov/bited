@@ -1,0 +1,70 @@
+//! Extraction roots only; production crates never depend on this crate.
+#![no_std]
+#![forbid(unsafe_code)]
+
+pub mod roots {
+    use vdiff_check::{
+        plan::ValidatedPlan,
+        vdp1::{Applier, Decoder},
+    };
+    use vdiff_contracts::{
+        diff::DiffError,
+        encoding::{DigestProvider, EncodeError, Encoded},
+        patch::{ApplyError, PatchProgram},
+        plan::{PlanError, PolicyId},
+        span::{NormalizeError, Span},
+        vdp1::{DecodeError, Event, Limits, PatchError},
+    };
+
+    pub fn apply(
+        source: &[u8],
+        program: PatchProgram<'_>,
+        out: &mut [u8],
+    ) -> Result<usize, ApplyError> {
+        vdiff_check::apply(source, program, out)
+    }
+    pub fn normalize(spans: &mut [Span]) -> Result<usize, NormalizeError> {
+        vdiff_check::normalize(spans)
+    }
+    pub fn diff(
+        source: &[u8],
+        target: &[u8],
+        table: &mut [usize],
+        out: &mut [Span],
+    ) -> Result<usize, DiffError> {
+        vdiff_engine::diff(source, target, table, out)
+    }
+    pub fn validate<'a>(
+        source: &'a [u8],
+        target: &'a [u8],
+        spans: &'a [Span],
+        policy: PolicyId,
+    ) -> Result<ValidatedPlan<'a>, PlanError> {
+        vdiff_check::plan::validate(source, target, spans, policy)
+    }
+    pub fn encode<D: DigestProvider>(
+        validated: &ValidatedPlan<'_>,
+        limits: Limits,
+        out: &mut [u8],
+        provider: &D,
+    ) -> Result<Encoded, EncodeError> {
+        vdiff_check::encoding::encode(validated, limits, out, provider)
+    }
+    pub fn header_bytes(d: &Decoder) -> [u8; 144] {
+        vdiff_check::vdp1::header_bytes(d)
+    }
+    pub fn next(d: &mut Decoder, chunk: &[u8]) -> Result<(usize, Option<Event>), DecodeError> {
+        vdiff_check::vdp1::next(d, chunk)
+    }
+    pub fn written(a: &Applier) -> usize {
+        vdiff_check::vdp1::written(a)
+    }
+    pub fn apply_patch(
+        source: &[u8],
+        patch: &[u8],
+        out: &mut [u8],
+        limits: Limits,
+    ) -> Result<usize, PatchError> {
+        vdiff_check::vdp1::apply_patch(source, patch, out, limits)
+    }
+}

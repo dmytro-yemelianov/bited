@@ -1,4 +1,4 @@
-import VerifiedDiff.Generated.VdiffCheck
+import VerifiedDiff.Generated.VdiffVerify
 import VerifiedDiff.Spec.Patch
 import VerifiedDiff.Spec.Normalization
 import VerifiedDiff.Spec.Vdp1
@@ -7,7 +7,7 @@ import VerifiedDiff.Spec.Plan
 import VerifiedDiff.Spec.Encoding
 
 open Aeneas Aeneas.Std
-open VerifiedDiffRust
+open VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
 
 namespace VerifiedDiff.Refinement
 

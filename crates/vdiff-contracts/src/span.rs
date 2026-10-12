@@ -21,3 +21,12 @@ pub enum NormalizeError {
     ZeroLength,
     LengthOverflow,
 }
+
+/// Equality shared by checking and engine code.
+pub fn same_kind(a: Kind, b: Kind) -> bool {
+    match a {
+        Kind::Keep => matches!(b, Kind::Keep),
+        Kind::Delete => matches!(b, Kind::Delete),
+        Kind::Insert => matches!(b, Kind::Insert),
+    }
+}

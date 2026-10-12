@@ -1,8 +1,9 @@
-use vdiff_check::{apply, cells, diff};
+use vdiff_check::apply;
 use vdiff_contracts::diff::DiffError;
 use vdiff_contracts::patch::{Op, PatchProgram};
 use vdiff_contracts::plan::PolicyId;
 use vdiff_contracts::span::{Kind, Span};
+use vdiff_engine::{cells, diff};
 
 fn hex(s: &str) -> Vec<u8> {
     if s == "-" {

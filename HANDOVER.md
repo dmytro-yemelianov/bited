@@ -4,7 +4,8 @@
 
 - **Location:** worktree `/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f`, branch `casual-greeting-95b91c5f`. The repository has no remote. Nothing has been pushed, and `main` is untouched.
 - **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice is `b3913c1`. The payload-spooling slice is `0bac1d3`; complete encoder finalization and milestone closure are at tag `m1d` on this branch. Local tags are `m0`, `m1a`, `m1b`, `m1c` and `m1d`.
-- **Gates:** M1d is closed at tag `m1d`. `cargo xtask evidence` passed the full historical and M1d suite; independent review is pinned and current, pending obligations are empty, and `evidence/m1d.json` reports `milestone_closed: true`. All source/configuration hashes and all 309 retained mutation-log hashes match. The tools still target M1d until the next milestone starts. See `evidence/m1d-review.md` for the executed checks.
+- **Current work:** M1e has started with the engine/checker extraction boundary; see the new M1e section below. The tools now target M1e and keep it open with explicit pending obligations.
+- **Closed baseline gates:** M1d is closed at tag `m1d`. `cargo xtask evidence` passed the full historical and M1d suite; independent review is pinned and current, pending obligations are empty, and `evidence/m1d.json` reports `milestone_closed: true`. All source/configuration hashes and all 309 retained mutation-log hashes match. These are the historical M1d closure records; reproduce them from tag `m1d`. See `evidence/m1d-review.md` for the executed checks.
 
 | Milestone | Scope | Records |
 | --- | --- | --- |
@@ -29,6 +30,38 @@ Full runs can be slow under concurrent machine load; keep input files unchanged.
 
 The sections below preserve the results at each implementation checkpoint;
 their historical counts and pending work are superseded by later sections.
+
+## M1e engine/checker extraction boundary
+
+The first M1e slice moves DP and its integration tests to `vdiff-engine`.
+Checker and engine each depend only on contracts in production; the engine
+uses checking through a test-only dependency. `same_kind` now lives in
+`vdiff-contracts::span` and keeps the same refinement.
+
+The pinned tools can extract both production crates into one model through
+unpublished `vdiff-verify`, whose `roots` module contains nine thin calls.
+Explicit Charon dependency starting points alone are insufficient: they put
+bodies in LLBC, but Aeneas's `simplify_trait_calls` filters dependency leaves
+that have no callers. The explicit calls keep all 82 existing definitions.
+The generated file is now `Generated/VdiffVerify.lean`, with checker and engine
+namespaces under `VerifiedDiffRust`; shared types occur once. Never rewrite
+this generated file by hand.
+
+`tools/verify.py` checks configuration/dependency directions for all four
+crates and rejects missing proof-map definitions even when both extractors
+succeed. All 110 obligations remain required. Historical mutation paths now
+follow the engine and shared comparator. `extraction_boundary_mutations`
+adds dependency, cfg, feature, build-script and missing-root cases to the
+full gate. See `spec/0006-m1e-kernel-boundary.md` and `evidence/m1e-review.md`
+for scope and executed validation. Fresh `cargo xtask verify` passes all 110
+obligations, 40 modules and 5,578 declarations; `cargo xtask test` passes 21
+tests. `evidence/m1e-boundary.json` retains 21 focused steps and 11 required
+rejections with matching source/log hashes. Restored controls pass. The full
+M1e suite/review remain pending, and `review-status` intentionally reports pending.
+
+Next: specify configured workspace admission and fuel/sliced execution before
+implementing kernel transitions. Keep M1e open for all remaining obligations
+below; do not tag or claim closure based on this architecture slice.
 
 ## M1d foundation and Rust checker implemented
 
@@ -174,12 +207,10 @@ the independent reviewer re-reviewed and re-pinned this gate repair. Partial
 attempt logs are retained in `.work/m1d-evidence-attempt1*`; the complete rerun
 has 309 unique names and every log matches its recorded hash.
 
-Begin M1e with an ADR and disposable multi-crate extraction probe: settle the
-shared-enum `Discriminant` collision and move reference DP into an engine crate
-before the kernel depends on `vdiff-check`. Keep the current single extracted
-crate until that bridge works. Then specify configured workspace admission and
-fuel/sliced execution before implementing the kernel transitions. The remaining
-M1e obligations are listed below.
+The initial M1e extraction bridge and engine move are now implemented in the
+section above. Next specify configured workspace admission and fuel/sliced
+execution before implementing kernel transitions. The remaining M1e
+obligations are listed below.
 
 The encoder does not add a production SHA-256 provider, disk spool, lifecycle
 publication, or engine optimality claim. Digest-provider correctness and normal
@@ -215,7 +246,8 @@ Commands: `cargo xtask test | extract | verify | mutations | evidence | review-s
 ## Lessons from completed milestones
 
 - **Unique mutation names.** The runner now rejects duplicate step names before executing or overwriting logs. Always check retained log hashes against the final mutation records before committing evidence.
-- **One extracted crate.** The pinned Aeneas gives a generated enum's `Discriminant` instance a global name such as `instDiscriminantKindIsize`. Two models that share `vdiff_contracts::span::Kind` cannot be imported together. A facade crate that only re-exports others extracts nothing.
+- **One shared extracted model.** The M1e verification root resolves this by
+  making dependency leaves reachable in one graph; see the new ADR. The pinned Aeneas gives a generated enum's `Discriminant` instance a global name such as `instDiscriminantKindIsize`. Two models that share `vdiff_contracts::span::Kind` cannot be imported together. A facade crate that only re-exports others extracts nothing.
 - **Avoid nonlinear index arithmetic in Rust.** Carry a row offset instead of computing `i * width`. Products leave overflow goals that `scalar_tac` and `omega` cannot discharge after substitution.
 - **Charon and Aeneas share common subexpressions,** so the model's shape can differ from the source. A manual `let* … ← X_spec` chain then breaks on the mutant: unification fails, or "LE.le is not a supported spec statement" appears when a precondition is left unsolved. Neither carries a semantic marker. Use shape-preserving mutants, or shape-agnostic proofs: `step*` followed by an `all_goals` finisher that rederives values and closes with `omega` or `scalar_tac`.
 - **Derive branch facts with `scalar_tac`, not by coercing hypotheses.** For example, write `have : x ≤ y := by scalar_tac`, not `:= hle`. A mutated comparison then fails semantically.

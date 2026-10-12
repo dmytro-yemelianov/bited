@@ -1,0 +1,12 @@
+[package]
+name = "vdiff-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+vdiff-contracts = { path = "../vdiff-contracts" }
+
+[dev-dependencies]
+vdiff-check = { path = "../vdiff-check" }

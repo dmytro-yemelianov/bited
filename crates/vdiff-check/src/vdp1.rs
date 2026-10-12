@@ -140,7 +140,7 @@ fn kind_of(b: u8) -> Option<Kind> {
 
 fn repeats(previous: Option<Kind>, k: Kind) -> bool {
     match previous {
-        Some(p) => crate::normalize::same_kind(p, k),
+        Some(p) => vdiff_contracts::span::same_kind(p, k),
         None => false,
     }
 }

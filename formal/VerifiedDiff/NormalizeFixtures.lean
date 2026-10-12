@@ -1,7 +1,7 @@
 -- Generated from conformance/normalize.tsv by tools/fixtures.py.
 import VerifiedDiff.Public
 
-open Aeneas Aeneas.Std Result WP VerifiedDiffRust
+open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
 open VerifiedDiff VerifiedDiff.Refinement
 
 namespace VerifiedDiff.NormalizeFixtures

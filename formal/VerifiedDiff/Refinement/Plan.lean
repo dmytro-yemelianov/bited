@@ -2,7 +2,7 @@ import VerifiedDiff.Refinement.Normalization
 import VerifiedDiff.Proofs.Plan
 
 open Aeneas Aeneas.Std Result WP
-open VerifiedDiffRust
+open VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
 
 namespace VerifiedDiff.Refinement
 

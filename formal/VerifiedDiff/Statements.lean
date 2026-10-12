@@ -5,7 +5,7 @@ import VerifiedDiff.Spec.Plan
     the generated model, the specification and the abstraction functions, so
     later project modules cannot change how these statements elaborate. -/
 
-open Aeneas Aeneas.Std Result WP VerifiedDiffRust
+open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
 open VerifiedDiff.Refinement
 
 namespace VerifiedDiff.Statements

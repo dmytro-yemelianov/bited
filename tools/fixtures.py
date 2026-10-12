@@ -44,7 +44,7 @@ def render_public(root: Path) -> str:
         return "[" + ", ".join(f"{v}#u8" for v in values) + "]"
 
     lines = [HEADER, "import VerifiedDiff.Public", "",
-             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust",
              "open VerifiedDiff VerifiedDiff.Refinement", ""]
     for name, src, lit, ops, cap, expected, tgt in cases(root):
         if expected != "ok":
@@ -108,7 +108,7 @@ def render_normalize(root: Path) -> str:
         return "[" + ", ".join(f"⟨.{KINDS[k][0]}, {n}⟩" for k, n, _ in spans) + "]"
 
     lines = [NORMALIZE_HEADER, "import VerifiedDiff.Public", "",
-             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust",
              "open VerifiedDiff VerifiedDiff.Refinement", "",
              "namespace VerifiedDiff.NormalizeFixtures", ""]
     for name, spans, expected, canonical in normalize_cases(root):
@@ -183,7 +183,7 @@ def render_vdp1_public(root: Path) -> str:
         return "[" + ", ".join(f"{v}#u8" for v in values) + "]"
 
     lines = [VDP1_HEADER, "import VerifiedDiff.Public", "",
-             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust",
              "open VerifiedDiff VerifiedDiff.Refinement", "", "set_option maxRecDepth 100000", ""]
     for name, (s, t, o, p), data, expected, spans, literals in vdp1_cases(root):
         source_length = int.from_bytes(bytes(data[16:24]), "little") if len(data) >= 24 else 0
@@ -252,7 +252,7 @@ def render_diff_public(root: Path) -> str:
         return "[" + ", ".join(f"{v}#u8" for v in values) + "]"
 
     lines = [DIFF_HEADER, "import VerifiedDiff.Public", "",
-             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust",
              "open VerifiedDiff VerifiedDiff.Refinement", ""]
     for name, source, target, spans in diff_cases(root):
         spec = spec_spans(spans)
@@ -337,7 +337,7 @@ def render_plan_public(root: Path) -> str:
 
     lines = ["-- Generated from conformance/plan.tsv by tools/fixtures.py.",
              "import VerifiedDiff.Public", "",
-             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust",
              "open VerifiedDiff VerifiedDiff.Refinement", ""]
     for name, source, target, spans, expected, _, _ in plan_cases(root):
         # Aeneas leaves usize width abstract. The 64-bit MAX hostile case is
@@ -380,7 +380,7 @@ def encoding_cases(root: Path):
 def render_encoding(root: Path) -> str:
     lines = ["-- Generated from conformance/encoding.tsv and plan.tsv by tools/fixtures.py.",
              "import VerifiedDiff.Public", "import VerifiedDiff.PlanPublicFixtures", "",
-             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust",
              "open VerifiedDiff VerifiedDiff.Refinement", "", "set_option maxRecDepth 4096", ""]
     for name, plan_row, limits, capacity, expected, payload, total in encoding_cases(root):
         plan_name, source, target, spans, _, _, wire = plan_row
@@ -447,7 +447,7 @@ def finalized_cases(root: Path):
 def render_finalized(root: Path) -> str:
     lines = ["-- Generated from conformance/finalized.tsv, encoding.tsv and plan.tsv.",
              "import VerifiedDiff.EncodingFixtures", "import VerifiedDiff.PlanFixtures", "",
-             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust",
              "open VerifiedDiff VerifiedDiff.Refinement", "", "set_option maxRecDepth 4096", "",
              "namespace VerifiedDiff.FinalizedFixtures", "",
              "-- A total, explicitly noncryptographic test provider.",

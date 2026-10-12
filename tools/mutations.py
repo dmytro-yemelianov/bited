@@ -22,6 +22,44 @@ def snapshot(root, dest):
     (dest / ".lake/packages").symlink_to(root / ".lake/packages", target_is_directory=True)
 
 
+def extraction_boundary_mutations(dest, command):
+    """M1e architecture checks, independent of the later kernel implementation."""
+    check = ["python3", "-c", "import sys; sys.path.insert(0,'tools'); import verify; verify.configuration()"]
+    command("boundary-control", check, True)
+    cases = [
+        ("boundary-checker-engine", "crates/vdiff-check/Cargo.toml",
+         '\nvdiff-engine = { path = "../vdiff-engine" }\n', "covered crate dependency boundary changed"),
+        ("boundary-engine-cfg", "crates/vdiff-engine/src/lib.rs",
+         '\n#[cfg(target_pointer_width = "64")]\npub fn selected() {}\n', "conditional covered code"),
+        ("boundary-root-features", "crates/vdiff-verify/Cargo.toml",
+         '\n[features]\nalternate = []\n', "new build configuration"),
+    ]
+    for name, relative, addition, marker in cases:
+        path = dest / relative
+        original = path.read_text()
+        path.write_text(original + addition)
+        command(name, check, False, marker)
+        path.write_text(original)
+    build = dest / "crates/vdiff-verify/build.rs"
+    if build.exists():
+        raise RuntimeError("verification root unexpectedly has a build script")
+    build.write_text("fn main() {}\n")
+    command("boundary-root-build", check, False, "new build configuration")
+    build.unlink()
+    root = dest / "crates/vdiff-verify/src/lib.rs"
+    original = root.read_text()
+    anchor = "        vdiff_check::vdp1::written(a)"
+    if original.count(anchor) != 1:
+        raise RuntimeError("mutation anchor boundary-missing-root is ambiguous or missing")
+    root.write_text(original.replace(anchor, "        let _ = a;\n        0"))
+    # Both extractors succeed, but Aeneas drops the unreferenced dependency leaf.
+    command("boundary-missing-root", ["python3", "tools/verify.py", "extract"], False,
+            "extracted model must define exactly once: VerifiedDiffRust.vdiff_check.vdp1.written")
+    root.write_text(original)
+    command("boundary-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("boundary-restored-control", check, True)
+
+
 def plan_spec_mutations(dest, command):
     """M1d foundation only: semantic rejection, concrete witness, restored control.
     No Rust correspondence claim is made by these specification mutations."""
@@ -284,6 +322,7 @@ def run_mutations(root, logs, review_record):
         # A clean source snapshot with only pinned dependency caches must pass first.
         command("clean-control-runtime", ["python3", "tools/verify.py", "test"], True)
         command("clean-control", ["python3", "tools/verify.py", "verify"], True)
+        extraction_boundary_mutations(dest, command)
         rust = dest / "crates/vdiff-check/src/apply.rs"
         original = rust.read_text()
         cases = {
@@ -349,6 +388,8 @@ def run_mutations(root, logs, review_record):
         # contract by failing the Rust tests on the kernel-checked fixtures.
         normalizer = dest / "crates/vdiff-check/src/normalize.rs"
         original_normalizer = normalizer.read_text()
+        kind_source = dest / "crates/vdiff-contracts/src/span.rs"
+        original_kind = kind_source.read_text()
         normalizer_cases = {
             "merge-any-kind": ("Kind::Keep => matches!(b, Kind::Keep),",
                                "Kind::Keep => matches!(b, Kind::Keep | Kind::Delete),"),
@@ -358,14 +399,16 @@ def run_mutations(root, logs, review_record):
             "error-kind": ("return Err(NormalizeError::ZeroLength);", "return Err(NormalizeError::LengthOverflow);"),
             # After the loop, so only the success frame is wrong.
             "prefix-clobber": ("    }\n    Ok(head)\n}\n", "    }\n    if head > 0 {\n        spans[0] = Span {\n"
-                               "            kind: Kind::Insert,\n            len: 7,\n        };\n    }\n    Ok(head)\n}\n"),
+                               "            kind: vdiff_contracts::span::Kind::Insert,\n            len: 7,\n        };\n    }\n    Ok(head)\n}\n"),
         }
         test_markers = {"prefix-clobber": "frame"}
         semantic_failures = ["unsolved goals", "omega could not prove", "scalar_tac failed"]
         for name, (old, new) in normalizer_cases.items():
-            if original_normalizer.count(old) != 1:
+            source = kind_source if name == "merge-any-kind" else normalizer
+            original_source = original_kind if name == "merge-any-kind" else original_normalizer
+            if original_source.count(old) != 1:
                 raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
-            normalizer.write_text(original_normalizer.replace(old, new))
+            source.write_text(original_source.replace(old, new))
             command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
             command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Normalization"], False,
                     "error: formal/VerifiedDiff/Refinement/Normalization.lean:")
@@ -375,6 +418,7 @@ def run_mutations(root, logs, review_record):
                     "panicked at crates/vdiff-check/tests/normalize.rs")
             if test_markers.get(name, "") not in (logs / f"{name}-tests.log").read_text():
                 raise RuntimeError(f"{name} did not fail the expected test assertion")
+            source.write_text(original_source)
         normalizer.write_text(original_normalizer)
 
         # An independent normalization that never merges must fail the
@@ -528,7 +572,7 @@ def run_mutations(root, logs, review_record):
         command("spec-opcode-swap-control", ["lake", "env", "lean", ".work/OpcodeSwapWitness.lean"], True)
 
         # M1c reference diff mutants, under the same three requirements.
-        solver = dest / "crates/vdiff-check/src/dp.rs"
+        solver = dest / "crates/vdiff-engine/src/dp.rs"
         original_solver = solver.read_text()
         # Each keeps the extracted program's shape, so the refinement fails on a
         # value obligation rather than on a changed control flow.
@@ -556,7 +600,7 @@ def run_mutations(root, logs, review_record):
             if not any(f in (logs / f"{name}-proof.log").read_text() for f in semantic_failures):
                 raise RuntimeError(f"{name} did not expose an unproved semantic obligation")
             command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
-                    ("panicked at crates/vdiff-check/tests/dp.rs", "panicked at crates/vdiff-check/src/dp.rs"))
+                    ("panicked at crates/vdiff-engine/tests/dp.rs", "panicked at crates/vdiff-engine/src/dp.rs"))
         solver.write_text(original_solver)
         command("solver-restore-extract", ["python3", "tools/verify.py", "extract"], True)
 
@@ -668,7 +712,7 @@ def run_mutations(root, logs, review_record):
                 '"changed": [\n    "formal/VerifiedDiff/Spec/Edit.lean"\n  ]')
         edit.write_text(original_edit)
 
-        generated = dest / "formal/VerifiedDiff/Generated/VdiffCheck.lean"
+        generated = dest / "formal/VerifiedDiff/Generated/VdiffVerify.lean"
         old_generated = generated.read_text()
         generated.write_text(old_generated + "\n-- stale mutation\n")
         command("stale-generated", ["python3", "tools/verify.py", "verify"], False,

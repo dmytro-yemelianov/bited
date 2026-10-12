@@ -2,7 +2,7 @@
 import VerifiedDiff.Public
 import VerifiedDiff.PlanPublicFixtures
 
-open Aeneas Aeneas.Std Result WP VerifiedDiffRust
+open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
 open VerifiedDiff VerifiedDiff.Refinement
 
 set_option maxRecDepth 4096

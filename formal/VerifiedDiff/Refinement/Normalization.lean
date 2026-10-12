@@ -1,15 +1,15 @@
-import VerifiedDiff.Generated.VdiffCheck
+import VerifiedDiff.Generated.VdiffVerify
 import VerifiedDiff.Proofs.Normalization
 import VerifiedDiff.Refinement.Abstraction
 
 open Aeneas Aeneas.Std Result WP
-open VerifiedDiffRust
+open VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
 
 namespace VerifiedDiff.Refinement
 
 @[step] theorem same_kind_spec (a b : vdiff_contracts.span.Kind) :
-    normalize.same_kind a b ⦃ r => r = decide (absKind a = absKind b) ⦄ := by
-  unfold normalize.same_kind
+    vdiff_contracts.span.same_kind a b ⦃ r => r = decide (absKind a = absKind b) ⦄ := by
+  unfold vdiff_contracts.span.same_kind
   cases a <;> cases b <;> simp [absKind]
 
 theorem map_drop_set (spans : List vdiff_contracts.span.Span) (i : Nat)

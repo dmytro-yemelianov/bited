@@ -9,7 +9,7 @@ import VerifiedDiff.Refinement.Encoding
 import VerifiedDiff.Refinement.Spool
 import VerifiedDiff.Refinement.Finalize
 
-open Aeneas Aeneas.Std Result WP VerifiedDiffRust
+open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
 open VerifiedDiff.Refinement
 
 namespace VerifiedDiff

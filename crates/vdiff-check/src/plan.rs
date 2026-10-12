@@ -1,5 +1,5 @@
-use crate::normalize::same_kind;
 use vdiff_contracts::plan::{PlanError, PolicyId};
+use vdiff_contracts::span::same_kind;
 use vdiff_contracts::span::{Kind, Span};
 
 /// A canonical plan bound to the immutable inputs that passed byte validation.

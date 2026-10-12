@@ -1,0 +1,13 @@
++ git -C /Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f/.work/m1e-boundary-mutations/tree/.toolchains/aeneas diff --exit-code HEAD --
++ git -C /Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f/.work/m1e-boundary-mutations/tree/.toolchains/aeneas/charon diff --exit-code HEAD --
++ /Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f/.work/m1e-boundary-mutations/tree/.toolchains/aeneas/charon/bin/charon cargo --preset=aeneas --error-on-warnings --include vdiff_contracts --include vdiff_check --include vdiff_engine --start-from vdiff_verify --start-from vdiff_check --start-from vdiff_engine --dest-file /Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f/.work/m1e-boundary-mutations/tree/.work/vdiff_verify.llbc -- --package vdiff-verify --lib --target aarch64-apple-darwin --no-default-features --locked
+   Compiling vdiff-contracts v0.0.0 (/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f/.work/m1e-boundary-mutations/tree/crates/vdiff-contracts)
+   Compiling vdiff-engine v0.0.0 (/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f/.work/m1e-boundary-mutations/tree/crates/vdiff-engine)
+   Compiling vdiff-check v0.0.0 (/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f/.work/m1e-boundary-mutations/tree/crates/vdiff-check)
+   Compiling vdiff-verify v0.0.0 (/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f/.work/m1e-boundary-mutations/tree/crates/vdiff-verify)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.80s
++ /Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f/.work/m1e-boundary-mutations/tree/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpyluh4csl /Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f/.work/m1e-boundary-mutations/tree/.work/vdiff_verify.llbc
+[[92mInfo[39m ] Imported: /Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f/.work/m1e-boundary-mutations/tree/.work/vdiff_verify.llbc
+[[92mInfo[39m ] Generated: /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpyluh4csl/VdiffVerify.lean
+[[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
+[[92mInfo[39m ] Total execution time: 10.118439 seconds

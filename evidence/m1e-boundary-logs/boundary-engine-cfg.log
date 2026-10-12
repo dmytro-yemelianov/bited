@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.path.insert(0,'tools'); import verify; verify.configuration()
+                                                           ~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f/.work/m1e-boundary-mutations/tree/tools/verify.py", line 128, in configuration
+    raise RuntimeError(f"conditional covered code needs correspondence review: {path}")
+RuntimeError: conditional covered code needs correspondence review: /Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f/.work/m1e-boundary-mutations/tree/crates/vdiff-engine/src/lib.rs

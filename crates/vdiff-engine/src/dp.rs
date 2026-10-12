@@ -5,9 +5,8 @@
 //! from `source[i..]` to `target[j..]`, where `m` is the target length. Loops
 //! carry the start of row `i` instead of multiplying.
 
-use crate::normalize::same_kind;
 use vdiff_contracts::diff::DiffError;
-use vdiff_contracts::span::{Kind, Span};
+use vdiff_contracts::span::{same_kind, Kind, Span};
 
 /// Table cells needed for inputs of lengths `n` and `m`: `(n + 1) * (m + 1)`.
 /// A caller checks its configured cell limit against this count before

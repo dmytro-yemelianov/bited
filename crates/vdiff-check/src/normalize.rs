@@ -1,12 +1,4 @@
-use vdiff_contracts::span::{Kind, NormalizeError, Span};
-
-pub(crate) fn same_kind(a: Kind, b: Kind) -> bool {
-    match a {
-        Kind::Keep => matches!(b, Kind::Keep),
-        Kind::Delete => matches!(b, Kind::Delete),
-        Kind::Insert => matches!(b, Kind::Insert),
-    }
-}
+use vdiff_contracts::span::{same_kind, NormalizeError, Span};
 
 /// Places `span` in front of the canonical spans `spans[head..]`, merging it
 /// into `spans[head]` when the kinds match. The caller guarantees
