@@ -197,4 +197,18 @@ def absEncodeResult {α β} (f : α → β) :
   | .Ok x => .ok (f x)
   | .Err e => .error (absEncodeError e)
 
+/-- Explicit provider assumption, including normal termination. The supplied
+    mathematical function is not assumed to establish byte equality. -/
+def DigestProviderSpec {D : Type} (inst : vdiff_contracts.encoding.DigestProvider D)
+    (provider : D) (digest : List Nat → List Nat) : Prop :=
+  ∀ bytes, inst.digest provider bytes ⦃ d => d.val.map (·.val) = digest (bytes.val.map (·.val)) ⦄
+
+def absEncoded (r : vdiff_contracts.encoding.Encoded) : Spec.Encoding.Storage :=
+  absStorage r.storage
+
+def EncodedPolicy (policy : vdiff_contracts.plan.PolicyId) :
+    core.result.Result vdiff_contracts.encoding.Encoded vdiff_contracts.encoding.EncodeError → Prop
+  | .Ok r => r.policy = policy
+  | .Err _ => True
+
 end VerifiedDiff.Refinement

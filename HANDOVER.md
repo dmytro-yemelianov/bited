@@ -3,8 +3,8 @@
 ## Where things stand
 
 - **Location:** worktree `/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f`, branch `casual-greeting-95b91c5f`. The repository has no remote. Nothing has been pushed, and `main` is untouched.
-- **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice is `b3913c1`. The payload-spooling slice follows it on this branch. The local tags remain `m0`, `m1a`, `m1b` and `m1c`.
-- **Gates:** the active milestone is M1d and its review is `pending`. `evidence/m1c.json` remains the historical closed M1c record; reproduce it from tag `m1c`. The foundation, Rust checker, encoder storage admission and payload spooling pass `cargo xtask test` and `cargo xtask verify`, but M1d is not closed. See `evidence/m1d-review.md` for the scope and executed checks.
+- **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice is `b3913c1`. The payload-spooling slice is `0bac1d3`; complete encoder finalization and milestone closure are at tag `m1d` on this branch. Local tags are `m0`, `m1a`, `m1b`, `m1c` and `m1d`.
+- **Gates:** M1d is closed at tag `m1d`. `cargo xtask evidence` passed the full historical and M1d suite; independent review is pinned and current, pending obligations are empty, and `evidence/m1d.json` reports `milestone_closed: true`. All source/configuration hashes and all 309 retained mutation-log hashes match. The tools still target M1d until the next milestone starts. See `evidence/m1d-review.md` for the executed checks.
 
 | Milestone | Scope | Records |
 | --- | --- | --- |
@@ -12,16 +12,23 @@
 | M1a | Span normalization | `spec/0002`, `evidence/m1a*` |
 | M1b | VDP1 streaming decoder and application | `spec/0003`, `evidence/m1b*` |
 | M1c | Bounded reference diff (`dp-delete-first-v1`) | `spec/0004`, `evidence/m1c*` |
-| M1d (in progress) | Proved Rust plan checking, storage admission and payload spooling; finalized VDP1 lowering at specification level | `spec/0005`, `evidence/m1d-review.md` |
+| M1d | Proved strict Rust plan checking and complete bounded VDP1 encoding with host digest provider | `spec/0005`, `evidence/m1d*` |
 
-Final M1c figures:
-- 59 proof-map theorems;
-- 28 Lean modules and 4,064 declarations, using only `propext`, `Classical.choice` and `Quot.sound`;
-- 13 Rust tests;
-- 124 mutation steps, 73 of them required rejections.
+Final M1d figures:
 
-The closed M1c `cargo xtask evidence` run took about 16 minutes on this machine.
-M1d adds mutation sections and has not yet had a full evidence run.
+- 110 proof-map theorems;
+- 40 Lean modules and 5,569 declarations, using only `propext`, `Classical.choice` and `Quot.sound`;
+- 21 Rust tests and 19 shared finalized-encoding fixtures;
+- 309 mutation steps, 153 of them required rejections;
+- current independent review and no pending implementation obligations.
+
+The successful full evidence run is recorded at `2026-10-12T00:22:23.015640+00:00`.
+An earlier attempt was stopped after a historical mutation-log naming collision
+was found. The repaired run repeated every step; only that complete run counts.
+Full runs can be slow under concurrent machine load; keep input files unchanged.
+
+The sections below preserve the results at each implementation checkpoint;
+their historical counts and pending work are superseded by later sections.
 
 ## M1d foundation and Rust checker implemented
 
@@ -104,17 +111,79 @@ M1d adds mutation sections and has not yet had a full evidence run.
   mutation reaches false byte equality instead of an elaborator depth error.
   Keep semantic rejection markers strict; do not accept mechanical failures.
 
-## Next: M1d header/digest finalization
+## Complete header/digest finalization implemented
 
-The plan row (`first-tool-plan.md`): diff-plan validation and lowering; the Rust VDP1 encoder, header and digest finalization, and payload spooling. Gate: exact byte comparison, coverage and reconstruction preservation; the encoder refines `Document.encode`. Reconstruction checking alone carries no optimality claim.
+- `vdiff-contracts::encoding::DigestProvider` defines immutable host digest
+  evaluation returning `[u8; 32]`. Its correctness and normal termination are
+  explicit assumptions, not a SHA-256 implementation or a logical axiom.
+- `encoding::encode` spools the bound plan into the actual output, then digests
+  the complete source, complete target and exact `out[144..total]` in order.
+  It writes the complete header only after all three calls. Provider panic or
+  divergence returns no successful encoding; discard staging. Production VDP1
+  requires SHA-256 because the wire algorithm remains 1.
+- Private `write_header` and the complete encoder are refined in
+  `Refinement/Finalize.lean`. `encode_refines` pins `Plan.lower ... .encode`,
+  unchanged slice length and detached policy. Public success is nonvacuous and
+  preserves the suffix. Public `encode_rejects` assumes no provider contract:
+  admission failures leave the whole buffer unchanged without evaluating it.
+- Detached `Encoded` contains exact `Storage` and the handle's policy label.
+  This does not certify provenance/optimality or authorize publication.
+- `conformance/finalized.tsv` has all 19 admission rows: eight complete byte
+  encodings and eleven errors. `FinalizedFixtures.lean` has a total toy-provider
+  witness and instantiates the extracted encoder for every row. Native tests
+  run both policies, record exact digest arguments/order, require zero calls
+  on errors, decode/apply produced patches, check wide counts and all 96 varying
+  digest bytes, and inject provider panic at each call.
+- `cargo xtask test` passes all 21 tests (`.work/final-tests.log`). Fresh
+  `cargo xtask verify` passes all 110 obligations, imports 40 project modules,
+  and audits 5,568 declarations under the unchanged axiom allowlist
+  (`.work/final-verify.log`).
+- Nine finalization mutants are wired into `tools/mutations.py`; isolated
+  pre-testing uses `.work/check_finalize_mutations.py` and the tail runner
+  `.work/check_finalize_tail_mutations.py`, with corresponding
+  `.work/m1d-finalize*-mutations/` logs. The first five pass proof/native checks.
+  The initial shifted-payload attempt hit elaboration depth and was not counted.
+  `encode_refines` now explicitly proves the slice length equals admitted
+  payload length, uses local `maxRecDepth 4096`, and tolerates removal of the
+  policy accessor so a policy mutant reaches its false postcondition. The tail
+  run rejected shifted payload semantically, but a swapped digest exhausted
+  heartbeats and was not counted. Final header composition now runs only
+  after the actual header rewrite succeeds. The last three are pre-tested
+  by `.work/check_finalize_metadata_mutations.py`; swapped digests now reject
+  semantically and natively. No Rust/API/statement change was needed.
+  The full gate also adds a vacuous `encode_success` mutation that must fail
+  the reviewed Contract binding.
+- The independent reviewer reviewed M1d in a disposable copy and wrote
+  `evidence/m1d-independent-review.md`. It independently passed 21 native
+  tests and fresh verification, plus a false-success-claim Contract mutation.
+  No blocking finding was reported; the record and two proof-script re-review
+  addenda are in `evidence/m1d-independent-review.md`.
 
-Obligations already recorded for M1d:
-- **Payload lowering is implemented** against `Vdp1.payload (Plan.literals target spans) spans`, using the bound validated handle. Keep the complete-document proof tied to `Plan.lower`; do not regress to permissive `Spec.planEdits` as validation.
-- **A Rust encoder proved against `Spec.Vdp1.Document.encode`**, plus header and digest finalization (M1b ADR); payload spooling is now proved. Digests stay a host provider: `strictDecode` takes the digest as a parameter.
-- **Detached result metadata**, using the policy-ID constant now in `vdiff-contracts` (M1c O4, section 3.5).
-- The checker validates plans; it must not infer optimality (section 7.5).
+## M1d closure and next work
 
-Read `spec/0005-m1d-plan-lowering.md` before implementing. It fixes the representation, error precedence, VDP1-only lowering target, and input binding for the private Rust `ValidatedPlan`. Storage/overflow admission and payload spooling are implemented. Next implement header/digest finalization and complete `Document.encode` correspondence. The finalizer must bind the validated handle and the exact payload/digest inputs; returned `Storage` metadata alone is not an admission token. `spool` already takes the bound handle and preflights its actual buffer; it returns an invalid zero header, not a finalized patch. Keep the functions in the existing extracted crate until M1e settles multi-crate extraction. Clear `PENDING_OBLIGATIONS` entries only as the implementation and evidence land.
+All implementation, fixture, proof, mutation and review obligations are closed.
+`evidence/m1d.json`, `evidence/m1d-mutations.json`, the 309 corresponding logs,
+and `evidence/m1d-review-pin.json` record the complete successful run. The author
+report's final section records the executed gates and post-run integrity checks.
+
+The first full attempt exposed duplicate `error-kind` step names in the
+normalization and DP sections, which overwrote three logs. It is not valid
+closure evidence. The DP case is now `diff-error-kind`, and the runner rejects
+any duplicate name before execution or log writes. A focused probe passed;
+the independent reviewer re-reviewed and re-pinned this gate repair. Partial
+attempt logs are retained in `.work/m1d-evidence-attempt1*`; the complete rerun
+has 309 unique names and every log matches its recorded hash.
+
+Begin M1e with an ADR and disposable multi-crate extraction probe: settle the
+shared-enum `Discriminant` collision and move reference DP into an engine crate
+before the kernel depends on `vdiff-check`. Keep the current single extracted
+crate until that bridge works. Then specify configured workspace admission and
+fuel/sliced execution before implementing the kernel transitions. The remaining
+M1e obligations are listed below.
+
+The encoder does not add a production SHA-256 provider, disk spool, lifecycle
+publication, or engine optimality claim. Digest-provider correctness and normal
+termination remain explicit host assumptions.
 
 ## Already assigned to M1e
 
@@ -143,8 +212,9 @@ These are in the plan's M1e row or the ADRs:
 
 Commands: `cargo xtask test | extract | verify | mutations | evidence | review-status | review-pin`. Run `lake build` from the repository root, not from `formal/`.
 
-## Lessons from M1c
+## Lessons from completed milestones
 
+- **Unique mutation names.** The runner now rejects duplicate step names before executing or overwriting logs. Always check retained log hashes against the final mutation records before committing evidence.
 - **One extracted crate.** The pinned Aeneas gives a generated enum's `Discriminant` instance a global name such as `instDiscriminantKindIsize`. Two models that share `vdiff_contracts::span::Kind` cannot be imported together. A facade crate that only re-exports others extracts nothing.
 - **Avoid nonlinear index arithmetic in Rust.** Carry a row offset instead of computing `i * width`. Products leave overflow goals that `scalar_tac` and `omega` cannot discharge after substitution.
 - **Charon and Aeneas share common subexpressions,** so the model's shape can differ from the source. A manual `let* … ← X_spec` chain then breaks on the mutant: unification fails, or "LE.le is not a supported spec statement" appears when a precondition is left unsolved. Neither carries a semantic marker. Use shape-preserving mutants, or shape-agnostic proofs: `step*` followed by an `all_goals` finisher that rederives values and closes with `omega` or `scalar_tac`.

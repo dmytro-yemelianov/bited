@@ -1,0 +1,40 @@
+✔ [468/469] Built VerifiedDiff.Spec.Plan (1.2s)
+✖ [469/469] Building VerifiedDiff.Proofs.Plan (1.7s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Proofs/Plan.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Proofs/Plan.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Proofs/Plan.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Proofs/Plan.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Proofs/Plan.setup.json --json
+error: formal/VerifiedDiff/Proofs/Plan.lean:164:17: Application type mismatch: The argument
+  hr
+has type
+  Vdp1.targetCount rest ≤ (List.drop n b).length
+but is expected to have type
+  Vdp1.targetCount rest ≤ b.length
+in the application
+  ih b hr
+error: formal/VerifiedDiff/Proofs/Plan.lean:181:11: unsolved goals
+case cons.keep
+α : Type
+rest : List Span
+ih : ∀ (b : List α), Vdp1.targetCount rest ≤ b.length → edits (literals b rest) rest = planEdits b rest
+b : List α
+n : ℕ
+h : n + Vdp1.targetCount rest ≤ b.length
+hr : Vdp1.targetCount rest ≤ (List.drop n b).length
+⊢ Edit.keep n :: edits (literals b rest) rest = Edit.keep n :: planEdits (List.drop n b) rest
+warning: formal/VerifiedDiff/Proofs/Plan.lean:184:45: This simp argument is unused:
+  ih _ hr
+
+Hint: Omit it from the simp argument list.
+  simp only [literals, edits, planEdits,̵ ̵i̵h̵ ̵_̵ ̵h̵r̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: formal/VerifiedDiff/Proofs/Plan.lean:199:45: Application type mismatch: The argument
+  h
+has type
+  x ∈ literals b ({ kind := Kind.keep, count := n } :: rest)
+but is expected to have type
+  x ∈ literals (List.drop ?m.59 b) rest
+in the application
+  ih h
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Proofs.Plan
+error: build failed

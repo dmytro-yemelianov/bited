@@ -1,8 +1,9 @@
 # M1d strict plans and byte-patch lowering
 
-Status: specification foundation, Rust validation, encoder storage admission,
-and payload spooling implemented and refined; header/digest finalization,
-finalized encoder correspondence, and independent review pending.
+Status: strict Rust validation and complete bounded VDP1 encoding implemented
+and refined, including payload spooling, provider-bound header finalization and
+detached policy metadata. Independently reviewed; milestone closure is recorded
+by the full evidence report and current review pin.
 The contract preceded Rust implementation. M1d is not closed.
 
 ## Representation and validity
@@ -122,8 +123,34 @@ INSERT bytes are copied directly from the bound target, with KEEP advancing
 the target cursor and DELETE leaving it alone. There is no allocated literal
 pool. The proof relates this traversal to `Vdp1.payload (Plan.literals target
 spans) spans`, so it uses the existing document format and lowering semantics.
-Returned `Storage` is still only size metadata. Header and provider-digest
-finalization remain a separate obligation; callers must not publish staging.
+Returned `Storage` is still only size metadata. The complete encoder performs header and provider-digest
+finalization; callers must not publish the result of `spool` alone.
+
+### Final encoder contract
+
+`encoding::encode` takes the private validated handle, limits, the actual
+mutable staging slice, and an immutable `DigestProvider`. It calls `spool`
+first, then asks the provider to digest the complete bound source, complete
+bound target, and precisely `out[144..total]`. Only then does it write the
+144-byte header. This design binds the payload digest to the bytes just written
+without exposing a transferable staging/admission token or accepting a digest
+of replacement bytes. Rust borrowing prevents mutation of these inputs during
+the call. Provider evaluation order is source, target, payload.
+
+The provider returns a fixed 32-byte array. The proof assumes that each call
+terminates normally and returns the chosen mathematical digest of its argument;
+it does not prove SHA-256. A production VDP1 provider must implement SHA-256,
+since the wire identifier remains 1. Test providers are explicitly noncrypto.
+Provider panic or nontermination is outside that assumption and produces no
+successful encoding result; staging must then be discarded. Encoder admission
+errors occur before provider calls and preserve the entire original buffer.
+
+On success, the document prefix equals `Plan.lower digest ... .encode`, with
+the suffix after `total` unchanged. Detached `Encoded` metadata reports the
+exact storage lengths and the handle's unchanged policy label. It conveys no
+solver provenance or optimality claim; lifecycle sealing, publication and the
+full release evidence record remain host/kernel work. This synchronous API
+does not retain a mutable staging handle or allocate a literal pool.
 
 ## Acceptance and remaining work
 
@@ -139,7 +166,9 @@ width abstract. The general refinement theorem covers every represented count.
 All 65,025 reference-diff binary pairs pass validation, and 184,500 small
 candidate/input triples agree with an independent one-symbol iterator oracle.
 
-M1d still requires header/digest finalization, complete `Document.encode`
-correspondence, finalized-byte fixtures and mutations, detached result metadata,
-and independent statement/gate review. Payload lowering and spooling now have
-Rust refinement, shared byte fixtures, and mutation coverage. Validation success alone cannot close the milestone.
+Complete `Document.encode` correspondence and detached result metadata now
+have Rust refinement and shared finalized-byte fixtures. All nine finalization
+mutants are rejected by semantic proof obligations and native tests; restored
+controls pass. Independent statement/gate review passed. M1d closes only when
+the full historical evidence run succeeds with that review current.
+Implementation success alone cannot close the milestone.

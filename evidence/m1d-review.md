@@ -1,9 +1,12 @@
-# M1d author report: plan validation, storage admission, and payload spooling
+# M1d author report: strict plans and complete bounded VDP1 encoding
 
-Status: in progress. This is an author report, not an independent review or a
-milestone-closure record. Rust plan checking, encoder storage admission and
-bounded payload spooling are implemented and refined. Header/digest
-finalization and complete `Document.encode` correspondence remain pending.
+Status: M1d closed. Implementation, independent review and the full historical
+technical evidence run passed. Closure is recorded in `evidence/m1d.json`;
+this document is the author report. Strict plan checking and complete bounded
+VDP1 encoding are refined against the independent specification.
+
+The checkpoint sections preserve their original scope and results. Historical
+pending-work statements describe that checkpoint, not the final implementation.
 
 ## Contract and proof claims
 
@@ -66,7 +69,8 @@ The policy label carries no proof provenance. Both `Unspecified` and
 `DpDeleteFirstV1` undergo the same validation, including an accepted nonoptimal
 identity plan. `DP_DELETE_FIRST_V1` pins the label spelling in `vdiff-contracts`
 and is checked by the native fixtures; the Rust refinement preserves the typed
-policy field. Detached result/evidence metadata remains pending.
+policy field. Detached encoder metadata is implemented in the finalization
+slice below; a full release evidence record remains host/kernel work.
 
 The validation slice added eleven proof-map entries, bringing that checkpoint
 to 80. Its six
@@ -123,18 +127,17 @@ The complete historical mutation suite and `cargo xtask evidence` have not
 been rerun for this checkpoint. No M1d independent review or review pin exists.
 The previously closed milestones remain reproducible from their tags.
 
-## Remaining milestone obligations
+## Obligations remaining after the validation checkpoint
 
-Implement header/digest finalization and prove the complete Rust encoder
-against `Document.encode`, with finalized-byte fixtures and mutations.
-Payload lowering and spooling are covered by the new slice below.
-Add detached result metadata, then obtain the independent review and execute
-the full evidence run.
+At this checkpoint, header/digest finalization, `Document.encode`
+correspondence, finalized-byte fixtures and detached result metadata were
+pending. The implementation slices below complete them and their isolated
+mutation checks; the independent review subsequently passed.
 
-`tools/verify.py` targets M1d and records these pending implementation
-obligations. Even a current review cannot mark the milestone closed while
-that list is nonempty. The foundation passing technical checks does not earn
-a completed M1d claim.
+`tools/verify.py` targets M1d and prevents closure while pending implementation
+obligations remain. The final implementation clears that list, but closure
+still requires the full historical evidence run and a current independent
+review. The foundation alone does not earn a completed M1d claim.
 
 ## Encoder storage admission
 
@@ -249,9 +252,9 @@ changes low-byte reduction, u64 division, the INSERT opcode, the length-field
 offset, KEEP target advance, literal input offset, header fill byte and header
 clear length. Each mutant must extract, fail a semantic proof obligation and
 panic in the native encoding tests, with restored proof and test controls.
-Finalized header/digest bytes, detached result metadata and complete
-`Document.encode` correspondence remain pending, as do the independent review
-and complete milestone evidence run.
+At the payload-spooling checkpoint, finalization, detached metadata and
+complete correspondence were pending. The following slice implements them;
+independent review and complete milestone evidence are still pending.
 
 Executed payload-spooling gates:
 
@@ -288,3 +291,135 @@ rejections, three baseline proofs and the final restored extraction/proof/test
 controls. The aggregation is `.work/spool-mutation-summary.json`. Final
 `cargo xtask verify` passes after both proof-script changes, and the restored
 native control passes all 19 tests.
+
+
+## Complete encoder and detached metadata
+
+`encoding::encode` reruns actual-buffer admission through `spool`. It invokes
+`DigestProvider::digest` on the original source, original target, and the exact
+staged range `out[144..total]`, in that order. It then writes all 144 header
+bytes: fixed magic/version/algorithm/reserved bytes, four little-endian lengths,
+and three complete 32-byte digest arrays. Its `Encoded` result contains exact
+storage lengths and the validated handle's unchanged policy label. Neither
+that label nor encoding success certifies solver provenance or optimality.
+
+`Refinement/Finalize.lean` proves header emission and full encoding. The main
+refinement states exact agreement with `Spec.Encoding.encode`, which writes
+`(Plan.lower digest source target spans).encode`. Its buffer-length and policy
+postconditions hold on every normal result. The public success theorem rules
+out universal rejection and preserves the spare suffix. Normal termination
+assumes the explicit `DigestProviderSpec`; the rejection theorem has **no**
+provider assumption. A malformed provider cannot affect an admission error.
+
+`DigestProviderSpec` requires normal return and exact equality to a supplied
+mathematical digest function. The fixed array type supplies 32 bytes. This is a
+parameterized assumption, not a project axiom or a SHA-256 implementation.
+Production VDP1 use requires a SHA-256 provider because the wire identifier is
+1. Provider panic/divergence is outside the termination contract; no successful
+result is returned, and the header remains invalid during provider calls. The
+core allocates no literal pool. Caller-owned buffer admission, fixed stack
+arrays and immutable borrows preserve the bounded representation. Disk spools,
+fuel, sealing, publication, and the full release metadata schema remain M1e or
+later host/kernel work.
+
+The proof map adds seven obligations, reaching 110. Four separate reviewed
+statements bind full refinement, conditional termination, admitted success,
+and unconditional-provider rejection. Internal proofs also establish the exact
+payload view and replacement of the zero header without changing payload or
+suffix. `Plan.Reads.map` transfers strict byte reading to the Nat wire model.
+
+`conformance/finalized.tsv` pins complete bytes for all eight successful
+encoding cases and links all eleven errors. The renderer requires one row for
+every encoding case. `FinalizedFixtures.lean` instantiates the extracted encoder
+with a total, explicitly noncryptographic length-digest provider. Native tests
+run every case under both policies, record every digest call's actual bytes and
+order, require zero calls on admission errors, decode/apply each produced patch
+back to its target, and test preserved tails. Wide counts exercise multi-byte
+header fields. A separate test injects provider panic at each of its three calls
+and observes invalid zero headers. There are 21 Rust tests, including distinct bytes throughout all three digest
+fields and full-width header lengths.
+
+`finalize_mutations` changes magic, target length, payload length, source digest
+offset, digest copy length, digest input start, digest order, policy metadata
+and storage metadata. Each of the nine mutants must extract successfully,
+fail a semantic proof obligation, and panic in the encoding tests, followed by
+restored extraction/proof/test controls. Isolated pre-testing uses `.work/m1d-finalize-mutations/` and tail/metadata
+batches. The initial shifted-range attempt hit a depth cap, and the first
+digest-swap attempt exhausted heartbeats; neither is counted as a rejection.
+The proof now pins the payload slice length explicitly, scopes its depth
+bound, and applies header composition only after matching the actual header.
+These changes preserve the theorem statements and all assumptions. The full
+milestone evidence run below includes the final proof scripts.
+
+Finalization checks before the full evidence run:
+
+- `cargo xtask test`: all 21 tests pass.
+- `lake build VerifiedDiff.Public VerifiedDiff.FinalizedFixtures VerifiedDiff.Contract`:
+  passes, including the provider witness and all 19 finalized fixtures.
+- Fresh `cargo xtask verify`: passed all 110 required theorem checks; byte-identical
+  extraction and fixtures, all 40 modules imported, 5,568 declarations audited
+  against the unchanged axiom allowlist. Log: `.work/final-verify.log`.
+- All nine finalization mutants are rejected by semantic proof obligations
+  and native encoding tests; restored extraction, proof and native controls
+  pass. Pre-testing took three batches after the script hardening described
+  above: 42 selected successful steps, including 18 required rejections
+  (`.work/finalize-mutation-summary.json`). Initial mechanical failures are
+  excluded. The full historical evidence run below reran all nine in one section.
+- Independent review passed with no blocking findings, including independent
+  fresh verification and both false-statement/vacuous-hypothesis Contract
+  mutations. See `evidence/m1d-independent-review.md`. Closure followed the
+  full technical run recorded below.
+
+## Mutation-log integrity repair
+
+The first full evidence attempt exposed a historical naming collision:
+normalization and DP both used `error-kind`, so the later three logs overwrote
+the earlier logs while their recorded hashes remained distinct. That attempt
+was stopped and is not counted as completed evidence. Its partial output is
+preserved under `.work/m1d-evidence-attempt1*`.
+
+The DP mutation is now named `diff-error-kind`. The mutation runner rejects a
+duplicate step name before executing its command or writing a log. A direct
+probe of the actual command helper confirmed rejection before subprocess
+execution, preservation of the existing log and record, and matching hashes
+for distinct steps. This changes no mutant behavior, Rust implementation,
+specification, or theorem statement. The independent reviewer approved the
+repair and re-pinned the review. The new full run below started from a clean
+mutation-log directory and independently repeated every step.
+
+## Executed technical gates and closure
+
+The complete `cargo xtask evidence` run finished successfully on 2026-10-12
+(recorded at `2026-10-12T00:22:23.015640+00:00`).
+
+- All 21 Rust tests passed, including the shared finalized bytes, exact provider
+  inputs/order, rejection without provider calls, panic staging, and both policies.
+- Fresh extraction matched the recorded generated model byte for byte; generated
+  fixtures were current. All 110 proof-map obligations resolved after rebuilding
+  every project proof.
+- The Lean audit imported all 40 project modules and checked 5,569 declarations
+  against only `propext`, `Classical.choice`, and `Quot.sound`.
+- All 309 mutation steps passed their expected outcome, including 153 required
+  rejections, restored controls, and every historical M0–M1c section. All nine
+  finalization mutants extracted, failed semantically, and failed native tests.
+- Contract bindings rejected all five vacuous public-success mutations, including
+  `encode_success`. Drift, stale/extra generated files, an unimported module, a
+  forbidden axiom dependency, and a missing proof map were also rejected.
+- Independent review remained `current`, with no changed reviewed files and no
+  pending implementation obligations. The evidence reports `milestone_closed: true`.
+
+After the run, every source/configuration input hash was compared with the
+current tree. All 309 mutation names were unique; every retained log matched its
+recorded SHA-256 and every exit status matched its expected outcome. The JSON
+mutation records and their copy inside the milestone report were identical.
+The nine finalization proof logs contain semantic rejection markers without
+recursion/heartbeat exhaustion, unknown identifiers, or type-mismatch failures.
+
+Records: `evidence/m1d.json`, `evidence/m1d-mutations.json`,
+`evidence/m1d-mutations/`, `evidence/m1d-independent-review.md`, and
+`evidence/m1d-review-pin.json`. The closed state is tagged `m1d`.
+
+SHA-256 provider correctness and normal termination remain explicit host
+assumptions. Configured workspace allocation, fuel/slicing, kernel lifecycle,
+and filesystem publication remain M1e or later; this milestone does not
+claim them.

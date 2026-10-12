@@ -425,6 +425,66 @@ def render_encoding(root: Path) -> str:
     return "\n".join(lines)
 
 
+def finalized_cases(root: Path):
+    cases = {row[0]: row for row in encoding_cases(root)}
+    seen = set()
+    for line in (root / "conformance/finalized.tsv").read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        name, encoded = line.split("\t")
+        if name in seen or name not in cases:
+            raise ValueError(f"duplicate or unknown finalized fixture {name}")
+        seen.add(name)
+        row = cases[name]
+        wire = [] if encoded == "-" else list(bytes.fromhex(encoded))
+        if (row[4] == "ok" and len(wire) != row[6]) or (row[4] != "ok" and wire):
+            raise ValueError(f"invalid finalized byte length {name}")
+        yield row, wire
+    if seen != cases.keys():
+        raise ValueError("finalized fixtures must cover every encoding fixture")
+
+
+def render_finalized(root: Path) -> str:
+    lines = ["-- Generated from conformance/finalized.tsv, encoding.tsv and plan.tsv.",
+             "import VerifiedDiff.EncodingFixtures", "import VerifiedDiff.PlanFixtures", "",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open VerifiedDiff VerifiedDiff.Refinement", "", "set_option maxRecDepth 4096", "",
+             "namespace VerifiedDiff.FinalizedFixtures", "",
+             "-- A total, explicitly noncryptographic test provider.",
+             "def toyProvider : vdiff_contracts.encoding.DigestProvider Unit :=",
+             "  ⟨fun _ bytes => ok (Array.repeat 32#usize ⟨BitVec.ofNat 8 bytes.length⟩)⟩", "",
+             "theorem toyProvider_spec : DigestProviderSpec toyProvider () PlanFixtures.toyDigest := by",
+             "  intro bytes",
+             "  simp only [toyProvider, PlanFixtures.toyDigest, WP.spec_ok, Array.repeat_val, List.map_replicate, List.length_map]", "  rfl", ""]
+    for row, wire in finalized_cases(root):
+        name, plan_row, limits, capacity, expected, payload, total = row
+        plan_name, source, target, spans, _, _, _ = plan_row
+        lim = "⟨" + ", ".join(map(str, limits)) + "⟩"
+        rust_lim = "⟨" + ", ".join(f"{n}#usize" for n in limits) + "⟩"
+        final = (f"{wire} ++ List.replicate {capacity-total} 165"
+                 if expected == "ok" else f"List.replicate {capacity} 165")
+        result = f".ok ⟨{payload}, {total}⟩" if expected == "ok" else f".error .{expected}"
+        lines += [f"namespace {name}",
+                  f"open VerifiedDiff.EncodingFixtures.{name}",
+                  f"open VerifiedDiff.PlanPublicFixtures.{plan_name}",
+                  "theorem finalized : encoding.encode toyProvider validated",
+                  f"    {rust_lim} out () ⦃ r buffer => absEncodeResult absEncoded r = {result} ∧",
+                  f"      buffer.val.map (·.val) = {final} ∧ EncodedPolicy .DpDeleteFirstV1 r ⦄ := by",
+                  f"  apply spec_mono (encode_refines toyProvider () PlanFixtures.toyDigest toyProvider_spec validated {rust_lim} out valid)",
+                  "  rintro ⟨r, buffer⟩ ⟨hr, _, policy⟩",
+                  f"  have hs : Spec.Encoding.encode PlanFixtures.toyDigest Usize.max {lim} {source} {target}",
+                  f"      {spec_spans(spans)} (List.replicate {capacity} 165) = ({result}, {final}) := by",
+                  "    unfold Spec.Encoding.encode",
+                  "    simp only [List.length_cons, List.length_nil, List.length_replicate]",
+                  "    rw [show Spec.Encoding.preflight _ _ _ _ _ _ = _ from outcome]",
+                  "    try rfl",
+                  "  simp [validated, source, target, spans, out, absLimits, absSpan, absKind] at hr",
+                  "  exact ⟨(Prod.mk.inj (hr.trans hs)).1, (Prod.mk.inj (hr.trans hs)).2, policy⟩",
+                  f"end {name}", ""]
+    lines += ["end VerifiedDiff.FinalizedFixtures", ""]
+    return "\n".join(lines)
+
+
 def modules(root: Path) -> dict:
     return {"formal/VerifiedDiff/Fixtures.lean": render(root),
             "formal/VerifiedDiff/PublicFixtures.lean": render_public(root),
@@ -435,7 +495,8 @@ def modules(root: Path) -> dict:
             "formal/VerifiedDiff/DiffPublicFixtures.lean": render_diff_public(root),
             "formal/VerifiedDiff/PlanFixtures.lean": render_plan(root),
             "formal/VerifiedDiff/PlanPublicFixtures.lean": render_plan_public(root),
-            "formal/VerifiedDiff/EncodingFixtures.lean": render_encoding(root)}
+            "formal/VerifiedDiff/EncodingFixtures.lean": render_encoding(root),
+            "formal/VerifiedDiff/FinalizedFixtures.lean": render_finalized(root)}
 
 
 if __name__ == "__main__":

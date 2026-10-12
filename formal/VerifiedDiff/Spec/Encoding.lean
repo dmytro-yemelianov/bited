@@ -52,4 +52,13 @@ def spool (max : Nat) (limits : Vdp1.Limits) (sourceLength : Nat)
   | .error e => (.error e, out)
   | .ok sizes => (.ok sizes, write out 0 (staged target spans))
 
+/-- Complete byte encoding, conditional on the chosen host digest function.
+    Policy identity is detached and does not affect any wire byte. -/
+def encode (digest : List Nat → List Nat) (max : Nat) (limits : Vdp1.Limits)
+    (source target : List Nat) (spans : List Span) (out : List Nat) :
+    Except Error Storage × List Nat :=
+  match preflight max limits source.length target.length spans out.length with
+  | .error e => (.error e, out)
+  | .ok sizes => (.ok sizes, write out 0 (Plan.lower digest source target spans).encode)
+
 end VerifiedDiff.Spec.Encoding

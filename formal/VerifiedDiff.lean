@@ -10,3 +10,4 @@ import VerifiedDiff.DiffPublicFixtures
 import VerifiedDiff.PlanFixtures
 import VerifiedDiff.PlanPublicFixtures
 import VerifiedDiff.EncodingFixtures
+import VerifiedDiff.FinalizedFixtures

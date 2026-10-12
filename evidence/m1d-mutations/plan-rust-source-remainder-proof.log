@@ -1,0 +1,36 @@
+✔ [1733/1736] Built VerifiedDiff.Generated.VdiffCheck (4.7s)
+✔ [1734/1736] Built VerifiedDiff.Refinement.Abstraction (4.9s)
+✔ [1735/1736] Built VerifiedDiff.Refinement.Normalization (6.2s)
+✖ [1736/1736] Building VerifiedDiff.Refinement.Plan (8.8s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Plan.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Plan.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Plan.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Plan.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Plan.setup.json --json
+error: formal/VerifiedDiff/Refinement/Plan.lean:153:14: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  c - d ≥ 1
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 0
+where
+ a := ↑(↑source).length
+ b := ↑↑s
+ c := ↑(↑target).length
+ d := ↑↑t
+ e := ↑↑i
+error: formal/VerifiedDiff/Refinement/Plan.lean:153:14: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑(↑source).length
+ b := ↑↑s
+ c := ↑↑i
+ d := ↑(↑target).length
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Plan
+error: build failed

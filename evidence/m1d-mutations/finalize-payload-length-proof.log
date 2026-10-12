@@ -1,0 +1,230 @@
+⚠ [1733/1742] Replayed VerifiedDiff.Proofs.Encoding
+warning: formal/VerifiedDiff/Proofs/Encoding.lean:60:57: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [1734/1742] Built VerifiedDiff.Generated.VdiffCheck (7.0s)
+✔ [1735/1742] Built VerifiedDiff.Refinement.Abstraction (5.5s)
+✔ [1736/1742] Built VerifiedDiff.Refinement.Apply (9.1s)
+✔ [1737/1742] Built VerifiedDiff.Refinement.Normalization (9.2s)
+⚠ [1738/1742] Built VerifiedDiff.Refinement.Encoding (11s)
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:2: 'all_goals try split_ifs' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:2: 'all_goals try simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1739/1742] Built VerifiedDiff.Refinement.Vdp1 (11s)
+✔ [1740/1742] Built VerifiedDiff.Refinement.Vdp1Apply (2.9s)
+⚠ [1741/1742] Built VerifiedDiff.Refinement.Spool (4.3s)
+warning: formal/VerifiedDiff/Refinement/Spool.lean:76:45: This simp argument is unused:
+  Spec.Encoding.advance
+
+Hint: Omit it from the simp argument list.
+  simp only [absSpan, absKind, Spec.Encoding.a̵d̵v̵a̵n̵ce̵,̵ ̵S̵p̵e̵c̵.̵E̵n̵c̵o̵d̵i̵n̵g̵.̵c̵hunk,
+  ̵  ̵ ̵ ̵Spec.Vdp1.opcode, reduceCtorEq,
+  ̲  ̲ ̲ ̲↓reduceIte, Nat.add_zero, List.append_nil,
+  ̵  ̵ ̵ ̵List.length_cons, List.length_append,
+  ̲  ̲ ̲ ̲Spec.Vdp1.u64_length,
+  ̵  ̵ ̵ ̵List.length_take, List.length_drop, List.length_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:77:48: This simp argument is unused:
+  Nat.add_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [absSpan, absKind, Spec.Encoding.advance, Spec.Encoding.chunk,
+      Spec.Vdp1.opcode, reduceCtorEq, ↓reduceIte, N̵a̵t̵.̵a̵d̵d̵_̵z̵e̵r̵o̵,̵ ̵List.append_nil,
+  ̵  ̵ ̵ ̵List.length_cons,
+  ̲  ̲ ̲ ̲List.length_append, Spec.Vdp1.u64_length,
+  ̵  ̵ ̵ ̵List.length_take, List.length_drop, List.length_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:191:49: This simp argument is unused:
+  Nat.min_self
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.val_to_slice, Array.repeat_val, List.drop_zero, List.take_replicate,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲L̵i̵s̵t̵.̵m̵a̵p̵_̵r̵e̵p̵l̵i̵c̵a̵t̵e̵,̵ ̵N̵a̵t̵.̵m̵i̵n̵_̵s̵e̵l̵f̵]̵L̲i̲s̲t̲.̲m̲a̲p̲_̲r̲e̲p̲l̲i̲c̲a̲t̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:203:8: This simp argument is unused:
+  core.convert.FromSame
+
+Hint: Omit it from the simp argument list.
+  simp only [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵c̵o̵r̵e̵.̵c̵o̵n̵v̵e̵r̵t̵.̵F̵r̵o̵m̵S̵a̵m̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:209:59: This simp argument is unused:
+  and_self
+
+Hint: Omit it from the simp argument list.
+  simp only [Spec.Encoding.spool, hf, absEncodeResult, a̵n̵d̵_̵s̵e̵l̵f̵,̵ ̵WP.spec_ok]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:209:69: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [Spec.Encoding.spool, hf, absEncodeResult, and_self,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✖ [1742/1742] Building VerifiedDiff.Refinement.Finalize (4.1s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Finalize.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Finalize.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Finalize.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Finalize.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Finalize.setup.json --json
+error: formal/VerifiedDiff/Refinement/Finalize.lean:46:2: unsolved goals
+case left
+out : Slice U8
+header : vdiff_contracts.vdp1.Header
+sd td pd : Std.Array U8 32#usize
+hd : 144 ≤ out.length
+s : Slice U8
+_✝¹⁰ :
+  [> let s ←
+    lift
+      (Array.make 16#usize
+          [86#u8, 68#u8, 80#u8, 65#u8, 84#u8, 67#u8, 72#u8, 0#u8, 1#u8, 0#u8, 0#u8, 0#u8, 1#u8, 0#u8, 0#u8, 0#u8]
+          encoding.write_header._proof_9).to_slice <]
+s_post :
+  s =
+    (Array.make 16#usize
+        [86#u8, 68#u8, 80#u8, 65#u8, 84#u8, 67#u8, 72#u8, 0#u8, 1#u8, 0#u8, 0#u8, 0#u8, 1#u8, 0#u8, 0#u8, 0#u8]
+        encoding.write_header._proof_9).to_slice
+out1 : Slice U8
+_✝⁹ : [> let out1 ← apply.copy_bytes s 0#usize 16#usize out 0#usize <]
+out1_post1 : out1.length = out.length
+out1_post :
+  List.map (fun x => ↑x) ↑out1 =
+    Spec.write (List.map (fun x => ↑x) ↑out) 0 (List.take 16 (List.drop 0 (List.map (fun x => ↑x) ↑s)))
+out2 : Slice U8
+_✝⁸ : [> let out2 ← encoding.write_u64 out1 16#usize header.source_length <]
+out2_post1 : out2.length = out1.length
+out2_post :
+  List.map (fun x => ↑x) ↑out2 = Spec.write (List.map (fun x => ↑x) ↑out1) 16 (Spec.Vdp1.u64 ↑header.source_length)
+out3 : Slice U8
+_✝⁷ : [> let out3 ← encoding.write_u64 out2 24#usize header.target_length <]
+out3_post1 : out3.length = out2.length
+out3_post :
+  List.map (fun x => ↑x) ↑out3 = Spec.write (List.map (fun x => ↑x) ↑out2) 24 (Spec.Vdp1.u64 ↑header.target_length)
+out4 : Slice U8
+_✝⁶ : [> let out4 ← encoding.write_u64 out3 32#usize header.operations <]
+out4_post1 : out4.length = out3.length
+out4_post :
+  List.map (fun x => ↑x) ↑out4 = Spec.write (List.map (fun x => ↑x) ↑out3) 32 (Spec.Vdp1.u64 ↑header.operations)
+out5 : Slice U8
+_✝⁵ : [> let out5 ← encoding.write_u64 out4 40#usize header.operations <]
+out5_post1 : out5.length = out4.length
+out5_post :
+  List.map (fun x => ↑x) ↑out5 = Spec.write (List.map (fun x => ↑x) ↑out4) 40 (Spec.Vdp1.u64 ↑header.operations)
+s1 : Slice U8
+_✝⁴ : [> let s1 ← lift sd.to_slice <]
+s1_post : s1 = sd.to_slice
+out6 : Slice U8
+_✝³ : [> let out6 ← apply.copy_bytes s1 0#usize 32#usize out5 48#usize <]
+out6_post1 : out6.length = out5.length
+out6_post :
+  List.map (fun x => ↑x) ↑out6 =
+    Spec.write (List.map (fun x => ↑x) ↑out5) 48 (List.take 32 (List.drop 0 (List.map (fun x => ↑x) ↑s1)))
+s2 : Slice U8
+_✝² : [> let s2 ← lift td.to_slice <]
+s2_post : s2 = td.to_slice
+out7 : Slice U8
+_✝¹ : [> let out7 ← apply.copy_bytes s2 0#usize 32#usize out6 80#usize <]
+out7_post1 : out7.length = out6.length
+out7_post :
+  List.map (fun x => ↑x) ↑out7 =
+    Spec.write (List.map (fun x => ↑x) ↑out6) 80 (List.take 32 (List.drop 0 (List.map (fun x => ↑x) ↑s2)))
+s3 : Slice U8
+_✝ : [> let s3 ← lift pd.to_slice <]
+s3_post : s3 = pd.to_slice
+result : Slice U8
+_ : [> let result ← apply.copy_bytes s3 0#usize 32#usize out7 112#usize <]
+result_post1 : result.length = out7.length
+result_post :
+  List.map (fun x => ↑x) ↑result =
+    Spec.write (List.map (fun x => ↑x) ↑out7) 112 (List.take 32 (List.drop 0 (List.map (fun x => ↑x) ↑s3)))
+⊢ Spec.write (List.map (fun x => ↑x) ↑out) 0
+      (List.take 16
+                      (List.map (fun x => ↑x)
+                        ↑(Array.from
+                            [86#u8, 68#u8, 80#u8, 65#u8, 84#u8, 67#u8, 72#u8, 0#u8, 1#u8, 0#u8, 0#u8, 0#u8, 1#u8, 0#u8,
+                              0#u8, 0#u8]
+                            encoding.write_header._proof_9)) ++
+                    Spec.Vdp1.u64 ↑header.source_length ++
+                  Spec.Vdp1.u64 ↑header.target_length ++
+                Spec.Vdp1.u64 ↑header.operations ++
+              Spec.Vdp1.u64 ↑header.operations ++
+            List.map (fun x => ↑x) ↑sd ++
+          List.map (fun x => ↑x) ↑td ++
+        List.map (fun x => ↑x) ↑pd) =
+    Spec.write (List.map (fun x => ↑x) ↑out) 0 (encodedHeader header sd td pd).encode
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:27: This simp argument is unused:
+  List.map_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_c̵o̵ns̵,̵ ̵L̵is̵t̵.̵m̵a̵p̵_̵n̵i̵l, List.take_succ_cons, List.take_zero,
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:42: This simp argument is unused:
+  List.map_nil
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_cons, List.m̵a̵p̵_̵n̵i̵l̵,̵ ̵L̵i̵s̵t.̵t̵ake_succ_cons, List.take_zero,
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:56: This simp argument is unused:
+  List.take_succ_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_cons, List.map_nil, List.take_s̵u̵c̵c̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵zero,
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:77: This simp argument is unused:
+  List.take_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_cons, List.map_nil, List.take_succ_cons, ̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵z̵e̵r̵o̵,̵
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:124:55: This simp argument is unused:
+  Slice.length
+
+Hint: Omit it from the simp argument list.
+  simp only [encodedHeader, i1_post, i3_post, i5_post, i6_post, usize_cast_u64_val, s_post,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲target_digest_post, payload_digest_post, hexact, Spec.Plan.lower, List.length_map,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲hpayload, hpl, S̵l̵i̵c̵e̵.̵l̵e̵n̵,̵ ̵S̵l̵i̵c̵e̵.̵l̵e̵n̵g̵t̵h̵]̵S̲l̲i̲c̲e̲.̲l̲e̲n̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Finalize
+error: build failed

@@ -1,0 +1,160 @@
+✔ [1731/1736] Built VerifiedDiff.Generated.VdiffCheck (8.5s)
+✔ [1732/1736] Built VerifiedDiff.Refinement.Abstraction (14s)
+✔ [1733/1736] Built VerifiedDiff.Refinement.Normalization (32s)
+✔ [1734/1736] Built VerifiedDiff.Refinement.Apply (32s)
+✖ [1735/1736] Building VerifiedDiff.Refinement.Vdp1 (20s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Vdp1.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1.setup.json --json
+error: formal/VerifiedDiff/Refinement/Vdp1.lean:433:103: unsolved goals
+case h1.Keep
+d : vdp1.Decoder
+n : U64
+wf : Wf d
+hfull : ↑d.header_len = 144
+hs : (absControl d).header.sourceLength = ↑d.header.source_length
+ht : (absControl d).header.targetLength = ↑d.header.target_length
+ho : (absControl d).header.operations = ↑d.header.operations
+hp : (absControl d).header.payloadLength = ↑d.header.payload_length
+hwl : Spec.Vdp1.withinLimits (absLimits d.limits) (absControl d).header = true
+hops : ↑d.operations ≤ ↑d.header.operations
+htgt : ↑d.target ≤ ↑d.header.target_length
+hpay : ↑d.payload ≤ ↑d.header.payload_length
+b : Bool
+i : U64
+_✝ : [> let i ← d.header.source_length - d.source <]
+_ : [> let b ← vdp1.consumes_source vdiff_contracts.span.Kind.Keep <]
+h✝¹ : ¬↑n = 0
+i_post : ↑i = ↑d.header.source_length - ↑d.source
+i_post1 : ↑d.source ≤ ↑d.header.source_length
+h✝ : ↑d.header.source_length ≤ ↑n + ↑d.source
+b_post : b = true
+⊢ ↑n ≤ ↑d.header.source_length - ↑d.source →
+    (if ↑d.header.target_length - ↑d.target < ↑n then Except.error Spec.Vdp1.Error.targetOverrun
+      else
+        Except.ok
+          ({ headerBytes := (absControl d).headerBytes, header := (absControl d).header,
+              phase := Spec.Vdp1.Phase.opcode, previous := Option.map absKind d.previous, operations := ↑d.operations,
+              source := ↑d.source + ↑n, target := ↑d.target + ↑n, payload := ↑d.payload },
+            some (Spec.Vdp1.Event.span { kind := Spec.Kind.keep, count := ↑n }))) =
+      Except.error Spec.Vdp1.Error.sourceOverrun
+
+case h1.Delete
+d : vdp1.Decoder
+n : U64
+wf : Wf d
+hfull : ↑d.header_len = 144
+hs : (absControl d).header.sourceLength = ↑d.header.source_length
+ht : (absControl d).header.targetLength = ↑d.header.target_length
+ho : (absControl d).header.operations = ↑d.header.operations
+hp : (absControl d).header.payloadLength = ↑d.header.payload_length
+hwl : Spec.Vdp1.withinLimits (absLimits d.limits) (absControl d).header = true
+hops : ↑d.operations ≤ ↑d.header.operations
+htgt : ↑d.target ≤ ↑d.header.target_length
+hpay : ↑d.payload ≤ ↑d.header.payload_length
+b : Bool
+i : U64
+_✝ : [> let i ← d.header.source_length - d.source <]
+_ : [> let b ← vdp1.consumes_source vdiff_contracts.span.Kind.Delete <]
+h✝¹ : ¬↑n = 0
+i_post : ↑i = ↑d.header.source_length - ↑d.source
+i_post1 : ↑d.source ≤ ↑d.header.source_length
+h✝ : ↑d.header.source_length ≤ ↑n + ↑d.source
+b_post : b = true
+⊢ ↑d.header.source_length - ↑d.source < ↑n
+
+case h1.Keep
+d : vdp1.Decoder
+n : U64
+wf : Wf d
+hfull : ↑d.header_len = 144
+hs : (absControl d).header.sourceLength = ↑d.header.source_length
+ht : (absControl d).header.targetLength = ↑d.header.target_length
+ho : (absControl d).header.operations = ↑d.header.operations
+hp : (absControl d).header.payloadLength = ↑d.header.payload_length
+hwl : Spec.Vdp1.withinLimits (absLimits d.limits) (absControl d).header = true
+hops : ↑d.operations ≤ ↑d.header.operations
+hpay : ↑d.payload ≤ ↑d.header.payload_length
+b : Bool
+i : U64
+_✝² : [> let i ← d.header.source_length - d.source <]
+b1 : Bool
+i1 : U64
+_✝¹ : [> let i1 ← d.header.target_length - d.target <]
+_✝ : [> let b ← vdp1.consumes_source vdiff_contracts.span.Kind.Keep <]
+_ : [> let b1 ← vdp1.produces_target vdiff_contracts.span.Kind.Keep <]
+h✝² : ¬↑n = 0
+i_post : ↑i = ↑d.header.source_length - ↑d.source
+i_post1 : ↑d.source ≤ ↑d.header.source_length
+h✝¹ : ↑n + ↑d.source < ↑d.header.source_length
+i1_post : ↑i1 = ↑d.header.target_length - ↑d.target
+i1_post1 : ↑d.target ≤ ↑d.header.target_length
+h✝ : ↑d.header.target_length - ↑d.target < ↑n
+b_post : b = true
+b1_post : b1 = true
+⊢ ↑n ≤ ↑d.header.source_length - ↑d.source
+
+case h2.Keep
+d : vdp1.Decoder
+n : U64
+wf : Wf d
+hfull : ↑d.header_len = 144
+hs : (absControl d).header.sourceLength = ↑d.header.source_length
+ht : (absControl d).header.targetLength = ↑d.header.target_length
+ho : (absControl d).header.operations = ↑d.header.operations
+hp : (absControl d).header.payloadLength = ↑d.header.payload_length
+hwl : Spec.Vdp1.withinLimits (absLimits d.limits) (absControl d).header = true
+hops : ↑d.operations ≤ ↑d.header.operations
+hpay : ↑d.payload ≤ ↑d.header.payload_length
+b : Bool
+i : U64
+_✝³ : [> let i ← d.header.source_length - d.source <]
+b1 : Bool
+i1 : U64
+_✝² : [> let i1 ← d.header.target_length - d.target <]
+b2 : Bool
+_✝¹ : [> let b ← vdp1.consumes_source vdiff_contracts.span.Kind.Keep <]
+_✝ : [> let b1 ← vdp1.produces_target vdiff_contracts.span.Kind.Keep <]
+_ : [> let b2 ← vdp1.is_insert vdiff_contracts.span.Kind.Keep <]
+h✝² : ¬↑n = 0
+i_post : ↑i = ↑d.header.source_length - ↑d.source
+i_post1 : ↑d.source ≤ ↑d.header.source_length
+h✝¹ : ↑n + ↑d.source < ↑d.header.source_length
+i1_post : ↑i1 = ↑d.header.target_length - ↑d.target
+i1_post1 : ↑d.target ≤ ↑d.header.target_length
+h✝ : ↑n ≤ ↑d.header.target_length - ↑d.target
+b_post : b = true
+b1_post : b1 = true
+b2_post : b2 = false
+⊢ ↑n ≤ ↑d.header.source_length - ↑d.source
+
+case h2.Delete
+d : vdp1.Decoder
+n : U64
+wf : Wf d
+hfull : ↑d.header_len = 144
+hs : (absControl d).header.sourceLength = ↑d.header.source_length
+ht : (absControl d).header.targetLength = ↑d.header.target_length
+ho : (absControl d).header.operations = ↑d.header.operations
+hp : (absControl d).header.payloadLength = ↑d.header.payload_length
+hwl : Spec.Vdp1.withinLimits (absLimits d.limits) (absControl d).header = true
+hops : ↑d.operations ≤ ↑d.header.operations
+htgt : ↑d.target ≤ ↑d.header.target_length
+hpay : ↑d.payload ≤ ↑d.header.payload_length
+b : Bool
+i : U64
+_✝² : [> let i ← d.header.source_length - d.source <]
+b1 b2 : Bool
+_✝¹ : [> let b ← vdp1.consumes_source vdiff_contracts.span.Kind.Delete <]
+_✝ : [> let b1 ← vdp1.produces_target vdiff_contracts.span.Kind.Delete <]
+_ : [> let b2 ← vdp1.is_insert vdiff_contracts.span.Kind.Delete <]
+h✝¹ : ¬↑n = 0
+i_post : ↑i = ↑d.header.source_length - ↑d.source
+i_post1 : ↑d.source ≤ ↑d.header.source_length
+h✝ : ↑n + ↑d.source < ↑d.header.source_length
+b_post : b = true
+b1_post : b1 = false
+b2_post : b2 = false
+⊢ ↑n ≤ ↑d.header.source_length - ↑d.source
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Vdp1
+error: build failed

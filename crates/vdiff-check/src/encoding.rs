@@ -2,9 +2,9 @@
 
 use crate::apply::copy_bytes;
 use crate::plan::ValidatedPlan;
-use vdiff_contracts::encoding::{EncodeError, Storage};
+use vdiff_contracts::encoding::{DigestProvider, EncodeError, Encoded, Storage};
 use vdiff_contracts::span::{Kind, Span};
-use vdiff_contracts::vdp1::Limits;
+use vdiff_contracts::vdp1::{Header, Limits};
 
 fn framed_size(spans: &[Span]) -> Result<usize, EncodeError> {
     let mut size = 144;
@@ -117,4 +117,55 @@ pub fn spool(
     copy_bytes(&[0; 144], 0, 144, out, 0);
     write_payload(validated.target(), validated.spans(), out);
     Ok(sizes)
+}
+
+// The complete header range has already been admitted by spool.
+fn write_header(
+    out: &mut [u8],
+    header: Header,
+    source_digest: &[u8; 32],
+    target_digest: &[u8; 32],
+    payload_digest: &[u8; 32],
+) {
+    copy_bytes(
+        &[86, 68, 80, 65, 84, 67, 72, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+        0,
+        16,
+        out,
+        0,
+    );
+    write_u64(out, 16, header.source_length);
+    write_u64(out, 24, header.target_length);
+    write_u64(out, 32, header.operations);
+    write_u64(out, 40, header.payload_length);
+    copy_bytes(source_digest, 0, 32, out, 48);
+    copy_bytes(target_digest, 0, 32, out, 80);
+    copy_bytes(payload_digest, 0, 32, out, 112);
+}
+
+/// Encode a complete VDP1 document into caller-owned staging.
+/// Admission errors preserve the whole buffer and never call the provider.
+/// Success preserves bytes after `storage.total` and returns detached policy
+/// metadata. A provider panic/nontermination does not finalize the staging.
+pub fn encode<D: DigestProvider>(
+    validated: &ValidatedPlan<'_>,
+    limits: Limits,
+    out: &mut [u8],
+    provider: &D,
+) -> Result<Encoded, EncodeError> {
+    let sizes = spool(validated, limits, out)?;
+    let source_digest = provider.digest(validated.source());
+    let target_digest = provider.digest(validated.target());
+    let payload_digest = provider.digest(&out[144..sizes.total]);
+    let header = Header {
+        source_length: validated.source().len() as u64,
+        target_length: validated.target().len() as u64,
+        operations: validated.spans().len() as u64,
+        payload_length: sizes.payload as u64,
+    };
+    write_header(out, header, &source_digest, &target_digest, &payload_digest);
+    Ok(Encoded {
+        storage: sizes,
+        policy: validated.policy(),
+    })
 }

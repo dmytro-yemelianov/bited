@@ -1,0 +1,17 @@
+✔ [468/469] Built VerifiedDiff.Spec.Plan (828ms)
+✖ [469/469] Building VerifiedDiff.Proofs.Plan (1.6s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Proofs/Plan.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Proofs/Plan.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Proofs/Plan.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Proofs/Plan.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Proofs/Plan.setup.json --json
+error: formal/VerifiedDiff/Proofs/Plan.lean:272:38: unsolved goals
+digest : List ℕ → List ℕ
+hd : DigestShape digest
+limits : Vdp1.Limits
+a b : List ℕ
+spans : List Span
+hv : Valid a b spans
+hb : ∀ (x : ℕ), x ∈ b → x < 256
+ha : Admitted limits a b spans
+⊢ digest (literals b spans) = digest (Vdp1.payload (literals b spans) spans)
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Proofs.Plan
+error: build failed

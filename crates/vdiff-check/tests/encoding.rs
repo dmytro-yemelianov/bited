@@ -1,5 +1,5 @@
 use vdiff_check::{encoding, plan, plan::validate};
-use vdiff_contracts::encoding::{EncodeError, Storage};
+use vdiff_contracts::encoding::{DigestProvider, EncodeError, Storage};
 use vdiff_contracts::plan::PolicyId;
 use vdiff_contracts::span::{Kind, Span};
 use vdiff_contracts::vdp1::Limits;
@@ -7,6 +7,18 @@ use vdiff_contracts::vdp1::Limits;
 #[allow(dead_code)]
 #[path = "../src/apply.rs"]
 mod apply;
+
+// Deliberately noncryptographic. Recording catches equal-length input swaps
+// that the simple, shared length-digest fixtures alone cannot distinguish.
+#[derive(Default)]
+struct RecordingDigest(std::cell::RefCell<Vec<Vec<u8>>>);
+
+impl DigestProvider for RecordingDigest {
+    fn digest(&self, bytes: &[u8]) -> [u8; 32] {
+        self.0.borrow_mut().push(bytes.to_vec());
+        [bytes.len() as u8; 32]
+    }
+}
 
 fn hex(s: &str) -> Vec<u8> {
     if s == "-" {
@@ -120,6 +132,54 @@ fn shared_storage_admission() {
             } else {
                 assert_eq!(out, before, "{} error atomicity", row[0]);
             }
+            out.copy_from_slice(&before);
+            let provider = RecordingDigest::default();
+            let encoded = encoding::encode(&plan, limits, &mut out, &provider);
+            let sizes = encoded.map(|result| {
+                assert!(matches!(
+                    (result.policy, policy),
+                    (PolicyId::Unspecified, PolicyId::Unspecified)
+                        | (PolicyId::DpDeleteFirstV1, PolicyId::DpDeleteFirstV1)
+                ));
+                result.storage
+            });
+            check(sizes, row[7], payload, total);
+            if row[7] == "ok" {
+                let pinned = include_str!("../../../conformance/finalized.tsv")
+                    .lines()
+                    .find_map(|line| line.split_once('\t').filter(|(name, _)| *name == row[0]))
+                    .unwrap()
+                    .1;
+                assert_eq!(&out[..total], hex(pinned), "{} finalized bytes", row[0]);
+                assert_eq!(
+                    &out[total..],
+                    &before[total..],
+                    "{} finalized suffix",
+                    row[0]
+                );
+                assert_eq!(
+                    *provider.0.borrow(),
+                    vec![source.clone(), target.clone(), hex(plan_row[6])]
+                );
+                let mut reconstructed = vec![0xa5; target.len() + 3];
+                let n = vdiff_check::vdp1::apply_patch(
+                    &source,
+                    &out[..total],
+                    &mut reconstructed,
+                    limits,
+                )
+                .unwrap_or_else(|_| panic!("{} finalized decoder rejection", row[0]));
+                assert_eq!(n, target.len());
+                assert_eq!(&reconstructed[..n], target);
+                assert_eq!(&reconstructed[n..], &[0xa5; 3]);
+            } else {
+                assert_eq!(out, before, "{} encode error atomicity", row[0]);
+                assert!(
+                    provider.0.borrow().is_empty(),
+                    "{} provider called before admission",
+                    row[0]
+                );
+            }
         }
     }
 }
@@ -130,6 +190,40 @@ fn shared_storage_admission() {
 #[allow(dead_code)]
 mod arithmetic_boundaries {
     include!("../src/encoding.rs");
+
+    #[test]
+    fn header_preserves_every_digest_byte_and_full_width_length() {
+        let source_digest = std::array::from_fn(|i| i as u8);
+        let target_digest = std::array::from_fn(|i| (255 - i) as u8);
+        let payload_digest = std::array::from_fn(|i| (3 * i + 64) as u8);
+        let header = Header {
+            source_length: 0x0123456789abcdef,
+            target_length: 0xfedcba9876543210,
+            operations: u64::MAX,
+            payload_length: 0,
+        };
+        let mut out = [0xa5; 151];
+        write_header(
+            &mut out,
+            header,
+            &source_digest,
+            &target_digest,
+            &payload_digest,
+        );
+        assert_eq!(&out[..16], b"VDPATCH\0\x01\0\0\0\x01\0\0\0");
+        for (offset, value) in [
+            (16, header.source_length),
+            (24, header.target_length),
+            (32, header.operations),
+            (40, header.payload_length),
+        ] {
+            assert_eq!(&out[offset..offset + 8], value.to_le_bytes());
+        }
+        assert_eq!(&out[48..80], source_digest);
+        assert_eq!(&out[80..112], target_digest);
+        assert_eq!(&out[112..144], payload_digest);
+        assert_eq!(&out[144..], &[0xa5; 7]);
+    }
 
     #[test]
     fn all_u64_bytes_and_output_boundaries() {
@@ -245,4 +339,52 @@ fn spool_tracks_target_across_multiple_insertions_and_wide_counts() {
     out[..144].fill(0xff);
     assert!(encoding::spool(&validated, limits, &mut out).is_ok());
     assert_eq!(&out[..144], &[0; 144]);
+
+    let provider = RecordingDigest::default();
+    let encoded = encoding::encode(&validated, limits, &mut out, &provider)
+        .unwrap_or_else(|_| panic!("admitted encode"));
+    assert_eq!(encoded.storage.total, sizes.total);
+    assert_eq!(*provider.0.borrow(), vec![source, target, expected.clone()]);
+    assert_eq!(&out[144..sizes.total], expected);
+    assert_eq!(&out[sizes.total..], &[0x56; 13]);
+    for (offset, value) in [(16, 514u64), (24, 772), (32, 4), (40, 294)] {
+        assert_eq!(&out[offset..offset + 8], &value.to_le_bytes());
+    }
+    assert_eq!(&out[48..80], &[2; 32]);
+    assert_eq!(&out[80..112], &[4; 32]);
+    assert_eq!(&out[112..144], &[38; 32]);
+}
+
+#[test]
+fn provider_panic_leaves_invalid_staging() {
+    struct PanicAt(std::cell::Cell<usize>);
+    impl DigestProvider for PanicAt {
+        fn digest(&self, bytes: &[u8]) -> [u8; 32] {
+            assert!(self.0.get() > 0, "provider failure");
+            self.0.set(self.0.get() - 1);
+            [bytes.len() as u8; 32]
+        }
+    }
+    let spans = [Span {
+        kind: Kind::Insert,
+        len: 2,
+    }];
+    let validated = validate(&[], &[0, 255], &spans, PolicyId::Unspecified)
+        .unwrap_or_else(|_| panic!("valid insert"));
+    let limits = Limits {
+        source: 0,
+        target: 2,
+        operations: 1,
+        payload: 11,
+    };
+    for call in 0..3 {
+        let mut out = [0xff; 160];
+        let provider = PanicAt(std::cell::Cell::new(call));
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            encoding::encode(&validated, limits, &mut out, &provider)
+        }));
+        assert!(result.is_err());
+        assert_eq!(&out[..144], &[0; 144]);
+        assert_eq!(&out[155..], &[0xff; 5]);
+    }
 }

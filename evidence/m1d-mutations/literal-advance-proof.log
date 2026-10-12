@@ -1,0 +1,141 @@
+✔ [1731/1736] Built VerifiedDiff.Generated.VdiffCheck (5.5s)
+✔ [1732/1736] Built VerifiedDiff.Refinement.Abstraction (6.2s)
+✔ [1733/1736] Built VerifiedDiff.Refinement.Apply (4.5s)
+✔ [1734/1736] Built VerifiedDiff.Refinement.Normalization (4.6s)
+✔ [1735/1736] Built VerifiedDiff.Refinement.Vdp1 (17s)
+✖ [1736/1736] Building VerifiedDiff.Refinement.Vdp1Apply (6.1s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Vdp1Apply.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1Apply.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Vdp1Apply.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1Apply.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Vdp1Apply.setup.json --json
+error: formal/VerifiedDiff/Refinement/Vdp1Apply.lean:58:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  List.map (fun b => Spec.Vdp1.Event.literal ↑b) (List.take (↑len) (List.drop ↑start ↑chunk))
+in the target expression
+  ↑a.target + ↑1#usize ≤ Usize.max
+
+case hmax
+a : vdp1.Applier
+out chunk : Slice U8
+start len : Usize
+src : List ℕ
+hc : ↑start + ↑len ≤ chunk.length
+ha : ↑a.target ≤ out.length
+hmap :
+  List.map (fun b => Spec.Vdp1.Event.literal ↑b) (List.take (↑len) (List.drop ↑start ↑chunk)) =
+    List.map Spec.Vdp1.Event.literal (List.map (fun x => ↑x) (List.take (↑len) (List.drop ↑start ↑chunk)))
+hlen : (List.map (fun x => ↑x) (List.take (↑len) (List.drop ↑start ↑chunk))).length = ↑len
+b : Bool
+_✝¹ : [> let b ← apply.fits start len chunk.len <]
+b_post : b = decide (↑start + ↑len ≤ ↑chunk.len)
+h✝¹ : b = true
+b1 : Bool
+_✝ : [> let b1 ← apply.fits a.target len out.len <]
+b1_post : b1 = decide (↑a.target + ↑len ≤ ↑out.len)
+h✝ : b1 = true
+out1 : Slice U8
+_ : [> let out1 ← apply.copy_bytes chunk start len out a.target <]
+out1_post : ↑out1 = Spec.write (↑out) (↑a.target) (List.take (↑len) (List.drop ↑start ↑chunk))
+⊢ ↑a.target + ↑1#usize ≤ Usize.max
+error: formal/VerifiedDiff/Refinement/Vdp1Apply.lean:64:98: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+a : vdp1.Applier
+out chunk : Slice U8
+start len : Usize
+src : List ℕ
+hc : ↑start + ↑len ≤ chunk.length
+ha : ↑a.target ≤ out.length
+hmap :
+  List.map (fun b => Spec.Vdp1.Event.literal ↑b) (List.take (↑len) (List.drop ↑start ↑chunk)) =
+    List.map Spec.Vdp1.Event.literal (List.map (fun x => ↑x) (List.take (↑len) (List.drop ↑start ↑chunk)))
+hlen : (List.map (fun x => ↑x) (List.take (↑len) (List.drop ↑start ↑chunk))).length = ↑len
+b : Bool
+_✝² : [> let b ← apply.fits start len chunk.len <]
+b_post : b = decide (↑start + ↑len ≤ ↑chunk.len)
+h✝¹ : b = true
+b1 : Bool
+_✝¹ : [> let b1 ← apply.fits a.target len out.len <]
+b1_post : b1 = decide (↑a.target + ↑len ≤ ↑out.len)
+h✝ : b1 = true
+out1 : Slice U8
+_✝ : [> let out1 ← apply.copy_bytes chunk start len out a.target <]
+out1_post : ↑out1 = Spec.write (↑out) (↑a.target) (List.take (↑len) (List.drop ↑start ↑chunk))
+i2 : Usize
+_ : [> let i2 ← a.target + 1#usize <]
+i2_post : ↑i2 = ↑a.target + 1
+⊢ (↑out).length < ↑a.target + ↑len
+error: formal/VerifiedDiff/Refinement/Vdp1Apply.lean:65:4: Tactic `rfl` failed: The left-hand side
+  Except.error Spec.Vdp1.ApplyError.range
+is not definitionally equal to the right-hand side
+  Except.ok (↑a.source, ↑i2, List.map (fun x => ↑x) ↑out1)
+
+a : vdp1.Applier
+out chunk : Slice U8
+start len : Usize
+src : List ℕ
+hc : ↑start + ↑len ≤ chunk.length
+ha : ↑a.target ≤ out.length
+hmap :
+  List.map (fun b => Spec.Vdp1.Event.literal ↑b) (List.take (↑len) (List.drop ↑start ↑chunk)) =
+    List.map Spec.Vdp1.Event.literal (List.map (fun x => ↑x) (List.take (↑len) (List.drop ↑start ↑chunk)))
+hlen : (List.map (fun x => ↑x) (List.take (↑len) (List.drop ↑start ↑chunk))).length = ↑len
+b : Bool
+_✝² : [> let b ← apply.fits start len chunk.len <]
+b_post : b = decide (↑start + ↑len ≤ ↑chunk.len)
+h✝¹ : b = true
+b1 : Bool
+_✝¹ : [> let b1 ← apply.fits a.target len out.len <]
+b1_post : b1 = decide (↑a.target + ↑len ≤ ↑out.len)
+h✝ : b1 = true
+out1 : Slice U8
+_✝ : [> let out1 ← apply.copy_bytes chunk start len out a.target <]
+out1_post : ↑out1 = Spec.write (↑out) (↑a.target) (List.take (↑len) (List.drop ↑start ↑chunk))
+i2 : Usize
+_ : [> let i2 ← a.target + 1#usize <]
+i2_post : ↑i2 = ↑a.target + 1
+⊢ Except.error Spec.Vdp1.ApplyError.range = Except.ok (↑a.source, ↑i2, List.map (fun x => ↑x) ↑out1)
+error: formal/VerifiedDiff/Refinement/Vdp1Apply.lean:50:50: unsolved goals
+case h2
+a : vdp1.Applier
+out chunk : Slice U8
+start len : Usize
+src : List ℕ
+hc : ↑start + ↑len ≤ chunk.length
+ha : ↑a.target ≤ out.length
+hmap :
+  List.map (fun b => Spec.Vdp1.Event.literal ↑b) (List.take (↑len) (List.drop ↑start ↑chunk)) =
+    List.map Spec.Vdp1.Event.literal (List.map (fun x => ↑x) (List.take (↑len) (List.drop ↑start ↑chunk)))
+hlen : (List.map (fun x => ↑x) (List.take (↑len) (List.drop ↑start ↑chunk))).length = ↑len
+b : Bool
+_✝ : [> let b ← apply.fits start len chunk.len <]
+b_post : b = decide (↑start + ↑len ≤ ↑chunk.len)
+h✝¹ : b = true
+b1 : Bool
+_ : [> let b1 ← apply.fits a.target len out.len <]
+b1_post : b1 = decide (↑a.target + ↑len ≤ ↑out.len)
+h✝ : ¬b1 = true
+⊢ applyEvents src (absApply a out)
+      (List.map (fun b => Spec.Vdp1.Event.literal ↑b) (List.take (↑len) (List.drop ↑start ↑chunk))) =
+    Except.error (absApplyError vdiff_contracts.vdp1.ApplyError.Range)
+error: formal/VerifiedDiff/Refinement/Vdp1Apply.lean:132:2: unsolved goals
+case hmax
+a : vdp1.Applier
+d : vdp1.Decoder
+source out chunk : Slice U8
+start len : Usize
+b : Bool
+_✝¹ : [> let b ← apply.fits start len chunk.len <]
+b_post : b = decide (↑start + ↑len ≤ ↑chunk.len)
+h✝¹ : b = true
+b1 : Bool
+_✝ : [> let b1 ← apply.fits a.target len out.len <]
+b1_post : b1 = decide (↑a.target + ↑len ≤ ↑out.len)
+h✝ : b1 = true
+out1 : Slice U8
+_ : [> let out1 ← apply.copy_bytes chunk start len out a.target <]
+out1_post : ↑out1 = Spec.write (↑out) (↑a.target) (List.take (↑len) (List.drop ↑start ↑chunk))
+⊢ ↑a.target + ↑1#usize ≤ Usize.max
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Vdp1Apply
+error: build failed

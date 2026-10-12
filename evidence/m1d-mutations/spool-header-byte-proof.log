@@ -1,0 +1,158 @@
+⚠ [1732/1741] Replayed VerifiedDiff.Proofs.Encoding
+warning: formal/VerifiedDiff/Proofs/Encoding.lean:60:57: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [1734/1741] Built VerifiedDiff.Generated.VdiffCheck (48s)
+✔ [1735/1741] Built VerifiedDiff.Refinement.Abstraction (138s)
+✔ [1736/1741] Built VerifiedDiff.Refinement.Normalization (121s)
+✔ [1737/1741] Built VerifiedDiff.Refinement.Apply (121s)
+⚠ [1738/1741] Built VerifiedDiff.Refinement.Encoding (126s)
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:2: 'all_goals try split_ifs' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:2: 'all_goals try simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1739/1741] Built VerifiedDiff.Refinement.Vdp1 (41s)
+✔ [1740/1741] Built VerifiedDiff.Refinement.Vdp1Apply (12s)
+✖ [1741/1741] Building VerifiedDiff.Refinement.Spool (14s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Spool.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Spool.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Spool.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Spool.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Spool.setup.json --json
+warning: formal/VerifiedDiff/Refinement/Spool.lean:76:45: This simp argument is unused:
+  Spec.Encoding.advance
+
+Hint: Omit it from the simp argument list.
+  simp only [absSpan, absKind, Spec.Encoding.a̵d̵v̵a̵n̵ce̵,̵ ̵S̵p̵e̵c̵.̵E̵n̵c̵o̵d̵i̵n̵g̵.̵c̵hunk,
+  ̵  ̵ ̵ ̵Spec.Vdp1.opcode, reduceCtorEq,
+  ̲  ̲ ̲ ̲↓reduceIte, Nat.add_zero, List.append_nil,
+  ̵  ̵ ̵ ̵List.length_cons, List.length_append,
+  ̲  ̲ ̲ ̲Spec.Vdp1.u64_length,
+  ̵  ̵ ̵ ̵List.length_take, List.length_drop, List.length_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:77:48: This simp argument is unused:
+  Nat.add_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [absSpan, absKind, Spec.Encoding.advance, Spec.Encoding.chunk,
+      Spec.Vdp1.opcode, reduceCtorEq, ↓reduceIte, N̵a̵t̵.̵a̵d̵d̵_̵z̵e̵r̵o̵,̵ ̵List.append_nil,
+  ̵  ̵ ̵ ̵List.length_cons,
+  ̲  ̲ ̲ ̲List.length_append, Spec.Vdp1.u64_length,
+  ̵  ̵ ̵ ̵List.length_take, List.length_drop, List.length_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: formal/VerifiedDiff/Refinement/Spool.lean:164:16: unsolved goals
+p : plan.ValidatedPlan
+limits : vdiff_contracts.vdp1.Limits
+out : Slice U8
+wf : PlanWf p
+ht : Spec.Vdp1.targetCount (List.map absSpan ↑p.spans) ≤ p.target.length
+cf✝ :
+  core.ops.control_flow.ControlFlow (core.result.Result Never vdiff_contracts.encoding.EncodeError)
+    vdiff_contracts.encoding.Storage
+sizes : vdiff_contracts.encoding.Storage
+buffer :
+  absEncodeResult absStorage (core.result.Result.Ok sizes) =
+    Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length p.target.length (List.map absSpan ↑p.spans)
+      ↑out.len
+cf_post :
+  match core.result.Result.Ok sizes with
+  | core.result.Result.Ok v =>
+    core.ops.control_flow.ControlFlow.Continue sizes = core.ops.control_flow.ControlFlow.Continue v
+  | core.result.Result.Err e =>
+    core.ops.control_flow.ControlFlow.Continue sizes =
+      core.ops.control_flow.ControlFlow.Break (core.result.Result.Err e)
+hflight :
+  Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length p.target.length (List.map absSpan ↑p.spans)
+      out.length =
+    Except.ok (absStorage sizes)
+hs :
+  Spec.Encoding.storage Usize.max (absLimits limits) p.source.length p.target.length (List.map absSpan ↑p.spans) =
+    Except.ok (absStorage sizes)
+hc : (absStorage sizes).total ≤ out.length
+heq :
+  absStorage sizes =
+    { payload := Spec.Plan.payloadSize (List.map absSpan ↑p.spans),
+      total := 144 + Spec.Plan.payloadSize (List.map absSpan ↑p.spans) }
+hd : 144 + Spec.Plan.payloadSize (List.map absSpan ↑p.spans) ≤ out.length
+s : Slice U8
+s_post : s = (Array.repeat 144#usize 1#u8).to_slice
+out1 : Slice U8
+out1_post : ↑out1 = Spec.write (↑out) 0 (List.take 144 (List.drop 0 ↑s))
+hl : out1.length = out.length
+out2 : Slice U8
+_ : [> let out2 ← encoding.write_payload p.target p.spans out1 <]
+out2_post :
+  List.map (fun x => ↑x) ↑out2 =
+    Spec.write (List.map (fun x => ↑x) ↑out1) 144
+      (Spec.Vdp1.payload (Spec.Plan.literals (List.map (fun x => ↑x) ↑p.target) (List.map absSpan ↑p.spans))
+        (List.map absSpan ↑p.spans))
+out2_post1 : out2.length = out1.length
+hf :
+  Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length (List.map (fun x => ↑x) ↑p.target).length
+      (List.map absSpan ↑p.spans) (List.map (fun x => ↑x) ↑out).length =
+    Except.ok (absStorage sizes)
+hw :
+  Spec.write (Spec.write (List.map (fun x => ↑x) ↑out) 0 (List.replicate 144 0)) (0 + (List.replicate 144 0).length)
+      (Spec.Vdp1.payload (Spec.Plan.literals (List.map (fun x => ↑x) ↑p.target) (List.map absSpan ↑p.spans))
+        (List.map absSpan ↑p.spans)) =
+    Spec.write (List.map (fun x => ↑x) ↑out) 0
+      (List.replicate 144 0 ++
+        Spec.Vdp1.payload (Spec.Plan.literals (List.map (fun x => ↑x) ↑p.target) (List.map absSpan ↑p.spans))
+          (List.map absSpan ↑p.spans))
+⊢ Spec.write (Spec.write (List.map (fun x => ↑x) ↑out) 0 (List.replicate (min 144 ↑144#usize) ↑1#u8)) 144
+      (Spec.Vdp1.payload (Spec.Plan.literals (List.map (fun x => ↑x) ↑p.target) (List.map absSpan ↑p.spans))
+        (List.map absSpan ↑p.spans)) =
+    Spec.write (List.map (fun x => ↑x) ↑out) 0
+      (Spec.Encoding.staged (List.map (fun x => ↑x) ↑p.target) (List.map absSpan ↑p.spans))
+warning: formal/VerifiedDiff/Refinement/Spool.lean:191:49: This simp argument is unused:
+  Nat.min_self
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.val_to_slice, Array.repeat_val, List.drop_zero, List.take_replicate,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲L̵i̵s̵t̵.̵m̵a̵p̵_̵r̵e̵p̵l̵i̵c̵a̵t̵e̵,̵ ̵N̵a̵t̵.̵m̵i̵n̵_̵s̵e̵l̵f̵]̵L̲i̲s̲t̲.̲m̲a̲p̲_̲r̲e̲p̲l̲i̲c̲a̲t̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:203:8: This simp argument is unused:
+  core.convert.FromSame
+
+Hint: Omit it from the simp argument list.
+  simp only [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵c̵o̵r̵e̵.̵c̵o̵n̵v̵e̵r̵t̵.̵F̵r̵o̵m̵S̵a̵m̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:209:59: This simp argument is unused:
+  and_self
+
+Hint: Omit it from the simp argument list.
+  simp only [Spec.Encoding.spool, hf, absEncodeResult, a̵n̵d̵_̵s̵e̵l̵f̵,̵ ̵WP.spec_ok]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:209:69: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [Spec.Encoding.spool, hf, absEncodeResult, and_self,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Spool
+error: build failed

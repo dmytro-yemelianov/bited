@@ -1,0 +1,3417 @@
+[
+  {
+    "name": "clean-control-runtime",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "caf1d5cc8459f4aa1ef88f438448fe5a01a94c73ace61d59605a20a6829bf874"
+  },
+  {
+    "name": "clean-control",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "verify"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "120c5235bb2746752fb62fbe41f66e778ca30a59ad19741e6e7301d705bf2f5a"
+  },
+  {
+    "name": "keep-copy-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "ba705098fa0b4fbcf86b230be6d9ede4c2988e798c1b4aff6ad8ac8f41df8fc4"
+  },
+  {
+    "name": "keep-copy-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "9faf1c4622bbe45cb81341ea791e145c651862b1af3718661525e1dbca6c867e"
+  },
+  {
+    "name": "delete-cursor-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "19f2911c851b4fd29a9ef6b0812ccf72d191c7c96ef2ab77912b8ab96753e4cd"
+  },
+  {
+    "name": "delete-cursor-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "ada3bfb54559791b7542af6fd94a342603499a185556547244aa84770c8375b7"
+  },
+  {
+    "name": "final-consumption-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "494547b4849c6a33873fa26dc31edcdcccda4da5da62dc72d28f67bf28676300"
+  },
+  {
+    "name": "final-consumption-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "92d6feadf72d4df11e42b5b886c2b7665fd66449f427df9e8b7fd2744a6fe19b"
+  },
+  {
+    "name": "always-error-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "a67c36515b644ea05fbb4b1f23f1d1b7efc3bb241aea420f0fb9b57e998924df"
+  },
+  {
+    "name": "always-error-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "c1de7a053e6f658f7b8d93b56ed3f1daafc030e18989b10b8b4bf32c080c8929"
+  },
+  {
+    "name": "spec-always-error-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "16ef2620788da44bc8312602a00f0323b9fb86752a6ffe64bcefa29527d948e0"
+  },
+  {
+    "name": "spec-always-error-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "6dbf170adce1d034102d8f4b114f43eb12d313e5a9e4de0a3d7d488978a01e02"
+  },
+  {
+    "name": "spec-always-error-refines",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Apply"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "8da051436675fb5bc220fdbd192cd93e8d6544606e3d9a8ce350c099ee446473"
+  },
+  {
+    "name": "merge-any-kind-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "ac20e68b72044758bbe8f8b767948b5b2cdc47aa468c2cd1b51310a0c47ac0ab"
+  },
+  {
+    "name": "merge-any-kind-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Normalization"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "146a7e6cadbbba1a9ab87ddf3957a6c7bf3f901b452c15c709baa68d92687bc5"
+  },
+  {
+    "name": "merge-any-kind-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "df9af9dcda244b754385216a2cb735d55715b6e4842e8712a561e33aacd9c73a"
+  },
+  {
+    "name": "zero-span-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e88b031482fc9e1eb757f38c952e9e32d5f52bbacace2f4f773c73ab313f8092"
+  },
+  {
+    "name": "zero-span-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Normalization"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "dfd29366cf484e3301a94d0b1b0abe5669991d668d46b9d4b0dc8c51ac690806"
+  },
+  {
+    "name": "zero-span-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "acf357da35e2f61c6dc70913d3b4689940910f730689d9cd511773f9d0fe5573"
+  },
+  {
+    "name": "overflow-bound-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "44a4e464e50ae61071583adc905b947b65ea9006baafad82ace137c020e82f85"
+  },
+  {
+    "name": "overflow-bound-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Normalization"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "d5ba9b632aa4d5c789caac4c61de6e6c2c180e3352cf5ee9862460d11e5bb720"
+  },
+  {
+    "name": "overflow-bound-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "31a48a8333fe7d8d5dbe8a256464dfe5452f561264a7c0d035302f73d8755599"
+  },
+  {
+    "name": "merged-length-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "5912361b56b80583e58e79699d902007019442176aadc30a11818ae009e6527f"
+  },
+  {
+    "name": "merged-length-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Normalization"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "a4521b3cc7b4ff23b18efc43b5da1fc1fd3128b4f207571cb13fc694bc54cdb2"
+  },
+  {
+    "name": "merged-length-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "35ab0178aa641adeb88569b59e8ad85de7d297209a15bbff0967fa824e7671f8"
+  },
+  {
+    "name": "error-kind-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "8e5aabdccad4448bad30e5b4a8bb51cfab1d822ecb29236dd40a5ed434b79503"
+  },
+  {
+    "name": "error-kind-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Normalization"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "5d869dc3cbf6c66dc73ea3d0d9f90c2062b5892af4e6704935bacf2190d710b2"
+  },
+  {
+    "name": "error-kind-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "205fa18f532948093a4d3e4a8308ff85c09301aed02f9abebde5f6f3c875fcdc"
+  },
+  {
+    "name": "prefix-clobber-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "aa3b9863cf955c94cf2c750647c25e3912cdc11ac49d85ad0d865942a11cc2fc"
+  },
+  {
+    "name": "prefix-clobber-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Normalization"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "d73d36d7783ff7135295aaab05c70e45ecc88f4c9d93f3a31584177aa92f4ffd"
+  },
+  {
+    "name": "prefix-clobber-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "47403346e819985c2b5d4b50974bb9bc16b5023463e91228cc22f244cb430dbf"
+  },
+  {
+    "name": "spec-no-merge",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Normalization"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "701a05dc4bee2b2ee7ee0dbb33203d2ddf8741b2161a059da4c0c3cb9a998ab1"
+  },
+  {
+    "name": "spec-no-merge-witness",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/NoMergeWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "spec-overflow-bound-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "548a7af601a75dc427c9a9cdf1b0283e45e7abc8a30100ca82712db8109adbc0"
+  },
+  {
+    "name": "spec-overflow-bound-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Normalization"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "2a331ebf0a0477f248af73ea5169d0b801d67eae9bba69d3003487d13e33aaec"
+  },
+  {
+    "name": "spec-overflow-bound-refines",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Normalization"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "cd6cd31d064417d8b600fe70026045f57ba451d2465e83d218b29940d8008c91"
+  },
+  {
+    "name": "fixed-prefix-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "9163fda0e2196fe32b712b1e12c2211c3222ae623d63877fc3e8734b6aaede93"
+  },
+  {
+    "name": "fixed-prefix-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Vdp1Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "d80957d06f41cc71155af893956651a41d2281c997647d2e48b0f83a8af39ce9"
+  },
+  {
+    "name": "fixed-prefix-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "1da09433e0d52c5f1428c1cbb02cecd18e03b53d2bd25e3accde993bdde92dce"
+  },
+  {
+    "name": "adjacent-opcode-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "c6d7977b8a56d30c07e529a1e3d91c13980cfcd24e65dd15be6b3a3c8c85f279"
+  },
+  {
+    "name": "adjacent-opcode-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Vdp1Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "177bac4e3ecec5e8309a5520a9a4b1e3a3c7958bfe8ad7960a55fbe059d43bd3"
+  },
+  {
+    "name": "adjacent-opcode-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "6d44b006f40ef55754e6ee7d86310b590ac02ccd410292930cecb6b6c19663f6"
+  },
+  {
+    "name": "source-overrun-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "bf38804f5e74f0c9561adc0f94dd363c8bd1993fdce56163e970ea616700016d"
+  },
+  {
+    "name": "source-overrun-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Vdp1Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "6a7f3bbc57bda8c921bec96c2456baa78461345a82f0280cdd330bc44879558d"
+  },
+  {
+    "name": "source-overrun-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "c806bbdd218c50df192b60984496b91800a955d710f69166e7acab5cd980f591"
+  },
+  {
+    "name": "literal-countdown-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "0ecb4415c0aef6338cc3d083eb4418fd355e00bb5488a6e0c77208bbaa7df1b8"
+  },
+  {
+    "name": "literal-countdown-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Vdp1Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "2abc3a6c6a4ce08d04a75c875b5908c11c66010f68450549c81cbe2f36b9eae0"
+  },
+  {
+    "name": "literal-countdown-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "47fbc1acf1d79d0b0fe513349c8f7343090e9c4323bb3170f08181dc259e45ed"
+  },
+  {
+    "name": "payload-count-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "eb5468daf67e1aa21eb621ced7ebf3d561f37c5a7bdff79b2991d8b668505f4d"
+  },
+  {
+    "name": "payload-count-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Vdp1Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "498d3b5931ee444bc94bf2228ca7eb861ee73ddf515ca58acde26fbf88c2305f"
+  },
+  {
+    "name": "payload-count-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "26b6072fa6649c16900f8ed5f3d26f3b0ff9ca2770f18326fdb84a2370248a94"
+  },
+  {
+    "name": "finish-source-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "91d048dc59961f667c85aff5b525662847716a6cd48b1391fa70c0ab4afcbdce"
+  },
+  {
+    "name": "finish-source-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Vdp1Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "1af0bba6493ebf9fa7fe91d874caf3da73196ed21153d84a98891c6fbdc53d2e"
+  },
+  {
+    "name": "finish-source-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "d309b208b93073184b2add7497a94114b06bb4e485e701c9c8c55e6adfbe71e7"
+  },
+  {
+    "name": "header-source-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "2a97c1876ed5aeb6a88a96c0b9019a2046b5e5dc8b131b4835bd6536cd451154"
+  },
+  {
+    "name": "header-source-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Vdp1Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "8bac862e6db466ecbfad9e7381040c2d0eaaf768c5c63f075a5f6704ecfe8988"
+  },
+  {
+    "name": "header-source-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "ff6b4118f09097b52c0178a5ec63c72c670ad6424ddf81ccba3fdc65fb0f1152"
+  },
+  {
+    "name": "literal-advance-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e5518e72edc82f22ffaa8ea8f324b411bd7e3bbbf8a7a41cc2e6ee0c4509c3ac"
+  },
+  {
+    "name": "literal-advance-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Vdp1Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "559bda41b8ed6baa7771c2153654e05f47c2656554ae03a7f55c1ee80042200c"
+  },
+  {
+    "name": "literal-advance-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "5352747fb2daa5d49041223ce935a8b50cf4ba922750bab0e0e5c1c96cf3f6c4"
+  },
+  {
+    "name": "literal-length-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "8e0900d424d0e49d5621aa44a9c59f850013a1df25ac4ab905d2e254c93b6133"
+  },
+  {
+    "name": "literal-length-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Vdp1Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "9d90e60d6d8f38bcb8f0d8d420e1893f57f9e9819f630060ad1e00712109a3c1"
+  },
+  {
+    "name": "literal-length-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "f1897b12bbdcb60817805e2232eb822b2a357026a9143addddfa4534fac72e85"
+  },
+  {
+    "name": "header-event-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "39d5dbb7a4579d2292616ca21128e7b650664a3d35f48aefed1f1a165eb41e14"
+  },
+  {
+    "name": "header-event-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Vdp1Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "9c4bb953d258d055c71a8a2632dda78f0d766d92fa78713a1d17bcbf528cc2e2"
+  },
+  {
+    "name": "header-event-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "b6d3d6508206ee92ae8e9097abfe25f3acd870b00e3bd6cc28d28c1fb67e98dc"
+  },
+  {
+    "name": "limit-admission-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "a2e754cdce00eda825bd6aa83c57586ecc84c8551723acb9df9c399078286765"
+  },
+  {
+    "name": "limit-admission-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Vdp1Apply"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "056d612f1401e586743701d26082bf13ae22cb15f043673a7e34e729cab7a321"
+  },
+  {
+    "name": "limit-admission-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "cb38dc17d27b29318d4fcc086bed1d44e96dffc68a4cb9dae65ac3beeaf1799e"
+  },
+  {
+    "name": "spec-opcode-swap-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "0f5fa11ba0f1e5717cf5eef2ad946dbbca05dde32bfa4488f7ec6c0c13f5ec09"
+  },
+  {
+    "name": "spec-opcode-swap-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Vdp1"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "03603f38a3b3280e1806a65d2b98919394bd2fb22cae2cc97d49430d56bb5256"
+  },
+  {
+    "name": "spec-opcode-swap-witness",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/OpcodeSwapWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "spec-opcode-swap-refines",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Vdp1Apply"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "9b5c24ef10d5407ac7419c751e813208f25f05725cf6fb4b27a3a3e82eb03206"
+  },
+  {
+    "name": "restore-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "27ce738744aebdebbb978cb10fff7a35f11f2003193bc26b3352f3b1c054c1fb"
+  },
+  {
+    "name": "restore-proofs",
+    "command": [
+      "lake",
+      "build"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "b2390c9b718369e32d822a663f1697937c177be7489005d3490ac200dca8d32c"
+  },
+  {
+    "name": "spec-opcode-swap-control",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/OpcodeSwapWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "tie-break-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "729bff30496913e8c6cf5bb3c15f58a98f40dda3bfbdbdc7dbd9aed3a1eb2896"
+  },
+  {
+    "name": "tie-break-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Diff"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "5b663beebccb4007aa0e390a390c47546683aa95ab64f7f2817741212b62f85b"
+  },
+  {
+    "name": "tie-break-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "a7469fecc23996464540f97e246292f3ce0de85099f5206e31b0b7e49d4415eb"
+  },
+  {
+    "name": "delete-successor-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "b32b7a10e5e6967de4f28064f50727e201e171df76ae3188b7758e1e2a223edf"
+  },
+  {
+    "name": "delete-successor-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Diff"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "857f7fcffac43d2acb372e0663e998cd5157a4dd2f70b004675e0029ebd5feab"
+  },
+  {
+    "name": "delete-successor-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "dd44a56f56d62ee9644b5d6295a2d2639b5db65eb4af26631f09647e6ee03c44"
+  },
+  {
+    "name": "merged-kind-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "23f14d6b1a6671beed1a758362e755dc39ecf3dbe8f0fe4bc74c75f935ae0149"
+  },
+  {
+    "name": "merged-kind-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Diff"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "b60a82ececb1faf34e5675c3677da747a94436e44590feab9e3716d2386e6d79"
+  },
+  {
+    "name": "merged-kind-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "be2a34959753f89498c75ab422ad74b04c290c1abba66e7905deb1875d6e5b51"
+  },
+  {
+    "name": "keep-advance-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "58c8d5c9f63b35681758b80c36bd0c3ecc52cd8818ea30cb886b5bdc3af960e6"
+  },
+  {
+    "name": "keep-advance-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Diff"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "4ad4bb5f88733038400f219df68f568cafaee7d047b30d32937d5af79a4d8430"
+  },
+  {
+    "name": "keep-advance-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "08e64f9643fc6493292a45498c3c2ddaad45ab9e8c2c0b55258e3b5a77871801"
+  },
+  {
+    "name": "insert-row-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "b5f7a3c31c6ded090cd0773225cb208994c276ff7882a3fb53f527e01f7f7f19"
+  },
+  {
+    "name": "insert-row-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Diff"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "b65536c59400c3b53faf8ab68a26b6ec7ed27a9fd6c8e6431fa0e6f06887d43c"
+  },
+  {
+    "name": "insert-row-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "80a9cb7ef54b034026a88375ce03a7f8f6e1f9751d07a43896d76b0557875a00"
+  },
+  {
+    "name": "workspace-check-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "3fef8daea600285ced94255a967c511984f64aff7714030009aa63355031986e"
+  },
+  {
+    "name": "workspace-check-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Diff"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "9463931c78146e97e91cc227418d431ee73a0f0b79d3eea3329383f214c67885"
+  },
+  {
+    "name": "workspace-check-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "7609892786a9f15be1c89d35b9c821fd70e2be3af6a67f3dbbf3af7cdac977f1"
+  },
+  {
+    "name": "capacity-check-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "50aa41f0524f743a1067b6de37afa64c9e8b2635f19ec234833a6e1165a2345c"
+  },
+  {
+    "name": "capacity-check-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Diff"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "b5db1a766109add4e15e62d0530f5d023515133f988c0e66c31d9dc0ee21038a"
+  },
+  {
+    "name": "capacity-check-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "92e062385aff2aadd484bccf677c0c2ee4f71e251739783c4febee61672be213"
+  },
+  {
+    "name": "cells-bound-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "bf44e8a3a849af973b4e1335d57d4bc865947e7d699ad41794408e6815e08c73"
+  },
+  {
+    "name": "cells-bound-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Diff"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "0f848051dea864fbdc1b3684bd7d1af10f5c6051de2ac9dca0c17f38b40372de"
+  },
+  {
+    "name": "cells-bound-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "464b3589f7528a9741a305e4070ab0f41e65c132509f314892c8da79f6f42e55"
+  },
+  {
+    "name": "diff-error-kind-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "c123d4fb5708d1c669d851722e42a1e218f3e7682f989d039e106d74eaca6b26"
+  },
+  {
+    "name": "diff-error-kind-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Diff"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "fa9abf39c1a5f0476bbb667143253cf37058b37ab8283dece7eda3acf474cda1"
+  },
+  {
+    "name": "diff-error-kind-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "36fffdc84f5288e8ab5877f9c881118f720a0ebb1e38ff71e0e78fe1d733b777"
+  },
+  {
+    "name": "solver-restore-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "fd4b4ec8b6eb0fc921edbc6ad2d678ff5ae3306b2e90a164bab709523cde8379"
+  },
+  {
+    "name": "spec-tie-break",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Diff"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "98183734e7da11cd6be001082132e14db6abb92ca4051332b5e939d23343459b"
+  },
+  {
+    "name": "spec-tie-break-golden",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.DiffFixtures"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "3dc6439316b6661943ff177d8275960cff487fd911d4463148359118535a7447"
+  },
+  {
+    "name": "spec-tie-break-witness",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/TieBreakWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "spec-max-distance",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Diff"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "3f13839f5ef327a2fc7ec499ead225bb88e5b36f41718bb1931208e0e444ddf5"
+  },
+  {
+    "name": "spec-max-distance-witness",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/MaxDistanceWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "diff-restore-proofs",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Diff",
+      "VerifiedDiff.DiffFixtures"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "116707d8fe7f5daac4736acf57b4e86fa1d47e9fe99f714d450d0e2fbfb4d714"
+  },
+  {
+    "name": "spec-max-distance-control",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/MaxDistanceWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-header-size-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-header-size-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "71fa67cf7635f67e2f38a7ba60aaf55dc592cec502241a67af6e89f527316f41"
+  },
+  {
+    "name": "encoding-header-size-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Encoding"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "c9eef93b5e94e82d4b7dd52b9489acff9727433ab76baa3c34cbf7e306f86554"
+  },
+  {
+    "name": "encoding-header-size-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "635f1f67d5da03dfa039c57a9042a4b4617838a21f32067bd1c8e3566f050a9a"
+  },
+  {
+    "name": "encoding-framing-size-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-framing-size-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "5ca0c188e52e5cb87e27b43fbb2324f1ec1803e14e96dd131e63dbf25f4ff592"
+  },
+  {
+    "name": "encoding-framing-size-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Encoding"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "ba00da9dcd6c2161b02208f31832f69a73974c9c98a4e7df664f4177b671c37e"
+  },
+  {
+    "name": "encoding-framing-size-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "5d9a5a3e8edb1898151a01e246ae60511179a14d21851a77826b079859e85e07"
+  },
+  {
+    "name": "encoding-insert-size-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-insert-size-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "922d628a33d7eeff11c3a7a8c046ce26494aa0299582925d89cc0dda3d510ae6"
+  },
+  {
+    "name": "encoding-insert-size-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Encoding"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "c2c7a8171223237468c06d62fdced41f6a567989c9e7a6b5d6c05937e448b8bd"
+  },
+  {
+    "name": "encoding-insert-size-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "36a90ecc25439a94685f29e5d0b786604fbad6bd260e8f47fd069d27f09eb53f"
+  },
+  {
+    "name": "encoding-framing-boundary-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-framing-boundary-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "2cd9b7a7f3b7568db123e5e9de36349bbde85c016f6d4234067cb70818ebd63b"
+  },
+  {
+    "name": "encoding-framing-boundary-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Encoding"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "acfc7b909312bae85a9db90adac8ffdf5c0eeeebf2dafb3c259ce2f0bfdccc20"
+  },
+  {
+    "name": "encoding-framing-boundary-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "adb0a61b3e202ce16b9ee172ce36ed996e3e02e3173e3130122225547bf222b6"
+  },
+  {
+    "name": "encoding-insert-boundary-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-insert-boundary-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "dac5beec2da1f3e4f935172372269a9f2bb6e98e859f1fb85ad65adffee9b74f"
+  },
+  {
+    "name": "encoding-insert-boundary-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Encoding"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "c774f90955447281984d8fb3873538e1261562ed7c4cb185c2101b5ff54c0c24"
+  },
+  {
+    "name": "encoding-insert-boundary-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "84d8579284d1e51c94723bd240c8d478d71dc9c59b2171edaed31d7637d052f6"
+  },
+  {
+    "name": "encoding-source-boundary-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-source-boundary-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "d1d3fed7844b7a8a1b47767d4b7bd123fd160c6c340bdb43f30c661f87be247c"
+  },
+  {
+    "name": "encoding-source-boundary-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Encoding"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "369228a8e5d4581a3d1009c78e67d7bee0dcd5e15de70e9b71ed302f8505ff18"
+  },
+  {
+    "name": "encoding-source-boundary-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "b53c09e616670e0c36377955850343efbf84a1933c5467d04be378116fbda816"
+  },
+  {
+    "name": "encoding-target-boundary-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-target-boundary-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "9f7e0b401358e7a1839b01b87e6d99fbfb923bbf4889b82a17d9c8ff7ca7b0fa"
+  },
+  {
+    "name": "encoding-target-boundary-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Encoding"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "0ef89ed5760db576295de7e62fc94c46825380ccfec16123bf4d10f4dff52e3e"
+  },
+  {
+    "name": "encoding-target-boundary-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "f48b636ab111034825d6ec11759fb67624687ef46a9d416fd6d258a9e0216637"
+  },
+  {
+    "name": "encoding-operations-boundary-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-operations-boundary-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "4f3807c4d05f5140e0e577461c5e4d9a303e5cc92be96d9e0a303402e3c7ad4c"
+  },
+  {
+    "name": "encoding-operations-boundary-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Encoding"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "021270dad225089d16520d7b25fe4fedbaff741c2aca07a589f5fb4edae42ddd"
+  },
+  {
+    "name": "encoding-operations-boundary-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "c4e76130259c7bfedbe310fac416659a3d54bbd5f9aae5c8d48b9874890480c6"
+  },
+  {
+    "name": "encoding-payload-boundary-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-payload-boundary-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "c56a73b6f0f6c78fedb6f289d092313d79b91f3c6876c44251e0d24201fa10e5"
+  },
+  {
+    "name": "encoding-payload-boundary-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Encoding"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "6fa383c523896fc3362e9f8765eb8300bb8ac0c0adf7a8ff4a84fc7c5640d3ad"
+  },
+  {
+    "name": "encoding-payload-boundary-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "67a22c3722deabb9de1b1577c76850399e12976db99ab75272e12404f212bd2c"
+  },
+  {
+    "name": "encoding-capacity-boundary-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-capacity-boundary-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "9f1796eccfd702ca6dd300b8a9d534d3c1fc1e974022348ae314d56cba32f14d"
+  },
+  {
+    "name": "encoding-capacity-boundary-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Encoding"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "52ed05541ccf53a6ece3308a708cc6a55138388774abb8aa4203d9ad18b2382b"
+  },
+  {
+    "name": "encoding-capacity-boundary-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "778765184b02c0979ce7b9dd52f2f28794e516694ce609df1dc8734cd8fd6c56"
+  },
+  {
+    "name": "encoding-payload-offset-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-payload-offset-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "f5aeb7a323a49c9ca1804277a394fd78e96e6445d55c8f4d216143483a7bc4cf"
+  },
+  {
+    "name": "encoding-payload-offset-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Encoding"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "da2c28c773aa4edac7473b8fcf0501040b8d8da79a8bba78e7eb741153fbda31"
+  },
+  {
+    "name": "encoding-payload-offset-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "31aa18e43732d9de27a7b09a4a8e80f481849c147e6235910c1361eb87c7d790"
+  },
+  {
+    "name": "encoding-restore-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "3ce2edfb91266cff58998770a5839b44f7cec35d7927c4109acf76e1faf5bce4"
+  },
+  {
+    "name": "encoding-restore-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Encoding"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "339b8a30efb7b82ffaa419d23c2b4faf947c3a629dcc82fc8ddd44ede1799917"
+  },
+  {
+    "name": "encoding-restore-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "d517a1b3f42f41b71f06ad166db53ef530ae0474b3344590303d8929bf928f1a"
+  },
+  {
+    "name": "encoding-spec-header-overflow-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Encoding"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "bf4961e960e7600bfc94a2fe37f5acf3172834bd82cfbb8debeadf7cbaf72d29"
+  },
+  {
+    "name": "encoding-spec-header-overflow-witness",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/EncodingWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-spec-header-overflow-restore",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Encoding"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "4948f1c8f42ac590bf9890f591ccb2c34e651d21b49c448d4374e31b9b132d2b"
+  },
+  {
+    "name": "encoding-spec-header-overflow-control",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/EncodingWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-spec-capacity-equality-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Encoding"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "99b609e398180d74933876c02468fbdc145f726b7f8c456a0e29490166e574f3"
+  },
+  {
+    "name": "encoding-spec-capacity-equality-witness",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/EncodingWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "encoding-spec-capacity-equality-restore",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Encoding"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "867f8dbe789b5ec33b84be66ab58c34c0a8d7785ef45702d99129a85b9e24b4b"
+  },
+  {
+    "name": "encoding-spec-capacity-equality-control",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/EncodingWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "spool-low-byte-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "spool-low-byte-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "228c872b4ce5a2e77c0ba5260e32fe24706cac1c95445b0789fbb7aecf2e0d30"
+  },
+  {
+    "name": "spool-low-byte-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Spool"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "dc4eef8e4385935bf31ce50ec229df51a9c1c11dffbbcf59ad777caa6a2f1f69"
+  },
+  {
+    "name": "spool-low-byte-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "a51d21e3a5235ee0ed185c3c6cfaaa0653c8265a757d9b603c6ac66c085cc6ae"
+  },
+  {
+    "name": "spool-u64-shift-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "spool-u64-shift-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "3597784d96232dad208005f63f8d088f7b3b83ba82e9b4dd5ee4bfbb92314139"
+  },
+  {
+    "name": "spool-u64-shift-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Spool"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "6fb2654555791cc5cd9cd4de2e49a6e32f242f56cef91584244449c3ca0b3125"
+  },
+  {
+    "name": "spool-u64-shift-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "553854338494b7dbe086e99d76e28dff73ed050c166955afaee4abed8101e344"
+  },
+  {
+    "name": "spool-opcode-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "spool-opcode-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "bcc51a7db8a480c6787e239dbf108fa1008a5a65560fd4f06c98353d42eb4612"
+  },
+  {
+    "name": "spool-opcode-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Spool"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "223f7fe8ba3524d34604358a56910379286ec501364cfa3e68d9f8a7d687325c"
+  },
+  {
+    "name": "spool-opcode-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "f0b037dc57b579ce6f5c65bc8748193cbc21c56e549a08a5b00635bd45d5e166"
+  },
+  {
+    "name": "spool-length-offset-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "spool-length-offset-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "d84dadff8e3381a32232ac299395b3788dd56fecaf46a30a941f5ecd9092a133"
+  },
+  {
+    "name": "spool-length-offset-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Spool"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "2a2e3f488ffb9b9fbbc8789ab516a11997672bdef62c50d800875d44608f15ac"
+  },
+  {
+    "name": "spool-length-offset-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "ec7cd8ce75cf41312556446f665267f4393355957d46ad43808d7bb6deefa1d9"
+  },
+  {
+    "name": "spool-keep-cursor-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "spool-keep-cursor-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "a2424307b0b57bb29ec70f67aa76ddeafb0434f0be55337d710db14ad345c728"
+  },
+  {
+    "name": "spool-keep-cursor-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Spool"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "f85cd69525fb0c31d74f2a75d0d253467966a18a6499ebba0a39df89ac0806b1"
+  },
+  {
+    "name": "spool-keep-cursor-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "9f4d51d9d3c57218d64b9299b352747badd002d88584e750f49539d0fba4fc91"
+  },
+  {
+    "name": "spool-literal-offset-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "spool-literal-offset-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "8526be7c581a91d77041636d16dee4473ff1ffa8c70b17ca147b6720156b454e"
+  },
+  {
+    "name": "spool-literal-offset-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Spool"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "42b438a566d1cbd1c627bed2a1423599ac2516a3ee58722ba16c101a590d4bd8"
+  },
+  {
+    "name": "spool-literal-offset-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "045e1673346531a77057bbb6ede127b43f302634733c1e37eeb86b4cbc233d83"
+  },
+  {
+    "name": "spool-header-byte-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "spool-header-byte-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "beff2db8f35303acf11b7976d6bb4656c965aa2a2aef6475a84d6ef5c10670cd"
+  },
+  {
+    "name": "spool-header-byte-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Spool"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "678ec9820761a5044385209614ed760afcf90ef474d51cbe73daa5ca8e0eee3b"
+  },
+  {
+    "name": "spool-header-byte-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "7d323e17f428315c9b8f41776c4abb3969cda5bc5b76d83cb1e930cb23fa27e7"
+  },
+  {
+    "name": "spool-header-short-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "spool-header-short-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "89187bb12a0f87dc34fd1ee06355201dabb356c12ae05208bd0728f039268de0"
+  },
+  {
+    "name": "spool-header-short-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Spool"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "6caf8460514e70bc6ceacadeb25590ab56452aa57bf416ebf2bb08c647895566"
+  },
+  {
+    "name": "spool-header-short-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "ef505c5ee26be7e82cff4400f6e9d5d2ae51be0bd22169bc8e418d12573cbfba"
+  },
+  {
+    "name": "spool-restore-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "d64088a419e8bf0fae98efb3f2a3363f8eed95750d0c7bb8f3f435d39917045e"
+  },
+  {
+    "name": "spool-restore-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Spool"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "248e3f27ebeeeda883d4cf17ad1c5368bc25f0399214a2f0d56a9ac042e0d573"
+  },
+  {
+    "name": "spool-restore-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "42252793a93ab2dbea41edb216964f35251a65b30b659afd26a6a843a7de0895"
+  },
+  {
+    "name": "finalize-magic-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "finalize-magic-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "59f321c88934cae43c4b8cb4ca1c3b9fd3c2cd7e0d02202cd324960a6fdbaec9"
+  },
+  {
+    "name": "finalize-magic-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Finalize"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "bf042b9f609881040103a5cf14fbeab27b3372a5b672b001f3782d426930d683"
+  },
+  {
+    "name": "finalize-magic-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "d2fba2ae44b56cbb27a786999005854b8077fa550ed068d7f0bdf7ad8e902b94"
+  },
+  {
+    "name": "finalize-target-length-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "finalize-target-length-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "4398da1f228da708359cfc095b0c2893f1c3c8da7cf9a9f37ef53fd14899a99a"
+  },
+  {
+    "name": "finalize-target-length-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Finalize"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "de8a166e5c9a67dfa41b88957abd2f9fc87931584c99f936f27ee74fe0ffc3b9"
+  },
+  {
+    "name": "finalize-target-length-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "80c09038d39004423273c29a172de0c903b0a93d9926981243d99c1b41f0da75"
+  },
+  {
+    "name": "finalize-payload-length-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "finalize-payload-length-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "8da3a3fcca9124502900595241dec31f5488a211c3fe11efaeb94f339398f4cc"
+  },
+  {
+    "name": "finalize-payload-length-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Finalize"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "74a40a5a6cfe6f4759e77fa3633fe59f07871c80c55aee5b64f229fc196e0f93"
+  },
+  {
+    "name": "finalize-payload-length-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "1e3c3618006f059a816a6f924c3984f1647ca5ee5cd303cd8c9576c277292610"
+  },
+  {
+    "name": "finalize-source-offset-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "finalize-source-offset-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "7e90317be2e19d35db97aa9f7087dad9aa1854f759b762081fed0251362ec0e2"
+  },
+  {
+    "name": "finalize-source-offset-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Finalize"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "60614b53604dbeb72db838cb649a18b96ecdbed102ff3fde9c4bf0685331c442"
+  },
+  {
+    "name": "finalize-source-offset-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "f4fde46142a972504b5518cf8deeb9114f7e5d6b56c7b975af781a2075b594dd"
+  },
+  {
+    "name": "finalize-digest-short-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "finalize-digest-short-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "349297c6adc98ea5471b5c8501e2f63381d8c43d707b81bda62d2c4b259ebec0"
+  },
+  {
+    "name": "finalize-digest-short-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Finalize"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "ef92299f5a6899456b87d7d7cf751c46b82855e06b03361d4b9ef2738589df96"
+  },
+  {
+    "name": "finalize-digest-short-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "b78affd32d108fdbb15f6419907f6df60d2e46b466ea55c5e1cba5f13e8de8e4"
+  },
+  {
+    "name": "finalize-payload-start-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "finalize-payload-start-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "71eb924d9c30e63f8e4a7bd05faa26391551f0bae138eb707571e6cd05d3046a"
+  },
+  {
+    "name": "finalize-payload-start-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Finalize"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "35f3de0beb5deb7f64122d77fa1d19e87975a6c07cef89341036dc82968be6dd"
+  },
+  {
+    "name": "finalize-payload-start-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "0ef9dfe8d3f3be16dca5a38e810e0ce5761df307139ef42ed3ff1805d998b465"
+  },
+  {
+    "name": "finalize-digest-order-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "finalize-digest-order-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "058e9b4a470b88c7310fed1cc2388b431360553fb0aef918696e319c132b7c2e"
+  },
+  {
+    "name": "finalize-digest-order-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Finalize"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "27110de91fc349f1c5681b79445acdab6b0e7c97711db99d0a6dfdd5d38e75e2"
+  },
+  {
+    "name": "finalize-digest-order-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "69d7d5415bdbc4d5d708ac9ca300e1b25947026b773a67500dc21e3ff96c19de"
+  },
+  {
+    "name": "finalize-policy-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "finalize-policy-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "74007413ae73172b27c6cef2fcf088a14992baadfb243dc00db5bfe1948ff97f"
+  },
+  {
+    "name": "finalize-policy-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Finalize"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "964bd7784439172d749d9d1e4a64aa77255c6ce19b63eac2ce3797dfa3c53682"
+  },
+  {
+    "name": "finalize-policy-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "b360d48eefed2838e47d04eb438744461ac6455c03a4bef7efdd9166859a37b4"
+  },
+  {
+    "name": "finalize-metadata-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "finalize-metadata-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "ff4af0186b3ec1ec423da7d888a082298c390ea1bad7c159f3d7f660d3793808"
+  },
+  {
+    "name": "finalize-metadata-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Finalize"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "9f3b0c9c4481e0e2e9f99655657a740971f77e0827284bcb427a2d035dcec192"
+  },
+  {
+    "name": "finalize-metadata-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "6d4544bd59cdc62586cc6d3d235c60e2a3ec38a4482fee083db8062eadb66d38"
+  },
+  {
+    "name": "finalize-restore-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "0c11587381a5aa9d33e4ca386a08b63a90f6605a6d959f8af3139bedd37966ff"
+  },
+  {
+    "name": "finalize-restore-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Finalize"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "9bc35c00fcc2a85ccbcdedaa23d576a48eefc755a1a3ce433a75f5ccae2a2103"
+  },
+  {
+    "name": "finalize-restore-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "15599273bab57d9d367722fdf26514596ab47eca5285bc2625aa3ae4950734dc"
+  },
+  {
+    "name": "plan-rust-byte-comparison-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-rust-byte-comparison-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "b38b38a3a179a7c61fde08816a579c99381c51e1bdcb4945af8f2c0f1dcf6cac"
+  },
+  {
+    "name": "plan-rust-byte-comparison-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Plan"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "83e5cc5356de6cb6914a76a95813ffb5189ee331721746c2c73cbdc9beed2dff"
+  },
+  {
+    "name": "plan-rust-byte-comparison-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "d1001c90c16f6bda9de0c231b2d81e586edcd83e7167cee09ca1884e88133e5f"
+  },
+  {
+    "name": "plan-rust-zero-length-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-rust-zero-length-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "6754fa23482e1b1329f9f55bc48ecb0ce4af5bc4399abce272353e5a476a4cea"
+  },
+  {
+    "name": "plan-rust-zero-length-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Plan"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "2503b8250a525abb2c5873584a92e3223601134a4f5d6b3f7eeb3b25c01d5f03"
+  },
+  {
+    "name": "plan-rust-zero-length-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "fb5cf52454f266d6d4eae9acd4bca5bc09f4df069ea1c736b7c9327a7312c717"
+  },
+  {
+    "name": "plan-rust-insert-bound-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-rust-insert-bound-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "b9a67d20258daaa1b80c3cc82a7dba0f21c8e47ab2e7f2ab042e3710652e9a53"
+  },
+  {
+    "name": "plan-rust-insert-bound-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Plan"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "1a22c22481b21378e6ecf19c417333de6cf6cfa02ef93341dde11cc852d81b42"
+  },
+  {
+    "name": "plan-rust-insert-bound-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "529597b8a32066ad4e16a3d0b88d72937ba24dda4371e99370b0bdd90b93c273"
+  },
+  {
+    "name": "plan-rust-source-remainder-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-rust-source-remainder-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "b89588ecfa4aba15488acaf9536c6beca1ed4f8a8d04c57dfca8c83624650e03"
+  },
+  {
+    "name": "plan-rust-source-remainder-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Plan"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "e641f68e6eddcb8cdf43256f7e63e02f957c2a60c26ed3d22287f09b6305fcd7"
+  },
+  {
+    "name": "plan-rust-source-remainder-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "99923ab3fe99927f0cb6909b119b187286101214e7ecf4ab0c60f6686a9f204e"
+  },
+  {
+    "name": "plan-rust-adjacency-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-rust-adjacency-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "a05b69642ec6ec2d90c403b2b8ec318938c2c37d017fe661028d73ba69d30f2e"
+  },
+  {
+    "name": "plan-rust-adjacency-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Plan"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "b20780a71d50d032df213e9b6db4861d039750df957f75df2f397ecd3b613bef"
+  },
+  {
+    "name": "plan-rust-adjacency-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "30f7b42d1c431e1ddf92d4557860f74fa199360d501c62fcc4c02826e43af29a"
+  },
+  {
+    "name": "plan-rust-target-binding-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-rust-target-binding-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "223a88110dc9623bde41b6b88c43cfc95c893565440c1efb0745f0f13629f96a"
+  },
+  {
+    "name": "plan-rust-target-binding-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Plan"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "4681bb9aa54d85862fe5762c90c756fe0aadd68ca01cc74c9c4157cfe0bd5637"
+  },
+  {
+    "name": "plan-rust-target-binding-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "53f8fa147ad6e1780c088f8fb57df48d1873e12e015c06ad678e10f390178031"
+  },
+  {
+    "name": "plan-rust-policy-binding-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-rust-policy-binding-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "d310ca8281441713260ac3c675413154035c6ee6d2e69cb87f80c7ba3f793382"
+  },
+  {
+    "name": "plan-rust-policy-binding-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Plan"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "1de23ed6d130a0f2046091f6198650815d5cb078e985fff4c58452e9d60bb76f"
+  },
+  {
+    "name": "plan-rust-policy-binding-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "641b36a42d9ed5311dfd1f15a79b808cda3eb97eded607473dc01f3ee7eb77aa"
+  },
+  {
+    "name": "plan-rust-always-error-format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-rust-always-error-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "35325b74ec9cc48552094ae004a11340d97a7494facc1292d841f6038b2c14a4"
+  },
+  {
+    "name": "plan-rust-always-error-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Plan"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "6abfd1e76fcf67465dc5c4dc8d1905784677e7b1760f132c0571104a39e3383a"
+  },
+  {
+    "name": "plan-rust-always-error-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "4e1fc00b2e914fe195ac5af0617402af487fdd42c9dce7ead2ac6e5dd98805f7"
+  },
+  {
+    "name": "plan-rust-restore-extract",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "extract"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "b4df40316c37ec71e63d0653dcbc6d84cdfe259555a2c4ec051c6edb8441faa5"
+  },
+  {
+    "name": "plan-rust-restore-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Refinement.Plan"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e11e204cfe54b9d203fb2aaf4d6a66d70d3e188397e6466128b273f2ea9f4f0e"
+  },
+  {
+    "name": "plan-rust-restore-tests",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "test"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "0e83f79417405361a78cf02ee13644c139a2f721570aabdd189aaeedcb99821b"
+  },
+  {
+    "name": "plan-insert-overrun-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Plan"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "985352b8af9685027df4f46ec307380fae6ee28a80ea45d05f99cd91a47510f4"
+  },
+  {
+    "name": "plan-insert-overrun-witness",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/PlanWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-insert-overrun-restore",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Plan"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "3d194b0a0d0e444479f81e7207033f2ae330e34057d1168deee1e773efc7a1de"
+  },
+  {
+    "name": "plan-insert-overrun-control",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/PlanWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-keep-comparison-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Plan"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "a266deb4f4271737d7fefc2bc973e37ade6d5e492ede61afa1baa55bc7572119"
+  },
+  {
+    "name": "plan-keep-comparison-witness",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/PlanWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-keep-comparison-restore",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Plan"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "30a0a78d0579152d14c6a32216a30c8b8897952465ace1de60ebbda980724661"
+  },
+  {
+    "name": "plan-keep-comparison-control",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/PlanWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-source-remainder-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Plan"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "ad477034f8f5c74081d371be185fe1878a509ee587a4370d6d3f2f55e361bc1a"
+  },
+  {
+    "name": "plan-source-remainder-witness",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/PlanWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-source-remainder-restore",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Plan"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "5f1adf846d66724d75649c7f7baee0e48c8721a4613fb84f228255e8ff698b6e"
+  },
+  {
+    "name": "plan-source-remainder-control",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/PlanWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-literal-cursor-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Plan"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "d99a73a2d4ff286f0024919308ff239af6da91f86b1cc8dbf1718c0fd89d28f6"
+  },
+  {
+    "name": "plan-literal-cursor-witness",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/PlanWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-literal-cursor-restore",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Plan"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "2534a1abdf12d1d0ef400849c699b0c13220e333b57ee089eb3a5cbbf8b4e427"
+  },
+  {
+    "name": "plan-literal-cursor-control",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/PlanWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-payload-digest-proof",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Plan"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "08d203cbfb6869bf8915c9da7ac01d6c54202a9d8c2181e4a80e08ae2550bf9b"
+  },
+  {
+    "name": "plan-payload-digest-witness",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/PlanWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "plan-payload-digest-restore",
+    "command": [
+      "lake",
+      "build",
+      "VerifiedDiff.Proofs.Plan"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "06e2687530cc9420b1c4404c4b3c7b50d84ad260114aa5c561a728de0c25f30f"
+  },
+  {
+    "name": "plan-payload-digest-control",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      ".work/PlanWitness.lean"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "weakened-statement",
+    "command": [
+      "lake",
+      "build"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "ed8e1ddfffc18c81f61e2ba5ab7e6459e2fe948392606c9612df83dcba01bf10"
+  },
+  {
+    "name": "weakened-normalize-statement",
+    "command": [
+      "lake",
+      "build"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "8bb133b5c34871b17e28210c39b57f14a3bafdf54e0440f551851a3ba257577d"
+  },
+  {
+    "name": "weakened-patch-statement",
+    "command": [
+      "lake",
+      "build"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "18877d097581ba0dae6060747863663aa758ef6c953af97db9bef0396b9d13dd"
+  },
+  {
+    "name": "weakened-diff-statement",
+    "command": [
+      "lake",
+      "build"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "f7a8c199c76e4dcc5cfac96134c9f0a261d52585a6603ab427fae65fa7153c2c"
+  },
+  {
+    "name": "weakened-encode-statement",
+    "command": [
+      "lake",
+      "build"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "15db201f0b40811f73851e74789b05bed2a49003d8df380b101dedbc58d650c1"
+  },
+  {
+    "name": "restore-statement",
+    "command": [
+      "lake",
+      "build"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "7d69bf33e3c8dc6c0927170611579d042386dd02137f343535d5a901633b6f8d"
+  },
+  {
+    "name": "review-pin-control",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "review-pin"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "review-current-control",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "review-status"
+    ],
+    "exit_code": 0,
+    "expected_success": true,
+    "log_sha256": "67b402fcaad64ed8299b08b7c3062e059b2c82d5831f035abcf67e5c350baabd"
+  },
+  {
+    "name": "contract-drift",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "review-status"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "5ae12c34e814a441a421e69c9911bb0e75b2a514fb54c1f505e46fc1d5f27ac6"
+  },
+  {
+    "name": "stale-generated",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "verify"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "993f5583d472e30cab1a4f735bcdf2e0873c264ce9e4832ca3065dc369aacb0f"
+  },
+  {
+    "name": "extra-generated-file",
+    "command": [
+      "python3",
+      "tools/verify.py",
+      "verify"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "0312501495cae694f7c25cbc56cf5e788f5f5586ec1ee50e672a361b51dc8acc"
+  },
+  {
+    "name": "unimported-module",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      "formal/VerifiedDiffAudit.lean"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "695e38208f593cbaa1dd8cf4a08410d5931ee80b3356e4097e7c4484a454ae7a"
+  },
+  {
+    "name": "forbidden-axiom",
+    "command": [
+      "lake",
+      "env",
+      "lean",
+      "formal/VerifiedDiffAudit.lean"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "dd27d826391bd597e0edea4f7e8793f3d2b6259b41a172f66a93e085cf02e46f"
+  },
+  {
+    "name": "missing-proof-map",
+    "command": [
+      "python3",
+      "-c",
+      "import sys; sys.path.insert(0,'tools'); import verify; verify.coverage()"
+    ],
+    "exit_code": 1,
+    "expected_success": false,
+    "log_sha256": "ef9ec45613069fb613977b554eb18daa9c11b42f89751871ba4ce0febf6a7ece"
+  }
+]

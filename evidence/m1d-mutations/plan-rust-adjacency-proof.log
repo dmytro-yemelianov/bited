@@ -1,0 +1,353 @@
+✔ [1733/1736] Built VerifiedDiff.Generated.VdiffCheck (5.2s)
+✔ [1734/1736] Built VerifiedDiff.Refinement.Abstraction (4.8s)
+✔ [1735/1736] Built VerifiedDiff.Refinement.Normalization (2.6s)
+✖ [1736/1736] Building VerifiedDiff.Refinement.Plan (4.6s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Plan.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Plan.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Plan.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Plan.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Plan.setup.json --json
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:27: Tactic `split_ifs` failed: no if-then-else conditions to split
+
+case h1
+source target : Slice U8
+s t n : Usize
+val✝ : vdiff_contracts.span.Kind
+b : Bool
+_✝ : [> let b ← normalize.same_kind val✝ vdiff_contracts.span.Kind.Keep <]
+i1 : Usize
+_ : [> let i1 ← source.len - s <]
+hs : ↑s ≤ (↑source).length
+ht : ↑t ≤ (↑target).length
+h✝² : ¬↑n = 0
+b_post :
+  (match val✝ with
+    | vdiff_contracts.span.Kind.Keep => Spec.Kind.keep
+    | vdiff_contracts.span.Kind.Delete => Spec.Kind.delete
+    | vdiff_contracts.span.Kind.Insert => Spec.Kind.insert) =
+    Spec.Kind.keep
+h✝¹ : b = true
+i1_post : ↑i1 = (↑source).length - ↑s
+h✝ : (↑source).length - ↑s < ↑n
+⊢ False
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:27: Tactic `split_ifs` failed: no if-then-else conditions to split
+
+case h1
+source target : Slice U8
+s t n : Usize
+val✝ : vdiff_contracts.span.Kind
+b : Bool
+_✝¹ : [> let b ← normalize.same_kind val✝ vdiff_contracts.span.Kind.Keep <]
+i1 : Usize
+_✝ : [> let i1 ← source.len - s <]
+i3 : Usize
+_ : [> let i3 ← target.len - t <]
+hs : ↑s ≤ (↑source).length
+ht : ↑t ≤ (↑target).length
+h✝³ : ¬↑n = 0
+b_post :
+  (match val✝ with
+    | vdiff_contracts.span.Kind.Keep => Spec.Kind.keep
+    | vdiff_contracts.span.Kind.Delete => Spec.Kind.delete
+    | vdiff_contracts.span.Kind.Insert => Spec.Kind.insert) =
+    Spec.Kind.keep
+h✝² : b = true
+i1_post : ↑i1 = (↑source).length - ↑s
+h✝¹ : ↑n ≤ (↑source).length - ↑s
+i3_post : ↑i3 = (↑target).length - ↑t
+h✝ : (↑target).length - ↑t < ↑n
+⊢ False
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:27: Tactic `split_ifs` failed: no if-then-else conditions to split
+
+source target : Slice U8
+s t n : Usize
+val✝ : vdiff_contracts.span.Kind
+b : Bool
+_✝⁴ : [> let b ← normalize.same_kind val✝ vdiff_contracts.span.Kind.Keep <]
+i1 : Usize
+_✝³ : [> let i1 ← source.len - s <]
+i3 : Usize
+_✝² : [> let i3 ← target.len - t <]
+b1 : Bool
+_✝¹ : [> let b1 ← plan.equal_range source target s t n <]
+i4 : Usize
+_✝ : [> let i4 ← s + n <]
+i5 : Usize
+_ : [> let i5 ← t + n <]
+hs : ↑s ≤ (↑source).length
+ht : ↑t ≤ (↑target).length
+h✝⁴ : ¬↑n = 0
+b_post :
+  (match val✝ with
+    | vdiff_contracts.span.Kind.Keep => Spec.Kind.keep
+    | vdiff_contracts.span.Kind.Delete => Spec.Kind.delete
+    | vdiff_contracts.span.Kind.Insert => Spec.Kind.insert) =
+    Spec.Kind.keep
+h✝³ : b = true
+i1_post : ↑i1 = (↑source).length - ↑s
+h✝² : ↑n ≤ (↑source).length - ↑s
+i3_post : ↑i3 = (↑target).length - ↑t
+h✝¹ : ↑n ≤ (↑target).length - ↑t
+b1_post : List.take (↑n) (List.drop ↑s ↑source) = List.take (↑n) (List.drop ↑t ↑target)
+h✝ : b1 = true
+i4_post : ↑i4 = ↑s + ↑n
+i5_post : ↑i5 = ↑t + ↑n
+⊢ False
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:27: Tactic `split_ifs` failed: no if-then-else conditions to split
+
+case h2
+source target : Slice U8
+s t n : Usize
+val✝ : vdiff_contracts.span.Kind
+b : Bool
+_✝² : [> let b ← normalize.same_kind val✝ vdiff_contracts.span.Kind.Keep <]
+i1 : Usize
+_✝¹ : [> let i1 ← source.len - s <]
+i3 : Usize
+_✝ : [> let i3 ← target.len - t <]
+b1 : Bool
+_ : [> let b1 ← plan.equal_range source target s t n <]
+hs : ↑s ≤ (↑source).length
+ht : ↑t ≤ (↑target).length
+h✝⁴ : ¬↑n = 0
+b_post :
+  (match val✝ with
+    | vdiff_contracts.span.Kind.Keep => Spec.Kind.keep
+    | vdiff_contracts.span.Kind.Delete => Spec.Kind.delete
+    | vdiff_contracts.span.Kind.Insert => Spec.Kind.insert) =
+    Spec.Kind.keep
+h✝³ : b = true
+i1_post : ↑i1 = (↑source).length - ↑s
+h✝² : ↑n ≤ (↑source).length - ↑s
+i3_post : ↑i3 = (↑target).length - ↑t
+h✝¹ : ↑n ≤ (↑target).length - ↑t
+b1_post : ¬List.take (↑n) (List.drop ↑s ↑source) = List.take (↑n) (List.drop ↑t ↑target)
+h✝ : b1 = false
+⊢ False
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:55: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 0
+  e ≥ 1
+  e - f ≥ 1
+  d ≥ 0
+  c ≥ 0
+  c - d ≥ 0
+  a ≥ 0
+  a + f ≥ 0
+where
+ a := ↑↑s
+ c := ↑(↑target).length
+ d := ↑↑t
+ e := ↑↑n
+ f := ↑((↑source).length - ↑s)
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:55: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 0
+  e ≥ 1
+  e - f ≥ 1
+  d ≥ 0
+  d - e ≥ 0
+  c ≥ 0
+  c + f ≥ 0
+  a ≥ 0
+  a + d ≥ 0
+where
+ a := ↑↑s
+ c := ↑↑t
+ d := ↑((↑source).length - ↑s)
+ e := ↑↑n
+ f := ↑((↑target).length - ↑t)
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:55: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 0
+  e ≥ 1
+  e - f ≤ 0
+  d ≥ 0
+  d - e ≥ 0
+  c ≥ 0
+  c + f ≥ 0
+  a ≥ 0
+  a + d ≥ 0
+where
+ a := ↑↑s
+ c := ↑↑t
+ d := ↑((↑source).length - ↑s)
+ e := ↑↑n
+ f := ↑((↑target).length - ↑t)
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:55: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 0
+  e ≥ 1
+  e - f ≤ 0
+  d ≥ 0
+  d - e ≥ 0
+  c ≥ 0
+  c + f ≥ 0
+  a ≥ 0
+  a + d ≥ 0
+where
+ a := ↑↑s
+ c := ↑↑t
+ d := ↑((↑source).length - ↑s)
+ e := ↑↑n
+ f := ↑((↑target).length - ↑t)
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:27: Tactic `split_ifs` failed: no if-then-else conditions to split
+
+case h1
+source target : Slice U8
+s t n : Usize
+val✝ : vdiff_contracts.span.Kind
+b : Bool
+_✝ : [> let b ← normalize.same_kind val✝ vdiff_contracts.span.Kind.Delete <]
+i1 : Usize
+_ : [> let i1 ← source.len - s <]
+hs : ↑s ≤ (↑source).length
+ht : ↑t ≤ (↑target).length
+h✝² : ¬↑n = 0
+b_post :
+  (match val✝ with
+    | vdiff_contracts.span.Kind.Keep => Spec.Kind.keep
+    | vdiff_contracts.span.Kind.Delete => Spec.Kind.delete
+    | vdiff_contracts.span.Kind.Insert => Spec.Kind.insert) =
+    Spec.Kind.delete
+h✝¹ : b = true
+i1_post : ↑i1 = (↑source).length - ↑s
+h✝ : (↑source).length - ↑s < ↑n
+⊢ False
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:27: Tactic `split_ifs` failed: no if-then-else conditions to split
+
+source target : Slice U8
+s t n : Usize
+val✝ : vdiff_contracts.span.Kind
+b : Bool
+_✝¹ : [> let b ← normalize.same_kind val✝ vdiff_contracts.span.Kind.Delete <]
+i1 : Usize
+_✝ : [> let i1 ← source.len - s <]
+i2 : Usize
+_ : [> let i2 ← s + n <]
+hs : ↑s ≤ (↑source).length
+ht : ↑t ≤ (↑target).length
+h✝² : ¬↑n = 0
+b_post :
+  (match val✝ with
+    | vdiff_contracts.span.Kind.Keep => Spec.Kind.keep
+    | vdiff_contracts.span.Kind.Delete => Spec.Kind.delete
+    | vdiff_contracts.span.Kind.Insert => Spec.Kind.insert) =
+    Spec.Kind.delete
+h✝¹ : b = true
+i1_post : ↑i1 = (↑source).length - ↑s
+h✝ : ↑n ≤ (↑source).length - ↑s
+i2_post : ↑i2 = ↑s + ↑n
+⊢ False
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:55: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 0
+  e ≥ 1
+  e - f ≥ 1
+  d ≥ 0
+  c ≥ 0
+  c - d ≥ 0
+  a ≥ 0
+  a + f ≥ 0
+where
+ a := ↑↑s
+ c := ↑(↑target).length
+ d := ↑↑t
+ e := ↑↑n
+ f := ↑((↑source).length - ↑s)
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:55: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 1
+  e ≥ 0
+  e - f ≥ 0
+  d ≥ 0
+  c ≥ 0
+  c - d ≥ 0
+  a ≥ 0
+  a + e ≥ 0
+where
+ a := ↑↑s
+ c := ↑(↑target).length
+ d := ↑↑t
+ e := ↑((↑source).length - ↑s)
+ f := ↑↑n
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:27: Tactic `split_ifs` failed: no if-then-else conditions to split
+
+case h1
+source target : Slice U8
+s t n : Usize
+val✝ : vdiff_contracts.span.Kind
+b : Bool
+_✝ : [> let b ← normalize.same_kind val✝ vdiff_contracts.span.Kind.Insert <]
+i1 : Usize
+_ : [> let i1 ← target.len - t <]
+hs : ↑s ≤ (↑source).length
+ht : ↑t ≤ (↑target).length
+h✝² : ¬↑n = 0
+b_post :
+  (match val✝ with
+    | vdiff_contracts.span.Kind.Keep => Spec.Kind.keep
+    | vdiff_contracts.span.Kind.Delete => Spec.Kind.delete
+    | vdiff_contracts.span.Kind.Insert => Spec.Kind.insert) =
+    Spec.Kind.insert
+h✝¹ : b = true
+i1_post : ↑i1 = (↑target).length - ↑t
+h✝ : (↑target).length - ↑t < ↑n
+⊢ False
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:27: Tactic `split_ifs` failed: no if-then-else conditions to split
+
+source target : Slice U8
+s t n : Usize
+val✝ : vdiff_contracts.span.Kind
+b : Bool
+_✝¹ : [> let b ← normalize.same_kind val✝ vdiff_contracts.span.Kind.Insert <]
+i1 : Usize
+_✝ : [> let i1 ← target.len - t <]
+i2 : Usize
+_ : [> let i2 ← t + n <]
+hs : ↑s ≤ (↑source).length
+ht : ↑t ≤ (↑target).length
+h✝² : ¬↑n = 0
+b_post :
+  (match val✝ with
+    | vdiff_contracts.span.Kind.Keep => Spec.Kind.keep
+    | vdiff_contracts.span.Kind.Delete => Spec.Kind.delete
+    | vdiff_contracts.span.Kind.Insert => Spec.Kind.insert) =
+    Spec.Kind.insert
+h✝¹ : b = true
+i1_post : ↑i1 = (↑target).length - ↑t
+h✝ : ↑n ≤ (↑target).length - ↑t
+i2_post : ↑i2 = ↑t + ↑n
+⊢ False
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:55: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 0
+  e ≥ 1
+  e - f ≥ 1
+  d ≥ 0
+  d + f ≥ 0
+  c ≥ 0
+  a ≥ 0
+  a - c ≥ 0
+where
+ a := ↑(↑source).length
+ c := ↑↑s
+ d := ↑↑t
+ e := ↑↑n
+ f := ↑((↑target).length - ↑t)
+error: formal/VerifiedDiff/Refinement/Plan.lean:79:55: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 1
+  e ≥ 0
+  e - f ≥ 0
+  d ≥ 0
+  d + e ≥ 0
+  c ≥ 0
+  a ≥ 0
+  a - c ≥ 0
+where
+ a := ↑(↑source).length
+ c := ↑↑s
+ d := ↑↑t
+ e := ↑((↑target).length - ↑t)
+ f := ↑↑n
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Plan
+error: build failed

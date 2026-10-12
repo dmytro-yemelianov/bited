@@ -96,4 +96,27 @@ theorem staged_invalid_magic (target : List Nat) (spans : List Span) :
     (staged target spans).head? = some 0 ∧ Vdp1.fixed.head? = some 86 := by
   simp [staged, Vdp1.fixed, List.replicate_succ]
 
+/-- Hash only the staged payload, excluding both header and spare capacity. -/
+theorem staged_payload (out payload : List Nat) :
+    ((write out 0 (List.replicate 144 0 ++ payload)).drop 144).take payload.length = payload := by
+  simp [write, List.drop_append]
+
+/-- Replacing the invalid header preserves exactly the staged payload and tail. -/
+theorem finalize_staged (out payload header : List Nat) (hh : header.length = 144) :
+    write (write out 0 (List.replicate 144 0 ++ payload)) 0 header =
+      write out 0 (header ++ payload) := by
+  simp [write, hh, List.drop_append, List.append_assoc]
+  omega
+
+theorem encode_success (digest : List Nat → List Nat) (hd : Plan.DigestShape digest)
+    (max : Nat) (limits : Vdp1.Limits) (source target : List Nat)
+    (spans : List Span) (out : List Nat) (sizes : Storage)
+    (hv : Plan.Valid source target spans)
+    (ha : preflight max limits source.length target.length spans out.length = .ok sizes) :
+    encode digest max limits source target spans out =
+      (.ok sizes, (Plan.lower digest source target spans).encode ++ out.drop sizes.total) := by
+  have hs := ((storage_ok_iff _ _ _ _ _ _).mp
+    ((preflight_ok_iff _ _ _ _ _ _ _).mp ha).1).2.2.2.2.2
+  simp [encode, ha, write, lower_encode_length digest hd hv, hs]
+
 end VerifiedDiff.Spec.Encoding

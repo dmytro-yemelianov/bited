@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 from datetime import datetime, timezone
-from fixtures import encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
+from fixtures import finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = dict(line.split("=", 1) for line in (ROOT / "tools/toolchain.env").read_text().splitlines() if line and not line.startswith("#"))
@@ -22,14 +22,10 @@ GENERATED = ROOT / "formal/VerifiedDiff/Generated"
 MILESTONE = "M1d"
 SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming "
          "application, M1c bounded reference diff (dp-delete-first-v1), "
-         "M1d strict Rust plan validation, proved encoder storage admission and payload spooling, and specification-level finalized VDP1 document lowering")
-# Technical gates cover the implemented foundation, not the unfinished milestone.
-# Clear each item only when its implementation and evidence are present.
-PENDING_OBLIGATIONS = [
-    "Rust finalized VDP1 Document.encode correspondence and header/digest finalization",
-    "Finalized-byte conformance and mutation evidence (storage and payload spooling are covered)",
-    "Detached result metadata (the policy-ID type and constant are present)",
-]
+         "M1d strict Rust plan validation and bounded VDP1 encoding with host digest finalization and detached policy metadata")
+# All implementation obligations have landed. Closure still requires the full
+# technical evidence run and a current independent review.
+PENDING_OBLIGATIONS = []
 REVIEW_PIN = ROOT / f"evidence/{MILESTONE.lower()}-review-pin.json"
 REVIEW_RECORD = f"evidence/{MILESTONE.lower()}-independent-review.md"
 MUTATION_RECORDS = ROOT / f"evidence/{MILESTONE.lower()}-mutations.json"
@@ -47,7 +43,7 @@ REVIEWED = [
     "spec/0004-m1c-reference-diff.md",
     "spec/0005-m1d-plan-lowering.md", "conformance/plan.tsv",
     "crates/vdiff-contracts/src/encoding.rs", "crates/vdiff-check/tests/encoding.rs",
-    "conformance/encoding.tsv", "crates/vdiff-contracts/src/plan.rs", "crates/vdiff-check/tests/plan.rs",
+    "conformance/encoding.tsv", "conformance/finalized.tsv", "crates/vdiff-contracts/src/plan.rs", "crates/vdiff-check/tests/plan.rs",
     "crates/vdiff-contracts/src/patch.rs", "crates/vdiff-contracts/src/span.rs",
     "crates/vdiff-contracts/src/vdp1.rs", "crates/vdiff-check/tests/vdp1.rs", "conformance/vdp1.tsv",
     "crates/vdiff-contracts/src/diff.rs", "crates/vdiff-check/tests/dp.rs", "conformance/diff.tsv",
@@ -228,7 +224,14 @@ def coverage():
         "encoding-spool-success": "VerifiedDiff.spool_success",
         "encoding-spool-rejects": "VerifiedDiff.spool_rejects",
         "encoding-payload-lowering": "VerifiedDiff.Spec.Encoding.payloadFrom_eq",
-        "encoding-staging-magic": "VerifiedDiff.Spec.Encoding.staged_invalid_magic"}
+        "encoding-staging-magic": "VerifiedDiff.Spec.Encoding.staged_invalid_magic",
+        "encoding-header": "VerifiedDiff.Refinement.write_header_spec",
+        "encoding-finalized": "VerifiedDiff.Refinement.encode_refines",
+        "encoding-finalized-termination": "VerifiedDiff.encode_terminates",
+        "encoding-finalized-success": "VerifiedDiff.encode_success",
+        "encoding-finalized-rejects": "VerifiedDiff.encode_rejects",
+        "encoding-digest-range": "VerifiedDiff.Spec.Encoding.staged_payload",
+        "encoding-header-replacement": "VerifiedDiff.Spec.Encoding.finalize_staged"}
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):
@@ -358,6 +361,9 @@ def evidence():
                      "encoding_storage_cases": len(list(encoding_cases(ROOT))),
                      "encoding_native_arithmetic_cases": 2700,
                      "encoding_spool_cases": len(list(encoding_cases(ROOT))),
+                     "encoding_finalized_cases": len(list(finalized_cases(ROOT))),
+                     "encoding_finalized_instances": modules(ROOT)["formal/VerifiedDiff/FinalizedFixtures.lean"].count("theorem finalized"),
+                     "encoding_provider_boundaries": "exact source/target/payload call arguments and order; no calls on admission errors; panic at each digest call leaves zero header; both detached policy labels",
                      "encoding_spool_instances": modules(ROOT)["formal/VerifiedDiff/EncodingFixtures.lean"].count("theorem rust_staging"),
                      "encoding_wire_boundaries": "24 u64 byte/range cases; multiple INSERTs separated by KEEP, counts 256/257, header reuse and suffix preservation",
                      "plan_public_success_instances": modules(ROOT)["formal/VerifiedDiff/PlanPublicFixtures.lean"].count("theorem success"),
@@ -368,10 +374,10 @@ def evidence():
         "assumptions": ["Lean kernel and the allowed axioms propext, Classical.choice, Quot.sound",
             "Pinned Charon, its extraction rustc, and Aeneas faithfully translate the covered safe Rust",
             "Pinned Aeneas scalar, result, and slice models correspond to Rust standard-library behavior",
-            "Runtime rustc/code generation and the target execute Rust as specified"],
+            "Runtime rustc/code generation and the target execute Rust as specified",
+            "The supplied DigestProvider terminates normally and computes the chosen digest of exactly its input; VDP1 production use requires SHA-256"],
         "excluded": ["Myers and other diff engines (M2)", "fuel accounting and sliced execution of the reference diff (M1e)",
             "configured cell/workspace limit enforcement and allocation of the reference diff's table (caller; M1e admission)",
-            "Rust finalized VDP1 Document.encode correspondence and header/digest finalization (M1d pending; payload spooling is proved)",
             "SHA-256 provider and digest checks (host)",
             "filesystem publication", "budgeted/resumable kernel", "other target/build configurations"]}
     (ROOT / f"evidence/{MILESTONE.lower()}.json").write_text(json.dumps(report, indent=2) + "\n")

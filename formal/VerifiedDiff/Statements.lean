@@ -600,4 +600,45 @@ def StagingInvalidMagic : Prop :=
     (VerifiedDiff.Spec.Encoding.staged target spans).head? = some 0 ∧
       VerifiedDiff.Spec.Vdp1.fixed.head? = some 86
 
+/-! M1d finalized encoding. Provider correctness/termination is explicit. -/
+
+def EncodeRefines : Prop :=
+  ∀ {D : Type} (inst : vdiff_contracts.encoding.DigestProvider D) (provider : D)
+    (digest : List Nat → List Nat), DigestProviderSpec inst provider digest →
+    ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (out : Slice U8),
+    PlanWf p → encoding.encode inst p limits out provider ⦃ r buffer =>
+      (absEncodeResult absEncoded r, buffer.val.map (·.val)) =
+        VerifiedDiff.Spec.Encoding.encode digest Usize.max (absLimits limits)
+          (p.source.val.map (·.val)) (p.target.val.map (·.val)) (p.spans.val.map absSpan)
+          (out.val.map (·.val)) ∧ buffer.length = out.length ∧ EncodedPolicy p.policy r ⦄
+
+def EncodeTerminates : Prop :=
+  ∀ {D : Type} (inst : vdiff_contracts.encoding.DigestProvider D) (provider : D)
+    (digest : List Nat → List Nat), DigestProviderSpec inst provider digest →
+    ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (out : Slice U8),
+    PlanWf p → encoding.encode inst p limits out provider ⦃ _ _ => True ⦄
+
+def EncodeSuccess : Prop :=
+  ∀ {D : Type} (inst : vdiff_contracts.encoding.DigestProvider D) (provider : D)
+    (digest : List Nat → List Nat), DigestProviderSpec inst provider digest →
+    VerifiedDiff.Spec.Plan.DigestShape digest →
+    ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (out : Slice U8)
+    (sizes : VerifiedDiff.Spec.Encoding.Storage), PlanWf p →
+    VerifiedDiff.Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length
+      p.target.length (p.spans.val.map absSpan) out.length = .ok sizes →
+    encoding.encode inst p limits out provider ⦃ r buffer => ∃ actual, r = .Ok actual ∧
+      absStorage actual.storage = sizes ∧ actual.policy = p.policy ∧
+      buffer.val.map (·.val) = (VerifiedDiff.Spec.Plan.lower digest (p.source.val.map (·.val))
+        (p.target.val.map (·.val)) (p.spans.val.map absSpan)).encode ++
+          (out.val.map (·.val)).drop sizes.total ∧ buffer.length = out.length ⦄
+
+def EncodeRejects : Prop :=
+  ∀ {D : Type} (inst : vdiff_contracts.encoding.DigestProvider D) (provider : D)
+    (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (out : Slice U8)
+    (e : VerifiedDiff.Spec.Encoding.Error), PlanWf p →
+    VerifiedDiff.Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length
+      p.target.length (p.spans.val.map absSpan) out.length = .error e →
+    encoding.encode inst p limits out provider ⦃ r buffer => absEncodeResult absEncoded r = .error e ∧
+      buffer.val.map (·.val) = out.val.map (·.val) ∧ buffer.length = out.length ⦄
+
 end VerifiedDiff.Statements

@@ -208,6 +208,48 @@ def spool_mutations(dest, command):
     command("spool-restore-tests", ["python3", "tools/verify.py", "test"], True)
 
 
+def finalize_mutations(dest, command):
+    """Final bytes, actual digest range, digest identity and detached metadata.
+    Require semantic proof rejection and a native encoding-test witness."""
+    rust = dest / "crates/vdiff-check/src/encoding.rs"
+    original = rust.read_text()
+    cases = [
+        ("finalize-magic", "&[86, 68, 80, 65,", "&[85, 68, 80, 65,"),
+        ("finalize-target-length", "write_u64(out, 24, header.target_length);",
+         "write_u64(out, 24, header.source_length);"),
+        ("finalize-payload-length", "write_u64(out, 40, header.payload_length);",
+         "write_u64(out, 40, header.operations);"),
+        ("finalize-source-offset", "copy_bytes(source_digest, 0, 32, out, 48);",
+         "copy_bytes(source_digest, 0, 32, out, 49);"),
+        ("finalize-digest-short", "copy_bytes(payload_digest, 0, 32, out, 112);",
+         "copy_bytes(payload_digest, 0, 31, out, 112);"),
+        ("finalize-payload-start", "provider.digest(&out[144..sizes.total])",
+         "provider.digest(&out[143..sizes.total])"),
+        ("finalize-digest-order", "write_header(out, header, &source_digest, &target_digest, &payload_digest);",
+         "write_header(out, header, &target_digest, &source_digest, &payload_digest);"),
+        ("finalize-policy", "policy: validated.policy(),",
+         "policy: vdiff_contracts::plan::PolicyId::Unspecified,"),
+        ("finalize-metadata", "storage: sizes,",
+         "storage: Storage { payload: sizes.total, total: sizes.total },"),
+    ]
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            rust.write_text(original.replace(old, new))
+            command(name + "-format", ["cargo", "fmt", "--all"], True)
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Finalize"], False,
+                    ("unsolved goals", "omega could not prove", "scalar_tac failed"))
+            command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
+                    "panicked at crates/vdiff-check/tests/encoding.rs")
+    finally:
+        rust.write_text(original)
+    command("finalize-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("finalize-restore-proof", ["lake", "build", "VerifiedDiff.Refinement.Finalize"], True)
+    command("finalize-restore-tests", ["python3", "tools/verify.py", "test"], True)
+
+
 def encoding_mutations(dest, command):
     encoding_rust_mutations(dest, command)
     encoding_spec_mutations(dest, command)
@@ -224,6 +266,8 @@ def run_mutations(root, logs, review_record):
         snapshot(root, dest)
 
         def command(name, args, expected, marker=None):
+            if any(record["name"] == name for record in records):
+                raise RuntimeError(f"duplicate mutation step {name}; refusing to overwrite its evidence")
             completed = subprocess.run(args, cwd=dest, stdout=subprocess.PIPE,
                                        stderr=subprocess.STDOUT, text=True)
             text = completed.stdout.replace(str(dest), "$DISPOSABLE").replace(str(root), "$WORKSPACE")
@@ -500,7 +544,7 @@ def run_mutations(root, logs, review_record):
             "workspace-check": ("    if table.len() < size {", "    if table.len() <= size {"),
             "capacity-check": ("    if k == out.len() {", "    if k > out.len() {"),
             "cells-bound": ("    if rows > usize::MAX / width {", "    if rows >= usize::MAX / width {"),
-            "error-kind": ("        return Err(DiffError::OutputCapacity);", "        return Err(DiffError::Workspace);"),
+            "diff-error-kind": ("        return Err(DiffError::OutputCapacity);", "        return Err(DiffError::Workspace);"),
         }
         for name, (old, new) in solver_cases.items():
             if original_solver.count(old) != 1:
@@ -580,6 +624,7 @@ def run_mutations(root, logs, review_record):
 
         encoding_mutations(dest, command)
         spool_mutations(dest, command)
+        finalize_mutations(dest, command)
         plan_rust_mutations(dest, command)
         plan_spec_mutations(dest, command)
 
@@ -597,6 +642,13 @@ def run_mutations(root, logs, review_record):
                 raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
             public.write_text(original_public.replace(anchor, anchor[:-3] + " (vacuous : False) :\n"))
             command(name, ["lake", "build"], False, "formal/VerifiedDiff/Contract.lean:")
+        encode_anchor = "theorem encode_success {D : Type}"
+        if original_public.count(encode_anchor) != 1:
+            raise RuntimeError("mutation anchor weakened-encode-statement is ambiguous or missing")
+        public.write_text(original_public.replace(encode_anchor,
+            "theorem encode_success (vacuous : False) {D : Type}"))
+        command("weakened-encode-statement", ["lake", "build"], False,
+                "formal/VerifiedDiff/Contract.lean:")
         public.write_text(original_public)
         # Later audit mutations import the built library.
         command("restore-statement", ["lake", "build"], True)

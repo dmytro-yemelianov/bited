@@ -1,0 +1,571 @@
+⚠ [1741/1763] Replayed VerifiedDiff.Proofs.Encoding
+warning: formal/VerifiedDiff/Proofs/Encoding.lean:60:57: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [1742/1763] Replayed VerifiedDiff.Refinement.Encoding
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:2: 'all_goals try split_ifs' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:2: 'all_goals try simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [1743/1763] Replayed VerifiedDiff.Refinement.Spool
+warning: formal/VerifiedDiff/Refinement/Spool.lean:76:45: This simp argument is unused:
+  Spec.Encoding.advance
+
+Hint: Omit it from the simp argument list.
+  simp only [absSpan, absKind, Spec.Encoding.a̵d̵v̵a̵n̵ce̵,̵ ̵S̵p̵e̵c̵.̵E̵n̵c̵o̵d̵i̵n̵g̵.̵c̵hunk,
+  ̵  ̵ ̵ ̵Spec.Vdp1.opcode, reduceCtorEq,
+  ̲  ̲ ̲ ̲↓reduceIte, Nat.add_zero, List.append_nil,
+  ̵  ̵ ̵ ̵List.length_cons, List.length_append,
+  ̲  ̲ ̲ ̲Spec.Vdp1.u64_length,
+  ̵  ̵ ̵ ̵List.length_take, List.length_drop, List.length_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:77:48: This simp argument is unused:
+  Nat.add_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [absSpan, absKind, Spec.Encoding.advance, Spec.Encoding.chunk,
+      Spec.Vdp1.opcode, reduceCtorEq, ↓reduceIte, N̵a̵t̵.̵a̵d̵d̵_̵z̵e̵r̵o̵,̵ ̵List.append_nil,
+  ̵  ̵ ̵ ̵List.length_cons,
+  ̲  ̲ ̲ ̲List.length_append, Spec.Vdp1.u64_length,
+  ̵  ̵ ̵ ̵List.length_take, List.length_drop, List.length_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:191:49: This simp argument is unused:
+  Nat.min_self
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.val_to_slice, Array.repeat_val, List.drop_zero, List.take_replicate,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲L̵i̵s̵t̵.̵m̵a̵p̵_̵r̵e̵p̵l̵i̵c̵a̵t̵e̵,̵ ̵N̵a̵t̵.̵m̵i̵n̵_̵s̵e̵l̵f̵]̵L̲i̲s̲t̲.̲m̲a̲p̲_̲r̲e̲p̲l̲i̲c̲a̲t̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:203:8: This simp argument is unused:
+  core.convert.FromSame
+
+Hint: Omit it from the simp argument list.
+  simp only [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵c̵o̵r̵e̵.̵c̵o̵n̵v̵e̵r̵t̵.̵F̵r̵o̵m̵S̵a̵m̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:209:59: This simp argument is unused:
+  and_self
+
+Hint: Omit it from the simp argument list.
+  simp only [Spec.Encoding.spool, hf, absEncodeResult, a̵n̵d̵_̵s̵e̵l̵f̵,̵ ̵WP.spec_ok]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:209:69: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [Spec.Encoding.spool, hf, absEncodeResult, and_self,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [1744/1763] Replayed VerifiedDiff.Refinement.Finalize
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:27: This simp argument is unused:
+  List.map_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_c̵o̵ns̵,̵ ̵L̵is̵t̵.̵m̵a̵p̵_̵n̵i̵l, List.take_succ_cons, List.take_zero,
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:42: This simp argument is unused:
+  List.map_nil
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_cons, List.m̵a̵p̵_̵n̵i̵l̵,̵ ̵L̵i̵s̵t.̵t̵ake_succ_cons, List.take_zero,
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:56: This simp argument is unused:
+  List.take_succ_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_cons, List.map_nil, List.take_s̵u̵c̵c̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵zero,
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:77: This simp argument is unused:
+  List.take_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_cons, List.map_nil, List.take_succ_cons, ̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵z̵e̵r̵o̵,̵
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:124:55: This simp argument is unused:
+  Slice.length
+
+Hint: Omit it from the simp argument list.
+  simp only [encodedHeader, i1_post, i3_post, i5_post, i6_post, usize_cast_u64_val, s_post,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲target_digest_post, payload_digest_post, hexact, Spec.Plan.lower, List.length_map,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲hpayload, hpl, S̵l̵i̵c̵e̵.̵l̵e̵n̵,̵ ̵S̵l̵i̵c̵e̵.̵l̵e̵n̵g̵t̵h̵]̵S̲l̲i̲c̲e̲.̲l̲e̲n̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [1751/1763] Built VerifiedDiff.Public (2.2s)
+warning: formal/VerifiedDiff/Public.lean:311:72: Variable name `vacuous` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✖ [1752/1763] Building VerifiedDiff.Contract (7.8s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Contract.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Contract.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Contract.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Contract.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Contract.setup.json --json
+error: formal/VerifiedDiff/Contract.lean:74:62: Type mismatch
+  VerifiedDiff.diff_success
+has type
+  ∀ (source target : Aeneas.Std.Slice Aeneas.Std.U8) (table : Aeneas.Std.Slice Aeneas.Std.Usize)
+    (out : Aeneas.Std.Slice VerifiedDiffRust.vdiff_contracts.span.Span),
+    Spec.cells source.length target.length ≤ table.length →
+      (Spec.diff ↑source ↑target).length ≤ out.length →
+        False →
+          Aeneas.Std.WP.spec (VerifiedDiffRust.dp.diff source target table out)
+            (Aeneas.Std.WP.uncurry' fun r =>
+              Aeneas.Std.WP.uncurry' fun x out' =>
+                ∃ k,
+                  r = Aeneas.Std.core.result.Result.Ok k ∧
+                    List.map Refinement.absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧
+                      List.drop ↑k ↑out' = List.drop ↑k ↑out)
+but is expected to have type
+  Statements.DiffSuccess
+error: Lean exited with code 1
+✔ [1753/1763] Built VerifiedDiff.PublicFixtures (8.4s)
+✔ [1754/1763] Built VerifiedDiff.NormalizeFixtures (8.3s)
+✔ [1755/1763] Built VerifiedDiff.PlanPublicFixtures (8.9s)
+✖ [1756/1763] Building VerifiedDiff.DiffPublicFixtures (9.0s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/DiffPublicFixtures.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/DiffPublicFixtures.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/DiffPublicFixtures.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/DiffPublicFixtures.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/DiffPublicFixtures.setup.json --json
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:17:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:30:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:43:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:56:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:69:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:82:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:95:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:108:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:121:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:134:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:147:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:160:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:173:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:186:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:199:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:212:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:225:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:238:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: formal/VerifiedDiff/DiffPublicFixtures.lean:251:2: Type mismatch
+  diff_success source target table out (of_decide_eq_true (id (Eq.refl true)))
+    (Eq.mpr (id (congrArg (fun _a => _a.length ≤ out.length) script)) (of_decide_eq_true (id (Eq.refl true))))
+has type
+  False →
+    dp.diff source target table out ⦃ r x✝ out' =>
+      ∃ k,
+        r = core.result.Result.Ok k ∧
+          List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+but is expected to have type
+  dp.diff source target table out ⦃ r x✝ out' =>
+    ∃ k,
+      r = core.result.Result.Ok k ∧
+        List.map absSpan (List.take ↑k ↑out') = Spec.diff ↑source ↑target ∧ List.drop ↑k ↑out' = List.drop ↑k ↑out ⦄
+error: Lean exited with code 1
+⚠ [1757/1763] Built VerifiedDiff.EncodingFixtures (3.5s)
+warning: formal/VerifiedDiff/EncodingFixtures.lean:35:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:38:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:38:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:67:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:70:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:70:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:99:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:102:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:102:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:195:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1758/1763] Built VerifiedDiff.Vdp1PublicFixtures (14s)
+⚠ [1759/1763] Built VerifiedDiff.FinalizedFixtures (2.6s)
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:32:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:35:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:35:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:50:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:53:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:53:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:68:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:71:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:71:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Some required targets logged failures:
+- VerifiedDiff.Contract
+- VerifiedDiff.DiffPublicFixtures
+error: build failed

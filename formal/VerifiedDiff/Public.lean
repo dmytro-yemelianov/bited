@@ -7,6 +7,7 @@ import VerifiedDiff.Proofs.Plan
 import VerifiedDiff.Refinement.Plan
 import VerifiedDiff.Refinement.Encoding
 import VerifiedDiff.Refinement.Spool
+import VerifiedDiff.Refinement.Finalize
 
 open Aeneas Aeneas.Std Result WP VerifiedDiffRust
 open VerifiedDiff.Refinement
@@ -549,5 +550,57 @@ theorem spool_rejects (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Li
       (out.val.map (·.val)).length = .error e := by simpa using ha
   simp only [Spec.Encoding.spool, ha', Prod.mk.injEq] at he
   exact ⟨he.1, he.2, hl⟩
+
+/-- Provider termination is an explicit assumption, never an encoder axiom. -/
+theorem encode_terminates {D : Type} (inst : vdiff_contracts.encoding.DigestProvider D)
+    (provider : D) (digest : List Nat → List Nat) (hp : DigestProviderSpec inst provider digest)
+    (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (out : Slice U8)
+    (wf : PlanWf p) : encoding.encode inst p limits out provider ⦃ _ _ => True ⦄ := by
+  apply spec_mono (encode_refines inst provider digest hp p limits out wf)
+  simp
+
+/-- Every admitted valid plan succeeds with the complete independent document
+    encoding, exact detached metadata, and untouched spare capacity. -/
+theorem encode_success {D : Type} (inst : vdiff_contracts.encoding.DigestProvider D)
+    (provider : D) (digest : List Nat → List Nat) (hp : DigestProviderSpec inst provider digest)
+    (hd : Spec.Plan.DigestShape digest) (p : plan.ValidatedPlan)
+    (limits : vdiff_contracts.vdp1.Limits) (out : Slice U8) (sizes : Spec.Encoding.Storage)
+    (wf : PlanWf p)
+    (ha : Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length
+      p.target.length (p.spans.val.map absSpan) out.length = .ok sizes) :
+    encoding.encode inst p limits out provider ⦃ r buffer => ∃ actual, r = .Ok actual ∧
+      absStorage actual.storage = sizes ∧ actual.policy = p.policy ∧
+      buffer.val.map (·.val) = (Spec.Plan.lower digest (p.source.val.map (·.val))
+        (p.target.val.map (·.val)) (p.spans.val.map absSpan)).encode ++
+          (out.val.map (·.val)).drop sizes.total ∧ buffer.length = out.length ⦄ := by
+  apply spec_mono (encode_refines inst provider digest hp p limits out wf)
+  rintro ⟨r, buffer⟩ ⟨he, hl, hpolicy⟩
+  have hv : Spec.Plan.Valid (p.source.val.map (·.val)) (p.target.val.map (·.val))
+      (p.spans.val.map absSpan) := ⟨wf.1, wf.2.map (·.val)⟩
+  rw [Spec.Encoding.encode_success digest hd _ _ _ _ _ _ sizes hv (by simpa using ha)] at he
+  cases r with
+  | Err e => simp [absEncodeResult] at he
+  | Ok actual =>
+    have hx := Prod.mk.inj he
+    exact ⟨actual, rfl, Except.ok.inj hx.1, hpolicy, hx.2, hl⟩
+
+/-- Rejection does not require any provider contract: no digest is evaluated. -/
+theorem encode_rejects {D : Type} (inst : vdiff_contracts.encoding.DigestProvider D)
+    (provider : D) (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits)
+    (out : Slice U8) (e : Spec.Encoding.Error) (wf : PlanWf p)
+    (ha : Spec.Encoding.preflight Usize.max (absLimits limits) p.source.length
+      p.target.length (p.spans.val.map absSpan) out.length = .error e) :
+    encoding.encode inst p limits out provider ⦃ r buffer =>
+      absEncodeResult absEncoded r = .error e ∧ buffer.val.map (·.val) = out.val.map (·.val) ∧
+      buffer.length = out.length ⦄ := by
+  unfold encoding.encode
+  step with spool_rejects p limits out e wf ha
+  cases r with
+  | Ok sizes => simp [absEncodeResult] at r_post
+  | Err err =>
+    simp only [core.result.Result.Insts.CoreOpsTry.branch,
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual]
+    step*
+    exact ⟨r_post, r_post1, r_post2⟩
 
 end VerifiedDiff

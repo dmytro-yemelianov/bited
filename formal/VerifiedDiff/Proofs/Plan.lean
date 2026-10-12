@@ -284,4 +284,24 @@ theorem lower_apply (digest : List Nat → List Nat) (hd : DigestShape digest)
   have heq : t = b := by simpa [lower_meaning digest hv] using ht.symm
   simpa [heq] using happly
 
+/-- Mapping byte representations preserves the strict reading. -/
+theorem Reads.map {β : Type} (f : α → β) {a b : List α} {spans : List Span}
+    (h : Reads a b spans) : Reads (a.map f) (b.map f) spans := by
+  induction spans generalizing a b with
+  | nil => obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
+  | cons s rest ih =>
+    obtain ⟨k, n⟩ := s
+    cases k with
+    | keep =>
+      obtain ⟨hn, ha, hb, he, hr⟩ := h
+      refine ⟨hn, by simpa using ha, by simpa using hb, ?_, ?_⟩
+      · simpa only [List.map_take] using congrArg (List.map f) he
+      · simpa only [List.map_drop] using ih hr
+    | delete =>
+      obtain ⟨hn, ha, hr⟩ := h
+      exact ⟨hn, by simpa using ha, by simpa only [List.map_drop] using ih hr⟩
+    | insert =>
+      obtain ⟨hn, hb, hr⟩ := h
+      exact ⟨hn, by simpa using hb, by simpa only [List.map_drop] using ih hr⟩
+
 end VerifiedDiff.Spec.Plan

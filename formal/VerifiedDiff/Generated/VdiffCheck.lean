@@ -28,8 +28,25 @@ inductive vdiff_contracts.diff.DiffError where
 | Workspace : vdiff_contracts.diff.DiffError
 | OutputCapacity : vdiff_contracts.diff.DiffError
 
+/-- Trait declaration: [vdiff_contracts::encoding::DigestProvider]
+    Source: 'crates/vdiff-contracts/src/encoding.rs', lines 8:0-8:24
+    Name pattern: [vdiff_contracts::encoding::DigestProvider]
+    Visibility: public -/
+@[rust_trait "vdiff_contracts::encoding::DigestProvider"]
+structure vdiff_contracts.encoding.DigestProvider (Self : Type) where
+  digest : Self → Slice Std.U8 → Result (Array Std.U8 32#usize)
+
+/-- [vdiff_contracts::plan::PolicyId]
+    Source: 'crates/vdiff-contracts/src/plan.rs', lines 5:0-5:17
+    Name pattern: [vdiff_contracts::plan::PolicyId]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::plan::PolicyId"]
+inductive vdiff_contracts.plan.PolicyId where
+| Unspecified : vdiff_contracts.plan.PolicyId
+| DpDeleteFirstV1 : vdiff_contracts.plan.PolicyId
+
 /-- [vdiff_contracts::encoding::Storage]
-    Source: 'crates/vdiff-contracts/src/encoding.rs', lines 4:0-4:18
+    Source: 'crates/vdiff-contracts/src/encoding.rs', lines 21:0-21:18
     Name pattern: [vdiff_contracts::encoding::Storage]
     Visibility: public -/
 @[rust_type "vdiff_contracts::encoding::Storage"]
@@ -37,8 +54,17 @@ structure vdiff_contracts.encoding.Storage where
   payload : Std.Usize
   total : Std.Usize
 
+/-- [vdiff_contracts::encoding::Encoded]
+    Source: 'crates/vdiff-contracts/src/encoding.rs', lines 15:0-15:18
+    Name pattern: [vdiff_contracts::encoding::Encoded]
+    Visibility: public -/
+@[rust_type "vdiff_contracts::encoding::Encoded"]
+structure vdiff_contracts.encoding.Encoded where
+  storage : vdiff_contracts.encoding.Storage
+  policy : vdiff_contracts.plan.PolicyId
+
 /-- [vdiff_contracts::encoding::EncodeError]
-    Source: 'crates/vdiff-contracts/src/encoding.rs', lines 10:0-10:20
+    Source: 'crates/vdiff-contracts/src/encoding.rs', lines 27:0-27:20
     Name pattern: [vdiff_contracts::encoding::EncodeError]
     Visibility: public -/
 @[discriminant isize, rust_type "vdiff_contracts::encoding::EncodeError"]
@@ -80,15 +106,6 @@ inductive vdiff_contracts.patch.ApplyError where
 | LiteralRange : vdiff_contracts.patch.ApplyError
 | OutputCapacity : vdiff_contracts.patch.ApplyError
 | IncompleteSource : vdiff_contracts.patch.ApplyError
-
-/-- [vdiff_contracts::plan::PolicyId]
-    Source: 'crates/vdiff-contracts/src/plan.rs', lines 5:0-5:17
-    Name pattern: [vdiff_contracts::plan::PolicyId]
-    Visibility: public -/
-@[discriminant isize, rust_type "vdiff_contracts::plan::PolicyId"]
-inductive vdiff_contracts.plan.PolicyId where
-| Unspecified : vdiff_contracts.plan.PolicyId
-| DpDeleteFirstV1 : vdiff_contracts.plan.PolicyId
 
 /-- [vdiff_contracts::plan::PlanError]
     Source: 'crates/vdiff-contracts/src/plan.rs', lines 14:0-14:18
@@ -947,6 +964,90 @@ def encoding.spool
         vdiff_contracts.encoding.EncodeError) residual
     ok (r1, out)
 
+/-- [vdiff_check::encoding::write_header]:
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 123:0-144:1 -/
+def encoding.write_header
+  (out : Slice Std.U8) (header : vdiff_contracts.vdp1.Header)
+  (source_digest : Array Std.U8 32#usize)
+  (target_digest : Array Std.U8 32#usize)
+  (payload_digest : Array Std.U8 32#usize) :
+  Result (Slice Std.U8)
+  := do
+  let s ←
+    lift (Array.to_slice
+      (Array.make 16#usize [
+        86#u8, 68#u8, 80#u8, 65#u8, 84#u8, 67#u8, 72#u8, 0#u8, 1#u8, 0#u8,
+        0#u8, 0#u8, 1#u8, 0#u8, 0#u8, 0#u8
+        ]))
+  let out1 ← apply.copy_bytes s 0#usize 16#usize out 0#usize
+  let out2 ← encoding.write_u64 out1 16#usize header.source_length
+  let out3 ← encoding.write_u64 out2 24#usize header.target_length
+  let out4 ← encoding.write_u64 out3 32#usize header.operations
+  let out5 ← encoding.write_u64 out4 40#usize header.payload_length
+  let s1 ← lift (Array.to_slice source_digest)
+  let out6 ← apply.copy_bytes s1 0#usize 32#usize out5 48#usize
+  let s2 ← lift (Array.to_slice target_digest)
+  let out7 ← apply.copy_bytes s2 0#usize 32#usize out6 80#usize
+  let s3 ← lift (Array.to_slice payload_digest)
+  apply.copy_bytes s3 0#usize 32#usize out7 112#usize
+
+/-- [vdiff_check::plan::{vdiff_check::plan::ValidatedPlan<'a>}::policy]:
+    Source: 'crates/vdiff-check/src/plan.rs', lines 29:4-31:5
+    Visibility: public -/
+def plan.ValidatedPlan.impl.policy
+  (self : plan.ValidatedPlan) : Result vdiff_contracts.plan.PolicyId := do
+  ok self.policy
+
+/-- [vdiff_check::encoding::encode]:
+    Source: 'crates/vdiff-check/src/encoding.rs', lines 150:0-171:1
+    Visibility: public -/
+def encoding.encode
+  {D : Type} (vdiff_contractsencodingDigestProviderInst :
+  vdiff_contracts.encoding.DigestProvider D) (validated : plan.ValidatedPlan)
+  (limits : vdiff_contracts.vdp1.Limits) (out : Slice Std.U8) (provider : D) :
+  Result ((core.result.Result vdiff_contracts.encoding.Encoded
+    vdiff_contracts.encoding.EncodeError) × (Slice Std.U8))
+  := do
+  let (r, out1) ← encoding.spool validated limits out
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let s ← plan.ValidatedPlan.impl.source validated
+    let source_digest ←
+      vdiff_contractsencodingDigestProviderInst.digest provider s
+    let s1 ← plan.ValidatedPlan.impl.target validated
+    let target_digest ←
+      vdiff_contractsencodingDigestProviderInst.digest provider s1
+    let s2 ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) out1 { start := 144#usize, «end» := val.total }
+    let payload_digest ←
+      vdiff_contractsencodingDigestProviderInst.digest provider s2
+    let i := Slice.len s
+    let i1 ← lift (UScalar.cast .U64 i)
+    let i2 := Slice.len s1
+    let i3 ← lift (UScalar.cast .U64 i2)
+    let s3 ← plan.ValidatedPlan.impl.spans validated
+    let i4 := Slice.len s3
+    let i5 ← lift (UScalar.cast .U64 i4)
+    let i6 ← lift (UScalar.cast .U64 val.payload)
+    let out2 ←
+      encoding.write_header out1
+        {
+          source_length := i1,
+          target_length := i3,
+          operations := i5,
+          payload_length := i6
+        } source_digest target_digest payload_digest
+    let pi ← plan.ValidatedPlan.impl.policy validated
+    ok (core.result.Result.Ok { storage := val, policy := pi }, out2)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        vdiff_contracts.encoding.Encoded (core.convert.FromSame
+        vdiff_contracts.encoding.EncodeError) residual
+    ok (r1, out1)
+
 /-- [vdiff_check::normalize::prepend]:
     Source: 'crates/vdiff-check/src/normalize.rs', lines 14:0-31:1 -/
 def normalize.prepend
@@ -1017,13 +1118,6 @@ def normalize.normalize
   let head := Slice.len spans
   let i := Slice.len spans
   normalize.normalize_loop spans head i
-
-/-- [vdiff_check::plan::{vdiff_check::plan::ValidatedPlan<'a>}::policy]:
-    Source: 'crates/vdiff-check/src/plan.rs', lines 29:4-31:5
-    Visibility: public -/
-def plan.ValidatedPlan.impl.policy
-  (self : plan.ValidatedPlan) : Result vdiff_contracts.plan.PolicyId := do
-  ok self.policy
 
 /-- [vdiff_check::plan::equal_range]: loop 0:
     Source: 'crates/vdiff-check/src/plan.rs', lines 37:4-44:1 -/

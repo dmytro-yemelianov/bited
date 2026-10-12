@@ -152,4 +152,13 @@ theorem payload_lowering : VerifiedDiff.Statements.PayloadLowering :=
   VerifiedDiff.Spec.Encoding.payloadFrom_eq
 theorem staging_invalid_magic : VerifiedDiff.Statements.StagingInvalidMagic :=
   VerifiedDiff.Spec.Encoding.staged_invalid_magic
+
+theorem encode_refines : VerifiedDiff.Statements.EncodeRefines :=
+  @VerifiedDiff.Refinement.encode_refines
+theorem encode_terminates : VerifiedDiff.Statements.EncodeTerminates :=
+  @VerifiedDiff.encode_terminates
+theorem encode_success : VerifiedDiff.Statements.EncodeSuccess :=
+  @VerifiedDiff.encode_success
+theorem encode_rejects : VerifiedDiff.Statements.EncodeRejects :=
+  @VerifiedDiff.encode_rejects
 end VerifiedDiff.Contract

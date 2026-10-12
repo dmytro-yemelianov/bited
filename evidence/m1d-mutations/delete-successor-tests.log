@@ -1,0 +1,121 @@
++ cargo fmt --all -- --check
++ cargo test --workspace --locked --no-fail-fast --target aarch64-apple-darwin --no-default-features
+   Compiling vdiff-check v0.0.0 (/private$DISPOSABLE/crates/vdiff-check)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.65s
+     Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_check-d079a1ddf8ef1c0e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/conformance.rs (target/aarch64-apple-darwin/debug/deps/conformance-e1d8e069ae1eeaaf)
+
+running 2 tests
+test range_boundaries ... ok
+test shared_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/dp.rs (target/aarch64-apple-darwin/debug/deps/dp-73cd8f1eb60cdf5f)
+
+running 4 tests
+test workspace_is_checked_first ... ok
+test output_capacity_is_exact ... FAILED
+test golden_scripts ... FAILED
+test exhaustive_binary_pairs ... FAILED
+
+failures:
+
+---- output_capacity_is_exact stdout ----
+
+thread 'output_capacity_is_exact' panicked at crates/vdiff-check/tests/dp.rs:204:13:
+kitten
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- golden_scripts stdout ----
+
+thread 'golden_scripts' panicked at crates/vdiff-check/tests/dp.rs:133:42:
+replace_all rejected
+
+---- exhaustive_binary_pairs stdout ----
+
+thread 'exhaustive_binary_pairs' panicked at crates/vdiff-check/tests/dp.rs:167:13:
+assertion `left == right` failed
+  left: 4
+ right: 2
+
+
+failures:
+    exhaustive_binary_pairs
+    golden_scripts
+    output_capacity_is_exact
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vdiff-check --test dp`
+     Running tests/encoding.rs (target/aarch64-apple-darwin/debug/deps/encoding-822a427f3346bcb0)
+
+running 6 tests
+test arithmetic_boundaries::header_preserves_every_digest_byte_and_full_width_length ... ok
+test arithmetic_boundaries::all_u64_bytes_and_output_boundaries ... ok
+test provider_panic_leaves_invalid_staging ... ok
+test arithmetic_boundaries::native_overflow_boundaries ... ok
+test spool_tracks_target_across_multiple_insertions_and_wide_counts ... ok
+test shared_storage_admission ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/normalize.rs (target/aarch64-apple-darwin/debug/deps/normalize-77ff8df8440b6a17)
+
+running 2 tests
+test shared_fixtures ... ok
+test exhaustive_small_programs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/plan.rs (target/aarch64-apple-darwin/debug/deps/plan-bc8b377203fabb7b)
+
+running 2 tests
+test shared_fixtures_and_input_binding ... ok
+test exhaustive_candidate_plans ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/vdp1.rs (target/aarch64-apple-darwin/debug/deps/vdp1-8519200339ab1ea0)
+
+running 5 tests
+test error_precedence_follows_stream_order ... ok
+test limit_rejection_does_not_complete_the_header ... ok
+test shared_fixtures_in_fixed_chunks ... ok
+test shared_fixtures_apply ... ok
+test shared_fixtures_split_everywhere ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_contracts-8e5082f53af37719)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/aarch64-apple-darwin/debug/deps/xtask-bc6ee71a13e025bd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vdiff_check
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vdiff_contracts
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 1 target failed:
+    `-p vdiff-check --test dp`
+gate failed: Command '['cargo', 'test', '--workspace', '--locked', '--no-fail-fast', '--target', 'aarch64-apple-darwin', '--no-default-features']' returned non-zero exit status 101.

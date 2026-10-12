@@ -1,0 +1,35 @@
+✔ [1730/1733] Built VerifiedDiff.Generated.VdiffCheck (8.2s)
+✔ [1731/1733] Built VerifiedDiff.Refinement.Abstraction (6.1s)
+✔ [1732/1733] Built VerifiedDiff.Refinement.Normalization (9.5s)
+✖ [1733/1733] Building VerifiedDiff.Refinement.Diff (16s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Diff.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Diff.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Diff.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Diff.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Diff.setup.json --json
+error: formal/VerifiedDiff/Refinement/Diff.lean:749:54: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+source target : Slice U8
+table : Slice Usize
+out : Slice vdiff_contracts.span.Span
+r✝ : core.result.Result Usize vdiff_contracts.diff.DiffError
+size : Usize
+_ : [> let core.result.Result.Ok size ← dp.cells source.len target.len <]
+c1 : ∀ (c : Usize), core.result.Result.Ok size = core.result.Result.Ok c → ↑c = Spec.cells ↑source.len ↑target.len
+c2 :
+  ∀ (e : vdiff_contracts.diff.DiffError),
+    core.result.Result.Ok size = core.result.Result.Err e →
+      e = vdiff_contracts.diff.DiffError.Workspace ∧ Usize.max < Spec.cells ↑source.len ↑target.len
+hs : ↑size = Spec.cells ↑source.len ↑target.len
+hlt : table.len ≤ size
+⊢ ↑table.len < ↑size
+error: formal/VerifiedDiff/Refinement/Diff.lean:755:53: Type mismatch
+  hge
+has type
+  ¬table.len ≤ size
+but is expected to have type
+  ¬↑table.len < ↑size
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Diff
+error: build failed

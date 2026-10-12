@@ -1,0 +1,40 @@
+✖ [461/461] Building VerifiedDiff.DiffFixtures (1.6s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/DiffFixtures.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/DiffFixtures.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/DiffFixtures.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/DiffFixtures.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/DiffFixtures.setup.json --json
+error: formal/VerifiedDiff/DiffFixtures.lean:15:119: Tactic `decide` proved that the proposition
+  diff [65, 66, 67] [65, 88, 67] =
+    [{ kind := Kind.keep, count := 1 }, { kind := Kind.delete, count := 1 }, { kind := Kind.insert, count := 1 },
+      { kind := Kind.keep, count := 1 }]
+is false
+error: formal/VerifiedDiff/DiffFixtures.lean:17:101: Tactic `decide` proved that the proposition
+  diff [97, 98] [98, 98] =
+    [{ kind := Kind.delete, count := 1 }, { kind := Kind.keep, count := 1 }, { kind := Kind.insert, count := 1 }]
+is false
+error: formal/VerifiedDiff/DiffFixtures.lean:19:95: Tactic `decide` proved that the proposition
+  diff [65, 66] [88, 89] = [{ kind := Kind.delete, count := 2 }, { kind := Kind.insert, count := 2 }]
+is false
+error: formal/VerifiedDiff/DiffFixtures.lean:29:100: Tactic `decide` proved that the proposition
+  diff [97, 98] [98, 97] =
+    [{ kind := Kind.delete, count := 1 }, { kind := Kind.keep, count := 1 }, { kind := Kind.insert, count := 1 }]
+is false
+error: formal/VerifiedDiff/DiffFixtures.lean:37:114: Tactic `decide` proved that the proposition
+  diff [0, 255, 0] [255, 0, 255] =
+    [{ kind := Kind.delete, count := 1 }, { kind := Kind.keep, count := 2 }, { kind := Kind.insert, count := 1 }]
+is false
+error: formal/VerifiedDiff/DiffFixtures.lean:39:205: Tactic `decide` proved that the proposition
+  diff [107, 105, 116, 116, 101, 110] [115, 105, 116, 116, 105, 110, 103] =
+    [{ kind := Kind.delete, count := 1 }, { kind := Kind.insert, count := 1 }, { kind := Kind.keep, count := 3 },
+      { kind := Kind.delete, count := 1 }, { kind := Kind.insert, count := 1 }, { kind := Kind.keep, count := 1 },
+      { kind := Kind.insert, count := 1 }]
+is false
+error: formal/VerifiedDiff/DiffFixtures.lean:41:147: Tactic `decide` proved that the proposition
+  diff [97, 98, 99, 120, 121, 122] [120, 121, 122, 97, 98, 99] =
+    [{ kind := Kind.delete, count := 3 }, { kind := Kind.keep, count := 3 }, { kind := Kind.insert, count := 3 }]
+is false
+error: formal/VerifiedDiff/DiffFixtures.lean:43:123: Tactic `decide` proved that the proposition
+  diff [97, 98, 97, 98] [98, 97, 98, 97] =
+    [{ kind := Kind.delete, count := 1 }, { kind := Kind.keep, count := 3 }, { kind := Kind.insert, count := 1 }]
+is false
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.DiffFixtures
+error: build failed

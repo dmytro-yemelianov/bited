@@ -1,0 +1,100 @@
+⚠ [1733/1736] Replayed VerifiedDiff.Proofs.Encoding
+warning: formal/VerifiedDiff/Proofs/Encoding.lean:60:57: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [1734/1736] Built VerifiedDiff.Generated.VdiffCheck (4.4s)
+✔ [1735/1736] Built VerifiedDiff.Refinement.Abstraction (3.4s)
+✖ [1736/1736] Building VerifiedDiff.Refinement.Encoding (6.3s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Encoding.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Encoding.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Encoding.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Encoding.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Encoding.setup.json --json
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:2: 'all_goals try split_ifs' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:2: 'all_goals try simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+error: formal/VerifiedDiff/Refinement/Encoding.lean:74:12: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+p : plan.ValidatedPlan
+limits : vdiff_contracts.vdp1.Limits
+h✝¹ : ↑limits.source ≤ (↑p.source).length
+h✝ : ↑limits.target < (↑p.target).length
+⊢ ↑limits.source < (↑p.source).length
+error: formal/VerifiedDiff/Refinement/Encoding.lean:74:12: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+p : plan.ValidatedPlan
+limits : vdiff_contracts.vdp1.Limits
+h✝² : ↑limits.source ≤ (↑p.source).length
+h✝¹ : (↑p.target).length ≤ ↑limits.target
+h✝ : ↑limits.operations < (↑p.spans).length
+⊢ ↑limits.source < (↑p.source).length
+error: formal/VerifiedDiff/Refinement/Encoding.lean:74:12: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+p : plan.ValidatedPlan
+limits : vdiff_contracts.vdp1.Limits
+h✝³ : ↑limits.source ≤ (↑p.source).length
+h✝² : (↑p.target).length ≤ ↑limits.target
+h✝¹ : (↑p.spans).length ≤ ↑limits.operations
+h✝ : Usize.max < 144 + Spec.Plan.payloadSize (List.map absSpan ↑p.spans)
+⊢ ↑limits.source < (↑p.source).length
+error: formal/VerifiedDiff/Refinement/Encoding.lean:74:12: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+p : plan.ValidatedPlan
+limits : vdiff_contracts.vdp1.Limits
+h✝⁴ : ↑limits.source ≤ (↑p.source).length
+h✝³ : (↑p.target).length ≤ ↑limits.target
+h✝² : (↑p.spans).length ≤ ↑limits.operations
+h✝¹ : 144 + Spec.Plan.payloadSize (List.map absSpan ↑p.spans) ≤ Usize.max
+h✝ : ↑limits.payload < Spec.Plan.payloadSize (List.map absSpan ↑p.spans)
+⊢ ↑limits.source < (↑p.source).length
+error: formal/VerifiedDiff/Refinement/Encoding.lean:74:12: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+p : plan.ValidatedPlan
+limits : vdiff_contracts.vdp1.Limits
+h✝⁴ : ↑limits.source ≤ (↑p.source).length
+h✝³ : (↑p.target).length ≤ ↑limits.target
+h✝² : (↑p.spans).length ≤ ↑limits.operations
+h✝¹ : 144 + Spec.Plan.payloadSize (List.map absSpan ↑p.spans) ≤ Usize.max
+h✝ : Spec.Plan.payloadSize (List.map absSpan ↑p.spans) ≤ ↑limits.payload
+⊢ ↑limits.source < (↑p.source).length
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Encoding
+error: build failed

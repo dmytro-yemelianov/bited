@@ -1,0 +1,84 @@
+✔ [1733/1736] Built VerifiedDiff.Generated.VdiffCheck (4.7s)
+✔ [1734/1736] Built VerifiedDiff.Refinement.Abstraction (5.1s)
+✔ [1735/1736] Built VerifiedDiff.Refinement.Normalization (2.0s)
+✖ [1736/1736] Building VerifiedDiff.Refinement.Plan (4.4s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:/private$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean /private$DISPOSABLE/formal/VerifiedDiff/Refinement/Plan.lean -o /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Plan.olean -i /private$DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Plan.ilean -c /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Plan.c --setup /private$DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Plan.setup.json --json
+error: formal/VerifiedDiff/Refinement/Plan.lean:26:6: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+source target : Slice U8
+s t n i : Usize
+hsource : ↑s + ↑i < (↑source).length
+htarget : ↑t + ↑i < (↑target).length
+i1 : Usize
+_✝² : [> let i1 ← s + i <]
+i1_post : ↑i1 = ↑s + ↑i
+i2 : U8
+_✝¹ : [> let i2 ← source.index_usize i1 <]
+i3 : Usize
+_✝ : [> let i3 ← t + i <]
+i3_post : ↑i3 = ↑t + ↑i
+i4 : U8
+_ : [> let i4 ← target.index_usize i3 <]
+hs : ↑s + ↑n ≤ (↑source).length
+ht : ↑t + ↑n ≤ (↑target).length
+hi : ↑i ≤ ↑n
+h✝¹ : ↑i < ↑n
+hn : ↑n - ↑i = ↑n - (↑i + 1) + 1
+i2_post : (↑target)[↑t + ↑i] = (↑source)[↑s + ↑i]
+i4_post : i4 = (↑source)[↑s + ↑i]
+h✝ : i2 = (↑source)[↑s + ↑i]
+a✝ :
+  List.take (↑n - (↑i + 1)) (List.drop (↑s + (↑i + 1)) ↑source) =
+    List.take (↑n - (↑i + 1)) (List.drop (↑t + (↑i + 1)) ↑target)
+⊢ False
+error: formal/VerifiedDiff/Refinement/Plan.lean:26:6: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+source target : Slice U8
+s t n i : Usize
+hsource : ↑s + ↑i < (↑source).length
+htarget : ↑t + ↑i < (↑target).length
+i1 : Usize
+_✝⁴ : [> let i1 ← s + i <]
+i1_post : ↑i1 = ↑s + ↑i
+i2 : U8
+_✝³ : [> let i2 ← source.index_usize i1 <]
+i3 : Usize
+_✝² : [> let i3 ← t + i <]
+i3_post : ↑i3 = ↑t + ↑i
+i4 : U8
+_✝¹ : [> let i4 ← target.index_usize i3 <]
+i5 : Usize
+_✝ : [> let i5 ← i + 1#usize <]
+r : Bool
+_ : [> let r ← plan.equal_range_loop source target s t n i5 <]
+hs : ↑s + ↑n ≤ (↑source).length
+ht : ↑t + ↑n ≤ (↑target).length
+hi : ↑i ≤ ↑n
+h✝¹ : ↑i < ↑n
+hn : ↑n - ↑i = ↑n - (↑i + 1) + 1
+i2_post : i2 = (↑source)[↑s + ↑i]
+i4_post : i4 = (↑target)[↑t + ↑i]
+h✝ : ¬↑(↑source)[↑s + ↑i] = ↑(↑target)[↑t + ↑i]
+i5_post : ↑i5 = ↑i + 1
+r_post :
+  r =
+    decide
+      (List.take (↑n - (↑i + 1)) (List.drop (↑s + (↑i + 1)) ↑source) =
+        List.take (↑n - (↑i + 1)) (List.drop (↑t + (↑i + 1)) ↑target))
+a✝ :
+  List.take (↑n - (↑i + 1)) (List.drop (↑s + (↑i + 1)) ↑source) =
+    List.take (↑n - (↑i + 1)) (List.drop (↑t + (↑i + 1)) ↑target)
+⊢ False
+warning: formal/VerifiedDiff/Refinement/Plan.lean:29:0: unused termination hints, function is not recursive
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Plan
+error: build failed
