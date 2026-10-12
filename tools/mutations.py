@@ -31,6 +31,10 @@ def extraction_boundary_mutations(dest, command):
          '\nvdiff-engine = { path = "../vdiff-engine" }\n', "covered crate dependency boundary changed"),
         ("boundary-kernel-engine", "crates/vdiff-kernel/Cargo.toml",
          '\nvdiff-engine = { path = "../vdiff-engine" }\n', "covered crate dependency boundary changed"),
+        ("boundary-kernel-host", "crates/vdiff-kernel/Cargo.toml",
+         '\nvdiff-host = { path = "../vdiff-host" }\n', "covered crate dependency boundary changed"),
+        ("boundary-host-features", "crates/vdiff-host/Cargo.toml",
+         '\n[features]\nalternate = []\n', "new build configuration"),
         ("boundary-engine-cfg", "crates/vdiff-engine/src/lib.rs",
          '\n#[cfg(target_pointer_width = "64")]\npub fn selected() {}\n', "conditional covered code"),
         ("boundary-root-features", "crates/vdiff-verify/Cargo.toml",
@@ -103,6 +107,69 @@ def admission_mutations(dest, command):
     finally:
         public.write_text(original_public)
     command("admission-restore-statement", ["lake", "build", "VerifiedDiff.Contract"], True)
+
+
+def workspace_mutations(dest, command):
+    """Proved storage arithmetic and separately tested native orchestration."""
+    rust = dest / "crates/vdiff-kernel/src/workspace.rs"
+    original = rust.read_text()
+    command("workspace-control-proof", ["lake", "build", "VerifiedDiff.Contract",
+                                        "VerifiedDiff.WorkspaceFixtures"], True)
+    command("workspace-control-tests", ["python3", "tools/verify.py", "test"], True)
+    cases = [
+        ("workspace-byte-multiply", "let bytes = count * size;", "let bytes = count + size;"),
+        ("workspace-allocation-equality", "if bytes > allocation_max {", "if bytes >= allocation_max {"),
+        ("workspace-byte-quota", "if bytes > limits.bytes {", "if bytes >= limits.bytes {"),
+        ("workspace-reported-total", "        bytes,", "        bytes: table_bytes,"),
+    ]
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            rust.write_text(original.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Workspace"], False,
+                    ("unsolved goals", "omega could not prove", "scalar_tac failed"))
+            command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
+                    "panicked at crates/vdiff-kernel/tests/workspace.rs")
+    finally:
+        rust.write_text(original)
+    command("workspace-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("workspace-restore-proof", ["lake", "build", "VerifiedDiff.Contract",
+                                        "VerifiedDiff.WorkspaceFixtures"], True)
+    command("workspace-restore-tests", ["python3", "tools/verify.py", "test"], True)
+    public = dest / "formal/VerifiedDiff/Public.lean"
+    original_public = public.read_text()
+    anchor = "theorem reference_storage_success (n m : Usize)"
+    if original_public.count(anchor) != 1:
+        raise RuntimeError("mutation anchor workspace-weakened-statement is ambiguous or missing")
+    try:
+        public.write_text(original_public.replace(anchor, anchor + " (vacuous : False)"))
+        command("workspace-weakened-statement", ["lake", "build", "VerifiedDiff.Contract"], False,
+                "error: formal/VerifiedDiff/Contract.lean:")
+    finally:
+        public.write_text(original_public)
+    command("workspace-restore-statement", ["lake", "build", "VerifiedDiff.Contract"], True)
+
+    host = dest / "crates/vdiff-host/src/lib.rs"
+    original_host = host.read_text()
+    native_cases = [("workspace-host-admission", "reference_storage(n, m, native_layout(), limits)",
+                     "reference_storage(n, m, native_layout(), WorkspaceLimits { cells: usize::MAX, spans: usize::MAX, bytes: usize::MAX })")]
+    for buffer, field in [("table", "cells"), ("spans", "spans")]:
+        old = f".reserve(&mut {buffer}, storage.{field})\n            .map_err(|_| WorkspaceFailure::Allocation)?;"
+        new = f".reserve(&mut {buffer}, storage.{field})\n            .unwrap_or(());"
+        native_cases.append(("workspace-host-" + buffer + "-failure", old, new))
+    try:
+        for name, old, new in native_cases:
+            if original_host.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            host.write_text(original_host.replace(old, new))
+            command(name + "-format", ["cargo", "fmt", "--all"], True)
+            command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
+                    "panicked at crates/vdiff-host/src/lib.rs")
+    finally:
+        host.write_text(original_host)
+    command("workspace-host-restored-tests", ["python3", "tools/verify.py", "test"], True)
 
 
 def plan_spec_mutations(dest, command):
@@ -369,6 +436,7 @@ def run_mutations(root, logs, review_record):
         command("clean-control", ["python3", "tools/verify.py", "verify"], True)
         extraction_boundary_mutations(dest, command)
         admission_mutations(dest, command)
+        workspace_mutations(dest, command)
         rust = dest / "crates/vdiff-check/src/apply.rs"
         original = rust.read_text()
         cases = {

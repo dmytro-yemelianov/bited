@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.path.insert(0,'tools'); import verify; verify.configuration()
+                                                           ~~~~~~~~~~~~~~~~~~~~^^
+  File "$DISPOSABLE/tools/verify.py", line 143, in configuration
+    raise RuntimeError(f"conditional covered code needs correspondence review: {path}")
+RuntimeError: conditional covered code needs correspondence review: $DISPOSABLE/crates/vdiff-engine/src/lib.rs

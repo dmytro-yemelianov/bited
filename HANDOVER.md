@@ -4,7 +4,7 @@
 
 - **Location:** worktree `/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f`, branch `casual-greeting-95b91c5f`. The repository has no remote. Nothing has been pushed, and `main` is untouched.
 - **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice is `b3913c1`. The payload-spooling slice is `0bac1d3`; complete encoder finalization and milestone closure are at tag `m1d` on this branch. Local tags are `m0`, `m1a`, `m1b`, `m1c` and `m1d`.
-- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`) and pure configured table-cell admission; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations.
+- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`) pure configured table-cell admission (`7b81e9a`), and byte workspace admission with native reference-buffer allocation; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations.
 - **Closed baseline gates:** M1d is closed at tag `m1d`. `cargo xtask evidence` passed the full historical and M1d suite; independent review is pinned and current, pending obligations are empty, and `evidence/m1d.json` reports `milestone_closed: true`. All source/configuration hashes and all 309 retained mutation-log hashes match. These are the historical M1d closure records; reproduce them from tag `m1d`. See `evidence/m1d-review.md` for the executed checks.
 
 | Milestone | Scope | Records |
@@ -94,12 +94,58 @@ all three Rust mutants reject semantically and in native tests. The weakened
 success statement fails Contract, and a kernel-to-engine dependency is rejected.
 This is focused slice evidence; the full historical M1e mutation run is pending.
 
-Next: specify byte-size/workspace admission and integrate the returned count
-with native allocation, then fuel/sliced execution. The current helper does
+At that checkpoint, next was byte-size/workspace admission and native allocation,
+followed by fuel/sliced execution. The current helper does
 not enforce total workspace bytes or allocator success. Decoder error latching,
 lifecycle/capability/cancellation/single-use commit transitions, native staging,
 publication and CLI still remain. Full M1e evidence and separate independent
 review are required before closure; no M1e tag is authorized by this slice.
+
+## M1e byte workspace admission and native reference allocation
+
+`vdiff-kernel::workspace::reference_storage` admits exact table cells and `n + m`
+span slots, their byte counts under a supplied layout, both per-allocation bounds
+and an inclusive combined byte quota. `buffer_bytes` guards multiplication,
+including zero-sized layouts. The new `StorageError` preserves the earlier cell
+API. Error precedence and the independent Nat contract are in ADR 0008.
+Seven new Statements/Contract/proof-map obligations cover the arithmetic helper,
+success characterization, full refinement, termination, success, soundness and
+rejection. The extraction root has eleven calls; the host is not extracted.
+
+`vdiff-host::ReferenceWorkspace::new` uses actual `usize`/`Span` sizes and
+`isize::MAX`, calls admission before either `try_reserve_exact`, and returns a
+typed allocation failure while dropping partial buffers. Private lengths/buffers
+prevent forged workspaces. `run` binds both input lengths, runs the unsliced
+reference diff and returns a strictly validated plan borrowing immutable inputs.
+Native orchestration, ABI and allocator behavior are a tested host boundary,
+not Lean axioms or an extracted proof claim. Quotas count requested element
+bytes; allocator overhead/excess, snapshots and staging are excluded.
+
+Fresh verification passes 125 obligations, 48 project modules and 6,181
+declarations with the unchanged axiom allowlist. All 30 Rust tests pass.
+Twenty-six shared workspace fixtures include 15 portable Rust-refinement
+instances; the native u128 oracle checks 28,992 arithmetic/quota combinations.
+Native fault injection covers both reservation failure points without exhausting
+memory, no allocation on rejected admission, exact ABI byte budgets, both length
+mismatches and repeated buffer reuse without growth. Configuration checks pin
+native dependencies separately and prevent pure crates depending on the host.
+
+`evidence/m1e-workspace.json` and `evidence/m1e-workspace-logs/` retain 55 focused
+steps, including 27 required rejections, with matching source/configuration and
+log hashes. Clean/restored full verification and native controls pass. The four
+new core mutants extract and fail semantic goals in Workspace refinement plus
+native tests. Three native-only mutants bypass admission or swallow either
+reservation error and fail host tests. Both weakened success contracts and the
+new dependency/configuration negatives are rejected. Reproduce with
+`python3 evidence/m1e-workspace-runner.py` from the repository root; the runner
+creates a unique disposable directory under `.work/`. This is focused evidence,
+including the previous admission slice, not the full historical M1e suite.
+
+Next: fuel accounting and sliced initialization/DP/traceback, then lifecycle
+and job-wide snapshot/staging admission. Decoder latching, capabilities,
+cancellation/single-use commit, filesystem publication and CLI also remain.
+M1e remains open; full historical mutation evidence and separate independent
+review are still required. Earlier focused records are historical checkpoints.
 
 ## M1d foundation and Rust checker implemented
 
@@ -245,9 +291,9 @@ the independent reviewer re-reviewed and re-pinned this gate repair. Partial
 attempt logs are retained in `.work/m1d-evidence-attempt1*`; the complete rerun
 has 309 unique names and every log matches its recorded hash.
 
-The M1e extraction bridge, engine move and pure cell admission are implemented
-in the sections above. Next specify byte/workspace admission and integrate
-native allocation, followed by fuel/sliced execution and kernel transitions.
+The M1e extraction bridge, engine move, cell/byte admission and native reference
+allocation are implemented in the sections above. Next are fuel/sliced execution,
+job-wide snapshot/staging admission and kernel transitions.
 The original M1e assignments are listed below; those sections record progress.
 
 The encoder does not add a production SHA-256 provider, disk spool, lifecycle

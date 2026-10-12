@@ -2008,6 +2008,48 @@ inductive vdiff_contracts.workspace.WorkspaceError where
 | SizeOverflow : vdiff_contracts.workspace.WorkspaceError
 | CellLimit : vdiff_contracts.workspace.WorkspaceError
 
+/-- [vdiff_contracts::workspace::StorageError]
+    Source: 'crates/vdiff-contracts/src/workspace.rs', lines 11:0-11:21
+    Name pattern: [vdiff_contracts::workspace::StorageError]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::workspace::StorageError"]
+inductive vdiff_contracts.workspace.StorageError where
+| SizeOverflow : vdiff_contracts.workspace.StorageError
+| CellLimit : vdiff_contracts.workspace.StorageError
+| SpanLimit : vdiff_contracts.workspace.StorageError
+| AllocationLimit : vdiff_contracts.workspace.StorageError
+| ByteLimit : vdiff_contracts.workspace.StorageError
+
+/-- [vdiff_contracts::workspace::WorkspaceLayout]
+    Source: 'crates/vdiff-contracts/src/workspace.rs', lines 21:0-21:26
+    Name pattern: [vdiff_contracts::workspace::WorkspaceLayout]
+    Visibility: public -/
+@[rust_type "vdiff_contracts::workspace::WorkspaceLayout"]
+structure vdiff_contracts.workspace.WorkspaceLayout where
+  cell_bytes : Std.Usize
+  span_bytes : Std.Usize
+  allocation_max : Std.Usize
+
+/-- [vdiff_contracts::workspace::WorkspaceLimits]
+    Source: 'crates/vdiff-contracts/src/workspace.rs', lines 29:0-29:26
+    Name pattern: [vdiff_contracts::workspace::WorkspaceLimits]
+    Visibility: public -/
+@[rust_type "vdiff_contracts::workspace::WorkspaceLimits"]
+structure vdiff_contracts.workspace.WorkspaceLimits where
+  cells : Std.Usize
+  spans : Std.Usize
+  bytes : Std.Usize
+
+/-- [vdiff_contracts::workspace::ReferenceStorage]
+    Source: 'crates/vdiff-contracts/src/workspace.rs', lines 37:0-37:27
+    Name pattern: [vdiff_contracts::workspace::ReferenceStorage]
+    Visibility: public -/
+@[rust_type "vdiff_contracts::workspace::ReferenceStorage"]
+structure vdiff_contracts.workspace.ReferenceStorage where
+  cells : Std.Usize
+  spans : Std.Usize
+  bytes : Std.Usize
+
 /-- [vdiff_engine::dp::cells]:
     Source: 'crates/vdiff-engine/src/dp.rs', lines 14:0-14:60
     Name pattern: [vdiff_engine::dp::cells]
@@ -2354,6 +2396,105 @@ def vdiff_kernel.admission.reference_cells
             vdiff_contracts.workspace.WorkspaceError.CellLimit)
         else ok (core.result.Result.Ok count)
 
+/-- [vdiff_kernel::workspace::buffer_bytes]:
+    Source: 'crates/vdiff-kernel/src/workspace.rs', lines 7:0-11:32
+    Name pattern: [vdiff_kernel::workspace::buffer_bytes]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::workspace::buffer_bytes"]
+def vdiff_kernel.workspace.buffer_bytes
+  (count : Std.Usize) (size : Std.Usize) (allocation_max : Std.Usize) :
+  Result (core.result.Result Std.Usize vdiff_contracts.workspace.StorageError)
+  := do
+  if size != 0#usize
+  then
+    let i ← core.num.Usize.MAX / size
+    if count > i
+    then
+      ok (core.result.Result.Err
+        vdiff_contracts.workspace.StorageError.SizeOverflow)
+    else
+      let bytes ← count * size
+      if bytes > allocation_max
+      then
+        ok (core.result.Result.Err
+          vdiff_contracts.workspace.StorageError.AllocationLimit)
+      else ok (core.result.Result.Ok bytes)
+  else
+    let bytes ← count * size
+    if bytes > allocation_max
+    then
+      ok (core.result.Result.Err
+        vdiff_contracts.workspace.StorageError.AllocationLimit)
+    else ok (core.result.Result.Ok bytes)
+
+/-- [vdiff_kernel::workspace::reference_storage]:
+    Source: 'crates/vdiff-kernel/src/workspace.rs', lines 24:0-29:43
+    Name pattern: [vdiff_kernel::workspace::reference_storage]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::workspace::reference_storage"]
+def vdiff_kernel.workspace.reference_storage
+  (n : Std.Usize) (m : Std.Usize)
+  (layout : vdiff_contracts.workspace.WorkspaceLayout)
+  (limits : vdiff_contracts.workspace.WorkspaceLimits) :
+  Result (core.result.Result vdiff_contracts.workspace.ReferenceStorage
+    vdiff_contracts.workspace.StorageError)
+  := do
+  let r ← vdiff_kernel.admission.reference_cells n m limits.cells
+  match r with
+  | core.result.Result.Ok cells =>
+    let i ← core.num.Usize.MAX - m
+    if n > i
+    then
+      ok (core.result.Result.Err
+        vdiff_contracts.workspace.StorageError.SizeOverflow)
+    else
+      let spans ← n + m
+      if spans > limits.spans
+      then
+        ok (core.result.Result.Err
+          vdiff_contracts.workspace.StorageError.SpanLimit)
+      else
+        let r1 ←
+          vdiff_kernel.workspace.buffer_bytes cells layout.cell_bytes
+            layout.allocation_max
+        let cf ← core.result.Result.Insts.CoreOpsTry.branch r1
+        match cf with
+        | core.ops.control_flow.ControlFlow.Continue val =>
+          let r2 ←
+            vdiff_kernel.workspace.buffer_bytes spans layout.span_bytes
+              layout.allocation_max
+          let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r2
+          match cf1 with
+          | core.ops.control_flow.ControlFlow.Continue val1 =>
+            let i1 ← core.num.Usize.MAX - val1
+            if val > i1
+            then
+              ok (core.result.Result.Err
+                vdiff_contracts.workspace.StorageError.SizeOverflow)
+            else
+              let bytes ← val + val1
+              if bytes > limits.bytes
+              then
+                ok (core.result.Result.Err
+                  vdiff_contracts.workspace.StorageError.ByteLimit)
+              else ok (core.result.Result.Ok { cells, spans, bytes })
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              vdiff_contracts.workspace.ReferenceStorage (core.convert.FromSame
+              vdiff_contracts.workspace.StorageError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            vdiff_contracts.workspace.ReferenceStorage (core.convert.FromSame
+            vdiff_contracts.workspace.StorageError) residual
+  | core.result.Result.Err we =>
+    match we with
+    | vdiff_contracts.workspace.WorkspaceError.SizeOverflow =>
+      ok (core.result.Result.Err
+        vdiff_contracts.workspace.StorageError.SizeOverflow)
+    | vdiff_contracts.workspace.WorkspaceError.CellLimit =>
+      ok (core.result.Result.Err
+        vdiff_contracts.workspace.StorageError.CellLimit)
+
 /-- [vdiff_verify::roots::apply]:
     Source: 'crates/vdiff-verify/src/lib.rs', lines 19:4-25:5
     Visibility: public -/
@@ -2456,5 +2597,17 @@ def roots.reference_cells
     vdiff_contracts.workspace.WorkspaceError)
   := do
   vdiff_kernel.admission.reference_cells n m max_cells
+
+/-- [vdiff_verify::roots::reference_storage]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 77:4-87:5
+    Visibility: public -/
+def roots.reference_storage
+  (n : Std.Usize) (m : Std.Usize)
+  (layout : vdiff_contracts.workspace.WorkspaceLayout)
+  (limits : vdiff_contracts.workspace.WorkspaceLimits) :
+  Result (core.result.Result vdiff_contracts.workspace.ReferenceStorage
+    vdiff_contracts.workspace.StorageError)
+  := do
+  vdiff_kernel.workspace.reference_storage n m layout limits
 
 end VerifiedDiffRust

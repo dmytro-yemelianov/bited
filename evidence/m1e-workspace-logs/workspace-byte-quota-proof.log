@@ -1,0 +1,89 @@
+⚠ [1730/1735] Replayed VerifiedDiff.Proofs.Admission
+warning: formal/VerifiedDiff/Proofs/Admission.lean:11:25: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1732/1735] Built VerifiedDiff.Generated.VdiffVerify (4.5s)
+✔ [1733/1735] Built VerifiedDiff.Refinement.Abstraction (2.8s)
+✔ [1734/1735] Built VerifiedDiff.Refinement.Admission (2.2s)
+✖ [1735/1735] Building VerifiedDiff.Refinement.Workspace (30s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/Workspace.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Workspace.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Workspace.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Workspace.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Workspace.setup.json --json
+warning: formal/VerifiedDiff/Refinement/Workspace.lean:31:42: This simp argument is unused:
+  absStorageError
+
+Hint: Omit it from the simp argument list.
+  simp_all [absStorageResult, a̵b̵s̵S̵t̵o̵r̵a̵g̵e̵E̵r̵r̵o̵r̵,̵ ̵Spec.Workspace.bufferBytes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Workspace.lean:32:4: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Workspace.lean:32:14: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+error: formal/VerifiedDiff/Refinement/Workspace.lean:54:12: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+n m : Usize
+layout : vdiff_contracts.workspace.WorkspaceLayout
+limits : vdiff_contracts.workspace.WorkspaceLimits
+r : core.result.Result Usize vdiff_contracts.workspace.WorkspaceError
+_✝⁷ : [> let r ← admission.reference_cells n m limits.cells <]
+cells i : Usize
+_✝⁶ : [> let i ← core.num.Usize.MAX - m <]
+spans : Usize
+_✝⁵ : [> let spans ← n + m <]
+cf : core.ops.control_flow.ControlFlow (core.result.Result Never vdiff_contracts.workspace.StorageError) Usize
+val : Usize
+cf1 : core.ops.control_flow.ControlFlow (core.result.Result Never vdiff_contracts.workspace.StorageError) Usize
+val1 i1 : Usize
+_✝⁴ : [> let i1 ← core.num.Usize.MAX - val1 <]
+bytes : Usize
+_✝³ : [> let bytes ← val + val1 <]
+h✝¹⁵ : r = core.result.Result.Ok cells
+i_post : ↑i = Usize.max - ↑m
+i_post1 : ↑m ≤ Usize.max
+h✝¹⁴ : ↑n ≤ Usize.max - ↑m
+spans_post : ↑spans = ↑n + ↑m
+h✝¹³ : ↑n + ↑m ≤ ↑limits.spans
+x✝¹ : core.result.Result Usize vdiff_contracts.workspace.StorageError
+a✝¹ : Usize
+_✝² : [> let core.result.Result.Ok a✝¹ ← workspace.buffer_bytes cells layout.cell_bytes layout.allocation_max <]
+_✝¹ : [> let cf ← core.result.Result.Insts.CoreOpsTry.branch (core.result.Result.Ok a✝¹) <]
+h✝¹² : cf = core.ops.control_flow.ControlFlow.Continue a✝¹
+x✝ : core.result.Result Usize vdiff_contracts.workspace.StorageError
+a✝ : Usize
+_✝ : [> let core.result.Result.Ok a✝ ← workspace.buffer_bytes spans layout.span_bytes layout.allocation_max <]
+_ : [> let cf1 ← core.result.Result.Insts.CoreOpsTry.branch (core.result.Result.Ok a✝) <]
+h✝¹¹ : cf1 = core.ops.control_flow.ControlFlow.Continue a✝
+i1_post : ↑i1 = Usize.max - (↑n + ↑m) * ↑layout.span_bytes
+h✝¹⁰ : Spec.cells ↑n ↑m * ↑layout.cell_bytes ≤ Usize.max - (↑n + ↑m) * ↑layout.span_bytes
+bytes_post : ↑bytes = Spec.cells ↑n ↑m * ↑layout.cell_bytes + (↑n + ↑m) * ↑layout.span_bytes
+h✝⁹ : ↑limits.bytes ≤ Spec.cells ↑n ↑m * ↑layout.cell_bytes + (↑n + ↑m) * ↑layout.span_bytes
+cf_post : val = a✝¹
+cf1_post : val1 = a✝
+h✝⁸ : Spec.cells ↑n ↑m ≤ Usize.max
+h✝⁷ : Spec.cells ↑n ↑m ≤ ↑limits.cells
+r_post : ↑cells = Spec.cells ↑n ↑m
+h✝⁶ : ↑n + ↑m ≤ Usize.max
+h✝⁵ : Spec.cells ↑n ↑m * ↑layout.cell_bytes ≤ Usize.max
+h✝⁴ : Spec.cells ↑n ↑m * ↑layout.cell_bytes ≤ ↑layout.allocation_max
+h✝³ : (↑n + ↑m) * ↑layout.span_bytes ≤ Usize.max
+h✝² : (↑n + ↑m) * ↑layout.span_bytes ≤ ↑layout.allocation_max
+r2_post : ↑a✝ = (↑n + ↑m) * ↑layout.span_bytes
+r1_post : ↑a✝¹ = Spec.cells ↑n ↑m * ↑layout.cell_bytes
+h✝¹ : Spec.cells ↑n ↑m * ↑layout.cell_bytes + (↑n + ↑m) * ↑layout.span_bytes ≤ Usize.max
+h✝ : Spec.cells ↑n ↑m * ↑layout.cell_bytes + (↑n + ↑m) * ↑layout.span_bytes ≤ ↑limits.bytes
+⊢ False
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Workspace
+error: build failed

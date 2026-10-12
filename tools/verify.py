@@ -12,7 +12,7 @@ import tempfile
 import tomllib
 from collections import Counter
 from datetime import datetime, timezone
-from fixtures import admission_cases, finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
+from fixtures import workspace_cases, admission_cases, finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = dict(line.split("=", 1) for line in (ROOT / "tools/toolchain.env").read_text().splitlines() if line and not line.startswith("#"))
@@ -25,10 +25,10 @@ MILESTONE = "M1e"
 SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming "
          "application, M1c bounded reference diff (dp-delete-first-v1), "
          "M1d strict Rust plan validation and bounded VDP1 encoding with host digest finalization and detached policy metadata; "
-         "M1e engine/checker separation and pure configured reference-table cell admission (remaining kernel work pending)")
+         "M1e engine/checker separation, proved cell/byte workspace admission and native reference allocation (remaining kernel work pending)")
 # Boundary and admission slices preserve previous claims; they do not close M1e.
 PENDING_OBLIGATIONS = [
-    "native allocation using proved cell admission, plus byte-size/workspace admission",
+    "job-wide snapshot/staging admission and native file storage",
     "fuel accounting and sliced DP execution",
     "latched decoder errors",
     "pure kernel lifecycle, capability, cancellation and single-use commit transitions",
@@ -45,6 +45,9 @@ REVIEWED = [
     "formal/VerifiedDiff/Spec/Edit.lean", "formal/VerifiedDiff/Spec/Cost.lean",
     "formal/VerifiedDiff/Spec/Patch.lean", "formal/VerifiedDiff/Spec/Normalization.lean",
     "formal/VerifiedDiff/Spec/Vdp1.lean", "formal/VerifiedDiff/Spec/Diff.lean",
+    "formal/VerifiedDiff/Spec/Workspace.lean", "spec/0008-m1e-reference-storage.md",
+    "crates/vdiff-kernel/src/workspace.rs", "crates/vdiff-kernel/tests/workspace.rs",
+    "crates/vdiff-host/Cargo.toml", "crates/vdiff-host/src/lib.rs", "conformance/workspace.tsv",
     "formal/VerifiedDiff/Spec/Admission.lean", "spec/0007-m1e-reference-admission.md",
     "crates/vdiff-kernel/Cargo.toml", "crates/vdiff-kernel/src/lib.rs",
     "crates/vdiff-kernel/src/admission.rs",
@@ -115,9 +118,13 @@ COVERED_CRATES = {
 }
 
 
+# Host orchestration is tested natively, not included in the extracted model.
+NATIVE_CRATES = {"vdiff-host": ("vdiff-contracts", "vdiff-kernel", "vdiff-engine", "vdiff-check")}
+
+
 def configuration():
     """Keep production dependencies inward and runtime/extraction code selection equal."""
-    for crate, dependencies in COVERED_CRATES.items():
+    for crate, dependencies in (COVERED_CRATES | NATIVE_CRATES).items():
         directory = ROOT / "crates" / crate
         manifest = tomllib.loads((directory / "Cargo.toml").read_text())
         if ((directory / "build.rs").exists() or "build" in manifest["package"] or
@@ -129,6 +136,8 @@ def configuration():
             raise RuntimeError(f"covered crate dependency boundary changed: {crate}")
         if crate == "vdiff-verify" and manifest["package"].get("publish") is not False:
             raise RuntimeError("verification root must remain unpublished")
+        if crate in NATIVE_CRATES:
+            continue  # Native unit-test cfg is outside the correspondence claim.
         for path in (directory / "src").rglob("*.rs"):
             if re.search(r"\b(cfg|cfg_attr)\s*[!(]", path.read_text()):
                 raise RuntimeError(f"conditional covered code needs correspondence review: {path}")
@@ -313,7 +322,14 @@ def coverage():
         'reference-cells-success': 'VerifiedDiff.reference_cells_success',
         'reference-cells-sound': 'VerifiedDiff.reference_cells_sound',
         'reference-cells-rejects': 'VerifiedDiff.reference_cells_rejects',
-        'reference-cells-engine': 'VerifiedDiff.reference_cells_engine'}
+        'reference-cells-engine': 'VerifiedDiff.reference_cells_engine',
+        "workspace-storage-characterized": "VerifiedDiff.Spec.Workspace.referenceStorage_ok_iff",
+        "buffer-bytes-refines": "VerifiedDiff.Refinement.buffer_bytes_refines",
+        "reference-storage-refines": "VerifiedDiff.Refinement.reference_storage_refines",
+        "reference-storage-terminates": "VerifiedDiff.reference_storage_terminates",
+        "reference-storage-success": "VerifiedDiff.reference_storage_success",
+        "reference-storage-sound": "VerifiedDiff.reference_storage_sound",
+        "reference-storage-rejects": "VerifiedDiff.reference_storage_rejects"}
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):
@@ -410,7 +426,7 @@ def evidence():
         "pending_obligations": PENDING_OBLIGATIONS,
         "inputs_sha256": before, "pins": PINS, "effective_configuration": cfg,
         "features": [], "profile": "dev/test; explicit overflow checks enabled",
-        "code_selection": "No cfg/cfg_attr/cfg! or build.rs or feature declarations in all five covered crates; reviewed inward path dependencies and one target. Verification-only root reaches actual dependency bodies in one model; dependency MIR is optimized.",
+        "code_selection": "No cfg/cfg_attr/cfg! or build.rs or feature declarations in all five covered crates; reviewed inward path dependencies and one target. Verification-only root reaches actual dependency bodies in one model; dependency MIR is optimized. Native host dependencies are pinned separately; host allocation/orchestration and its unit-test cfg are not extracted.",
         "lean": capture(["lake", "env", "lean", "--version"]),
         "aeneas_binary_sha256": hashlib.sha256((TOOL / "bin/aeneas").read_bytes()).hexdigest(),
         "charon_binary_sha256": hashlib.sha256((TOOL / "charon/bin/charon").read_bytes()).hexdigest(),
@@ -435,6 +451,10 @@ def evidence():
                      "admission_cases": len(list(admission_cases(ROOT))),
                      "admission_rust_instances": modules(ROOT)["formal/VerifiedDiff/AdmissionFixtures.lean"].count("_rust :"),
                      "admission_native_arithmetic_cases": 17536,
+                     "workspace_cases": len(list(workspace_cases(ROOT))),
+                     "workspace_rust_instances": modules(ROOT)["formal/VerifiedDiff/WorkspaceFixtures.lean"].count("_rust :"),
+                     "workspace_native_arithmetic_cases": 28992,
+                     "native_workspace_checks": "admission before both reservations; each reservation fails independently; exact ABI byte budget; input-length binding; no buffer growth on reuse",
                      "encoding_storage_cases": len(list(encoding_cases(ROOT))),
                      "encoding_native_arithmetic_cases": 2700,
                      "encoding_spool_cases": len(list(encoding_cases(ROOT))),
@@ -454,7 +474,7 @@ def evidence():
             "Runtime rustc/code generation and the target execute Rust as specified",
             "The supplied DigestProvider terminates normally and computes the chosen digest of exactly its input; VDP1 production use requires SHA-256"],
         "excluded": ["Myers and other diff engines (M2)", "fuel accounting and sliced execution of the reference diff (M1e)",
-            "native integration of proved cell admission, byte/workspace limits and allocation of the reference diff's table (M1e)",
+            "native ABI/layout and allocator behavior (tested host boundary); job-wide snapshot/staging quotas",
             "SHA-256 provider and digest checks (host)",
             "filesystem publication", "budgeted/resumable kernel", "other target/build configurations"]}
     (ROOT / f"evidence/{MILESTONE.lower()}.json").write_text(json.dumps(report, indent=2) + "\n")

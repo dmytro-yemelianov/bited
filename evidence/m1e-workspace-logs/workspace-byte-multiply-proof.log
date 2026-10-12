@@ -1,0 +1,116 @@
+⚠ [1730/1735] Replayed VerifiedDiff.Proofs.Admission
+warning: formal/VerifiedDiff/Proofs/Admission.lean:11:25: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1732/1735] Built VerifiedDiff.Generated.VdiffVerify (3.0s)
+✔ [1733/1735] Built VerifiedDiff.Refinement.Abstraction (3.1s)
+✔ [1734/1735] Built VerifiedDiff.Refinement.Admission (2.2s)
+✖ [1735/1735] Building VerifiedDiff.Refinement.Workspace (27s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/Workspace.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Workspace.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Workspace.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Workspace.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Workspace.setup.json --json
+error: formal/VerifiedDiff/Refinement/Workspace.lean:28:16: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+count size allocation : Usize
+hs : 0 < ↑size
+q : Usize
+_ : [> let q ← core.num.Usize.MAX / size <]
+q_post : ↑q = Usize.max / ↑size
+hle : ↑count ≤ Usize.max / ↑size
+hmul : ↑count * ↑size ≤ Usize.max
+⊢ ↑count + ↑size ≤ Usize.max
+error: formal/VerifiedDiff/Refinement/Workspace.lean:28:16: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+count size allocation : Usize
+hs : 0 < ↑size
+q : Usize
+_✝ : [> let q ← core.num.Usize.MAX / size <]
+q_post : ↑q = Usize.max / ↑size
+hle : ↑count ≤ Usize.max / ↑size
+hmul : ↑count * ↑size ≤ Usize.max
+bytes : Usize
+_ : [> let bytes ← count + size <]
+bytes_post : ↑bytes = ↑count + ↑size
+h✝¹ : ↑allocation < ↑count + ↑size
+h✝ : ↑count * ↑size ≤ ↑allocation
+⊢ False
+error: formal/VerifiedDiff/Refinement/Workspace.lean:28:16: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+count size allocation : Usize
+hs : 0 < ↑size
+q : Usize
+_✝ : [> let q ← core.num.Usize.MAX / size <]
+q_post : ↑q = Usize.max / ↑size
+hle : ↑count ≤ Usize.max / ↑size
+hmul : ↑count * ↑size ≤ Usize.max
+bytes : Usize
+_ : [> let bytes ← count + size <]
+bytes_post : ↑bytes = ↑count + ↑size
+h✝¹ : ↑count + ↑size ≤ ↑allocation
+h✝ : ↑allocation < ↑count * ↑size
+⊢ False
+error: formal/VerifiedDiff/Refinement/Workspace.lean:28:16: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+count size allocation : Usize
+hs : 0 < ↑size
+q : Usize
+_✝ : [> let q ← core.num.Usize.MAX / size <]
+q_post : ↑q = Usize.max / ↑size
+hle : ↑count ≤ Usize.max / ↑size
+hmul : ↑count * ↑size ≤ Usize.max
+bytes : Usize
+_ : [> let bytes ← count + size <]
+bytes_post : ↑bytes = ↑count + ↑size
+h✝¹ : ↑count + ↑size ≤ ↑allocation
+h✝ : ↑count * ↑size ≤ ↑allocation
+⊢ ↑count + ↑size = ↑count * ↑size
+error: formal/VerifiedDiff/Refinement/Workspace.lean:32:14: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+count size allocation : Usize
+hs : ↑size = 0
+bytes : Usize
+_ : [> let bytes ← count + size <]
+bytes_post : ↑bytes = ↑count
+h✝ : ↑allocation < ↑count
+⊢ False
+error: formal/VerifiedDiff/Refinement/Workspace.lean:32:14: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+count size allocation : Usize
+hs : ↑size = 0
+bytes : Usize
+_ : [> let bytes ← count + size <]
+bytes_post : ↑bytes = ↑count
+h✝ : ↑count ≤ ↑allocation
+⊢ ↑count = 0
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Workspace
+error: build failed

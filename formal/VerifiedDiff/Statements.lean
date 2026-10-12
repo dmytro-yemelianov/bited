@@ -681,4 +681,51 @@ def ReferenceCellsEngine : Prop :=
   ∀ n m limit : Usize, vdiff_kernel.admission.reference_cells n m limit ⦃ r =>
     ∀ count, r = .Ok count → dp.cells n m ⦃ engineResult => engineResult = .Ok count ⦄ ⦄
 
+def WorkspaceStorageCharacterized : Prop :=
+  ∀ (max : Nat) (layout : VerifiedDiff.Spec.Workspace.Layout)
+    (limits : VerifiedDiff.Spec.Workspace.Limits) (n m : Nat) (s : VerifiedDiff.Spec.Workspace.Storage),
+    VerifiedDiff.Spec.Workspace.referenceStorage max layout limits n m = .ok s ↔
+      VerifiedDiff.Spec.Workspace.Fits max layout limits n m ∧
+      s = VerifiedDiff.Spec.Workspace.required layout n m
+
+def BufferBytesRefines : Prop :=
+  ∀ count size allocation : Usize, vdiff_kernel.workspace.buffer_bytes count size allocation ⦃ r =>
+    absStorageResult (·.val) r =
+      VerifiedDiff.Spec.Workspace.bufferBytes Usize.max allocation.val count.val size.val ⦄
+
+def ReferenceStorageRefines : Prop :=
+  ∀ (n m : Usize) (layout : vdiff_contracts.workspace.WorkspaceLayout)
+    (limits : vdiff_contracts.workspace.WorkspaceLimits),
+    vdiff_kernel.workspace.reference_storage n m layout limits ⦃ r => absStorageResult absReferenceStorage r =
+      VerifiedDiff.Spec.Workspace.referenceStorage Usize.max (absWorkspaceLayout layout)
+        (absWorkspaceLimits limits) n.val m.val ⦄
+
+def ReferenceStorageTerminates : Prop :=
+  ∀ (n m : Usize) (layout : vdiff_contracts.workspace.WorkspaceLayout)
+    (limits : vdiff_contracts.workspace.WorkspaceLimits),
+    vdiff_kernel.workspace.reference_storage n m layout limits ⦃ _ => True ⦄
+
+def ReferenceStorageSuccess : Prop :=
+  ∀ (n m : Usize) (layout : vdiff_contracts.workspace.WorkspaceLayout)
+    (limits : vdiff_contracts.workspace.WorkspaceLimits),
+    VerifiedDiff.Spec.Workspace.Fits Usize.max (absWorkspaceLayout layout)
+      (absWorkspaceLimits limits) n.val m.val →
+    vdiff_kernel.workspace.reference_storage n m layout limits ⦃ r => ∃ s,
+      r = .Ok s ∧ absReferenceStorage s = VerifiedDiff.Spec.Workspace.required (absWorkspaceLayout layout) n.val m.val ⦄
+
+def ReferenceStorageSound : Prop :=
+  ∀ (n m : Usize) (layout : vdiff_contracts.workspace.WorkspaceLayout)
+    (limits : vdiff_contracts.workspace.WorkspaceLimits),
+    vdiff_kernel.workspace.reference_storage n m layout limits ⦃ r => ∀ s, r = .Ok s →
+      VerifiedDiff.Spec.Workspace.Fits Usize.max (absWorkspaceLayout layout)
+        (absWorkspaceLimits limits) n.val m.val ∧
+      absReferenceStorage s = VerifiedDiff.Spec.Workspace.required (absWorkspaceLayout layout) n.val m.val ⦄
+
+def ReferenceStorageRejects : Prop :=
+  ∀ (n m : Usize) (layout : vdiff_contracts.workspace.WorkspaceLayout)
+    (limits : vdiff_contracts.workspace.WorkspaceLimits),
+    vdiff_kernel.workspace.reference_storage n m layout limits ⦃ r => ∀ e, r = .Err e →
+      VerifiedDiff.Spec.Workspace.referenceStorage Usize.max (absWorkspaceLayout layout)
+        (absWorkspaceLimits limits) n.val m.val = .error (absStorageError e) ⦄
+
 end VerifiedDiff.Statements

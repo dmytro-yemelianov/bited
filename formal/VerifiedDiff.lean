@@ -12,3 +12,4 @@ import VerifiedDiff.PlanPublicFixtures
 import VerifiedDiff.EncodingFixtures
 import VerifiedDiff.FinalizedFixtures
 import VerifiedDiff.AdmissionFixtures
+import VerifiedDiff.WorkspaceFixtures

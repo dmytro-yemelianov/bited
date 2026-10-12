@@ -1,0 +1,27 @@
+# name n m cell_bytes span_bytes allocation_max cells_limit spans_limit bytes_limit expected cells spans bytes
+empty 0 0 8 16 8 1 0 8 ok 1 0 8
+empty_byte_limit 0 0 8 16 8 1 0 7 byteLimit - - -
+exact 2 3 8 16 1024 12 5 176 ok 12 5 176
+below_bytes 2 3 8 16 1024 12 5 175 byteLimit - - -
+above_bytes 2 3 8 16 1024 12 5 177 ok 12 5 176
+cell_limit 2 3 8 16 1024 11 5 176 cellLimit - - -
+span_limit 2 3 8 16 1024 12 4 176 spanLimit - - -
+table_allocation_exact 2 3 8 16 96 12 5 176 ok 12 5 176
+table_allocation_short 2 3 8 16 95 12 5 176 allocationLimit - - -
+span_allocation_exact 2 3 1 20 100 12 5 112 ok 12 5 112
+span_allocation_short 2 3 1 20 99 12 5 112 allocationLimit - - -
+zero_layout 2 3 0 0 0 12 5 0 ok 12 5 0
+zero_cell_size 2 3 0 16 80 12 5 80 ok 12 5 80
+zero_span_size 2 3 8 0 96 12 5 96 ok 12 5 96
+overflow_before_quotas MAX 0 0 0 0 0 0 0 sizeOverflow - - -
+cell_before_span 2 3 8 16 0 11 0 0 cellLimit - - -
+span_before_bytes 2 3 MAX MAX 0 12 4 0 spanLimit - - -
+table_byte_overflow MAX-1 0 2 0 MAX MAX MAX MAX sizeOverflow - - -
+span_byte_overflow MAX-1 0 0 2 MAX MAX MAX MAX sizeOverflow - - -
+table_allocation_before_span_overflow 1 1 1 MAX 3 4 2 MAX allocationLimit - - -
+single_max_bytes 0 0 MAX 0 MAX 1 0 MAX ok 1 0 MAX
+single_allocation_limit 0 0 MAX 0 HALF 1 0 MAX allocationLimit - - -
+sum_max_bytes 1 0 HALF 1 MAX 2 1 MAX ok 2 1 MAX
+sum_overflow 1 0 HALF 2 MAX 2 1 MAX sizeOverflow - - -
+sum_overflow_before_quota 1 0 HALF 2 MAX 2 1 0 sizeOverflow - - -
+maximum_zero_storage MAX-1 0 0 0 0 MAX MAX-1 0 ok MAX MAX-1 0

@@ -5,6 +5,7 @@ import VerifiedDiff.Spec.Vdp1
 import VerifiedDiff.Spec.Diff
 import VerifiedDiff.Spec.Plan
 import VerifiedDiff.Spec.Admission
+import VerifiedDiff.Spec.Workspace
 import VerifiedDiff.Spec.Encoding
 
 open Aeneas Aeneas.Std
@@ -220,5 +221,26 @@ def absWorkspaceResult {α β} (f : α → β) :
     core.result.Result α vdiff_contracts.workspace.WorkspaceError → Except Spec.Admission.Error β
   | .Ok x => .ok (f x)
   | .Err e => .error (absWorkspaceError e)
+
+def absStorageError : vdiff_contracts.workspace.StorageError → Spec.Workspace.Error
+  | .SizeOverflow => .sizeOverflow
+  | .CellLimit => .cellLimit
+  | .SpanLimit => .spanLimit
+  | .AllocationLimit => .allocationLimit
+  | .ByteLimit => .byteLimit
+
+def absWorkspaceLayout (l : vdiff_contracts.workspace.WorkspaceLayout) : Spec.Workspace.Layout :=
+  ⟨l.cell_bytes.val, l.span_bytes.val, l.allocation_max.val⟩
+
+def absWorkspaceLimits (l : vdiff_contracts.workspace.WorkspaceLimits) : Spec.Workspace.Limits :=
+  ⟨l.cells.val, l.spans.val, l.bytes.val⟩
+
+def absReferenceStorage (s : vdiff_contracts.workspace.ReferenceStorage) : Spec.Workspace.Storage :=
+  ⟨s.cells.val, s.spans.val, s.bytes.val⟩
+
+def absStorageResult {α β} (f : α → β) :
+    core.result.Result α vdiff_contracts.workspace.StorageError → Except Spec.Workspace.Error β
+  | .Ok x => .ok (f x)
+  | .Err e => .error (absStorageError e)
 
 end VerifiedDiff.Refinement

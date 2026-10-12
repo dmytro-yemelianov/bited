@@ -1,0 +1,356 @@
++ git -C $DISPOSABLE/.toolchains/aeneas diff --exit-code HEAD --
++ git -C $DISPOSABLE/.toolchains/aeneas/charon diff --exit-code HEAD --
++ $DISPOSABLE/.toolchains/aeneas/charon/bin/charon cargo --preset=aeneas --error-on-warnings --include vdiff_contracts --include vdiff_check --include vdiff_engine --include vdiff_kernel --start-from vdiff_verify --start-from vdiff_check --start-from vdiff_engine --start-from vdiff_kernel --dest-file $DISPOSABLE/.work/vdiff_verify.llbc -- --package vdiff-verify --lib --target aarch64-apple-darwin --no-default-features --locked
+   Compiling vdiff-contracts v0.0.0 ($DISPOSABLE/crates/vdiff-contracts)
+   Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
+   Compiling vdiff-engine v0.0.0 ($DISPOSABLE/crates/vdiff-engine)
+   Compiling vdiff-check v0.0.0 ($DISPOSABLE/crates/vdiff-check)
+   Compiling vdiff-verify v0.0.0 ($DISPOSABLE/crates/vdiff-verify)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.88s
++ $DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest $DISPOSABLE/.work/fresh-afd28nps $DISPOSABLE/.work/vdiff_verify.llbc
+[[92mInfo[39m ] Imported: $DISPOSABLE/.work/vdiff_verify.llbc
+[[92mInfo[39m ] Generated: $DISPOSABLE/.work/fresh-afd28nps/VdiffVerify.lean
+[[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
+[[92mInfo[39m ] Total execution time: 2.625357 seconds
++ lake build
+✔ [1720/1771] Built VerifiedDiff.Audit (960ms)
+✔ [1721/1771] Built VerifiedDiff.Spec.Edit (1.5s)
+✔ [1722/1771] Built VerifiedDiff.Spec.Patch (1.1s)
+✔ [1723/1771] Built VerifiedDiff.Spec.Cost (1.0s)
+✔ [1724/1771] Built VerifiedDiff.Spec.Normalization (1.2s)
+✔ [1725/1771] Built VerifiedDiff.Fixtures (1.3s)
+✔ [1726/1771] Built VerifiedDiff.Generated.VdiffVerify (4.4s)
+✔ [1727/1771] Built VerifiedDiff.Proofs.Apply (2.0s)
+✔ [1728/1771] Built VerifiedDiff.Spec.Diff (1.3s)
+✔ [1729/1771] Built VerifiedDiff.Proofs.Normalization (1.7s)
+✔ [1730/1771] Built VerifiedDiff.Spec.Vdp1 (1.8s)
+✔ [1731/1771] Built VerifiedDiff.Spec.Admission (1.2s)
+✔ [1732/1771] Built VerifiedDiff.DiffFixtures (1.3s)
+✔ [1733/1771] Built VerifiedDiff.Spec.Plan (1.6s)
+✔ [1734/1771] Built VerifiedDiff.Proofs.Diff (2.5s)
+✔ [1735/1771] Built VerifiedDiff.Spec.Workspace (2.1s)
+✔ [1736/1771] Built VerifiedDiff.Spec.Encoding (2.3s)
+⚠ [1737/1771] Built VerifiedDiff.Proofs.Admission (4.3s)
+warning: formal/VerifiedDiff/Proofs/Admission.lean:11:25: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1738/1771] Built VerifiedDiff.Refinement.Abstraction (3.2s)
+✔ [1739/1771] Built VerifiedDiff.Proofs.Workspace (6.9s)
+✔ [1740/1771] Built VerifiedDiff.Statements (3.4s)
+✔ [1741/1771] Built VerifiedDiff.Refinement.Admission (4.5s)
+✔ [1742/1771] Built VerifiedDiff.Refinement.Apply (4.6s)
+✔ [1743/1771] Built VerifiedDiff.Refinement.Normalization (4.9s)
+✔ [1744/1771] Built VerifiedDiff.Proofs.Vdp1 (13s)
+✔ [1745/1771] Built VerifiedDiff.Proofs.Plan (3.1s)
+⚠ [1746/1771] Built VerifiedDiff.Proofs.Encoding (3.6s)
+warning: formal/VerifiedDiff/Proofs/Encoding.lean:60:57: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [1747/1771] Built VerifiedDiff.PlanFixtures (12s)
+✔ [1748/1771] Built VerifiedDiff.Refinement.Plan (13s)
+✔ [1749/1771] Built VerifiedDiff.Refinement.Diff (18s)
+⚠ [1750/1771] Built VerifiedDiff.Refinement.Encoding (10s)
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:2: 'all_goals try split_ifs' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:2: 'all_goals try simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1751/1771] Built VerifiedDiff.Refinement.Vdp1 (19s)
+✔ [1752/1771] Built VerifiedDiff.Vdp1Fixtures (37s)
+✔ [1753/1771] Built VerifiedDiff.Refinement.Vdp1Apply (3.9s)
+⚠ [1754/1771] Built VerifiedDiff.Refinement.Spool (4.8s)
+warning: formal/VerifiedDiff/Refinement/Spool.lean:76:45: This simp argument is unused:
+  Spec.Encoding.advance
+
+Hint: Omit it from the simp argument list.
+  simp only [absSpan, absKind, Spec.Encoding.a̵d̵v̵a̵n̵ce̵,̵ ̵S̵p̵e̵c̵.̵E̵n̵c̵o̵d̵i̵n̵g̵.̵c̵hunk,
+  ̵  ̵ ̵ ̵Spec.Vdp1.opcode, reduceCtorEq,
+  ̲  ̲ ̲ ̲↓reduceIte, Nat.add_zero, List.append_nil,
+  ̵  ̵ ̵ ̵List.length_cons, List.length_append,
+  ̲  ̲ ̲ ̲Spec.Vdp1.u64_length,
+  ̵  ̵ ̵ ̵List.length_take, List.length_drop, List.length_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:77:48: This simp argument is unused:
+  Nat.add_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [absSpan, absKind, Spec.Encoding.advance, Spec.Encoding.chunk,
+      Spec.Vdp1.opcode, reduceCtorEq, ↓reduceIte, N̵a̵t̵.̵a̵d̵d̵_̵z̵e̵r̵o̵,̵ ̵List.append_nil,
+  ̵  ̵ ̵ ̵List.length_cons,
+  ̲  ̲ ̲ ̲List.length_append, Spec.Vdp1.u64_length,
+  ̵  ̵ ̵ ̵List.length_take, List.length_drop, List.length_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:191:49: This simp argument is unused:
+  Nat.min_self
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.val_to_slice, Array.repeat_val, List.drop_zero, List.take_replicate,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲L̵i̵s̵t̵.̵m̵a̵p̵_̵r̵e̵p̵l̵i̵c̵a̵t̵e̵,̵ ̵N̵a̵t̵.̵m̵i̵n̵_̵s̵e̵l̵f̵]̵L̲i̲s̲t̲.̲m̲a̲p̲_̲r̲e̲p̲l̲i̲c̲a̲t̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:203:8: This simp argument is unused:
+  core.convert.FromSame
+
+Hint: Omit it from the simp argument list.
+  simp only [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵c̵o̵r̵e̵.̵c̵o̵n̵v̵e̵r̵t̵.̵F̵r̵o̵m̵S̵a̵m̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:209:59: This simp argument is unused:
+  and_self
+
+Hint: Omit it from the simp argument list.
+  simp only [Spec.Encoding.spool, hf, absEncodeResult, a̵n̵d̵_̵s̵e̵l̵f̵,̵ ̵WP.spec_ok]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:209:69: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [Spec.Encoding.spool, hf, absEncodeResult, and_self,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [1755/1771] Built VerifiedDiff.Refinement.Finalize (4.2s)
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:27: This simp argument is unused:
+  List.map_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_c̵o̵ns̵,̵ ̵L̵is̵t̵.̵m̵a̵p̵_̵n̵i̵l, List.take_succ_cons, List.take_zero,
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:42: This simp argument is unused:
+  List.map_nil
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_cons, List.m̵a̵p̵_̵n̵i̵l̵,̵ ̵L̵i̵s̵t.̵t̵ake_succ_cons, List.take_zero,
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:56: This simp argument is unused:
+  List.take_succ_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_cons, List.map_nil, List.take_s̵u̵c̵c̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵zero,
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:77: This simp argument is unused:
+  List.take_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_cons, List.map_nil, List.take_succ_cons, ̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵z̵e̵r̵o̵,̵
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:124:55: This simp argument is unused:
+  Slice.length
+
+Hint: Omit it from the simp argument list.
+  simp only [encodedHeader, i1_post, i3_post, i5_post, i6_post, usize_cast_u64_val, s_post,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲target_digest_post, payload_digest_post, hexact, Spec.Plan.lower, List.length_map,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲hpayload, hpl, S̵l̵i̵c̵e̵.̵l̵e̵n̵,̵ ̵S̵l̵i̵c̵e̵.̵l̵e̵n̵g̵t̵h̵]̵S̲l̲i̲c̲e̲.̲l̲e̲n̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [1756/1771] Built VerifiedDiff.Refinement.Workspace (51s)
+warning: formal/VerifiedDiff/Refinement/Workspace.lean:31:42: This simp argument is unused:
+  absStorageError
+
+Hint: Omit it from the simp argument list.
+  simp_all [absStorageResult, a̵b̵s̵S̵t̵o̵r̵a̵g̵e̵E̵r̵r̵o̵r̵,̵ ̵Spec.Workspace.bufferBytes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Workspace.lean:32:4: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Workspace.lean:32:14: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1757/1771] Built VerifiedDiff.Public (3.1s)
+✔ [1758/1771] Built VerifiedDiff.Contract (4.9s)
+✔ [1759/1771] Built VerifiedDiff.AdmissionFixtures (5.2s)
+✔ [1760/1771] Built VerifiedDiff.WorkspaceFixtures (5.6s)
+✔ [1761/1771] Built VerifiedDiff.NormalizeFixtures (5.6s)
+✔ [1762/1771] Built VerifiedDiff.PublicFixtures (5.7s)
+✔ [1763/1771] Built VerifiedDiff.PlanPublicFixtures (6.1s)
+✔ [1764/1771] Built VerifiedDiff.DiffPublicFixtures (6.4s)
+⚠ [1765/1771] Built VerifiedDiff.EncodingFixtures (3.1s)
+warning: formal/VerifiedDiff/EncodingFixtures.lean:35:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:38:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:38:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:67:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:70:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:70:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:99:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:102:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:102:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:195:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1766/1771] Built VerifiedDiff.Vdp1PublicFixtures (12s)
+⚠ [1767/1771] Built VerifiedDiff.FinalizedFixtures (3.0s)
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:32:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:35:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:35:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:50:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:53:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:53:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:68:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:71:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:71:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1768/1771] Built VerifiedDiff (1.4s)
+ℹ [1770/1771] Built VerifiedDiffAudit (1.7s)
+info: formal/VerifiedDiffAudit.lean:4:0: module audit: all 48 project modules imported
+info: formal/VerifiedDiffAudit.lean:5:0: axiom audit: 6181 project declarations; allowed [propext, Classical.choice, Quot.sound]
+Build completed successfully (1771 jobs).
++ lake env lean formal/VerifiedDiffAudit.lean
+module audit: all 48 project modules imported
+axiom audit: 6181 project declarations; allowed [propext, Classical.choice, Quot.sound]
++ lake env lean $DISPOSABLE/.work/tmpqd87hy85.lean

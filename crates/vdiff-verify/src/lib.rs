@@ -74,4 +74,15 @@ pub mod roots {
     ) -> Result<usize, vdiff_contracts::workspace::WorkspaceError> {
         vdiff_kernel::admission::reference_cells(n, m, max_cells)
     }
+    pub fn reference_storage(
+        n: usize,
+        m: usize,
+        layout: vdiff_contracts::workspace::WorkspaceLayout,
+        limits: vdiff_contracts::workspace::WorkspaceLimits,
+    ) -> Result<
+        vdiff_contracts::workspace::ReferenceStorage,
+        vdiff_contracts::workspace::StorageError,
+    > {
+        vdiff_kernel::workspace::reference_storage(n, m, layout, limits)
+    }
 }

@@ -178,4 +178,19 @@ theorem reference_cells_rejects : VerifiedDiff.Statements.ReferenceCellsRejects 
 theorem reference_cells_engine : VerifiedDiff.Statements.ReferenceCellsEngine :=
   VerifiedDiff.reference_cells_engine
 
+theorem workspace_storage_characterized : VerifiedDiff.Statements.WorkspaceStorageCharacterized :=
+  VerifiedDiff.Spec.Workspace.referenceStorage_ok_iff
+theorem buffer_bytes_refines : VerifiedDiff.Statements.BufferBytesRefines :=
+  VerifiedDiff.Refinement.buffer_bytes_refines
+theorem reference_storage_refines : VerifiedDiff.Statements.ReferenceStorageRefines :=
+  VerifiedDiff.Refinement.reference_storage_refines
+theorem reference_storage_terminates : VerifiedDiff.Statements.ReferenceStorageTerminates :=
+  VerifiedDiff.reference_storage_terminates
+theorem reference_storage_success : VerifiedDiff.Statements.ReferenceStorageSuccess :=
+  VerifiedDiff.reference_storage_success
+theorem reference_storage_sound : VerifiedDiff.Statements.ReferenceStorageSound :=
+  VerifiedDiff.reference_storage_sound
+theorem reference_storage_rejects : VerifiedDiff.Statements.ReferenceStorageRejects :=
+  VerifiedDiff.reference_storage_rejects
+
 end VerifiedDiff.Contract

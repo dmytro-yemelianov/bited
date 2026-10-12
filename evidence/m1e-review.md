@@ -1,9 +1,10 @@
-# M1e author report — extraction boundary and cell admission
+# M1e author report — extraction boundary and reference workspace
 
 M1e is **open**. The first checkpoint (`085aa2d`), recorded below, preserves the M0–M1d contracts while moving
 reference DP out of the checker. It does not implement kernel admission,
 fuel/sliced execution, latched decoder errors, lifecycle, publication or CLI.
-The second checkpoint adds pure cell admission, documented at the end of this report.
+The second checkpoint (`7b81e9a`) adds pure cell admission; the third adds byte
+workspace admission and native reference-buffer allocation. Both are recorded below.
 The closed baseline and its independent review remain reproducible at `m1d`.
 No M1e independent review or milestone closure is claimed here.
 
@@ -126,3 +127,57 @@ capabilities/cancellation/single-use commit, native staging/publication and CLI
 remain pending. Historical boundary records describe `085aa2d`; they are not
 current-source evidence for this later checkpoint. Full M1e mutation evidence
 and independent review remain pending.
+
+## Workspace bytes and native allocation checkpoint
+
+[ADR 0008](../spec/0008-m1e-reference-storage.md) defines the exact table and
+worst-case span reservations, independent inclusive quotas and deterministic
+error order. `buffer_bytes` and `reference_storage` in the contracts-only kernel
+are extracted and totally refined against Nat arithmetic. The success predicate
+lists every representation, allocation and policy bound independently of the
+branching implementation. Seven new Statements/Contract bindings bring the
+required proof map to 125 obligations, preserving the earlier cell API.
+
+`vdiff-host::ReferenceWorkspace` is a separate native boundary. It supplies
+actual element sizes including padding, admits before either reservation,
+fallibly reserves/initializes private buffers, binds both input lengths and
+returns a strictly validated plan. The plan's borrow prevents buffer reuse
+while it remains held. No buffers grow during `run`. The native source is
+reviewed and tested but not extracted: std allocation, ABI layout, orchestration
+and buffer destruction remain host assumptions. The five extracted crates still
+have no conditional/build/feature selection; native unit tests use `cfg(test)`
+outside that claim. Its manifest/dependency boundary is checked separately.
+
+Fresh verification passes all 125 obligations, imports 48 modules and audits
+6,181 declarations against `propext`, `Classical.choice` and `Quot.sound`.
+All 30 native tests pass. Twenty-six shared cases cover quota equality,
+zero-sized layouts, per-allocation bounds, multiplication/combined overflow and
+error precedence. Fifteen portable cases instantiate the Rust theorem in Lean;
+MAX/HALF cases run as Nat and native fixtures. An independent u128 oracle checks
+28,992 combinations. Native tests inject first/second reservation failures,
+check no reservation on admission error, bind both input lengths and verify
+exact requested byte budgets and reuse without capacity/pointer changes.
+
+Focused validation passes **55 steps with 27 required rejections**, retained in
+[`m1e-workspace.json`](m1e-workspace.json) and `m1e-workspace-logs/`. All 118
+source/configuration hashes and all 55 log hashes match. The reproducible runner
+is `python3 evidence/m1e-workspace-runner.py`; it creates a unique disposable
+directory under `.work/`. The selection includes the prior admission mutants,
+configuration/root checks, four new arithmetic/quota/total mutants, both
+weakened success contracts and three native-only orchestration mutants.
+
+All four new core mutants extract successfully and fail `scalar_tac` on semantic
+goals in `Refinement/Workspace.lean`, then panic in native workspace tests. They
+do not count tactic-shape, unknown-identifier or heartbeat errors as evidence.
+The native-only mutants bypass caller quotas or swallow first/second reservation
+errors and panic in the corresponding host tests; no extraction proof is claimed
+for these. Both clean and restored controls pass full fresh verification and
+all native tests. The full historical M1e mutation suite is not claimed rerun.
+
+The budget is requested element storage, not allocator metadata/excess or RSS.
+Inputs are borrowed; no filesystem snapshot or publication claim is made.
+Initialization and execution remain synchronous and unsliced. Fuel/slicing,
+job-wide snapshot/staging admission, decoder latching, kernel lifecycle,
+capabilities/cancellation/single-use commit and CLI/publication remain pending.
+Historical focused records describe their earlier commits; full M1e mutation
+evidence and separate independent review are still required before closure.

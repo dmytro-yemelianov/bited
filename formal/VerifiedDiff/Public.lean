@@ -8,6 +8,7 @@ import VerifiedDiff.Refinement.Plan
 import VerifiedDiff.Refinement.Encoding
 import VerifiedDiff.Refinement.Spool
 import VerifiedDiff.Refinement.Admission
+import VerifiedDiff.Refinement.Workspace
 import VerifiedDiff.Refinement.Finalize
 
 open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
@@ -667,5 +668,54 @@ theorem reference_cells_engine (n m limit : Usize) :
     have hover := (hengine.2 e rfl).2
     have hrep : count.val ≤ Usize.max := by scalar_tac
     omega
+
+/-- Admission returns normally for every represented layout, limit and length. -/
+theorem reference_storage_terminates (n m : Usize)
+    (layout : vdiff_contracts.workspace.WorkspaceLayout)
+    (limits : vdiff_contracts.workspace.WorkspaceLimits) :
+    vdiff_kernel.workspace.reference_storage n m layout limits ⦃ _ => True ⦄ := by
+  apply spec_mono (reference_storage_refines n m layout limits)
+  simp
+
+/-- Every request fitting all inclusive bounds succeeds with the exact storage. -/
+theorem reference_storage_success (n m : Usize)
+    (layout : vdiff_contracts.workspace.WorkspaceLayout)
+    (limits : vdiff_contracts.workspace.WorkspaceLimits)
+    (fits : Spec.Workspace.Fits Usize.max (absWorkspaceLayout layout)
+      (absWorkspaceLimits limits) n.val m.val) :
+    vdiff_kernel.workspace.reference_storage n m layout limits ⦃ r => ∃ s,
+      r = .Ok s ∧ absReferenceStorage s = Spec.Workspace.required (absWorkspaceLayout layout) n.val m.val ⦄ := by
+  apply spec_mono (reference_storage_refines n m layout limits)
+  intro r h
+  have hs := (Spec.Workspace.referenceStorage_ok_iff Usize.max (absWorkspaceLayout layout)
+    (absWorkspaceLimits limits) n.val m.val _).mpr ⟨fits, rfl⟩
+  rw [hs] at h
+  cases r with
+  | Ok s => exact ⟨s, rfl, by simpa only [absStorageResult, Except.ok.injEq] using h⟩
+  | Err e => simp [absStorageResult] at h
+
+/-- Success establishes all quotas and both allocation bounds, with exact fields. -/
+theorem reference_storage_sound (n m : Usize)
+    (layout : vdiff_contracts.workspace.WorkspaceLayout)
+    (limits : vdiff_contracts.workspace.WorkspaceLimits) :
+    vdiff_kernel.workspace.reference_storage n m layout limits ⦃ r => ∀ s, r = .Ok s →
+      Spec.Workspace.Fits Usize.max (absWorkspaceLayout layout) (absWorkspaceLimits limits) n.val m.val ∧
+      absReferenceStorage s = Spec.Workspace.required (absWorkspaceLayout layout) n.val m.val ⦄ := by
+  apply spec_mono (reference_storage_refines n m layout limits)
+  intro r h s he
+  rw [he] at h
+  exact (Spec.Workspace.referenceStorage_ok_iff _ _ _ _ _ _).mp h.symm
+
+/-- Typed rejection follows the specification's deterministic precedence. -/
+theorem reference_storage_rejects (n m : Usize)
+    (layout : vdiff_contracts.workspace.WorkspaceLayout)
+    (limits : vdiff_contracts.workspace.WorkspaceLimits) :
+    vdiff_kernel.workspace.reference_storage n m layout limits ⦃ r => ∀ e, r = .Err e →
+      Spec.Workspace.referenceStorage Usize.max (absWorkspaceLayout layout)
+        (absWorkspaceLimits limits) n.val m.val = .error (absStorageError e) ⦄ := by
+  apply spec_mono (reference_storage_refines n m layout limits)
+  intro r h e he
+  rw [he] at h
+  exact h.symm
 
 end VerifiedDiff

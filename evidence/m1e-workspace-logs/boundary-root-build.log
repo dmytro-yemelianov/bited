@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.path.insert(0,'tools'); import verify; verify.configuration()
+                                                           ~~~~~~~~~~~~~~~~~~~~^^
+  File "$DISPOSABLE/tools/verify.py", line 132, in configuration
+    raise RuntimeError(f"new build configuration needs correspondence review: {crate}")
+RuntimeError: new build configuration needs correspondence review: vdiff-verify

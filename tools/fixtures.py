@@ -525,8 +525,60 @@ def render_admission(root: Path) -> str:
     return "\n".join(lines)
 
 
+def workspace_cases(root: Path):
+    for line in (root / "conformance/workspace.tsv").read_text().splitlines():
+        if line and not line.startswith("#"):
+            fields = line.split()
+            if len(fields) != 13:
+                raise ValueError("workspace fixture must have 13 fields")
+            yield fields
+
+
+def render_workspace(root: Path) -> str:
+    lines = ["-- Generated from conformance/workspace.tsv by tools/fixtures.py.",
+             "import VerifiedDiff.Public", "",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open VerifiedDiff VerifiedDiff.Refinement", "",
+             "namespace VerifiedDiff.WorkspaceFixtures", ""]
+    def number(s):
+        if s == "MAX": return USIZE_MAX
+        if s == "HALF": return USIZE_MAX // 2
+        if s.startswith("MAX-"): return USIZE_MAX - int(s[4:])
+        return int(s)
+    for fields in workspace_cases(root):
+        name, ns, ms, cb, sb, am, lc, ls, lb, expected, rc, rs, rb = fields
+        n, m, c, b, a, x, y, z = map(number, fields[1:9])
+        result = (f".ok ⟨{number(rc)}, {number(rs)}, {number(rb)}⟩" if expected == "ok"
+                  else f".error .{expected}")
+        layout = f"⟨{c}, {b}, {a}⟩"
+        limits = f"⟨{x}, {y}, {z}⟩"
+        lines += [f"theorem {name}_spec : Spec.Workspace.referenceStorage {USIZE_MAX}",
+                  f"    {layout} {limits} {n} {m} = {result} := by decide", ""]
+        if any("MAX" in s or s == "HALF" for s in fields[1:9]):
+            continue
+        rust_layout = f"⟨{c}#usize, {b}#usize, {a}#usize⟩"
+        rust_limits = f"⟨{x}#usize, {y}#usize, {z}#usize⟩"
+        cells, spans = (n + 1) * (m + 1), n + m
+        bounds = sorted(set([cells, spans, cells * c, spans * b, cells * c + spans * b]))
+        if max(bounds) > 65535:
+            raise ValueError("portable workspace fixture exceeds its proved small bound")
+        facts = ", ".join(f"show ¬Usize.max < {v} by omega" for v in bounds)
+        lines += [f"theorem {name}_rust : vdiff_kernel.workspace.reference_storage {n}#usize {m}#usize",
+                  f"    {rust_layout} {rust_limits} ⦃ r => absStorageResult absReferenceStorage r = {result} ⦄ := by",
+                  f"  apply spec_mono (reference_storage_refines {n}#usize {m}#usize {rust_layout} {rust_limits})",
+                  "  intro r h",
+                  f"  have hs : Spec.Workspace.referenceStorage Usize.max {layout} {limits} {n} {m} = {result} := by",
+                  "    have hm : 65535 ≤ Usize.max := by scalar_tac",
+                  "    norm_num [Spec.Workspace.referenceStorage, Spec.Workspace.bufferBytes,",
+                  f"      Spec.Workspace.required, Spec.cells, Bind.bind, Except.bind, {facts}]",
+                  "  exact h.trans hs", ""]
+    lines += ["end VerifiedDiff.WorkspaceFixtures", ""]
+    return "\n".join(lines)
+
+
 def modules(root: Path) -> dict:
-    return {"formal/VerifiedDiff/Fixtures.lean": render(root),
+    return {"formal/VerifiedDiff/WorkspaceFixtures.lean": render_workspace(root),
+            "formal/VerifiedDiff/Fixtures.lean": render(root),
             "formal/VerifiedDiff/PublicFixtures.lean": render_public(root),
             "formal/VerifiedDiff/NormalizeFixtures.lean": render_normalize(root),
             "formal/VerifiedDiff/Vdp1Fixtures.lean": render_vdp1(root),
