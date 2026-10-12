@@ -172,6 +172,61 @@ def workspace_mutations(dest, command):
     command("workspace-host-restored-tests", ["python3", "tools/verify.py", "test"], True)
 
 
+def sliced_mutations(dest, command):
+    """Cell/trace units, exact charging, binding, terminal state and output visibility."""
+    rust = dest / "crates/vdiff-engine/src/sliced.rs"
+    original = rust.read_text()
+    command("sliced-control-proof", ["lake", "build", "VerifiedDiff.Contract", "VerifiedDiff.SlicedFixtures"], True)
+    command("sliced-control-tests", ["python3", "tools/verify.py", "test"], True)
+    cases = [
+        ("sliced-workspace-equality", "if table.len() < size {", "if table.len() <= size {"),
+        ("sliced-input-binding", "        source,\n        target,\n        table,", "        source: target,\n        target: source,\n        table,"),
+        ("sliced-column-boundary", "if cursor.j > 0 {", "if cursor.j > 1 {"),
+        ("sliced-phase-transition", "cursor.filling = false;", "cursor.filling = true;"),
+        ("sliced-error-latch", "Err(_) => cursor.failed = true,", "Err(_) => cursor.failed = false,"),
+        ("sliced-work-charge", "let mut used = 0;", "let mut used = 1;"),
+        ("sliced-grant-equality", "while used < grant {", "while used <= grant {"),
+        ("sliced-terminal", "cursor.failed || (!cursor.filling", "cursor.failed && (!cursor.filling"),
+        ("sliced-failed-output", "if !cursor.failed && terminal", "if cursor.failed || terminal"),
+    ]
+    try:
+        for name, old, new in cases:
+            # The binding anchor also occurs in destructuring/reconstruction;
+            # deliberately alter only construction, before the first helper.
+            if name == "sliced-input-binding":
+                changed = original.replace(old, new, 1)
+                if changed == original:
+                    raise RuntimeError(f"mutation anchor {name} is missing")
+            else:
+                if original.count(old) != 1:
+                    raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+                changed = original.replace(old, new)
+            rust.write_text(changed)
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.SlicedDiff"], False,
+                    ("unsolved goals", "omega could not prove", "scalar_tac failed"))
+            command(name + "-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+                    "-p", "vdiff-engine", "--test", "sliced", "shared_sliced_traces"], False,
+                    "panicked at crates/vdiff-engine/")
+    finally:
+        rust.write_text(original)
+    command("sliced-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("sliced-restore-proof", ["lake", "build", "VerifiedDiff.Contract", "VerifiedDiff.SlicedFixtures"], True)
+    command("sliced-restore-tests", ["python3", "tools/verify.py", "test"], True)
+    public = dest / "formal/VerifiedDiff/Public.lean"
+    original_public = public.read_text()
+    anchor = "theorem sliced_run_complete (s : sliced.Session)"
+    if original_public.count(anchor) != 1:
+        raise RuntimeError("mutation anchor sliced-weakened-statement is ambiguous or missing")
+    try:
+        public.write_text(original_public.replace(anchor, anchor + " (vacuous : False)"))
+        command("sliced-weakened-statement", ["lake", "build", "VerifiedDiff.Contract"], False,
+                "error: formal/VerifiedDiff/Contract.lean:")
+    finally:
+        public.write_text(original_public)
+    command("sliced-restore-statement", ["lake", "build", "VerifiedDiff.Contract"], True)
+
+
 def fuel_mutations(dest, command):
     """Cumulative fuel, useful grants, protected cleanup and single settlement."""
     rust = dest / "crates/vdiff-kernel/src/fuel.rs"
@@ -487,6 +542,7 @@ def run_mutations(root, logs, review_record):
         admission_mutations(dest, command)
         workspace_mutations(dest, command)
         fuel_mutations(dest, command)
+        sliced_mutations(dest, command)
         rust = dest / "crates/vdiff-check/src/apply.rs"
         original = rust.read_text()
         cases = {

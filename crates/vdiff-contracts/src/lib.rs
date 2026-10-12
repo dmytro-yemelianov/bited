@@ -5,6 +5,7 @@ pub mod encoding;
 pub mod fuel;
 pub mod patch;
 pub mod plan;
+pub mod slicing;
 pub mod span;
 pub mod vdp1;
 pub mod workspace;

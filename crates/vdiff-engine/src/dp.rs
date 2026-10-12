@@ -25,7 +25,14 @@ pub fn cells(n: usize, m: usize) -> Result<usize, DiffError> {
 
 /// The distance from `source[i..]` to `target[j..]`, given the cells of the
 /// rows below `i` and of row `i` right of `j`. Row `i` starts at index `row`.
-fn cell(source: &[u8], target: &[u8], table: &[usize], i: usize, j: usize, row: usize) -> usize {
+pub(crate) fn cell(
+    source: &[u8],
+    target: &[u8],
+    table: &[usize],
+    i: usize,
+    j: usize,
+    row: usize,
+) -> usize {
     let width = target.len() + 1;
     if i == source.len() {
         return target.len() - j;
@@ -71,7 +78,14 @@ fn fill(source: &[u8], target: &[u8], table: &mut [usize], size: usize) {
 /// The `dp-delete-first-v1` transition at `(i, j)`, which is not the end:
 /// keep equal bytes, otherwise take the successor with the smaller distance,
 /// preferring deletion on equal distance. Row `i` starts at index `row`.
-fn choose(source: &[u8], target: &[u8], table: &[usize], i: usize, j: usize, row: usize) -> Kind {
+pub(crate) fn choose(
+    source: &[u8],
+    target: &[u8],
+    table: &[usize],
+    i: usize,
+    j: usize,
+    row: usize,
+) -> Kind {
     let width = target.len() + 1;
     if i == source.len() {
         return Kind::Insert;
@@ -91,7 +105,13 @@ fn choose(source: &[u8], target: &[u8], table: &[usize], i: usize, j: usize, row
 }
 
 /// The cursors and row start after one transition.
-fn advance(i: usize, j: usize, row: usize, width: usize, kind: Kind) -> (usize, usize, usize) {
+pub(crate) fn advance(
+    i: usize,
+    j: usize,
+    row: usize,
+    width: usize,
+    kind: Kind,
+) -> (usize, usize, usize) {
     match kind {
         Kind::Keep => (i + 1, j + 1, row + width),
         Kind::Delete => (i + 1, j, row + width),
@@ -101,7 +121,7 @@ fn advance(i: usize, j: usize, row: usize, width: usize, kind: Kind) -> (usize, 
 
 /// Appends one transition to the spans `out[..k]`, extending the last span
 /// when the kind repeats. The caller guarantees `k <= out.len()`.
-fn push(out: &mut [Span], k: usize, kind: Kind) -> Result<usize, DiffError> {
+pub(crate) fn push(out: &mut [Span], k: usize, kind: Kind) -> Result<usize, DiffError> {
     if k > 0 && same_kind(out[k - 1].kind, kind) {
         let len = out[k - 1].len;
         out[k - 1] = Span { kind, len: len + 1 };

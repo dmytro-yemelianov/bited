@@ -115,4 +115,25 @@ pub mod roots {
     ) -> vdiff_contracts::fuel::FuelSnapshot {
         vdiff_kernel::fuel::snapshot(ledger)
     }
+
+    pub fn diff_start<'a>(
+        source: &'a [u8],
+        target: &'a [u8],
+        table: &'a mut [usize],
+        out: &'a mut [Span],
+    ) -> Result<vdiff_engine::sliced::Session<'a>, DiffError> {
+        vdiff_engine::sliced::start(source, target, table, out)
+    }
+    pub fn diff_advance(
+        session: vdiff_engine::sliced::Session<'_>,
+        grant: usize,
+    ) -> (
+        vdiff_contracts::slicing::DiffReport,
+        vdiff_engine::sliced::Session<'_>,
+    ) {
+        vdiff_engine::sliced::advance(session, grant)
+    }
+    pub fn diff_output(session: vdiff_engine::sliced::Session<'_>) -> Option<&[Span]> {
+        vdiff_engine::sliced::into_output(session)
+    }
 }

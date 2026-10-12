@@ -3,6 +3,7 @@ import VerifiedDiff.Spec.Patch
 import VerifiedDiff.Spec.Normalization
 import VerifiedDiff.Spec.Vdp1
 import VerifiedDiff.Spec.Diff
+import VerifiedDiff.Spec.SlicedDiff
 import VerifiedDiff.Spec.Plan
 import VerifiedDiff.Spec.Admission
 import VerifiedDiff.Spec.Workspace
@@ -263,5 +264,77 @@ def absStorageResult {α β} (f : α → β) :
     core.result.Result α vdiff_contracts.workspace.StorageError → Except Spec.Workspace.Error β
   | .Ok x => .ok (f x)
   | .Err e => .error (absStorageError e)
+
+/-- Cell `(i, j)` holds the distance from `A[i..]` to `B[j..]`. -/
+def CellOk (A B : List U8) (t : List Usize) (i j : Nat) : Prop :=
+  ∃ d, t[i * (B.length + 1) + j]? = some d ∧ d.val = Spec.dist (A.drop i) (B.drop j)
+
+/-- Rows `i..` are filled. -/
+def RowsDone (A B : List U8) (t : List Usize) (i : Nat) : Prop :=
+  ∀ i' j', i ≤ i' → i' ≤ A.length → j' ≤ B.length → CellOk A B t i' j'
+
+/-- Row `i` is filled from column `j` on. -/
+def RowDone (A B : List U8) (t : List Usize) (i j : Nat) : Prop :=
+  ∀ j', j ≤ j' → j' ≤ B.length → CellOk A B t i j'
+
+structure SessionRel (s : sliced.Session) (a : Spec.SlicedDiff.State) : Prop where
+  cells : Spec.cells s.source.length s.target.length ≤ s.table.length
+  i : s.cursor.i.val ≤ s.source.length
+  j : s.cursor.j.val ≤ s.target.length
+  row : s.cursor.row.val = s.cursor.i.val * (s.target.length + 1)
+  spans : s.cursor.spans.val ≤ s.out.length
+  processed : s.cursor.processed.val = a.past.length
+  word : Spec.SlicedDiff.Word (Spec.trace s.source.val s.target.val) a
+  failed : a.failed = s.cursor.failed
+  phase : if s.cursor.filling then
+      a.cellsLeft = s.cursor.row.val + s.cursor.j.val + 1 ∧ a.past = [] ∧ a.failed = false ∧
+        RowsDone s.source.val s.target.val s.table.val (s.cursor.i.val + 1) ∧
+        RowDone s.source.val s.target.val s.table.val s.cursor.i.val (s.cursor.j.val + 1)
+    else
+      a.cellsLeft = 0 ∧ RowsDone s.source.val s.target.val s.table.val 0 ∧
+        a.todo = Spec.trace (s.source.val.drop s.cursor.i.val) (s.target.val.drop s.cursor.j.val)
+  output : a.failed = false → (s.out.val.take s.cursor.spans.val).map absSpan = Spec.runs a.past
+
+def SessionFrame (s t : sliced.Session) : Prop :=
+  t.source = s.source ∧ t.target = s.target ∧ t.table.length = s.table.length ∧
+    t.out.length = s.out.length
+
+def SessionBack (s : sliced.Session) (back : sliced.Session → sliced.Session) : Prop :=
+  ∀ t, back t = { s with table := t.table, out := t.out }
+
+def SlicedStartPost (source target : Slice U8) (table : Slice Usize)
+    (out : Slice vdiff_contracts.span.Span)
+    (r : core.result.Result sliced.Session vdiff_contracts.diff.DiffError)
+    (back : core.result.Result sliced.Session vdiff_contracts.diff.DiffError →
+      Slice Usize × Slice vdiff_contracts.span.Span) : Prop :=
+  match r with
+  | .Ok s => s.source = source ∧ s.target = target ∧ s.table = table ∧ s.out = out ∧
+      SessionRel s (Spec.SlicedDiff.initial source.val target.val) ∧
+      ∀ t, back t = match t with | .Ok t => (t.table, t.out) | .Err _ => (table, out)
+  | .Err e => e = .Workspace ∧ table.length < Spec.cells source.length target.length ∧
+      ∀ t, back t = (table, out)
+
+def absDiffOutcome : vdiff_contracts.slicing.DiffOutcome → Spec.SlicedDiff.Outcome
+  | .Yield => .yielded
+  | .Complete n => .complete n.val
+  | .Failed e => .failed (absDiffError e)
+
+/-- A proof-side composition of actual extracted public calls; no aggregate
+    native counter or additional Rust execution path is assumed. -/
+def runSliced : List Usize → sliced.Session → Aeneas.Std.Result (Nat × vdiff_contracts.slicing.DiffOutcome × sliced.Session)
+  | [], s => do
+    let ((r, t), _) ← sliced.advance s 0#usize
+    pure (r.work_used.val, r.outcome, t)
+  | grant :: rest, s => do
+    let ((r, t), _) ← sliced.advance s grant
+    let (used, status, u) ← runSliced rest t
+    pure (r.work_used.val + used, status, u)
+
+/-- The observations available after consuming a sequence of public calls. -/
+def observeSliced (grants : List Usize) (s : sliced.Session) :
+    Aeneas.Std.Result (Nat × Spec.SlicedDiff.Outcome × Option (List Spec.Span)) := do
+  let (used, status, t) ← runSliced grants s
+  let (out, _) ← sliced.into_output t
+  pure (used, absDiffOutcome status, out.map (fun o => o.val.map absSpan))
 
 end VerifiedDiff.Refinement

@@ -4,7 +4,7 @@
 
 - **Location:** worktree `/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f`, branch `casual-greeting-95b91c5f`. The repository has no remote. Nothing has been pushed, and `main` is untouched.
 - **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice is `b3913c1`. The payload-spooling slice is `0bac1d3`; complete encoder finalization and milestone closure are at tag `m1d` on this branch. Local tags are `m0`, `m1a`, `m1b`, `m1c` and `m1d`.
-- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`), pure configured table-cell admission (`7b81e9a`), byte workspace admission with native reference-buffer allocation (`f3c3784`), and the cumulative fuel ledger described below; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations.
+- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`), pure configured table-cell admission (`7b81e9a`), byte workspace admission with native reference-buffer allocation (`f3c3784`), the cumulative fuel ledger (`efb67b9`), and the bounded DP/traceback session described below; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations.
 - **Closed baseline gates:** M1d is closed at tag `m1d`. `cargo xtask evidence` passed the full historical and M1d suite; independent review is pinned and current, pending obligations are empty, and `evidence/m1d.json` reports `milestone_closed: true`. All source/configuration hashes and all 309 retained mutation-log hashes match. These are the historical M1d closure records; reproduce them from tag `m1d`. See `evidence/m1d-review.md` for the executed checks.
 
 | Milestone | Scope | Records |
@@ -198,6 +198,66 @@ strictly decreasing Nat rank. These are draft specification lemmas only, not
 proof-map obligations or a Rust/DP slicing claim. Promote them under a reviewed
 ADR and actual DP-state invariant before claiming the next implementation slice.
 
+## M1e bounded DP and traceback session
+
+ADR 0010 adds `vdiff-engine::sliced::{start, advance, into_output}` and contract
+reports. Session privately borrows both immutable input slices and both mutable
+workspace slices; it is neither Copy nor Clone. Construction is constant-work
+and rejects short tables before writes. Each unit computes one distance cell
+or attempts one trace transition; the failure attempt is charged. Phase and row
+changes are included in the relevant cell unit. Output-capacity failure latches.
+Zero and repeated terminal calls preserve the entire concrete session and use
+zero fuel; consuming an incomplete/failed session exposes no span slice.
+
+Aeneas rejected nested borrowed Session method signatures. Explicitly consuming
+and returning session ownership extracts with the unchanged pinned tools.
+Correspondence includes generated backward borrow functions. Independent
+`Spec/Slicing` supplies bounded generic iteration, exact work/state composition,
+positive progress and completion from a decreasing rank. `Spec/SlicedDiff` uses
+remaining cell count and the semantic policy trace; it does not simulate the
+Rust table. `SessionRel` links partial rows, cursors, trace prefix and output.
+The relation and table predicates live in Abstraction, keeping Statements
+independent from implementation proofs. Existing unsliced Diff proofs use the
+same unchanged table predicates after moving their definitions.
+
+The start, step, terminal, outcome, loop, advance and output operations are
+refined. Proof-side `runSliced`/`observeSliced` compose actual extracted public
+calls. Any equal-sum finite grant sequences give identical reported work,
+status and optional completed script, even if their Nat sum exceeds usize.
+Sufficient total fuel (cells plus trace length) completes with the exact
+established policy iff it fits, otherwise exactly OutputCapacity. Twenty new
+Statements/Contract/proof-map entries bring the total to 172. Clean fresh
+verification imports 58 modules and audits 7,813 declarations under the same
+axiom allowlist. All 37 Rust tests pass; 18 shared traces have Lean per-call
+work/outcome witnesses and concrete extracted API instances. Native exhaustive
+comparisons cover all 65,025 binary input pairs under three grant patterns,
+plus capacity failures under two patterns and buffer sentinel checks.
+
+Focused evidence in `evidence/m1e-sliced.json` and `evidence/m1e-sliced-logs/`
+retains all 36 steps, including 19 required rejections. All 138 source/configuration
+hashes and all 36 log hashes match. Nine Rust mutants extract and fail semantic
+proof goals plus the shared native traces: workspace equality, input binding,
+column and phase boundaries, failure latching, charging before work, grant
+overshoot, terminal detection and failed output visibility. A weakened completion
+theorem fails Contract. Clean/restored fresh full verification and native controls
+pass. Reproduce with `python3 evidence/m1e-sliced-runner.py`.
+Earlier preparatory attempts/probes in `.work/` are not closure evidence. The
+full historical M1e suite and separate independent milestone review remain
+pending. No M1e tag is present.
+
+Next: bounded physical initialization and integrating the same ledger across
+services. The existing native Vec::resize, host run, strict checker and codec
+are still synchronous. Scratch `.work/m1e-host-initialization-next.md` records
+API considerations. `.work/FuelSlicedBridge.lean` already proves settlement of
+an actual sliced report succeeds against its matching valid active grant and
+charges exactly that report, preserving the other pool. It is scratch only;
+promote under the next ADR/coordinator implementation before claiming integration.
+`.work/InitializationFoundation.lean` also proves exact initialization work
+and completion for a bounded abstract slot counter.
+`.work/m1e-sliced-checker-next.md` sketches one span-inspection unit, one KEEP
+byte-comparison unit and a final exact-coverage unit; it is design only.
+All other goal items remain tracked below.
+
 ## M1d foundation and Rust checker implemented
 
 - `Spec/Plan.lean` and `Proofs/Plan.lean` define and prove strict checking, exact coverage, the bridge from M1c reconstruction to strict validity, and lowering to the existing VDP1 `Document`.
@@ -358,8 +418,10 @@ known remaining M1e work**, through local milestone closure. Track completion
 against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
 
 - [x] Cumulative fuel ledger with protected cleanup allowance (ADR 0009).
-- [ ] Bounded initialization, DP, traceback, checker/codec/digest scans and cleanup,
-  ledger integration, useful-grant progress and slice partition equivalence.
+- [x] Bounded DP/traceback, useful-grant progress and arbitrary finite partition
+  equivalence for the actual extracted session (ADR 0010).
+- [ ] Bounded initialization, checker/codec/digest scans and cleanup, and
+  cumulative ledger integration across services.
 - [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage.
 - [ ] Latched decoder errors.
 - [ ] Pure lifecycle and generational capabilities; tentative versus final

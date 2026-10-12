@@ -274,4 +274,64 @@ theorem fuel_settle_charges : VerifiedDiff.Statements.FuelSettleCharges :=
 theorem fuel_errors_atomic : VerifiedDiff.Statements.FuelErrorsAtomic :=
   @VerifiedDiff.fuel_errors_atomic
 
+theorem sliced_spec_partitions : VerifiedDiff.Statements.SlicedSpecPartitions :=
+  @VerifiedDiff.Spec.SlicedDiff.partitions_eq
+
+theorem sliced_spec_complete : VerifiedDiff.Statements.SlicedSpecComplete :=
+  @VerifiedDiff.Spec.SlicedDiff.advance_complete
+
+theorem sliced_spec_initial : VerifiedDiff.Statements.SlicedSpecInitial :=
+  @VerifiedDiff.Spec.SlicedDiff.initial_complete
+
+theorem sliced_start_refines : VerifiedDiff.Statements.SlicedStartRefines :=
+  @VerifiedDiff.Refinement.sliced_start_refines
+
+theorem sliced_terminal_refines : VerifiedDiff.Statements.SlicedTerminalRefines :=
+  @VerifiedDiff.Refinement.sliced_terminal_refines
+
+theorem sliced_outcome_refines : VerifiedDiff.Statements.SlicedOutcomeRefines :=
+  @VerifiedDiff.Refinement.sliced_outcome_refines
+
+theorem sliced_step_refines : VerifiedDiff.Statements.SlicedStepRefines :=
+  @VerifiedDiff.Refinement.sliced_step_refines
+
+theorem sliced_advance_loop_refines : VerifiedDiff.Statements.SlicedAdvanceLoopRefines :=
+  @VerifiedDiff.Refinement.sliced_advance_loop_refines
+
+theorem sliced_advance_refines : VerifiedDiff.Statements.SlicedAdvanceRefines :=
+  @VerifiedDiff.Refinement.sliced_advance_refines
+
+theorem sliced_output_refines : VerifiedDiff.Statements.SlicedOutputRefines :=
+  @VerifiedDiff.Refinement.sliced_output_refines
+
+theorem sliced_run_refines : VerifiedDiff.Statements.SlicedRunRefines :=
+  @VerifiedDiff.Refinement.sliced_run_refines
+
+theorem sliced_observe_refines : VerifiedDiff.Statements.SlicedObserveRefines :=
+  @VerifiedDiff.Refinement.sliced_observe_refines
+
+theorem sliced_advance_zero : VerifiedDiff.Statements.SlicedAdvanceZero :=
+  @VerifiedDiff.Refinement.sliced_advance_zero
+
+theorem sliced_advance_terminal : VerifiedDiff.Statements.SlicedAdvanceTerminal :=
+  @VerifiedDiff.Refinement.sliced_advance_terminal
+
+theorem sliced_start_success : VerifiedDiff.Statements.SlicedStartSuccess :=
+  @VerifiedDiff.sliced_start_success
+
+theorem sliced_start_rejects : VerifiedDiff.Statements.SlicedStartRejects :=
+  @VerifiedDiff.sliced_start_rejects
+
+theorem sliced_advance_progress : VerifiedDiff.Statements.SlicedAdvanceProgress :=
+  @VerifiedDiff.sliced_advance_progress
+
+theorem sliced_partitions_equivalent : VerifiedDiff.Statements.SlicedPartitionsEquivalent :=
+  @VerifiedDiff.sliced_partitions_equivalent
+
+theorem sliced_run_complete : VerifiedDiff.Statements.SlicedRunComplete :=
+  @VerifiedDiff.sliced_run_complete
+
+theorem sliced_start_observe : VerifiedDiff.Statements.SlicedStartObserve :=
+  @VerifiedDiff.sliced_start_observe
+
 end VerifiedDiff.Contract

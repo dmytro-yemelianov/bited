@@ -10,6 +10,7 @@ import VerifiedDiff.Refinement.Spool
 import VerifiedDiff.Refinement.Admission
 import VerifiedDiff.Refinement.Workspace
 import VerifiedDiff.Refinement.Fuel
+import VerifiedDiff.Refinement.SlicedDiff
 import VerifiedDiff.Refinement.Finalize
 
 open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
@@ -816,5 +817,98 @@ theorem fuel_errors_atomic (s : vdiff_kernel.fuel.Ledger) (requested minimum use
     rintro ⟨r, t⟩ h e he
     subst r
     exact Spec.Fuel.cleanup_error _ _ _ h.symm
+
+/-- Every sufficiently sized table yields a bound, initially unchanged session. -/
+theorem sliced_start_success (source target : Slice U8) (table : Slice Usize)
+    (out : Slice vdiff_contracts.span.Span)
+    (hc : Spec.cells source.length target.length ≤ table.length) :
+    sliced.start source target table out ⦃ r back => ∃ s, r = .Ok s ∧
+      s.source = source ∧ s.target = target ∧ s.table = table ∧ s.out = out ∧
+      SessionRel s (Spec.SlicedDiff.initial source.val target.val) ∧
+      (∀ t, back (.Ok t) = (t.table, t.out)) ⦄ := by
+  apply spec_mono (sliced_start_refines source target table out)
+  rintro ⟨r, back⟩ h
+  cases r with
+  | Err e => have he := h.2.1; omega
+  | Ok s => exact ⟨s, rfl, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1,
+      fun t => h.2.2.2.2.2 (.Ok t)⟩
+
+theorem sliced_start_rejects (source target : Slice U8) (table : Slice Usize)
+    (out : Slice vdiff_contracts.span.Span)
+    (hc : table.length < Spec.cells source.length target.length) :
+    sliced.start source target table out ⦃ r back => r = .Err .Workspace ∧
+      ∀ t, back t = (table, out) ⦄ := by
+  apply spec_mono (sliced_start_refines source target table out)
+  rintro ⟨r, back⟩ h
+  cases r with
+  | Err e => exact ⟨congrArg _ h.1, h.2.2⟩
+  | Ok s =>
+    have he := h.2.2.2.2.1.cells
+    rw [h.1, h.2.1, h.2.2.1] at he
+    omega
+
+theorem sliced_advance_progress (s : sliced.Session) (a : Spec.SlicedDiff.State)
+    (grant : Usize) (h : SessionRel s a)
+    (hg : 0 < grant.val) (hd : Spec.SlicedDiff.done a = false) :
+    sliced.advance s grant ⦃ r _ => 0 < r.1.work_used.val ∧ r.1.work_used.val ≤ grant.val ⦄ := by
+  apply spec_mono (sliced_advance_refines s a grant h)
+  rintro ⟨r, back⟩ ⟨_, _, hu, hb, _⟩
+  exact ⟨hu ▸ Spec.SlicedDiff.advance_progress s.out.length grant.val a hg hd, hb⟩
+
+/-- Equal sums of grants give exactly the same reported work, final outcome and
+    optional completed script, for arbitrary finite sequences of actual calls. -/
+theorem sliced_partitions_equivalent (s : sliced.Session) (a : Spec.SlicedDiff.State)
+    (first second : List Usize) (h : SessionRel s a)
+    (hs : (first.map (·.val)).sum = (second.map (·.val)).sum) :
+    observeSliced first s ⦃ x => observeSliced second s ⦃ y => x = y ⦄ ⦄ := by
+  apply spec_mono (sliced_observe_refines first s a h)
+  intro x hx
+  apply spec_mono (sliced_observe_refines second s a h)
+  intro y hy
+  rw [hx, hy, hs]
+
+/-- Enough total fuel completes with the exact established policy script, or
+    precisely an output-capacity failure; the bound includes every DP cell. -/
+theorem sliced_run_complete (s : sliced.Session) (grants : List Usize)
+    (h : SessionRel s (Spec.SlicedDiff.initial s.source.val s.target.val))
+    (hg : Spec.cells s.source.length s.target.length + (Spec.trace s.source.val s.target.val).length ≤
+      (grants.map (·.val)).sum) :
+    observeSliced grants s ⦃ observed =>
+      observed.1 ≤ (grants.map (·.val)).sum ∧
+      observed.2 = if (Spec.diff s.source.val s.target.val).length ≤ s.out.length then
+        (.complete (Spec.diff s.source.val s.target.val).length, some (Spec.diff s.source.val s.target.val))
+      else (.failed .outputCapacity, none) ⦄ := by
+  apply spec_mono (sliced_observe_refines grants s _ h)
+  intro observed he
+  rw [he]
+  refine ⟨Spec.SlicedDiff.advance_bounded _ _ _, ?_⟩
+  obtain ⟨hd, hf, hp⟩ := Spec.SlicedDiff.initial_complete s.source.val s.target.val s.out.length
+    (grants.map (·.val)).sum hg
+  by_cases hc : (Spec.diff s.source.val s.target.val).length ≤ s.out.length
+  · have hn := hf.mpr hc
+    simp [Spec.SlicedDiff.outcome, hn, hd, hp hn, hc]
+  · have hn : (Spec.SlicedDiff.advance s.out.length (grants.map (·.val)).sum
+        (Spec.SlicedDiff.initial s.source.val s.target.val)).2.failed = true := by
+      cases hb : (Spec.SlicedDiff.advance s.out.length (grants.map (·.val)).sum
+        (Spec.SlicedDiff.initial s.source.val s.target.val)).2.failed <;> simp_all
+    simp [Spec.SlicedDiff.outcome, hn, hc]
+
+/-- Construction followed by any finite sequence of public advances and output
+    extraction refines the independent semantic state machine, including yields. -/
+theorem sliced_start_observe (source target : Slice U8) (table : Slice Usize)
+    (out : Slice vdiff_contracts.span.Span) (grants : List Usize)
+    (hc : Spec.cells source.length target.length ≤ table.length) :
+    sliced.start source target table out ⦃ r _ => ∃ s, r = .Ok s ∧
+      observeSliced grants s ⦃ observed =>
+        let expected := Spec.SlicedDiff.advance out.length (grants.map (·.val)).sum
+          (Spec.SlicedDiff.initial source.val target.val)
+        observed = (expected.1, Spec.SlicedDiff.outcome expected.2,
+          if expected.2.failed = false ∧ Spec.SlicedDiff.done expected.2 = true
+            then some (Spec.runs expected.2.past) else none) ⦄ ⦄ := by
+  apply spec_mono (sliced_start_success source target table out hc)
+  rintro ⟨r, back⟩ ⟨s, hr, hs, ht, htab, ho, hrel, _⟩
+  refine ⟨s, hr, ?_⟩
+  have hh := sliced_observe_refines grants s _ hrel
+  simpa only [ho] using hh
 
 end VerifiedDiff

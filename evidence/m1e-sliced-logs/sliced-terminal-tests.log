@@ -1,0 +1,24 @@
+   Compiling vdiff-engine v0.0.0 ($DISPOSABLE/crates/vdiff-engine)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.53s
+     Running tests/sliced.rs (target/aarch64-apple-darwin/debug/deps/sliced-c02bc18f802b7980)
+
+running 1 test
+test shared_sliced_traces ... FAILED
+
+failures:
+
+---- shared_sliced_traces stdout ----
+
+thread 'shared_sliced_traces' panicked at crates/vdiff-engine/tests/sliced.rs:199:13:
+assertion `left == right` failed: empty_complete
+  left: "1:Y"
+ right: "1:C:0"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    shared_sliced_traces
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vdiff-engine --test sliced`

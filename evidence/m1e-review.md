@@ -226,3 +226,64 @@ The ledger does not authenticate external reports; job/request/generation
 correlation belongs to the pending coordinator/capability work. Full historical
 M1e mutation evidence and independent review remain pending. Earlier focused
 artifacts refer to their historical checkpoints.
+
+## Bounded DP and traceback checkpoint
+
+[ADR 0010](../spec/0010-m1e-sliced-reference.md) adds a private borrowed engine
+session and explicit `advance(session, grant) -> (report, session)` ownership
+threading. Each named unit computes one distance cell or attempts one policy
+trace transition. The last cell/transition includes cursor/phase bookkeeping;
+capacity failure consumes its attempted unit and latches. Zero and terminal
+calls preserve the entire concrete session and report zero work. Consuming an
+incomplete or failed session exposes no span slice. The engine allocates nothing.
+
+The initial borrowed-method API failed pinned Aeneas extraction; explicit
+ownership threading extracts without changing the toolchain or adding custom
+models. The independent semantics tracks a remaining cell count and a prefix
+of the established policy trace rather than implementing the distance table.
+The refinement links partial table rows, cursor bounds, processed trace, output
+prefix and exact input/buffer binding. Generated backward borrow functions are
+part of the proof. Table invariants moved unchanged from Diff into Abstraction
+so reviewed Statements can describe the session without importing proofs.
+
+Twenty new Statements/Contract/proof-map bindings cover construction, a single
+step, terminal/outcome, bounded looping, advance, output, useful progress,
+zero/terminal identity, arbitrary actual-call composition and complete results.
+`runSliced` and `observeSliced` are proof-side sequences of actual extracted
+public calls. Equal total grants imply equal used work, outcome and exposed
+script. The aggregate is Nat and may exceed one native grant. A sum at least
+cells plus trace length yields the exact established policy script iff output
+capacity suffices, otherwise precisely OutputCapacity. It does not issue a
+trusted checker handle or replenish any job allowance.
+
+Executed clean controls pass all 172 required obligations, import all 58 project
+modules and audit 7,813 project declarations under the unchanged three-axiom
+allowlist. All 37 Rust tests pass. Eighteen shared traces check each report in
+Rust and Lean and instantiate extracted Rust API correspondence, including
+short tables, empty input, zero grants, DP/trace boundaries, coalescing, exact
+capacity, partial output visibility, terminal calls and spare buffers. Native
+exhaustive comparison covers all 65,025 binary pairs of lengths at most seven
+under three grant patterns, plus insufficient capacity under two patterns.
+
+[`m1e-sliced.json`](m1e-sliced.json) and `m1e-sliced-logs/` retain the complete
+36-step focused run, including 19 required rejections. All 138 source/configuration
+hashes and all 36 log hashes match. Each of nine Rust mutants extracts, fails
+semantic proof goals, and fails the shared native traces: workspace equality,
+source/target binding, column boundary, phase completion, failure latching,
+charging before work, grant overshoot, terminal detection and failed output
+visibility. A weakened completion theorem fails Contract. Full fresh verification
+and all native tests pass both before mutation and after restoration. Reproduce
+with `python3 evidence/m1e-sliced-runner.py`.
+
+Preparatory runs exposed proof-shape failures that did not meet the semantic
+rejection standard. Binding, phase, error-state and zero-work obligations now
+have explicit proof goals, and the final suite was rerun from an unchanged fresh
+snapshot. Only that complete run is retained as focused evidence. The full
+historical M1e suite and separate independent milestone review remain pending.
+
+Native physical initialization (`Vec::resize`), strict checking, encoding,
+digest scans and cleanup still need bounded adapters and shared ledger ownership.
+The synchronous host path is outside this slicing claim. Job-wide storage,
+decoder latching, lifecycle/capabilities/cancellation/single-use commit and native
+publication/SHA-256/CLI also remain. Earlier focused records describe their own
+historical checkpoints. M1e remains open and untagged.

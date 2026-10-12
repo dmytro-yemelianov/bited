@@ -14,3 +14,4 @@ import VerifiedDiff.FinalizedFixtures
 import VerifiedDiff.AdmissionFixtures
 import VerifiedDiff.WorkspaceFixtures
 import VerifiedDiff.FuelFixtures
+import VerifiedDiff.SlicedFixtures

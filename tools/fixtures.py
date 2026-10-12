@@ -645,8 +645,68 @@ def render_fuel(root: Path) -> str:
     return "\n".join(lines)
 
 
+def sliced_cases(root: Path):
+    for line in (root / "conformance/sliced.tsv").read_text().splitlines():
+        if line and not line.startswith("#"):
+            fields = line.split()
+            if len(fields) != 8:
+                raise ValueError("sliced fixture must have eight fields")
+            yield fields
+
+
+def render_sliced(root: Path) -> str:
+    lines = ["-- Generated from conformance/sliced.tsv by tools/fixtures.py.",
+             "import VerifiedDiff.Public", "",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_engine VerifiedDiffRust",
+             "open VerifiedDiff VerifiedDiff.Refinement", ""]
+    for name, src, dst, table, capacity, grants, reports, script in sliced_cases(root):
+        source = [] if src == "-" else list(bytes.fromhex(src))
+        target = [] if dst == "-" else list(bytes.fromhex(dst))
+        u8s = lambda data: "[" + ", ".join(f"{b}#u8" for b in data) + "]"
+        lines += [f"namespace VerifiedDiff.SlicedFixtures.{name}",
+                  f"def source : Slice U8 := Slice.from {u8s(source)} (by scalar_tac)",
+                  f"def target : Slice U8 := Slice.from {u8s(target)} (by scalar_tac)",
+                  f"def table : Slice Usize := Slice.from (List.replicate {table} 999#usize) (by scalar_tac)",
+                  f"def out : Slice vdiff_contracts.span.Span := Slice.from (List.replicate {capacity} ⟨.Insert, 777#usize⟩) (by scalar_tac)"]
+        if reports == "workspace":
+            lines += ["theorem rust_rejects : sliced.start source target table out ⦃ r back =>",
+                      "    r = .Err .Workspace ∧ ∀ t, back t = (table, out) ⦄ :=",
+                      "  sliced_start_rejects source target table out (by decide)"]
+        else:
+            gs = [int(g) for g in grants.split(",")]
+            rs = reports.split(",")
+            if len(gs) != len(rs):
+                raise ValueError("sliced grants/reports lengths differ")
+            lines += ["def s0 := Spec.SlicedDiff.initial source.val target.val"]
+            total = 0
+            for i, (g, r) in enumerate(zip(gs, rs)):
+                fields = r.split(":")
+                used = int(fields[0]); total += used
+                status = {"Y": ".yielded", "E": ".failed .outputCapacity", "C": ".complete " + fields[-1]}[fields[1]]
+                lines += [f"def s{i+1} := (Spec.SlicedDiff.advance {capacity} {g} s{i}).2",
+                          f"theorem report{i} : (Spec.SlicedDiff.advance {capacity} {g} s{i}).1 = {used} ∧",
+                          f"    Spec.SlicedDiff.outcome s{i+1} = {status} := by decide"]
+            ss = [] if script == "-" else [(v.split(":")[0], int(v.split(":")[1])) for v in script.split(",")]
+            output = f"some ({spec_spans(ss)})" if rs[-1].split(":")[1] == "C" else "none"
+            expected = f"({total}, {status}, {output})"
+            rust_grants = "[" + ", ".join(f"{g}#usize" for g in gs) + "]"
+            lines += [f"def grants : List Usize := {rust_grants}",
+                      "theorem rust_observes : sliced.start source target table out ⦃ r _ =>",
+                      f"    ∃ s, r = .Ok s ∧ observeSliced grants s ⦃ o => o = {expected} ⦄ ⦄ := by",
+                      "  apply spec_mono (sliced_start_observe source target table out grants (by decide))",
+                      "  rintro ⟨r, back⟩ ⟨s, hr, hs⟩",
+                      "  refine ⟨s, hr, ?_⟩",
+                      "  apply spec_mono hs",
+                      "  intro o ho",
+                      "  rw [ho]",
+                      "  decide"]
+        lines += [f"end VerifiedDiff.SlicedFixtures.{name}", ""]
+    return "\n".join(lines)
+
+
 def modules(root: Path) -> dict:
-    return {"formal/VerifiedDiff/FuelFixtures.lean": render_fuel(root),
+    return {"formal/VerifiedDiff/SlicedFixtures.lean": render_sliced(root),
+            "formal/VerifiedDiff/FuelFixtures.lean": render_fuel(root),
             "formal/VerifiedDiff/WorkspaceFixtures.lean": render_workspace(root),
             "formal/VerifiedDiff/Fixtures.lean": render(root),
             "formal/VerifiedDiff/PublicFixtures.lean": render_public(root),

@@ -1,0 +1,185 @@
+⚠ [1736/1741] Replayed VerifiedDiff.Proofs.SlicedDiff
+warning: formal/VerifiedDiff/Proofs/SlicedDiff.lean:37:16: This simp argument is unused:
+  hf
+
+Hint: Omit it from the simp argument list.
+  simp [hb,̵ ̵h̵f̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Proofs/SlicedDiff.lean:60:30: This simp argument is unused:
+  rank
+
+Hint: Omit it from the simp argument list.
+  simp_all ̵[̵r̵a̵n̵k̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1737/1741] Built VerifiedDiff.Generated.VdiffVerify (2.9s)
+✔ [1738/1741] Built VerifiedDiff.Refinement.Abstraction (1.6s)
+✔ [1739/1741] Built VerifiedDiff.Refinement.Normalization (2.3s)
+✔ [1740/1741] Built VerifiedDiff.Refinement.Diff (6.6s)
+✖ [1741/1741] Building VerifiedDiff.Refinement.SlicedDiff (3.4s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/SlicedDiff.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/SlicedDiff.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/SlicedDiff.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/SlicedDiff.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/SlicedDiff.setup.json --json
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:45:12: 'simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:46:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:45:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:46:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:92:17: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵,̵ ̵SlicedStartPost]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: formal/VerifiedDiff/Refinement/SlicedDiff.lean:226:4: unsolved goals
+case isFalse.isFalse
+s : sliced.Session
+a : Spec.SlicedDiff.State
+h : SessionRel s a
+hf : s.cursor.filling = true
+hidx : ↑s.cursor.i * (s.target.length + 1) + ↑s.cursor.j < Spec.cells s.source.length s.target.length
+hc : Spec.cells s.source.length s.target.length ≤ s.table.length
+hirow : ↑s.cursor.row = ↑s.cursor.i * (s.target.length + 1)
+value : Usize
+_✝¹ : [> let value ← dp.cell s.source s.target s.table s.cursor.i s.cursor.j s.cursor.row <]
+index : Usize
+_✝ : [> let index ← s.cursor.row + s.cursor.j <]
+hi✝¹ : ↑index = ↑s.cursor.row + ↑s.cursor.j
+old : Usize
+_ : [> let(old, s.table.set index) ← s.table.index_mut_usize index <]
+t : Slice Usize := s.table.set index value
+hj✝ : ↑s.cursor.j = 0
+hi✝ : ↑s.cursor.i = 0
+hp :
+  a.cellsLeft = 0 * ((↑s.target).length + 1) + 0 + 1 ∧
+    a.past = [] ∧
+      a.failed = false ∧
+        RowsDone (↑s.source) (↑s.target) (↑s.table) (0 + 1) ∧ RowDone (↑s.source) (↑s.target) (↑s.table) 0 (0 + 1)
+hleft : 0 * ((↑s.target).length + 1) + 0 + 1 > 0
+hmax : s.table.length ≤ Usize.max
+hv : ↑value = Spec.dist (List.drop 0 ↑s.source) (List.drop 0 ↑s.target)
+hold : old = (↑s.table)[0 * (s.target.length + 1) + 0]
+htlen : (s.table.set index value).length = s.table.length
+hrows : RowsDone (↑s.source) (↑s.target) (↑(s.table.set index value)) (0 + 1)
+hright : RowDone (↑s.source) (↑s.target) (↑(s.table.set index value)) 0 0
+h✝¹ : ¬s.cursor.j > 0#usize
+hj : ↑s.cursor.j = 0
+h✝ : ¬s.cursor.i > 0#usize
+hi : ↑s.cursor.i = 0
+hd : RowsDone (↑s.source) (↑s.target) (↑(s.table.set index value)) 0
+hh :
+  SessionRel
+    { source := s.source, target := s.target, table := s.table.set index value, out := s.out,
+      cursor :=
+        { i := 0#usize, j := 0#usize, row := 0#usize, spans := s.cursor.spans, processed := s.cursor.processed,
+          filling := false, failed := s.cursor.failed } }
+    { cellsLeft := 0, past := [], todo := Spec.trace (List.drop ↑0#usize ↑s.source) (List.drop ↑0#usize ↑s.target),
+      failed := false }
+hphase :
+  0 * ((↑s.target).length + 1) + 0 + 1 - 1 = 0 ∧
+    True ∧ a.todo = Spec.trace (List.drop ↑0#usize ↑s.source) (List.drop ↑0#usize ↑s.target)
+⊢ 0 = ↑0#usize + ↑0#usize + 1 ∧
+    True ∧
+      True ∧
+        RowsDone (↑s.source) (↑s.target) (↑(s.table.set index value)) (↑0#usize + 1) ∧
+          RowDone (↑s.source) (↑s.target) (↑(s.table.set index value)) (↑0#usize) (↑0#usize + 1)
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:211:35: This simp argument is unused:
+  htlen
+
+Hint: Omit it from the simp argument list.
+  simp [SessionFrame, h̵t̵l̵e̵n̵,̵ ̵t]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:211:42: This simp argument is unused:
+  t
+
+Hint: Omit it from the simp argument list.
+  simp [SessionFrame, htlen,̵ ̵t̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:223:37: This simp argument is unused:
+  htlen
+
+Hint: Omit it from the simp argument list.
+  simp [SessionFrame, h̵t̵l̵e̵n̵,̵ ̵t]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:223:44: This simp argument is unused:
+  t
+
+Hint: Omit it from the simp argument list.
+  simp [SessionFrame, htlen,̵ ̵t̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:228:37: This simp argument is unused:
+  htlen
+
+Hint: Omit it from the simp argument list.
+  simp [SessionFrame, h̵t̵l̵e̵n̵,̵ ̵t]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:228:44: This simp argument is unused:
+  t
+
+Hint: Omit it from the simp argument list.
+  simp [SessionFrame, htlen,̵ ̵t̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:234:53: This simp argument is unused:
+  hf
+
+Hint: Omit it from the simp argument list.
+  simp_all only [Bool.false_eq_true, ↓reduceIte, h̵f̵,̵ ̵t, and_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:234:60: This simp argument is unused:
+  and_self
+
+Hint: Omit it from the simp argument list.
+  simp_all only [Bool.false_eq_true, ↓reduceIte, hf, t,̵ ̵a̵n̵d̵_̵s̵e̵l̵f̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:240:5: Variable name `hlen` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:288:13: This simp argument is unused:
+  Spec.SlicedDiff.Word
+
+Hint: Omit it from the simp argument list.
+  simp only [S̵p̵e̵c̵.̵S̵l̵i̵c̵e̵d̵D̵i̵f̵f̵.̵W̵o̵r̵d̵,̵ ̵List.length_append] at hword
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:363:10: This simp argument is unused:
+  hcf
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵h̵c̵f̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:388:77: This simp argument is unused:
+  hcount
+
+Hint: Omit it from the simp argument list.
+  simp_all [WP.spec_ok, absDiffOutcome, Spec.SlicedDiff.outcome,̵ ̵h̵c̵o̵u̵n̵t̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:472:14: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp [W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵,̵ ̵haf, hd, hout, List.slice, h.output haf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.SlicedDiff
+error: build failed

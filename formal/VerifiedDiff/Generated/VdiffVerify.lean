@@ -2025,6 +2025,27 @@ structure vdiff_contracts.fuel.FuelSnapshot where
   active : Bool
   cleaning : Bool
 
+/-- [vdiff_contracts::slicing::DiffOutcome]
+    Source: 'crates/vdiff-contracts/src/slicing.rs', lines 4:0-4:20
+    Name pattern: [vdiff_contracts::slicing::DiffOutcome]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::slicing::DiffOutcome"]
+inductive vdiff_contracts.slicing.DiffOutcome where
+| Yield : vdiff_contracts.slicing.DiffOutcome
+| Complete : Std.Usize → vdiff_contracts.slicing.DiffOutcome
+| Failed :
+  vdiff_contracts.diff.DiffError →
+  vdiff_contracts.slicing.DiffOutcome
+
+/-- [vdiff_contracts::slicing::DiffReport]
+    Source: 'crates/vdiff-contracts/src/slicing.rs', lines 11:0-11:21
+    Name pattern: [vdiff_contracts::slicing::DiffReport]
+    Visibility: public -/
+@[rust_type "vdiff_contracts::slicing::DiffReport"]
+structure vdiff_contracts.slicing.DiffReport where
+  work_used : Std.Usize
+  outcome : vdiff_contracts.slicing.DiffOutcome
+
 /-- [vdiff_contracts::workspace::WorkspaceError]
     Source: 'crates/vdiff-contracts/src/workspace.rs', lines 4:0-4:23
     Name pattern: [vdiff_contracts::workspace::WorkspaceError]
@@ -2100,7 +2121,7 @@ def vdiff_engine.dp.cells
            ok (core.result.Result.Ok i1)
 
 /-- [vdiff_engine::dp::cell]:
-    Source: 'crates/vdiff-engine/src/dp.rs', lines 28:0-28:95
+    Source: 'crates/vdiff-engine/src/dp.rs', lines 28:0-35:10
     Name pattern: [vdiff_engine::dp::cell] -/
 @[rust_fun "vdiff_engine::dp::cell"]
 def vdiff_engine.dp.cell
@@ -2139,7 +2160,7 @@ def vdiff_engine.dp.cell
         else insert + 1#usize
 
 /-- [vdiff_engine::dp::fill_row]: loop 0:
-    Source: 'crates/vdiff-engine/src/dp.rs', lines 52:4-56:5
+    Source: 'crates/vdiff-engine/src/dp.rs', lines 59:4-63:5
     Name pattern: [vdiff_engine::dp::fill_row] -/
 @[rust_loop, rust_fun "vdiff_engine::dp::fill_row"]
 def vdiff_engine.dp.fill_row_loop
@@ -2158,7 +2179,7 @@ def vdiff_engine.dp.fill_row_loop
 partial_fixpoint
 
 /-- [vdiff_engine::dp::fill_row]:
-    Source: 'crates/vdiff-engine/src/dp.rs', lines 50:0-50:84
+    Source: 'crates/vdiff-engine/src/dp.rs', lines 57:0-57:84
     Name pattern: [vdiff_engine::dp::fill_row] -/
 @[rust_fun "vdiff_engine::dp::fill_row"]
 def vdiff_engine.dp.fill_row
@@ -2171,7 +2192,7 @@ def vdiff_engine.dp.fill_row
   vdiff_engine.dp.fill_row_loop source target table i row j
 
 /-- [vdiff_engine::dp::fill]: loop 0:
-    Source: 'crates/vdiff-engine/src/dp.rs', lines 64:4-68:5
+    Source: 'crates/vdiff-engine/src/dp.rs', lines 71:4-75:5
     Name pattern: [vdiff_engine::dp::fill] -/
 @[rust_loop, rust_fun "vdiff_engine::dp::fill"]
 def vdiff_engine.dp.fill_loop
@@ -2189,7 +2210,7 @@ def vdiff_engine.dp.fill_loop
 partial_fixpoint
 
 /-- [vdiff_engine::dp::fill]:
-    Source: 'crates/vdiff-engine/src/dp.rs', lines 60:0-60:71
+    Source: 'crates/vdiff-engine/src/dp.rs', lines 67:0-67:71
     Name pattern: [vdiff_engine::dp::fill] -/
 @[rust_fun "vdiff_engine::dp::fill"]
 def vdiff_engine.dp.fill
@@ -2204,7 +2225,7 @@ def vdiff_engine.dp.fill
   vdiff_engine.dp.fill_loop source target table width i2 size
 
 /-- [vdiff_engine::dp::choose]:
-    Source: 'crates/vdiff-engine/src/dp.rs', lines 74:0-74:96
+    Source: 'crates/vdiff-engine/src/dp.rs', lines 81:0-88:9
     Name pattern: [vdiff_engine::dp::choose] -/
 @[rust_fun "vdiff_engine::dp::choose"]
 def vdiff_engine.dp.choose
@@ -2238,7 +2259,7 @@ def vdiff_engine.dp.choose
         else ok vdiff_contracts.span.Kind.Insert
 
 /-- [vdiff_engine::dp::advance]:
-    Source: 'crates/vdiff-engine/src/dp.rs', lines 94:0-94:93
+    Source: 'crates/vdiff-engine/src/dp.rs', lines 108:0-114:26
     Name pattern: [vdiff_engine::dp::advance] -/
 @[rust_fun "vdiff_engine::dp::advance"]
 def vdiff_engine.dp.advance
@@ -2260,7 +2281,7 @@ def vdiff_engine.dp.advance
                                         ok (i, i1, row)
 
 /-- [vdiff_engine::dp::push]:
-    Source: 'crates/vdiff-engine/src/dp.rs', lines 104:0-104:75
+    Source: 'crates/vdiff-engine/src/dp.rs', lines 124:0-124:86
     Name pattern: [vdiff_engine::dp::push] -/
 @[rust_fun "vdiff_engine::dp::push"]
 def vdiff_engine.dp.push
@@ -2307,7 +2328,7 @@ def vdiff_engine.dp.push
       ok (core.result.Result.Ok i1, out1)
 
 /-- [vdiff_engine::dp::trace]: loop 0:
-    Source: 'crates/vdiff-engine/src/dp.rs', lines 129:4-141:1
+    Source: 'crates/vdiff-engine/src/dp.rs', lines 149:4-161:1
     Name pattern: [vdiff_engine::dp::trace] -/
 @[rust_loop, rust_fun "vdiff_engine::dp::trace"]
 def vdiff_engine.dp.trace_loop
@@ -2346,7 +2367,7 @@ def vdiff_engine.dp.trace_loop
 partial_fixpoint
 
 /-- [vdiff_engine::dp::trace]:
-    Source: 'crates/vdiff-engine/src/dp.rs', lines 118:0-123:29
+    Source: 'crates/vdiff-engine/src/dp.rs', lines 138:0-143:29
     Name pattern: [vdiff_engine::dp::trace] -/
 @[rust_fun "vdiff_engine::dp::trace"]
 def vdiff_engine.dp.trace
@@ -2361,7 +2382,7 @@ def vdiff_engine.dp.trace
     0#usize 0#usize
 
 /-- [vdiff_engine::dp::diff]:
-    Source: 'crates/vdiff-engine/src/dp.rs', lines 152:0-157:29
+    Source: 'crates/vdiff-engine/src/dp.rs', lines 172:0-177:29
     Name pattern: [vdiff_engine::dp::diff]
     Visibility: public -/
 @[rust_fun "vdiff_engine::dp::diff"]
@@ -2386,6 +2407,294 @@ def vdiff_engine.dp.diff
       let (r1, out1) ← vdiff_engine.dp.trace source target table1 out
       ok (r1, table1, out1)
   | core.result.Result.Err _ => ok (r, table, out)
+
+/-- [vdiff_engine::sliced::Cursor]
+    Source: 'crates/vdiff-engine/src/sliced.rs', lines 17:0-17:13
+    Name pattern: [vdiff_engine::sliced::Cursor] -/
+@[rust_type "vdiff_engine::sliced::Cursor"]
+structure vdiff_engine.sliced.Cursor where
+  i : Std.Usize
+  j : Std.Usize
+  row : Std.Usize
+  spans : Std.Usize
+  processed : Std.Usize
+  filling : Bool
+  failed : Bool
+
+/-- [vdiff_engine::sliced::Session]
+    Source: 'crates/vdiff-engine/src/sliced.rs', lines 9:0-9:22
+    Name pattern: [vdiff_engine::sliced::Session]
+    Visibility: public -/
+@[rust_type "vdiff_engine::sliced::Session" (mutRegions := #[0])]
+structure vdiff_engine.sliced.Session where
+  source : Slice Std.U8
+  target : Slice Std.U8
+  table : Slice Std.Usize
+  out : Slice vdiff_contracts.span.Span
+  cursor : vdiff_engine.sliced.Cursor
+
+/-- [vdiff_engine::sliced::start]:
+    Source: 'crates/vdiff-engine/src/sliced.rs', lines 28:0-33:35
+    Name pattern: [vdiff_engine::sliced::start]
+    Visibility: public -/
+@[rust_fun "vdiff_engine::sliced::start"]
+def vdiff_engine.sliced.start
+  (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
+  (out : Slice vdiff_contracts.span.Span) :
+  Result ((core.result.Result vdiff_engine.sliced.Session
+    vdiff_contracts.diff.DiffError) × (core.result.Result
+    vdiff_engine.sliced.Session vdiff_contracts.diff.DiffError → ((Slice
+    Std.Usize) × (Slice vdiff_contracts.span.Span))))
+  := do
+  let i := Slice.len source
+  let i1 := Slice.len target
+  let r ← vdiff_engine.dp.cells i i1
+  match r with
+  | core.result.Result.Ok size =>
+    let i2 := Slice.len table
+    if i2 < size
+    then
+      let back := fun r1 => (table, out)
+      ok (core.result.Result.Err vdiff_contracts.diff.DiffError.Workspace,
+        back)
+    else
+      let i3 := Slice.len target
+      let width ← i3 + 1#usize
+      let i4 := Slice.len source
+      let i5 := Slice.len target
+      let i6 ← size - width
+      let back :=
+        fun r1 =>
+          match r1 with
+          | core.result.Result.Ok (vdiff_engine.sliced.Session.mk _ _ s s1 _)
+            =>
+            (s, s1)
+          | _ => (table, out)
+      ok (core.result.Result.Ok
+        {
+          source,
+          target,
+          table,
+          out,
+          cursor :=
+            {
+              i := i4,
+              j := i5,
+              row := i6,
+              spans := 0#usize,
+              processed := 0#usize,
+              filling := true,
+              failed := false
+            }
+        }, back)
+  | core.result.Result.Err e =>
+    let back := fun r1 => (table, out)
+    ok (core.result.Result.Err e, back)
+
+/-- [vdiff_engine::sliced::terminal]:
+    Source: 'crates/vdiff-engine/src/sliced.rs', lines 59:0-59:56
+    Name pattern: [vdiff_engine::sliced::terminal] -/
+@[rust_fun "vdiff_engine::sliced::terminal"]
+def vdiff_engine.sliced.terminal
+  (cursor : vdiff_engine.sliced.Cursor) (n : Std.Usize) (m : Std.Usize) :
+  Result Bool
+  := do
+  if cursor.failed
+  then ok true
+  else
+    if cursor.filling
+    then ok false
+    else if cursor.i = n
+         then ok (cursor.j = m)
+         else ok false
+
+/-- [vdiff_engine::sliced::outcome]:
+    Source: 'crates/vdiff-engine/src/sliced.rs', lines 63:0-63:62
+    Name pattern: [vdiff_engine::sliced::outcome] -/
+@[rust_fun "vdiff_engine::sliced::outcome"]
+def vdiff_engine.sliced.outcome
+  (cursor : vdiff_engine.sliced.Cursor) (n : Std.Usize) (m : Std.Usize) :
+  Result vdiff_contracts.slicing.DiffOutcome
+  := do
+  if cursor.failed
+  then
+    ok (vdiff_contracts.slicing.DiffOutcome.Failed
+      vdiff_contracts.diff.DiffError.OutputCapacity)
+  else
+    let b ← vdiff_engine.sliced.terminal cursor n m
+    if b
+    then ok (vdiff_contracts.slicing.DiffOutcome.Complete cursor.spans)
+    else ok vdiff_contracts.slicing.DiffOutcome.Yield
+
+/-- [vdiff_engine::sliced::step]:
+    Source: 'crates/vdiff-engine/src/sliced.rs', lines 74:0-74:44
+    Name pattern: [vdiff_engine::sliced::step] -/
+@[rust_fun "vdiff_engine::sliced::step"]
+def vdiff_engine.sliced.step
+  (session : vdiff_engine.sliced.Session) :
+  Result (vdiff_engine.sliced.Session × (vdiff_engine.sliced.Session →
+    vdiff_engine.sliced.Session))
+  := do
+  if session.cursor.filling
+  then
+    let value ←
+      vdiff_engine.dp.cell session.source session.target session.table
+        session.cursor.i session.cursor.j session.cursor.row
+    let i ← session.cursor.row + session.cursor.j
+    let (_, index_mut_back) ← Slice.index_mut_usize session.table i
+    if session.cursor.j > 0#usize
+    then
+      let i1 ← session.cursor.j - 1#usize
+      let table := index_mut_back value
+      let back := fun s => { session with table := s.table, out := s.out }
+      ok ({ session with table, cursor := { session.cursor with j := i1 } },
+        back)
+    else
+      if session.cursor.i > 0#usize
+      then
+        let i1 ← session.cursor.i - 1#usize
+        let i2 := Slice.len session.target
+        let i3 ← i2 + 1#usize
+        let i4 ← session.cursor.row - i3
+        let i5 := Slice.len session.target
+        let table := index_mut_back value
+        let back := fun s => { session with table := s.table, out := s.out }
+        ok
+          ({
+             session
+               with
+               table,
+               cursor := { session.cursor with i := i1, j := i5, row := i4 }
+           }, back)
+      else
+        let table := index_mut_back value
+        let back := fun s => { session with table := s.table, out := s.out }
+        ok
+          ({
+             session
+               with
+               table,
+               cursor :=
+                 {
+                   session.cursor
+                     with
+                     i := 0#usize,
+                     j := 0#usize,
+                     row := 0#usize,
+                     filling := false
+                 }
+           }, back)
+  else
+    let kind ←
+      vdiff_engine.dp.choose session.source session.target session.table
+        session.cursor.i session.cursor.j session.cursor.row
+    let (r, out) ← vdiff_engine.dp.push session.out session.cursor.spans kind
+    match r with
+    | core.result.Result.Ok spans =>
+      let i := Slice.len session.target
+      let i1 ← i + 1#usize
+      let (i2, j, row) ←
+        vdiff_engine.dp.advance session.cursor.i session.cursor.j
+          session.cursor.row i1 kind
+      let i3 ← session.cursor.processed + 1#usize
+      let back := fun s => { session with table := s.table, out := s.out }
+      ok
+        ({
+           session
+             with
+             out,
+             cursor :=
+               { session.cursor with i := i2, j, row, spans, processed := i3 }
+         }, back)
+    | core.result.Result.Err _ =>
+      let back := fun s => { session with table := s.table, out := s.out }
+      ok
+        ({ session with out, cursor := { session.cursor with failed := true } },
+        back)
+
+/-- [vdiff_engine::sliced::advance]: loop 0:
+    Source: 'crates/vdiff-engine/src/sliced.rs', lines 125:4-131:5
+    Name pattern: [vdiff_engine::sliced::advance]
+    Visibility: public -/
+@[rust_loop, rust_fun "vdiff_engine::sliced::advance"]
+def vdiff_engine.sliced.advance_loop
+  (back : Slice Std.Usize → Slice vdiff_contracts.span.Span → ((Slice
+  Std.Usize) × (Slice vdiff_contracts.span.Span))) (s : Slice Std.U8)
+  (s1 : Slice Std.U8) (s2 : Slice Std.Usize)
+  (s3 : Slice vdiff_contracts.span.Span) (c : vdiff_engine.sliced.Cursor)
+  (grant : Std.Usize) (used : Std.Usize) :
+  Result ((Slice Std.U8) × (Slice Std.U8) × (Slice Std.Usize) × (Slice
+    vdiff_contracts.span.Span) × vdiff_engine.sliced.Cursor × Std.Usize ×
+    (Slice Std.Usize → Slice vdiff_contracts.span.Span → ((Slice Std.Usize)
+    × (Slice vdiff_contracts.span.Span))))
+  := do
+  if used < grant
+  then
+    let i := Slice.len s
+    let i1 := Slice.len s1
+    let b ← vdiff_engine.sliced.terminal c i i1
+    if b
+    then ok (s, s1, s2, s3, c, used, back)
+    else
+      let (s4, step_back) ←
+        vdiff_engine.sliced.step
+          { source := s, target := s1, table := s2, out := s3, cursor := c }
+      let used1 ← used + 1#usize
+      vdiff_engine.sliced.advance_loop
+        (fun s5 s6 => back (step_back { s4 with table := s5, out := s6 }).table
+          (step_back { s4 with table := s5, out := s6 }).out) s4.source
+        s4.target s4.table s4.out s4.cursor grant used1
+  else ok (s, s1, s2, s3, c, used, back)
+partial_fixpoint
+
+/-- [vdiff_engine::sliced::advance]:
+    Source: 'crates/vdiff-engine/src/sliced.rs', lines 123:0-123:83
+    Name pattern: [vdiff_engine::sliced::advance]
+    Visibility: public -/
+@[rust_fun "vdiff_engine::sliced::advance"]
+def vdiff_engine.sliced.advance
+  (session : vdiff_engine.sliced.Session) (grant : Std.Usize) :
+  Result ((vdiff_contracts.slicing.DiffReport × vdiff_engine.sliced.Session)
+    × (vdiff_engine.sliced.Session → vdiff_engine.sliced.Session))
+  := do
+  let (s, s1, s2, s3, c, used, back) ←
+    vdiff_engine.sliced.advance_loop (fun s4 s5 => (s4, s5)) session.source
+      session.target session.table session.out session.cursor grant 0#usize
+  let i := Slice.len s
+  let i1 := Slice.len s1
+  let «do» ← vdiff_engine.sliced.outcome c i i1
+  let back1 :=
+    fun s4 =>
+      let (s5, s6) := back s4.table s4.out
+      { session with table := s5, out := s6 }
+  ok (({ work_used := used, outcome := «do» },
+    { source := s, target := s1, table := s2, out := s3, cursor := c }), back1)
+
+/-- [vdiff_engine::sliced::into_output]:
+    Source: 'crates/vdiff-engine/src/sliced.rs', lines 141:0-141:59
+    Name pattern: [vdiff_engine::sliced::into_output]
+    Visibility: public -/
+@[rust_fun "vdiff_engine::sliced::into_output"]
+def vdiff_engine.sliced.into_output
+  (session : vdiff_engine.sliced.Session) :
+  Result ((Option (Slice vdiff_contracts.span.Span)) ×
+    vdiff_engine.sliced.Session)
+  := do
+  if session.cursor.failed
+  then ok (none, session)
+  else
+    let i := Slice.len session.source
+    let i1 := Slice.len session.target
+    let b ← vdiff_engine.sliced.terminal session.cursor i i1
+    if b
+    then
+      let s ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeToUsizeSlice
+          vdiff_contracts.span.Span) session.out
+          { «end» := session.cursor.spans }
+      ok (some s, session)
+    else ok (none, session)
 
 /-- [vdiff_kernel::admission::reference_cells]:
     Source: 'crates/vdiff-kernel/src/admission.rs', lines 7:0-7:93
@@ -2838,5 +3147,49 @@ def roots.fuel_snapshot
   Result vdiff_contracts.fuel.FuelSnapshot
   := do
   vdiff_kernel.fuel.snapshot ledger
+
+/-- [vdiff_verify::roots::diff_start]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 119:4-126:5
+    Visibility: public -/
+def roots.diff_start
+  (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
+  (out : Slice vdiff_contracts.span.Span) :
+  Result ((core.result.Result vdiff_engine.sliced.Session
+    vdiff_contracts.diff.DiffError) × (core.result.Result
+    vdiff_engine.sliced.Session vdiff_contracts.diff.DiffError → ((Slice
+    Std.Usize) × (Slice vdiff_contracts.span.Span))))
+  := do
+  vdiff_engine.sliced.start source target table out
+
+/-- [vdiff_verify::roots::diff_advance]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 127:4-135:5
+    Visibility: public -/
+def roots.diff_advance
+  (session : vdiff_engine.sliced.Session) (grant : Std.Usize) :
+  Result ((vdiff_contracts.slicing.DiffReport × vdiff_engine.sliced.Session)
+    × (vdiff_engine.sliced.Session → vdiff_engine.sliced.Session))
+  := do
+  let ((dr, s), advance_back) ← vdiff_engine.sliced.advance session grant
+  let back :=
+    fun s1 =>
+      {
+        session
+          with
+          table :=
+            (advance_back { s with table := s1.table, out := s1.out }).table,
+          out := (advance_back { s with table := s1.table, out := s1.out }).out
+      }
+  ok ((dr, s), back)
+
+/-- [vdiff_verify::roots::diff_output]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 136:4-138:5
+    Visibility: public -/
+def roots.diff_output
+  (session : vdiff_engine.sliced.Session) :
+  Result ((Option (Slice vdiff_contracts.span.Span)) ×
+    vdiff_engine.sliced.Session)
+  := do
+  let (o, s) ← vdiff_engine.sliced.into_output session
+  ok (o, { session with table := s.table, out := s.out })
 
 end VerifiedDiffRust

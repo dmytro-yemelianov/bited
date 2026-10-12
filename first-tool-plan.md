@@ -169,7 +169,10 @@ allocation/orchestration remains outside the extracted proof. See the
 [workspace ADR](spec/0008-m1e-reference-storage.md). The cumulative fuel ledger
 now separately reserves cleanup, bounds useful grants and charges actual work;
 its independent state-sequence invariants and Rust refinement are specified in
-[ADR 0009](spec/0009-m1e-fuel-ledger.md). M1e remains open; next are bounded
+[ADR 0009](spec/0009-m1e-fuel-ledger.md). ADR 0010 now extracts and refines a
+borrowed DP/traceback session with one-cell/one-transition units, exact charging,
+latched capacity failure, positive progress and arbitrary finite partition
+equivalence of actual Rust calls. M1e remains open; next are bounded
 service execution and ledger integration, job-wide snapshot/staging admission
 and kernel transitions.
 No M1e closure or release is claimed.

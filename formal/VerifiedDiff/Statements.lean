@@ -886,4 +886,153 @@ def FuelErrorsAtomic : Prop :=
     (vdiff_kernel.fuel.start_cleanup s ⦃ r t =>
       ∀ e, r = .Err e → absLedger t = absLedger s ⦄)
 
+open VerifiedDiff.Spec VerifiedDiff.Spec.SlicedDiff in
+def SlicedSpecPartitions : Prop :=
+  ∀ (capacity : Nat) (grants : List Nat) (s : State),
+    partitions capacity grants s = advance capacity grants.sum s
+
+open VerifiedDiff.Spec VerifiedDiff.Spec.SlicedDiff in
+def SlicedSpecComplete : Prop :=
+  ∀ (capacity fuel : Nat) (s : State) (h : rank s ≤ fuel),
+    done (advance capacity fuel s).2 = true
+
+open VerifiedDiff.Spec VerifiedDiff.Spec.SlicedDiff in
+def SlicedSpecInitial : Prop :=
+  ∀ {α : Type} [DecidableEq α] (a b : List α)
+    (capacity fuel : Nat) (hf : cells a.length b.length + (trace a b).length ≤ fuel),
+    let result := (advance capacity fuel (initial a b)).2
+    done result = true ∧
+      (result.failed = false ↔ (diff a b).length ≤ capacity) ∧
+      (result.failed = false → runs result.past = diff a b)
+
+def SlicedStartRefines : Prop :=
+  ∀ (source target : Slice U8) (table : Slice Usize)
+    (out : Slice vdiff_contracts.span.Span),
+    sliced.start source target table out ⦃ r back => SlicedStartPost source target table out r back ⦄
+
+def SlicedTerminalRefines : Prop :=
+  ∀ (s : sliced.Session) (a : Spec.SlicedDiff.State)
+    (h : SessionRel s a),
+    sliced.terminal s.cursor (Slice.len s.source) (Slice.len s.target) ⦃ b =>
+      b = Spec.SlicedDiff.done a ⦄
+
+def SlicedOutcomeRefines : Prop :=
+  ∀ (s : sliced.Session) (a : Spec.SlicedDiff.State)
+    (h : SessionRel s a),
+    sliced.outcome s.cursor (Slice.len s.source) (Slice.len s.target) ⦃ r =>
+      absDiffOutcome r = Spec.SlicedDiff.outcome a ⦄
+
+def SlicedStepRefines : Prop :=
+  ∀ (s : sliced.Session) (a : Spec.SlicedDiff.State)
+    (h : SessionRel s a) (hd : Spec.SlicedDiff.done a = false),
+    sliced.step s ⦃ t back => SessionFrame s t ∧
+      SessionRel t (Spec.SlicedDiff.step s.out.length a) ∧ SessionBack s back ⦄
+
+def SlicedAdvanceLoopRefines : Prop :=
+  ∀ (back : Slice Usize → Slice vdiff_contracts.span.Span → Slice Usize × Slice vdiff_contracts.span.Span)
+    (s : sliced.Session) (a : Spec.SlicedDiff.State) (grant used : Usize)
+    (h : SessionRel s a) (hu : used.val ≤ grant.val),
+    sliced.advance_loop back s.source s.target s.table s.out s.cursor grant used
+      ⦃ source target table out cursor finalUsed finalBack =>
+        let t : sliced.Session := ⟨source, target, table, out, cursor⟩
+        let expected := Spec.SlicedDiff.advance s.out.length (grant.val - used.val) a
+        SessionFrame s t ∧ SessionRel t expected.2 ∧
+          finalUsed.val = used.val + expected.1 ∧ finalUsed.val ≤ grant.val ∧ finalBack = back ⦄
+
+def SlicedAdvanceRefines : Prop :=
+  ∀ (s : sliced.Session) (a : Spec.SlicedDiff.State)
+    (grant : Usize) (h : SessionRel s a),
+    sliced.advance s grant ⦃ result back =>
+      let expected := Spec.SlicedDiff.advance s.out.length grant.val a
+      SessionFrame s result.2 ∧ SessionRel result.2 expected.2 ∧
+        result.1.work_used.val = expected.1 ∧ result.1.work_used.val ≤ grant.val ∧
+        absDiffOutcome result.1.outcome = Spec.SlicedDiff.outcome expected.2 ∧ SessionBack s back ⦄
+
+def SlicedOutputRefines : Prop :=
+  ∀ (s : sliced.Session) (a : Spec.SlicedDiff.State)
+    (h : SessionRel s a),
+    sliced.into_output s ⦃ result restored => restored = s ∧
+      result.map (fun out => out.val.map absSpan) =
+        (if a.failed = false ∧ Spec.SlicedDiff.done a = true then some (Spec.runs a.past) else none) ⦄
+
+def SlicedRunRefines : Prop :=
+  ∀ (grants : List Usize) (s : sliced.Session) (a : Spec.SlicedDiff.State)
+    (h : SessionRel s a),
+    runSliced grants s ⦃ used status t =>
+      let expected := Spec.SlicedDiff.advance s.out.length (grants.map (·.val)).sum a
+      SessionFrame s t ∧ SessionRel t expected.2 ∧ used = expected.1 ∧
+        absDiffOutcome status = Spec.SlicedDiff.outcome expected.2 ⦄
+
+def SlicedObserveRefines : Prop :=
+  ∀ (grants : List Usize) (s : sliced.Session) (a : Spec.SlicedDiff.State)
+    (h : SessionRel s a),
+    observeSliced grants s ⦃ observed =>
+      let expected := Spec.SlicedDiff.advance s.out.length (grants.map (·.val)).sum a
+      observed = (expected.1, Spec.SlicedDiff.outcome expected.2,
+        if expected.2.failed = false ∧ Spec.SlicedDiff.done expected.2 = true
+          then some (Spec.runs expected.2.past) else none) ⦄
+
+def SlicedAdvanceZero : Prop :=
+  ∀ (s : sliced.Session) (a : Spec.SlicedDiff.State)
+    (h : SessionRel s a),
+    sliced.advance s 0#usize ⦃ r back => r.2 = s ∧ r.1.work_used.val = 0 ∧
+      absDiffOutcome r.1.outcome = Spec.SlicedDiff.outcome a ∧ SessionBack s back ⦄
+
+def SlicedAdvanceTerminal : Prop :=
+  ∀ (s : sliced.Session) (a : Spec.SlicedDiff.State)
+    (grant : Usize) (h : SessionRel s a) (hd : Spec.SlicedDiff.done a = true),
+    sliced.advance s grant ⦃ r back => r.2 = s ∧ r.1.work_used.val = 0 ∧
+      absDiffOutcome r.1.outcome = Spec.SlicedDiff.outcome a ∧ SessionBack s back ⦄
+
+def SlicedStartSuccess : Prop :=
+  ∀ (source target : Slice U8) (table : Slice Usize)
+    (out : Slice vdiff_contracts.span.Span)
+    (hc : Spec.cells source.length target.length ≤ table.length),
+    sliced.start source target table out ⦃ r back => ∃ s, r = .Ok s ∧
+      s.source = source ∧ s.target = target ∧ s.table = table ∧ s.out = out ∧
+      SessionRel s (Spec.SlicedDiff.initial source.val target.val) ∧
+      (∀ t, back (.Ok t) = (t.table, t.out)) ⦄
+
+def SlicedStartRejects : Prop :=
+  ∀ (source target : Slice U8) (table : Slice Usize)
+    (out : Slice vdiff_contracts.span.Span)
+    (hc : table.length < Spec.cells source.length target.length),
+    sliced.start source target table out ⦃ r back => r = .Err .Workspace ∧
+      ∀ t, back t = (table, out) ⦄
+
+def SlicedAdvanceProgress : Prop :=
+  ∀ (s : sliced.Session) (a : Spec.SlicedDiff.State)
+    (grant : Usize) (h : SessionRel s a)
+    (hg : 0 < grant.val) (hd : Spec.SlicedDiff.done a = false),
+    sliced.advance s grant ⦃ r _ => 0 < r.1.work_used.val ∧ r.1.work_used.val ≤ grant.val ⦄
+
+def SlicedPartitionsEquivalent : Prop :=
+  ∀ (s : sliced.Session) (a : Spec.SlicedDiff.State)
+    (first second : List Usize) (h : SessionRel s a)
+    (hs : (first.map (·.val)).sum = (second.map (·.val)).sum),
+    observeSliced first s ⦃ x => observeSliced second s ⦃ y => x = y ⦄ ⦄
+
+def SlicedRunComplete : Prop :=
+  ∀ (s : sliced.Session) (grants : List Usize)
+    (h : SessionRel s (Spec.SlicedDiff.initial s.source.val s.target.val))
+    (hg : Spec.cells s.source.length s.target.length + (Spec.trace s.source.val s.target.val).length ≤
+      (grants.map (·.val)).sum),
+    observeSliced grants s ⦃ observed =>
+      observed.1 ≤ (grants.map (·.val)).sum ∧
+      observed.2 = if (Spec.diff s.source.val s.target.val).length ≤ s.out.length then
+        (.complete (Spec.diff s.source.val s.target.val).length, some (Spec.diff s.source.val s.target.val))
+      else (.failed .outputCapacity, none) ⦄
+
+def SlicedStartObserve : Prop :=
+  ∀ (source target : Slice U8) (table : Slice Usize)
+    (out : Slice vdiff_contracts.span.Span) (grants : List Usize)
+    (hc : Spec.cells source.length target.length ≤ table.length),
+    sliced.start source target table out ⦃ r _ => ∃ s, r = .Ok s ∧
+      observeSliced grants s ⦃ observed =>
+        let expected := Spec.SlicedDiff.advance out.length (grants.map (·.val)).sum
+          (Spec.SlicedDiff.initial source.val target.val)
+        observed = (expected.1, Spec.SlicedDiff.outcome expected.2,
+          if expected.2.failed = false ∧ Spec.SlicedDiff.done expected.2 = true
+            then some (Spec.runs expected.2.past) else none) ⦄ ⦄
+
 end VerifiedDiff.Statements

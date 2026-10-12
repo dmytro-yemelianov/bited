@@ -12,7 +12,7 @@ import tempfile
 import tomllib
 from collections import Counter
 from datetime import datetime, timezone
-from fixtures import fuel_cases, workspace_cases, admission_cases, finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
+from fixtures import sliced_cases, fuel_cases, workspace_cases, admission_cases, finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = dict(line.split("=", 1) for line in (ROOT / "tools/toolchain.env").read_text().splitlines() if line and not line.startswith("#"))
@@ -25,11 +25,11 @@ MILESTONE = "M1e"
 SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming "
          "application, M1c bounded reference diff (dp-delete-first-v1), "
          "M1d strict Rust plan validation and bounded VDP1 encoding with host digest finalization and detached policy metadata; "
-         "M1e engine/checker separation, proved cell/byte workspace admission, native reference allocation and cumulative fuel ledger (remaining kernel work pending)")
+         "M1e engine/checker separation, proved cell/byte workspace admission, native reference allocation, cumulative fuel ledger and bounded sliced DP/traceback (remaining kernel work pending)")
 # Boundary and admission slices preserve previous claims; they do not close M1e.
 PENDING_OBLIGATIONS = [
     "job-wide snapshot/staging admission and native file storage",
-    "sliced initialization/DP/traceback/checking/serialization/digest/cleanup execution and ledger integration",
+    "sliced initialization/checking/serialization/digest/cleanup execution and DP/traceback ledger integration",
     "latched decoder errors",
     "pure kernel lifecycle, capability, cancellation and single-use commit transitions",
     "native staging/publication behavior and CLI",
@@ -42,6 +42,12 @@ MUTATION_LOGS = ROOT / f"evidence/{MILESTONE.lower()}-mutations"
 # Theorem statements, the definitions they read, and the gates that check them.
 # Any change makes the recorded independent review stale.
 REVIEWED = [
+    "spec/0010-m1e-sliced-reference.md", "conformance/sliced.tsv",
+    "crates/vdiff-contracts/src/slicing.rs", "crates/vdiff-engine/src/sliced.rs",
+    "crates/vdiff-engine/tests/sliced.rs",
+    "formal/VerifiedDiff/Spec/Slicing.lean", "formal/VerifiedDiff/Proofs/Slicing.lean",
+    "formal/VerifiedDiff/Spec/SlicedDiff.lean", "formal/VerifiedDiff/Proofs/SlicedDiff.lean",
+    "formal/VerifiedDiff/Refinement/SlicedDiff.lean",
     "formal/VerifiedDiff/Spec/Edit.lean", "formal/VerifiedDiff/Spec/Cost.lean",
     "formal/VerifiedDiff/Spec/Patch.lean", "formal/VerifiedDiff/Spec/Normalization.lean",
     "formal/VerifiedDiff/Spec/Vdp1.lean", "formal/VerifiedDiff/Spec/Diff.lean",
@@ -363,6 +369,28 @@ def coverage():
         'fuel-settle-charges': 'VerifiedDiff.fuel_settle_charges',
         'fuel-errors-atomic': 'VerifiedDiff.fuel_errors_atomic'
     })
+    required.update({
+        'sliced-spec-partitions': 'VerifiedDiff.Spec.SlicedDiff.partitions_eq',
+        'sliced-spec-complete': 'VerifiedDiff.Spec.SlicedDiff.advance_complete',
+        'sliced-spec-initial': 'VerifiedDiff.Spec.SlicedDiff.initial_complete',
+        'sliced-start-refines': 'VerifiedDiff.Refinement.sliced_start_refines',
+        'sliced-terminal-refines': 'VerifiedDiff.Refinement.sliced_terminal_refines',
+        'sliced-outcome-refines': 'VerifiedDiff.Refinement.sliced_outcome_refines',
+        'sliced-step-refines': 'VerifiedDiff.Refinement.sliced_step_refines',
+        'sliced-advance-loop-refines': 'VerifiedDiff.Refinement.sliced_advance_loop_refines',
+        'sliced-advance-refines': 'VerifiedDiff.Refinement.sliced_advance_refines',
+        'sliced-output-refines': 'VerifiedDiff.Refinement.sliced_output_refines',
+        'sliced-run-refines': 'VerifiedDiff.Refinement.sliced_run_refines',
+        'sliced-observe-refines': 'VerifiedDiff.Refinement.sliced_observe_refines',
+        'sliced-advance-zero': 'VerifiedDiff.Refinement.sliced_advance_zero',
+        'sliced-advance-terminal': 'VerifiedDiff.Refinement.sliced_advance_terminal',
+        'sliced-start-success': 'VerifiedDiff.sliced_start_success',
+        'sliced-start-rejects': 'VerifiedDiff.sliced_start_rejects',
+        'sliced-advance-progress': 'VerifiedDiff.sliced_advance_progress',
+        'sliced-partitions-equivalent': 'VerifiedDiff.sliced_partitions_equivalent',
+        'sliced-run-complete': 'VerifiedDiff.sliced_run_complete',
+        'sliced-start-observe': 'VerifiedDiff.sliced_start_observe',
+    })
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):
@@ -467,7 +495,10 @@ def evidence():
         "standard_models_sha256": {str(p.relative_to(TOOL)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted((TOOL / "backends/lean/Aeneas/Std").rglob("*.lean"))},
         "proof_map": json.loads((ROOT / "evidence/proof-map.json").read_text()),
-        "fixtures": {"fuel_traces": len(list(fuel_cases(ROOT))),
+        "fixtures": {"sliced_traces": len(list(sliced_cases(ROOT))),
+                     "sliced_rust_instances": modules(ROOT)["formal/VerifiedDiff/SlicedFixtures.lean"].count("theorem rust_"),
+                     "sliced_exhaustive_binary_pairs": 65025,
+                     "fuel_traces": len(list(fuel_cases(ROOT))),
                      "fuel_rust_transition_instances": modules(ROOT)["formal/VerifiedDiff/FuelFixtures.lean"].count("_rust"),
                      "fuel_native_oracle_traces": 87846,
                      "shared_cases": len(fixtures), "rust_tests": rust_tests,
@@ -509,7 +540,7 @@ def evidence():
             "Pinned Aeneas scalar, result, and slice models correspond to Rust standard-library behavior",
             "Runtime rustc/code generation and the target execute Rust as specified",
             "The supplied DigestProvider terminates normally and computes the chosen digest of exactly its input; VDP1 production use requires SHA-256"],
-        "excluded": ["Myers and other diff engines (M2)", "sliced service execution and cumulative fuel ledger integration (M1e)",
+        "excluded": ["Myers and other diff engines (M2)", "sliced initialization/checking/codec/digest/cleanup and cumulative fuel ledger integration (M1e)",
             "native ABI/layout and allocator behavior (tested host boundary); job-wide snapshot/staging quotas",
             "SHA-256 provider and digest checks (host)",
             "filesystem publication", "budgeted/resumable kernel", "other target/build configurations"]}

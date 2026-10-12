@@ -9,18 +9,6 @@ namespace VerifiedDiff.Refinement
 
 /-! The distance table. -/
 
-/-- Cell `(i, j)` holds the distance from `A[i..]` to `B[j..]`. -/
-def CellOk (A B : List U8) (t : List Usize) (i j : Nat) : Prop :=
-  ∃ d, t[i * (B.length + 1) + j]? = some d ∧ d.val = Spec.dist (A.drop i) (B.drop j)
-
-/-- Rows `i..` are filled. -/
-def RowsDone (A B : List U8) (t : List Usize) (i : Nat) : Prop :=
-  ∀ i' j', i ≤ i' → i' ≤ A.length → j' ≤ B.length → CellOk A B t i' j'
-
-/-- Row `i` is filled from column `j` on. -/
-def RowDone (A B : List U8) (t : List Usize) (i j : Nat) : Prop :=
-  ∀ j', j ≤ j' → j' ≤ B.length → CellOk A B t i j'
-
 theorem RowDone.mono {A B : List U8} {t : List Usize} {i j j' : Nat} (h : RowDone A B t i j)
     (hj : j ≤ j') : RowDone A B t i j' := fun k h1 h2 => h k (by omega) h2
 
