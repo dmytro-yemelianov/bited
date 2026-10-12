@@ -193,4 +193,85 @@ theorem reference_storage_sound : VerifiedDiff.Statements.ReferenceStorageSound 
 theorem reference_storage_rejects : VerifiedDiff.Statements.ReferenceStorageRejects :=
   VerifiedDiff.reference_storage_rejects
 
+theorem fuel_spec_create_ok_iff : VerifiedDiff.Statements.FuelSpecCreateOkIff :=
+  @VerifiedDiff.Spec.Fuel.create_ok_iff
+
+theorem fuel_spec_create_valid : VerifiedDiff.Statements.FuelSpecCreateValid :=
+  @VerifiedDiff.Spec.Fuel.create_valid
+
+theorem fuel_spec_reserve_valid : VerifiedDiff.Statements.FuelSpecReserveValid :=
+  @VerifiedDiff.Spec.Fuel.reserve_valid
+
+theorem fuel_spec_reserve_success : VerifiedDiff.Statements.FuelSpecReserveSuccess :=
+  @VerifiedDiff.Spec.Fuel.reserve_success
+
+theorem fuel_spec_reserve_exhausted : VerifiedDiff.Statements.FuelSpecReserveExhausted :=
+  @VerifiedDiff.Spec.Fuel.reserve_exhausted
+
+theorem fuel_spec_reserve_progress : VerifiedDiff.Statements.FuelSpecReserveProgress :=
+  @VerifiedDiff.Spec.Fuel.reserve_progress
+
+theorem fuel_spec_reserve_error : VerifiedDiff.Statements.FuelSpecReserveError :=
+  @VerifiedDiff.Spec.Fuel.reserve_error
+
+theorem fuel_spec_settle_valid : VerifiedDiff.Statements.FuelSpecSettleValid :=
+  @VerifiedDiff.Spec.Fuel.settle_valid
+
+theorem fuel_spec_settle_charges : VerifiedDiff.Statements.FuelSpecSettleCharges :=
+  @VerifiedDiff.Spec.Fuel.settle_charges
+
+theorem fuel_spec_cleanup_valid : VerifiedDiff.Statements.FuelSpecCleanupValid :=
+  @VerifiedDiff.Spec.Fuel.cleanup_valid
+
+theorem fuel_spec_settle_error : VerifiedDiff.Statements.FuelSpecSettleError :=
+  @VerifiedDiff.Spec.Fuel.settle_error
+
+theorem fuel_spec_cleanup_error : VerifiedDiff.Statements.FuelSpecCleanupError :=
+  @VerifiedDiff.Spec.Fuel.cleanup_error
+
+theorem fuel_spec_cleanup_irreversible : VerifiedDiff.Statements.FuelSpecCleanupIrreversible :=
+  @VerifiedDiff.Spec.Fuel.cleanup_irreversible
+
+theorem fuel_spec_run_bounded : VerifiedDiff.Statements.FuelSpecRunBounded :=
+  @VerifiedDiff.Spec.Fuel.run_bounded
+
+theorem fuel_spec_run_cleanup : VerifiedDiff.Statements.FuelSpecRunCleanup :=
+  @VerifiedDiff.Spec.Fuel.run_cleanup
+
+theorem fuel_new_refines : VerifiedDiff.Statements.FuelNewRefines :=
+  @VerifiedDiff.Refinement.fuel_new_refines
+
+theorem fuel_balance_refines : VerifiedDiff.Statements.FuelBalanceRefines :=
+  @VerifiedDiff.Refinement.fuel_balance_refines
+
+theorem fuel_reserve_refines : VerifiedDiff.Statements.FuelReserveRefines :=
+  @VerifiedDiff.Refinement.fuel_reserve_refines
+
+theorem fuel_settle_refines : VerifiedDiff.Statements.FuelSettleRefines :=
+  @VerifiedDiff.Refinement.fuel_settle_refines
+
+theorem fuel_cleanup_refines : VerifiedDiff.Statements.FuelCleanupRefines :=
+  @VerifiedDiff.Refinement.fuel_cleanup_refines
+
+theorem fuel_snapshot_refines : VerifiedDiff.Statements.FuelSnapshotRefines :=
+  @VerifiedDiff.Refinement.fuel_snapshot_refines
+
+theorem fuel_new_success : VerifiedDiff.Statements.FuelNewSuccess :=
+  @VerifiedDiff.fuel_new_success
+
+theorem fuel_new_rejects : VerifiedDiff.Statements.FuelNewRejects :=
+  @VerifiedDiff.fuel_new_rejects
+
+theorem fuel_reserve_success : VerifiedDiff.Statements.FuelReserveSuccess :=
+  @VerifiedDiff.fuel_reserve_success
+
+theorem fuel_reserve_bounds : VerifiedDiff.Statements.FuelReserveBounds :=
+  @VerifiedDiff.fuel_reserve_bounds
+
+theorem fuel_settle_charges : VerifiedDiff.Statements.FuelSettleCharges :=
+  @VerifiedDiff.fuel_settle_charges
+
+theorem fuel_errors_atomic : VerifiedDiff.Statements.FuelErrorsAtomic :=
+  @VerifiedDiff.fuel_errors_atomic
+
 end VerifiedDiff.Contract

@@ -6,12 +6,33 @@ import VerifiedDiff.Spec.Diff
 import VerifiedDiff.Spec.Plan
 import VerifiedDiff.Spec.Admission
 import VerifiedDiff.Spec.Workspace
+import VerifiedDiff.Spec.Fuel
 import VerifiedDiff.Spec.Encoding
 
 open Aeneas Aeneas.Std
 open VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
 
 namespace VerifiedDiff.Refinement
+
+def absFuelError : vdiff_contracts.fuel.FuelError → Spec.Fuel.Error
+  | .CleanupLimit => .cleanupLimit
+  | .ActiveGrant => .activeGrant
+  | .ZeroMinimum => .zeroMinimum
+  | .Exhausted => .exhausted
+  | .BelowMinimum => .belowMinimum
+  | .NoGrant => .noGrant
+  | .Overreported => .overreported
+
+def absFuelResult {α β} (f : α → β) :
+    core.result.Result α vdiff_contracts.fuel.FuelError → Except Spec.Fuel.Error β
+  | .Ok x => .ok (f x)
+  | .Err e => .error (absFuelError e)
+
+def absLedger (s : vdiff_kernel.fuel.Ledger) : Spec.Fuel.Ledger :=
+  ⟨s.computation.val, s.cleanup.val, s.grant.val, s.active, s.cleaning⟩
+
+def absFuelSnapshot (s : vdiff_contracts.fuel.FuelSnapshot) : Spec.Fuel.Ledger :=
+  ⟨s.computation.val, s.cleanup.val, s.grant.val, s.active, s.cleaning⟩
 
 /-- The abstraction relation is part of the reviewed contract: public theorem
     statements read Rust values only through these functions. -/

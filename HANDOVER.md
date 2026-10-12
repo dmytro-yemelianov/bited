@@ -4,7 +4,7 @@
 
 - **Location:** worktree `/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f`, branch `casual-greeting-95b91c5f`. The repository has no remote. Nothing has been pushed, and `main` is untouched.
 - **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice is `b3913c1`. The payload-spooling slice is `0bac1d3`; complete encoder finalization and milestone closure are at tag `m1d` on this branch. Local tags are `m0`, `m1a`, `m1b`, `m1c` and `m1d`.
-- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`) pure configured table-cell admission (`7b81e9a`), and byte workspace admission with native reference-buffer allocation; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations.
+- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`), pure configured table-cell admission (`7b81e9a`), byte workspace admission with native reference-buffer allocation (`f3c3784`), and the cumulative fuel ledger described below; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations.
 - **Closed baseline gates:** M1d is closed at tag `m1d`. `cargo xtask evidence` passed the full historical and M1d suite; independent review is pinned and current, pending obligations are empty, and `evidence/m1d.json` reports `milestone_closed: true`. All source/configuration hashes and all 309 retained mutation-log hashes match. These are the historical M1d closure records; reproduce them from tag `m1d`. See `evidence/m1d-review.md` for the executed checks.
 
 | Milestone | Scope | Records |
@@ -146,6 +146,57 @@ and job-wide snapshot/staging admission. Decoder latching, capabilities,
 cancellation/single-use commit, filesystem publication and CLI also remain.
 M1e remains open; full historical mutation evidence and separate independent
 review are still required. Earlier focused records are historical checkpoints.
+
+## M1e cumulative fuel ledger
+
+ADR 0009 defines private, non-copyable `vdiff-kernel::fuel::Ledger` with separate
+computation and cleanup allowances. `new_ledger` rejects cleanup above total;
+`reserve` admits one outstanding grant, bounded by both request and selected
+pool, with explicit zero/minimum/exhaustion precedence. `settle` charges actual
+work, releases unused fuel and rejects overreporting without changing state.
+`start_cleanup` is irreversible, idempotent after settlement and cannot transfer
+computation fuel. All errors preserve the state. The snapshot is observation,
+not additional spendable fuel or authority. A coordinator must own one ledger
+per job; it has not yet been integrated into execution.
+
+Independent Nat proofs establish state validity, useful positive grants, exact
+charging, error atomicity, cleanup isolation and no replenishment through any
+finite action sequence. Every extracted operation is refined; settlement's
+precondition is the validity invariant established by construction and preserved
+by all transitions. Twenty-seven new Statements/Contract/proof-map bindings
+bring the total to 152. Fresh verification imports 52 project modules and audits
+7,032 declarations under the unchanged axiom allowlist. All 33 Rust tests pass.
+The 29 shared traces include 53 portable Rust-refinement transition instances.
+An independent cumulative-spending u128 oracle checks 87,846 four-action traces
+(351,384 transitions), and a long test spends 10,000 one-unit computation slices
+before exhausting computation and then spending the protected cleanup allowance.
+
+Focused evidence in `evidence/m1e-fuel.json` and `evidence/m1e-fuel-logs/`
+retains 36 steps, including 19 required rejections. All 127 source/configuration
+hashes and all 36 log hashes match. Each of nine core mutants extracts, fails
+semantic goals directly in Fuel refinement and panics in the native fuel tests;
+none relies on tactic-shape, identifier or heartbeat failures. A weakened
+useful-grant success theorem fails Contract. Clean and restored fresh full
+verification and native controls pass. Reproduce with
+`python3 evidence/m1e-fuel-runner.py`. The full historical M1e mutation suite and
+independent milestone review remain pending.
+
+Next: bounded reference DP and host initialization, with named work units,
+progress and partition equivalence. Existing `dp::cell`, `choose`, `advance`
+and `push` have reusable refinement lemmas in `Refinement/Diff.lean`; row offsets
+avoid nonlinear native arithmetic. The host's current `Vec::resize` and complete
+`run` remain synchronous and must not be covered by the ledger claim. Later
+checking/serialization/digest scans and cleanup also require bounded execution.
+The ledger does not authenticate reports: the coordinator must correlate job,
+request and service generation before settling; capability work remains pending.
+
+Scratch preparation for the next slice is `.work/m1e-slicing-design.md` and
+`.work/SlicingFoundation.lean`. The latter already passes `lake env lean` and
+proves a generic bounded driver's work bound, positive progress, exact two-slice
+composition, arbitrary finite partition equivalence and completion from a
+strictly decreasing Nat rank. These are draft specification lemmas only, not
+proof-map obligations or a Rust/DP slicing claim. Promote them under a reviewed
+ADR and actual DP-state invariant before claiming the next implementation slice.
 
 ## M1d foundation and Rust checker implemented
 
@@ -302,6 +353,28 @@ termination remain explicit host assumptions.
 
 ## Already assigned to M1e
 
+The user explicitly activated a persistent goal on 2026-10-12 covering **all
+known remaining M1e work**, through local milestone closure. Track completion
+against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
+
+- [x] Cumulative fuel ledger with protected cleanup allowance (ADR 0009).
+- [ ] Bounded initialization, DP, traceback, checker/codec/digest scans and cleanup,
+  ledger integration, useful-grant progress and slice partition equivalence.
+- [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage.
+- [ ] Latched decoder errors.
+- [ ] Pure lifecycle and generational capabilities; tentative versus final
+  validation, cancellation cutoff, checked identity exhaustion and single-use
+  commit bound to the exact sealed artifact and destination authorization.
+- [ ] Native safe staging/publication, no-clobber and explicit ambiguous/durability
+  outcomes, SHA-256 provider, byte diff/apply CLI and end-to-end hostile/fault tests.
+- [ ] Full M1e semantic mutation evidence, separate independent review and fixes,
+  current review pin, final evidence/coverage/docs, local commit and `m1e` tag.
+
+Each implementation slice retains independent Lean specifications, extraction
+refinement, public Statements/Contract bindings, shared fixtures and mutations.
+M1e remains open until every item is discharged. Later roadmap milestones are
+not implied to be implemented by this goal.
+
 These are in the plan's M1e row or the ADRs:
 - fuel accounting and sliced execution of the reference diff (section 5.3);
 - admission that enforces the configured cell or workspace limit before allocating the solver's table;
@@ -329,6 +402,7 @@ Commands: `cargo xtask test | extract | verify | mutations | evidence | review-s
 
 ## Lessons from completed milestones
 
+- **Avoid proof-placeholder spellings for Rust function names.** The generated-source gate rejects the standalone words `axiom`, `sorry` and `admit`, including qualified function names. The fuel constructor is `new_ledger`; do not weaken that gate for a naming collision.
 - **Unique mutation names.** The runner now rejects duplicate step names before executing or overwriting logs. Always check retained log hashes against the final mutation records before committing evidence.
 - **One shared extracted model.** The M1e verification root resolves this by
   making dependency leaves reachable in one graph; see the new ADR. The pinned Aeneas gives a generated enum's `Discriminant` instance a global name such as `instDiscriminantKindIsize`. Two models that share `vdiff_contracts::span::Kind` cannot be imported together. A facade crate that only re-exports others extracts nothing.

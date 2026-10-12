@@ -166,8 +166,12 @@ adds exact byte requests and span reservations, per-allocation bounds, and a
 native `ReferenceWorkspace` that admits before either fallible reservation.
 It reuses private buffers and checks input lengths before diff/validation; native
 allocation/orchestration remains outside the extracted proof. See the
-[workspace ADR](spec/0008-m1e-reference-storage.md). M1e remains open; next are
-fuel/sliced execution, job-wide snapshot/staging admission and kernel transitions.
+[workspace ADR](spec/0008-m1e-reference-storage.md). The cumulative fuel ledger
+now separately reserves cleanup, bounds useful grants and charges actual work;
+its independent state-sequence invariants and Rust refinement are specified in
+[ADR 0009](spec/0009-m1e-fuel-ledger.md). M1e remains open; next are bounded
+service execution and ledger integration, job-wide snapshot/staging admission
+and kernel transitions.
 No M1e closure or release is claimed.
 
 M1b's streaming proof connects arbitrary chunk partitions to the semantic `PatchDocument`; large ADD literals never require a matching in-memory allocation. Test truncation and boundaries inside headers, length fields and literals. M1e distinguishes tentative header/plan admission from final artifact validation. Test cancellation before and after the single-use commit authorization, duplicate commit events and generation exhaustion.

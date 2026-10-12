@@ -728,4 +728,162 @@ def ReferenceStorageRejects : Prop :=
       VerifiedDiff.Spec.Workspace.referenceStorage Usize.max (absWorkspaceLayout layout)
         (absWorkspaceLimits limits) n.val m.val = .error (absStorageError e) ⦄
 
+def FuelSpecCreateOkIff : Prop :=
+  ∀ (total cleanup : Nat) (s : VerifiedDiff.Spec.Fuel.Ledger),
+    VerifiedDiff.Spec.Fuel.create total cleanup = .ok s ↔
+      cleanup ≤ total ∧ s = ⟨total - cleanup, cleanup, 0, false, false⟩
+
+def FuelSpecCreateValid : Prop :=
+  ∀ (total cleanup max : Nat) (s : VerifiedDiff.Spec.Fuel.Ledger)
+    (ht : total ≤ max) (h : VerifiedDiff.Spec.Fuel.create total cleanup = .ok s),
+    VerifiedDiff.Spec.Fuel.Valid max s ∧ VerifiedDiff.Spec.Fuel.potential s = total
+
+def FuelSpecReserveValid : Prop :=
+  ∀ (s : VerifiedDiff.Spec.Fuel.Ledger) (requested minimum max : Nat)
+    (h : VerifiedDiff.Spec.Fuel.Valid max s),
+    VerifiedDiff.Spec.Fuel.Valid max (VerifiedDiff.Spec.Fuel.reserve s requested minimum).2 ∧
+      VerifiedDiff.Spec.Fuel.potential (VerifiedDiff.Spec.Fuel.reserve s requested minimum).2 = VerifiedDiff.Spec.Fuel.potential s
+
+def FuelSpecReserveSuccess : Prop :=
+  ∀ (s : VerifiedDiff.Spec.Fuel.Ledger) (requested minimum grant : Nat) (t : VerifiedDiff.Spec.Fuel.Ledger)
+    (h : VerifiedDiff.Spec.Fuel.reserve s requested minimum = (.ok grant, t)),
+grant ≤ requested ∧ grant ≤ VerifiedDiff.Spec.Fuel.balance s ∧ minimum > 0 ∧
+      (requested > 0 → minimum ≤ grant) ∧
+      t = { s with grant, active := true }
+
+def FuelSpecReserveExhausted : Prop :=
+  ∀ (s : VerifiedDiff.Spec.Fuel.Ledger) (requested minimum : Nat)
+    (ha : s.active = false) (hm : minimum > 0) (hr : requested > 0)
+    (hb : VerifiedDiff.Spec.Fuel.balance s < minimum),
+    VerifiedDiff.Spec.Fuel.reserve s requested minimum = (.error .exhausted, s)
+
+def FuelSpecReserveProgress : Prop :=
+  ∀ (s : VerifiedDiff.Spec.Fuel.Ledger) (requested minimum : Nat)
+    (ha : s.active = false) (hm : minimum > 0)
+    (hr : minimum ≤ requested) (hb : minimum ≤ VerifiedDiff.Spec.Fuel.balance s),
+    VerifiedDiff.Spec.Fuel.reserve s requested minimum =
+      (.ok (min requested (VerifiedDiff.Spec.Fuel.balance s)),
+        { s with grant := min requested (VerifiedDiff.Spec.Fuel.balance s), active := true })
+
+def FuelSpecReserveError : Prop :=
+  ∀ (s : VerifiedDiff.Spec.Fuel.Ledger) (requested minimum : Nat) (e : VerifiedDiff.Spec.Fuel.Error) (t : VerifiedDiff.Spec.Fuel.Ledger)
+    (h : VerifiedDiff.Spec.Fuel.reserve s requested minimum = (.error e, t)),
+    t = s
+
+def FuelSpecSettleValid : Prop :=
+  ∀ (s : VerifiedDiff.Spec.Fuel.Ledger) (used max : Nat) (h : VerifiedDiff.Spec.Fuel.Valid max s),
+    VerifiedDiff.Spec.Fuel.Valid max (VerifiedDiff.Spec.Fuel.settle s used).2 ∧ VerifiedDiff.Spec.Fuel.potential (VerifiedDiff.Spec.Fuel.settle s used).2 ≤ VerifiedDiff.Spec.Fuel.potential s
+
+def FuelSpecSettleCharges : Prop :=
+  ∀ (s : VerifiedDiff.Spec.Fuel.Ledger) (used max : Nat) (t : VerifiedDiff.Spec.Fuel.Ledger)
+    (hv : VerifiedDiff.Spec.Fuel.Valid max s) (h : VerifiedDiff.Spec.Fuel.settle s used = (.ok (), t)),
+    VerifiedDiff.Spec.Fuel.potential t + used = VerifiedDiff.Spec.Fuel.potential s ∧ t.active = false ∧ t.grant = 0 ∧
+      t.cleaning = s.cleaning ∧
+      (s.cleaning = false → t.cleanup = s.cleanup) ∧
+      (s.cleaning = true → t.computation = s.computation)
+
+def FuelSpecCleanupValid : Prop :=
+  ∀ (s : VerifiedDiff.Spec.Fuel.Ledger) (max : Nat) (h : VerifiedDiff.Spec.Fuel.Valid max s),
+    VerifiedDiff.Spec.Fuel.Valid max (VerifiedDiff.Spec.Fuel.startCleanup s).2 ∧ VerifiedDiff.Spec.Fuel.potential (VerifiedDiff.Spec.Fuel.startCleanup s).2 = VerifiedDiff.Spec.Fuel.potential s
+
+def FuelSpecSettleError : Prop :=
+  ∀ (s : VerifiedDiff.Spec.Fuel.Ledger) (used : Nat) (e : VerifiedDiff.Spec.Fuel.Error) (t : VerifiedDiff.Spec.Fuel.Ledger)
+    (h : VerifiedDiff.Spec.Fuel.settle s used = (.error e, t)),
+    t = s
+
+def FuelSpecCleanupError : Prop :=
+  ∀ (s : VerifiedDiff.Spec.Fuel.Ledger) (e : VerifiedDiff.Spec.Fuel.Error) (t : VerifiedDiff.Spec.Fuel.Ledger)
+    (h : VerifiedDiff.Spec.Fuel.startCleanup s = (.error e, t)),
+    t = s
+
+def FuelSpecCleanupIrreversible : Prop :=
+  ∀ (s : VerifiedDiff.Spec.Fuel.Ledger) (t : VerifiedDiff.Spec.Fuel.Ledger)
+    (h : VerifiedDiff.Spec.Fuel.startCleanup s = (.ok (), t)),
+    t.cleaning = true ∧ t.computation = s.computation ∧ t.cleanup = s.cleanup
+
+def FuelSpecRunBounded : Prop :=
+  ∀ (s : VerifiedDiff.Spec.Fuel.Ledger) (actions : List VerifiedDiff.Spec.Fuel.Action) (max : Nat)
+    (h : VerifiedDiff.Spec.Fuel.Valid max s),
+    VerifiedDiff.Spec.Fuel.Valid max (VerifiedDiff.Spec.Fuel.run s actions) ∧ VerifiedDiff.Spec.Fuel.potential (VerifiedDiff.Spec.Fuel.run s actions) ≤ VerifiedDiff.Spec.Fuel.potential s
+
+def FuelSpecRunCleanup : Prop :=
+  ∀ (s : VerifiedDiff.Spec.Fuel.Ledger) (actions : List VerifiedDiff.Spec.Fuel.Action) (h : s.cleaning = true),
+    (VerifiedDiff.Spec.Fuel.run s actions).cleaning = true
+
+def FuelNewRefines : Prop :=
+  ∀ (total cleanup : Usize),
+    vdiff_kernel.fuel.new_ledger total cleanup ⦃ r => absFuelResult absLedger r =
+      Spec.Fuel.create total.val cleanup.val ⦄
+
+def FuelBalanceRefines : Prop :=
+  ∀ (s : vdiff_kernel.fuel.Ledger),
+    vdiff_kernel.fuel.balance s ⦃ r => r.val = Spec.Fuel.balance (absLedger s) ⦄
+
+def FuelReserveRefines : Prop :=
+  ∀ (s : vdiff_kernel.fuel.Ledger) (requested minimum : Usize),
+    vdiff_kernel.fuel.reserve s requested minimum ⦃ r t =>
+      (absFuelResult (·.val) r, absLedger t) =
+        Spec.Fuel.reserve (absLedger s) requested.val minimum.val ⦄
+
+def FuelSettleRefines : Prop :=
+  ∀ (s : vdiff_kernel.fuel.Ledger) (used : Usize)
+    (hv : Spec.Fuel.Valid Usize.max (absLedger s)),
+    vdiff_kernel.fuel.settle s used ⦃ r t =>
+      (absFuelResult id r, absLedger t) = Spec.Fuel.settle (absLedger s) used.val ⦄
+
+def FuelCleanupRefines : Prop :=
+  ∀ (s : vdiff_kernel.fuel.Ledger),
+    vdiff_kernel.fuel.start_cleanup s ⦃ r t =>
+      (absFuelResult id r, absLedger t) = Spec.Fuel.startCleanup (absLedger s) ⦄
+
+def FuelSnapshotRefines : Prop :=
+  ∀ (s : vdiff_kernel.fuel.Ledger),
+    vdiff_kernel.fuel.snapshot s ⦃ r => absFuelSnapshot r = absLedger s ⦄
+
+def FuelNewSuccess : Prop :=
+  ∀ (total cleanup : Usize) (hc : cleanup.val ≤ total.val),
+    vdiff_kernel.fuel.new_ledger total cleanup ⦃ r => ∃ s, r = .Ok s ∧
+      Spec.Fuel.Valid Usize.max (absLedger s) ∧
+      Spec.Fuel.potential (absLedger s) = total.val ⦄
+
+def FuelNewRejects : Prop :=
+  ∀ (total cleanup : Usize) (hc : total.val < cleanup.val),
+    vdiff_kernel.fuel.new_ledger total cleanup ⦃ r => r = .Err .CleanupLimit ⦄
+
+def FuelReserveSuccess : Prop :=
+  ∀ (s : vdiff_kernel.fuel.Ledger) (requested minimum : Usize)
+    (ha : s.active = false) (hm : minimum.val > 0)
+    (hr : minimum.val ≤ requested.val) (hb : minimum.val ≤ Spec.Fuel.balance (absLedger s)),
+    vdiff_kernel.fuel.reserve s requested minimum ⦃ r t => ∃ grant,
+      r = .Ok grant ∧ grant.val = min requested.val (Spec.Fuel.balance (absLedger s)) ∧
+      absLedger t = { absLedger s with grant := grant.val, active := true } ⦄
+
+def FuelReserveBounds : Prop :=
+  ∀ (s : vdiff_kernel.fuel.Ledger) (requested minimum : Usize),
+    vdiff_kernel.fuel.reserve s requested minimum ⦃ r t => ∀ grant, r = .Ok grant →
+      grant.val ≤ requested.val ∧ grant.val ≤ Spec.Fuel.balance (absLedger s) ∧
+      minimum.val > 0 ∧ (requested.val > 0 → minimum.val ≤ grant.val) ∧
+      absLedger t = { absLedger s with grant := grant.val, active := true } ⦄
+
+def FuelSettleCharges : Prop :=
+  ∀ (s : vdiff_kernel.fuel.Ledger) (used : Usize)
+    (hv : Spec.Fuel.Valid Usize.max (absLedger s)),
+    vdiff_kernel.fuel.settle s used ⦃ r t =>
+      Spec.Fuel.Valid Usize.max (absLedger t) ∧
+      Spec.Fuel.potential (absLedger t) ≤ Spec.Fuel.potential (absLedger s) ∧
+      (r = .Ok () → Spec.Fuel.potential (absLedger t) + used.val = Spec.Fuel.potential (absLedger s) ∧
+        t.active = false ∧ t.grant.val = 0 ∧ t.cleaning = s.cleaning ∧
+        (s.cleaning = false → t.cleanup = s.cleanup) ∧
+        (s.cleaning = true → t.computation = s.computation)) ⦄
+
+def FuelErrorsAtomic : Prop :=
+  ∀ (s : vdiff_kernel.fuel.Ledger) (requested minimum used : Usize)
+    (hv : Spec.Fuel.Valid Usize.max (absLedger s)),
+    (vdiff_kernel.fuel.reserve s requested minimum ⦃ r t =>
+      ∀ e, r = .Err e → absLedger t = absLedger s ⦄) ∧
+    (vdiff_kernel.fuel.settle s used ⦃ r t =>
+      ∀ e, r = .Err e → absLedger t = absLedger s ⦄) ∧
+    (vdiff_kernel.fuel.start_cleanup s ⦃ r t =>
+      ∀ e, r = .Err e → absLedger t = absLedger s ⦄)
+
 end VerifiedDiff.Statements

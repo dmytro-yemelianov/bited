@@ -1,0 +1,14 @@
++ git -C $DISPOSABLE/.toolchains/aeneas diff --exit-code HEAD --
++ git -C $DISPOSABLE/.toolchains/aeneas/charon diff --exit-code HEAD --
++ $DISPOSABLE/.toolchains/aeneas/charon/bin/charon cargo --preset=aeneas --error-on-warnings --include vdiff_contracts --include vdiff_check --include vdiff_engine --include vdiff_kernel --start-from vdiff_verify --start-from vdiff_check --start-from vdiff_engine --start-from vdiff_kernel --dest-file $DISPOSABLE/.work/vdiff_verify.llbc -- --package vdiff-verify --lib --target aarch64-apple-darwin --no-default-features --locked
+   Compiling vdiff-contracts v0.0.0 ($DISPOSABLE/crates/vdiff-contracts)
+   Compiling vdiff-check v0.0.0 ($DISPOSABLE/crates/vdiff-check)
+   Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
+   Compiling vdiff-engine v0.0.0 ($DISPOSABLE/crates/vdiff-engine)
+   Compiling vdiff-verify v0.0.0 ($DISPOSABLE/crates/vdiff-verify)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.12s
++ $DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpj6rsap8l $DISPOSABLE/.work/vdiff_verify.llbc
+[[92mInfo[39m ] Imported: $DISPOSABLE/.work/vdiff_verify.llbc
+[[92mInfo[39m ] Generated: /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpj6rsap8l/VdiffVerify.lean
+[[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
+[[92mInfo[39m ] Total execution time: 14.731743 seconds

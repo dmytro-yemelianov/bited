@@ -12,7 +12,7 @@ import tempfile
 import tomllib
 from collections import Counter
 from datetime import datetime, timezone
-from fixtures import workspace_cases, admission_cases, finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
+from fixtures import fuel_cases, workspace_cases, admission_cases, finalized_cases, encoding_cases, cases, diff_cases, modules, normalize_cases, plan_cases, vdp1_cases
 
 ROOT = Path(__file__).resolve().parent.parent
 PINS = dict(line.split("=", 1) for line in (ROOT / "tools/toolchain.env").read_text().splitlines() if line and not line.startswith("#"))
@@ -25,11 +25,11 @@ MILESTONE = "M1e"
 SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 decoding and streaming "
          "application, M1c bounded reference diff (dp-delete-first-v1), "
          "M1d strict Rust plan validation and bounded VDP1 encoding with host digest finalization and detached policy metadata; "
-         "M1e engine/checker separation, proved cell/byte workspace admission and native reference allocation (remaining kernel work pending)")
+         "M1e engine/checker separation, proved cell/byte workspace admission, native reference allocation and cumulative fuel ledger (remaining kernel work pending)")
 # Boundary and admission slices preserve previous claims; they do not close M1e.
 PENDING_OBLIGATIONS = [
     "job-wide snapshot/staging admission and native file storage",
-    "fuel accounting and sliced DP execution",
+    "sliced initialization/DP/traceback/checking/serialization/digest/cleanup execution and ledger integration",
     "latched decoder errors",
     "pure kernel lifecycle, capability, cancellation and single-use commit transitions",
     "native staging/publication behavior and CLI",
@@ -45,6 +45,10 @@ REVIEWED = [
     "formal/VerifiedDiff/Spec/Edit.lean", "formal/VerifiedDiff/Spec/Cost.lean",
     "formal/VerifiedDiff/Spec/Patch.lean", "formal/VerifiedDiff/Spec/Normalization.lean",
     "formal/VerifiedDiff/Spec/Vdp1.lean", "formal/VerifiedDiff/Spec/Diff.lean",
+    "formal/VerifiedDiff/Spec/Fuel.lean", "formal/VerifiedDiff/Proofs/Fuel.lean",
+    "formal/VerifiedDiff/Refinement/Fuel.lean", "spec/0009-m1e-fuel-ledger.md",
+    "crates/vdiff-contracts/src/fuel.rs", "crates/vdiff-kernel/src/fuel.rs",
+    "crates/vdiff-kernel/tests/fuel.rs", "conformance/fuel.tsv",
     "formal/VerifiedDiff/Spec/Workspace.lean", "spec/0008-m1e-reference-storage.md",
     "crates/vdiff-kernel/src/workspace.rs", "crates/vdiff-kernel/tests/workspace.rs",
     "crates/vdiff-host/Cargo.toml", "crates/vdiff-host/src/lib.rs", "conformance/workspace.tsv",
@@ -330,6 +334,35 @@ def coverage():
         "reference-storage-success": "VerifiedDiff.reference_storage_success",
         "reference-storage-sound": "VerifiedDiff.reference_storage_sound",
         "reference-storage-rejects": "VerifiedDiff.reference_storage_rejects"}
+    required.update({
+        'fuel-spec-create-ok-iff': 'VerifiedDiff.Spec.Fuel.create_ok_iff',
+        'fuel-spec-create-valid': 'VerifiedDiff.Spec.Fuel.create_valid',
+        'fuel-spec-reserve-valid': 'VerifiedDiff.Spec.Fuel.reserve_valid',
+        'fuel-spec-reserve-success': 'VerifiedDiff.Spec.Fuel.reserve_success',
+        'fuel-spec-reserve-exhausted': 'VerifiedDiff.Spec.Fuel.reserve_exhausted',
+        'fuel-spec-reserve-progress': 'VerifiedDiff.Spec.Fuel.reserve_progress',
+        'fuel-spec-reserve-error': 'VerifiedDiff.Spec.Fuel.reserve_error',
+        'fuel-spec-settle-valid': 'VerifiedDiff.Spec.Fuel.settle_valid',
+        'fuel-spec-settle-charges': 'VerifiedDiff.Spec.Fuel.settle_charges',
+        'fuel-spec-cleanup-valid': 'VerifiedDiff.Spec.Fuel.cleanup_valid',
+        'fuel-spec-settle-error': 'VerifiedDiff.Spec.Fuel.settle_error',
+        'fuel-spec-cleanup-error': 'VerifiedDiff.Spec.Fuel.cleanup_error',
+        'fuel-spec-cleanup-irreversible': 'VerifiedDiff.Spec.Fuel.cleanup_irreversible',
+        'fuel-spec-run-bounded': 'VerifiedDiff.Spec.Fuel.run_bounded',
+        'fuel-spec-run-cleanup': 'VerifiedDiff.Spec.Fuel.run_cleanup',
+        'fuel-new-refines': 'VerifiedDiff.Refinement.fuel_new_refines',
+        'fuel-balance-refines': 'VerifiedDiff.Refinement.fuel_balance_refines',
+        'fuel-reserve-refines': 'VerifiedDiff.Refinement.fuel_reserve_refines',
+        'fuel-settle-refines': 'VerifiedDiff.Refinement.fuel_settle_refines',
+        'fuel-cleanup-refines': 'VerifiedDiff.Refinement.fuel_cleanup_refines',
+        'fuel-snapshot-refines': 'VerifiedDiff.Refinement.fuel_snapshot_refines',
+        'fuel-new-success': 'VerifiedDiff.fuel_new_success',
+        'fuel-new-rejects': 'VerifiedDiff.fuel_new_rejects',
+        'fuel-reserve-success': 'VerifiedDiff.fuel_reserve_success',
+        'fuel-reserve-bounds': 'VerifiedDiff.fuel_reserve_bounds',
+        'fuel-settle-charges': 'VerifiedDiff.fuel_settle_charges',
+        'fuel-errors-atomic': 'VerifiedDiff.fuel_errors_atomic'
+    })
     if required.keys() - {e["obligation"] for e in entries}:
         raise RuntimeError("proof map lacks required obligations")
     if len(entries) != len(required) or any(required.get(e["obligation"]) != e["theorem"] for e in entries):
@@ -434,7 +467,10 @@ def evidence():
         "standard_models_sha256": {str(p.relative_to(TOOL)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted((TOOL / "backends/lean/Aeneas/Std").rglob("*.lean"))},
         "proof_map": json.loads((ROOT / "evidence/proof-map.json").read_text()),
-        "fixtures": {"shared_cases": len(fixtures), "rust_tests": rust_tests,
+        "fixtures": {"fuel_traces": len(list(fuel_cases(ROOT))),
+                     "fuel_rust_transition_instances": modules(ROOT)["formal/VerifiedDiff/FuelFixtures.lean"].count("_rust"),
+                     "fuel_native_oracle_traces": 87846,
+                     "shared_cases": len(fixtures), "rust_tests": rust_tests,
                      "lean_proofs": "outcomes plus valid-case admission/capacity",
                      "public_success_instances": sum(case[5] == "ok" for case in fixtures),
                      "normalize_cases": len(normalize_fixtures),
@@ -473,7 +509,7 @@ def evidence():
             "Pinned Aeneas scalar, result, and slice models correspond to Rust standard-library behavior",
             "Runtime rustc/code generation and the target execute Rust as specified",
             "The supplied DigestProvider terminates normally and computes the chosen digest of exactly its input; VDP1 production use requires SHA-256"],
-        "excluded": ["Myers and other diff engines (M2)", "fuel accounting and sliced execution of the reference diff (M1e)",
+        "excluded": ["Myers and other diff engines (M2)", "sliced service execution and cumulative fuel ledger integration (M1e)",
             "native ABI/layout and allocator behavior (tested host boundary); job-wide snapshot/staging quotas",
             "SHA-256 provider and digest checks (host)",
             "filesystem publication", "budgeted/resumable kernel", "other target/build configurations"]}

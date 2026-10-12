@@ -1999,6 +1999,32 @@ inductive vdiff_contracts.diff.DiffError where
 | Workspace : vdiff_contracts.diff.DiffError
 | OutputCapacity : vdiff_contracts.diff.DiffError
 
+/-- [vdiff_contracts::fuel::FuelError]
+    Source: 'crates/vdiff-contracts/src/fuel.rs', lines 4:0-4:18
+    Name pattern: [vdiff_contracts::fuel::FuelError]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_contracts::fuel::FuelError"]
+inductive vdiff_contracts.fuel.FuelError where
+| CleanupLimit : vdiff_contracts.fuel.FuelError
+| ActiveGrant : vdiff_contracts.fuel.FuelError
+| ZeroMinimum : vdiff_contracts.fuel.FuelError
+| Exhausted : vdiff_contracts.fuel.FuelError
+| BelowMinimum : vdiff_contracts.fuel.FuelError
+| NoGrant : vdiff_contracts.fuel.FuelError
+| Overreported : vdiff_contracts.fuel.FuelError
+
+/-- [vdiff_contracts::fuel::FuelSnapshot]
+    Source: 'crates/vdiff-contracts/src/fuel.rs', lines 16:0-16:23
+    Name pattern: [vdiff_contracts::fuel::FuelSnapshot]
+    Visibility: public -/
+@[rust_type "vdiff_contracts::fuel::FuelSnapshot"]
+structure vdiff_contracts.fuel.FuelSnapshot where
+  computation : Std.Usize
+  cleanup : Std.Usize
+  grant : Std.Usize
+  active : Bool
+  cleaning : Bool
+
 /-- [vdiff_contracts::workspace::WorkspaceError]
     Source: 'crates/vdiff-contracts/src/workspace.rs', lines 4:0-4:23
     Name pattern: [vdiff_contracts::workspace::WorkspaceError]
@@ -2396,6 +2422,159 @@ def vdiff_kernel.admission.reference_cells
             vdiff_contracts.workspace.WorkspaceError.CellLimit)
         else ok (core.result.Result.Ok count)
 
+/-- [vdiff_kernel::fuel::Ledger]
+    Source: 'crates/vdiff-kernel/src/fuel.rs', lines 8:0-8:17
+    Name pattern: [vdiff_kernel::fuel::Ledger]
+    Visibility: public -/
+@[rust_type "vdiff_kernel::fuel::Ledger"]
+structure vdiff_kernel.fuel.Ledger where
+  computation : Std.Usize
+  cleanup : Std.Usize
+  grant : Std.Usize
+  active : Bool
+  cleaning : Bool
+
+/-- [vdiff_kernel::fuel::new_ledger]:
+    Source: 'crates/vdiff-kernel/src/fuel.rs', lines 16:0-16:76
+    Name pattern: [vdiff_kernel::fuel::new_ledger]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::fuel::new_ledger"]
+def vdiff_kernel.fuel.new_ledger
+  (total : Std.Usize) (cleanup : Std.Usize) :
+  Result (core.result.Result vdiff_kernel.fuel.Ledger
+    vdiff_contracts.fuel.FuelError)
+  := do
+  if cleanup > total
+  then ok (core.result.Result.Err vdiff_contracts.fuel.FuelError.CleanupLimit)
+  else
+    let i ← total - cleanup
+    ok (core.result.Result.Ok
+      {
+        computation := i,
+        cleanup,
+        grant := 0#usize,
+        active := false,
+        cleaning := false
+      })
+
+/-- [vdiff_kernel::fuel::balance]:
+    Source: 'crates/vdiff-kernel/src/fuel.rs', lines 29:0-29:36
+    Name pattern: [vdiff_kernel::fuel::balance] -/
+@[rust_fun "vdiff_kernel::fuel::balance"]
+def vdiff_kernel.fuel.balance
+  (ledger : vdiff_kernel.fuel.Ledger) : Result Std.Usize := do
+  if ledger.cleaning
+  then ok ledger.cleanup
+  else ok ledger.computation
+
+/-- [vdiff_kernel::fuel::reserve]:
+    Source: 'crates/vdiff-kernel/src/fuel.rs', lines 39:0-39:97
+    Name pattern: [vdiff_kernel::fuel::reserve]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::fuel::reserve"]
+def vdiff_kernel.fuel.reserve
+  (ledger : vdiff_kernel.fuel.Ledger) (requested : Std.Usize)
+  (minimum : Std.Usize) :
+  Result ((core.result.Result Std.Usize vdiff_contracts.fuel.FuelError) ×
+    vdiff_kernel.fuel.Ledger)
+  := do
+  if ledger.active
+  then
+    ok (core.result.Result.Err vdiff_contracts.fuel.FuelError.ActiveGrant,
+      ledger)
+  else
+    if minimum = 0#usize
+    then
+      ok (core.result.Result.Err vdiff_contracts.fuel.FuelError.ZeroMinimum,
+        ledger)
+    else
+      if requested = 0#usize
+      then
+        ok (core.result.Result.Ok 0#usize,
+          { ledger with grant := 0#usize, active := true })
+      else
+        let remaining ← vdiff_kernel.fuel.balance ledger
+        if remaining < minimum
+        then
+          ok (core.result.Result.Err vdiff_contracts.fuel.FuelError.Exhausted,
+            ledger)
+        else
+          if requested < minimum
+          then
+            ok (core.result.Result.Err
+              vdiff_contracts.fuel.FuelError.BelowMinimum, ledger)
+          else
+            if requested < remaining
+            then
+              ok (core.result.Result.Ok requested,
+                { ledger with grant := requested, active := true })
+            else
+              ok (core.result.Result.Ok remaining,
+                { ledger with grant := remaining, active := true })
+
+/-- [vdiff_kernel::fuel::settle]:
+    Source: 'crates/vdiff-kernel/src/fuel.rs', lines 70:0-70:72
+    Name pattern: [vdiff_kernel::fuel::settle]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::fuel::settle"]
+def vdiff_kernel.fuel.settle
+  (ledger : vdiff_kernel.fuel.Ledger) (used : Std.Usize) :
+  Result ((core.result.Result Unit vdiff_contracts.fuel.FuelError) ×
+    vdiff_kernel.fuel.Ledger)
+  := do
+  if ledger.active
+  then
+    if used > ledger.grant
+    then
+      ok (core.result.Result.Err vdiff_contracts.fuel.FuelError.Overreported,
+        ledger)
+    else
+      if ledger.cleaning
+      then
+        let i ← ledger.cleanup - used
+        ok (core.result.Result.Ok (),
+          { ledger with cleanup := i, grant := 0#usize, active := false })
+      else
+        let i ← ledger.computation - used
+        ok (core.result.Result.Ok (),
+          { ledger with computation := i, grant := 0#usize, active := false })
+  else
+    ok (core.result.Result.Err vdiff_contracts.fuel.FuelError.NoGrant, ledger)
+
+/-- [vdiff_kernel::fuel::start_cleanup]:
+    Source: 'crates/vdiff-kernel/src/fuel.rs', lines 88:0-88:66
+    Name pattern: [vdiff_kernel::fuel::start_cleanup]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::fuel::start_cleanup"]
+def vdiff_kernel.fuel.start_cleanup
+  (ledger : vdiff_kernel.fuel.Ledger) :
+  Result ((core.result.Result Unit vdiff_contracts.fuel.FuelError) ×
+    vdiff_kernel.fuel.Ledger)
+  := do
+  if ledger.active
+  then
+    ok (core.result.Result.Err vdiff_contracts.fuel.FuelError.ActiveGrant,
+      ledger)
+  else ok (core.result.Result.Ok (), { ledger with cleaning := true })
+
+/-- [vdiff_kernel::fuel::snapshot]:
+    Source: 'crates/vdiff-kernel/src/fuel.rs', lines 96:0-96:48
+    Name pattern: [vdiff_kernel::fuel::snapshot]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::fuel::snapshot"]
+def vdiff_kernel.fuel.snapshot
+  (ledger : vdiff_kernel.fuel.Ledger) :
+  Result vdiff_contracts.fuel.FuelSnapshot
+  := do
+  ok
+    {
+      computation := ledger.computation,
+      cleanup := ledger.cleanup,
+      grant := ledger.grant,
+      active := ledger.active,
+      cleaning := ledger.cleaning
+    }
+
 /-- [vdiff_kernel::workspace::buffer_bytes]:
     Source: 'crates/vdiff-kernel/src/workspace.rs', lines 7:0-11:32
     Name pattern: [vdiff_kernel::workspace::buffer_bytes]
@@ -2609,5 +2788,55 @@ def roots.reference_storage
     vdiff_contracts.workspace.StorageError)
   := do
   vdiff_kernel.workspace.reference_storage n m layout limits
+
+/-- [vdiff_verify::roots::fuel_new_ledger]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 89:4-94:5
+    Visibility: public -/
+def roots.fuel_new_ledger
+  (total : Std.Usize) (cleanup : Std.Usize) :
+  Result (core.result.Result vdiff_kernel.fuel.Ledger
+    vdiff_contracts.fuel.FuelError)
+  := do
+  vdiff_kernel.fuel.new_ledger total cleanup
+
+/-- [vdiff_verify::roots::fuel_reserve]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 95:4-101:5
+    Visibility: public -/
+def roots.fuel_reserve
+  (ledger : vdiff_kernel.fuel.Ledger) (requested : Std.Usize)
+  (minimum : Std.Usize) :
+  Result ((core.result.Result Std.Usize vdiff_contracts.fuel.FuelError) ×
+    vdiff_kernel.fuel.Ledger)
+  := do
+  vdiff_kernel.fuel.reserve ledger requested minimum
+
+/-- [vdiff_verify::roots::fuel_settle]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 102:4-107:5
+    Visibility: public -/
+def roots.fuel_settle
+  (ledger : vdiff_kernel.fuel.Ledger) (used : Std.Usize) :
+  Result ((core.result.Result Unit vdiff_contracts.fuel.FuelError) ×
+    vdiff_kernel.fuel.Ledger)
+  := do
+  vdiff_kernel.fuel.settle ledger used
+
+/-- [vdiff_verify::roots::fuel_start_cleanup]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 108:4-112:5
+    Visibility: public -/
+def roots.fuel_start_cleanup
+  (ledger : vdiff_kernel.fuel.Ledger) :
+  Result ((core.result.Result Unit vdiff_contracts.fuel.FuelError) ×
+    vdiff_kernel.fuel.Ledger)
+  := do
+  vdiff_kernel.fuel.start_cleanup ledger
+
+/-- [vdiff_verify::roots::fuel_snapshot]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 113:4-117:5
+    Visibility: public -/
+def roots.fuel_snapshot
+  (ledger : vdiff_kernel.fuel.Ledger) :
+  Result vdiff_contracts.fuel.FuelSnapshot
+  := do
+  vdiff_kernel.fuel.snapshot ledger
 
 end VerifiedDiffRust

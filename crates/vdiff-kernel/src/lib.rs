@@ -2,4 +2,5 @@
 #![no_std]
 #![forbid(unsafe_code)]
 pub mod admission;
+pub mod fuel;
 pub mod workspace;

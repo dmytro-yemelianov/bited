@@ -9,6 +9,7 @@ import VerifiedDiff.Refinement.Encoding
 import VerifiedDiff.Refinement.Spool
 import VerifiedDiff.Refinement.Admission
 import VerifiedDiff.Refinement.Workspace
+import VerifiedDiff.Refinement.Fuel
 import VerifiedDiff.Refinement.Finalize
 
 open Aeneas Aeneas.Std Result WP VerifiedDiffRust.vdiff_check VerifiedDiffRust.vdiff_engine VerifiedDiffRust
@@ -717,5 +718,103 @@ theorem reference_storage_rejects (n m : Usize)
   intro r h e he
   rw [he] at h
   exact h.symm
+
+theorem fuel_new_success (total cleanup : Usize) (hc : cleanup.val ≤ total.val) :
+    vdiff_kernel.fuel.new_ledger total cleanup ⦃ r => ∃ s, r = .Ok s ∧
+      Spec.Fuel.Valid Usize.max (absLedger s) ∧
+      Spec.Fuel.potential (absLedger s) = total.val ⦄ := by
+  apply spec_mono (fuel_new_refines total cleanup)
+  intro r h
+  have hs : Spec.Fuel.create total.val cleanup.val =
+      .ok ⟨total.val - cleanup.val, cleanup.val, 0, false, false⟩ := by
+    simp [Spec.Fuel.create, Nat.not_lt.mpr hc]
+  cases r with
+  | Err e => simp [absFuelResult, hs] at h
+  | Ok s =>
+    refine ⟨s, rfl, ?_⟩
+    exact Spec.Fuel.create_valid total.val cleanup.val Usize.max (absLedger s)
+      (by scalar_tac) h.symm
+
+theorem fuel_new_rejects (total cleanup : Usize) (hc : total.val < cleanup.val) :
+    vdiff_kernel.fuel.new_ledger total cleanup ⦃ r => r = .Err .CleanupLimit ⦄ := by
+  apply spec_mono (fuel_new_refines total cleanup)
+  intro r h
+  cases r with
+  | Ok s => simp [absFuelResult, Spec.Fuel.create, hc] at h
+  | Err e => cases e <;> simp_all [absFuelResult, absFuelError, Spec.Fuel.create]
+
+theorem fuel_reserve_success (s : vdiff_kernel.fuel.Ledger) (requested minimum : Usize)
+    (ha : s.active = false) (hm : minimum.val > 0)
+    (hr : minimum.val ≤ requested.val) (hb : minimum.val ≤ Spec.Fuel.balance (absLedger s)) :
+    vdiff_kernel.fuel.reserve s requested minimum ⦃ r t => ∃ grant,
+      r = .Ok grant ∧ grant.val = min requested.val (Spec.Fuel.balance (absLedger s)) ∧
+      absLedger t = { absLedger s with grant := grant.val, active := true } ⦄ := by
+  apply spec_mono (fuel_reserve_refines s requested minimum)
+  rintro ⟨r, t⟩ h
+  have hs := Spec.Fuel.reserve_progress (absLedger s) requested.val minimum.val ha hm hr hb
+  rw [hs] at h
+  cases r with
+  | Err e => simp [absFuelResult] at h
+  | Ok grant =>
+    simp only [absFuelResult, Prod.mk.injEq, Except.ok.injEq] at h
+    have hg : grant.val = min requested.val (Spec.Fuel.balance (absLedger s)) := by
+      simpa using h.1
+    exact ⟨grant, rfl, hg, by simpa [hg] using h.2⟩
+
+theorem fuel_reserve_bounds (s : vdiff_kernel.fuel.Ledger) (requested minimum : Usize) :
+    vdiff_kernel.fuel.reserve s requested minimum ⦃ r t => ∀ grant, r = .Ok grant →
+      grant.val ≤ requested.val ∧ grant.val ≤ Spec.Fuel.balance (absLedger s) ∧
+      minimum.val > 0 ∧ (requested.val > 0 → minimum.val ≤ grant.val) ∧
+      absLedger t = { absLedger s with grant := grant.val, active := true } ⦄ := by
+  apply spec_mono (fuel_reserve_refines s requested minimum)
+  rintro ⟨r, t⟩ h grant hr
+  subst r
+  exact Spec.Fuel.reserve_success (absLedger s) requested.val minimum.val grant.val
+    (absLedger t) h.symm
+
+theorem fuel_settle_charges (s : vdiff_kernel.fuel.Ledger) (used : Usize)
+    (hv : Spec.Fuel.Valid Usize.max (absLedger s)) :
+    vdiff_kernel.fuel.settle s used ⦃ r t =>
+      Spec.Fuel.Valid Usize.max (absLedger t) ∧
+      Spec.Fuel.potential (absLedger t) ≤ Spec.Fuel.potential (absLedger s) ∧
+      (r = .Ok () → Spec.Fuel.potential (absLedger t) + used.val = Spec.Fuel.potential (absLedger s) ∧
+        t.active = false ∧ t.grant.val = 0 ∧ t.cleaning = s.cleaning ∧
+        (s.cleaning = false → t.cleanup = s.cleanup) ∧
+        (s.cleaning = true → t.computation = s.computation)) ⦄ := by
+  apply spec_mono (fuel_settle_refines s used hv)
+  rintro ⟨r, t⟩ h
+  have ht : (Spec.Fuel.settle (absLedger s) used.val).2 = absLedger t :=
+    congrArg Prod.snd h.symm
+  have valid := Spec.Fuel.settle_valid (absLedger s) used.val Usize.max hv
+  rw [ht] at valid
+  refine ⟨valid.1, valid.2, ?_⟩
+  intro hr
+  subst r
+  have hc := Spec.Fuel.settle_charges (absLedger s) used.val Usize.max (absLedger t) hv h.symm
+  refine ⟨hc.1, hc.2.1, hc.2.2.1, hc.2.2.2.1, ?_, ?_⟩
+  · intro hs; exact UScalar.eq_of_val_eq (hc.2.2.2.2.1 hs)
+  · intro hs; exact UScalar.eq_of_val_eq (hc.2.2.2.2.2 hs)
+
+theorem fuel_errors_atomic (s : vdiff_kernel.fuel.Ledger) (requested minimum used : Usize)
+    (hv : Spec.Fuel.Valid Usize.max (absLedger s)) :
+    (vdiff_kernel.fuel.reserve s requested minimum ⦃ r t =>
+      ∀ e, r = .Err e → absLedger t = absLedger s ⦄) ∧
+    (vdiff_kernel.fuel.settle s used ⦃ r t =>
+      ∀ e, r = .Err e → absLedger t = absLedger s ⦄) ∧
+    (vdiff_kernel.fuel.start_cleanup s ⦃ r t =>
+      ∀ e, r = .Err e → absLedger t = absLedger s ⦄) := by
+  refine ⟨?_, ?_, ?_⟩
+  · apply spec_mono (fuel_reserve_refines s requested minimum)
+    rintro ⟨r, t⟩ h e he
+    subst r
+    exact Spec.Fuel.reserve_error _ _ _ _ _ h.symm
+  · apply spec_mono (fuel_settle_refines s used hv)
+    rintro ⟨r, t⟩ h e he
+    subst r
+    exact Spec.Fuel.settle_error _ _ _ _ h.symm
+  · apply spec_mono (fuel_cleanup_refines s)
+    rintro ⟨r, t⟩ h e he
+    subst r
+    exact Spec.Fuel.cleanup_error _ _ _ h.symm
 
 end VerifiedDiff

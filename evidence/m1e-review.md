@@ -181,3 +181,48 @@ job-wide snapshot/staging admission, decoder latching, kernel lifecycle,
 capabilities/cancellation/single-use commit and CLI/publication remain pending.
 Historical focused records describe their earlier commits; full M1e mutation
 evidence and separate independent review are still required before closure.
+
+## Cumulative fuel ledger checkpoint
+
+[ADR 0009](../spec/0009-m1e-fuel-ledger.md) defines the split between computation
+and protected cleanup, one outstanding grant, useful positive minimum grants,
+actual-work settlement, unchanged state on errors and irreversible cleanup.
+The private Rust ledger is neither Copy nor Clone. Observed balances include
+any pending grant; they are not permission to dispatch a second invocation.
+The later coordinator must bind this ledger to one job and settle before
+processing every normal outcome. Fault recovery may conservatively settle the
+entire grant once the worker cannot continue; no service integration is claimed.
+
+The independent Nat model proves preservation and no replenishment for arbitrary
+finite action sequences, useful-grant success/exhaustion, exact charging and
+cleanup-pool isolation. Complete extraction refinement covers all operations;
+settlement assumes the state invariant established by the constructor and
+preserved by the transition proofs. Twenty-seven additional Statements/Contract
+bindings give 152 required obligations. Fresh verification imports 52 modules
+and audits 7,032 declarations with the unchanged logical-axiom allowlist.
+
+All 33 native tests pass. Twenty-nine shared traces cover initial admission,
+zero fuel, exact and insufficient minima, repeated grants/settlements, errors,
+cleanup switching and native MAX boundaries. Fifty-three portable transitions
+instantiate the Rust refinement; all traces have kernel-checked Nat outcomes.
+The independent u128 oracle records cumulative spending against fixed pool
+limits across 87,846 four-action traces. A 10,000-iteration test charges one unit
+per slice until computation exhausts, then spends cleanup. These complement the
+proofs; they do not turn the synchronous DP or native allocation into slices.
+
+Focused evidence passes **36 steps, including 19 required rejections**, retained
+in [`m1e-fuel.json`](m1e-fuel.json) and `m1e-fuel-logs/`. Every one of 127 source/
+configuration hashes and 36 log hashes matches. All nine mutants extract and
+fail semantic goals directly in `Refinement/Fuel.lean`, then panic in native
+fuel tests: cleanup admission/isolation, grant capping, actual charging,
+duplicate reservation, minimum/report equality, cleanup transition and release.
+No tactic-shape, unknown-identifier or heartbeat failure is counted. A weakened
+useful-grant success theorem fails its Contract binding. Both clean and restored
+fresh full verification and native controls pass.
+
+Reproduce with `python3 evidence/m1e-fuel-runner.py`; it creates a unique
+disposable tree. This is focused evidence, not the full historical M1e suite.
+The ledger does not authenticate external reports; job/request/generation
+correlation belongs to the pending coordinator/capability work. Full historical
+M1e mutation evidence and independent review remain pending. Earlier focused
+artifacts refer to their historical checkpoints.

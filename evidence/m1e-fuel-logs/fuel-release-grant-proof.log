@@ -1,0 +1,52 @@
+✔ [1732/1734] Built VerifiedDiff.Generated.VdiffVerify (6.3s)
+✔ [1733/1734] Built VerifiedDiff.Refinement.Abstraction (4.9s)
+✖ [1734/1734] Building VerifiedDiff.Refinement.Fuel (3.4s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/Fuel.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Fuel.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Fuel.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Fuel.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Fuel.setup.json --json
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:15:2: 'all_goals try split_ifs <;> simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:16:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:15:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:16:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+error: formal/VerifiedDiff/Refinement/Fuel.lean:45:12: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+s : fuel.Ledger
+used i : Usize
+_ : [> let i ← s.cleanup - used <]
+hv : ↑s.computation + ↑s.cleanup ≤ Usize.max ∧ ↑s.grant ≤ ↑s.cleanup
+h✝² : s.active = true
+h✝¹ : ↑used ≤ ↑s.grant
+h✝ : s.cleaning = true
+i_post : ↑i = ↑s.cleanup - ↑used
+i_post1 : ↑used ≤ ↑s.cleanup
+⊢ False
+error: formal/VerifiedDiff/Refinement/Fuel.lean:45:12: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+s : fuel.Ledger
+used i : Usize
+_ : [> let i ← s.computation - used <]
+hv : ↑s.computation + ↑s.cleanup ≤ Usize.max ∧ ↑s.grant ≤ ↑s.computation
+h✝² : s.active = true
+h✝¹ : ↑used ≤ ↑s.grant
+h✝ : s.cleaning = false
+i_post : ↑i = ↑s.computation - ↑used
+i_post1 : ↑used ≤ ↑s.computation
+⊢ False
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Fuel
+error: build failed

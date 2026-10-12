@@ -85,4 +85,34 @@ pub mod roots {
     > {
         vdiff_kernel::workspace::reference_storage(n, m, layout, limits)
     }
+
+    pub fn fuel_new_ledger(
+        total: usize,
+        cleanup: usize,
+    ) -> Result<vdiff_kernel::fuel::Ledger, vdiff_contracts::fuel::FuelError> {
+        vdiff_kernel::fuel::new_ledger(total, cleanup)
+    }
+    pub fn fuel_reserve(
+        ledger: &mut vdiff_kernel::fuel::Ledger,
+        requested: usize,
+        minimum: usize,
+    ) -> Result<usize, vdiff_contracts::fuel::FuelError> {
+        vdiff_kernel::fuel::reserve(ledger, requested, minimum)
+    }
+    pub fn fuel_settle(
+        ledger: &mut vdiff_kernel::fuel::Ledger,
+        used: usize,
+    ) -> Result<(), vdiff_contracts::fuel::FuelError> {
+        vdiff_kernel::fuel::settle(ledger, used)
+    }
+    pub fn fuel_start_cleanup(
+        ledger: &mut vdiff_kernel::fuel::Ledger,
+    ) -> Result<(), vdiff_contracts::fuel::FuelError> {
+        vdiff_kernel::fuel::start_cleanup(ledger)
+    }
+    pub fn fuel_snapshot(
+        ledger: &vdiff_kernel::fuel::Ledger,
+    ) -> vdiff_contracts::fuel::FuelSnapshot {
+        vdiff_kernel::fuel::snapshot(ledger)
+    }
 }

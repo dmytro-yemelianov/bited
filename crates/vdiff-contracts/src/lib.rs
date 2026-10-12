@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 pub mod diff;
 pub mod encoding;
+pub mod fuel;
 pub mod patch;
 pub mod plan;
 pub mod span;

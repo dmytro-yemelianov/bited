@@ -172,6 +172,55 @@ def workspace_mutations(dest, command):
     command("workspace-host-restored-tests", ["python3", "tools/verify.py", "test"], True)
 
 
+def fuel_mutations(dest, command):
+    """Cumulative fuel, useful grants, protected cleanup and single settlement."""
+    rust = dest / "crates/vdiff-kernel/src/fuel.rs"
+    original = rust.read_text()
+    command("fuel-control-proof", ["lake", "build", "VerifiedDiff.Contract",
+                                  "VerifiedDiff.FuelFixtures"], True)
+    command("fuel-control-tests", ["python3", "tools/verify.py", "test"], True)
+    cases = [
+        ("fuel-cleanup-admission", "computation: total - cleanup,", "computation: total,"),
+        ("fuel-cleanup-isolation", "if ledger.cleaning {\n        ledger.cleanup\n",
+         "if ledger.cleaning {\n        ledger.computation\n"),
+        ("fuel-grant-cap", "if requested < remaining {", "if requested > remaining {"),
+        ("fuel-actual-charge", "ledger.computation -= used;", "ledger.computation -= ledger.grant;"),
+        ("fuel-duplicate-reserve", "if ledger.active {\n        return Err(FuelError::ActiveGrant);\n    }\n    if minimum",
+         "if false {\n        return Err(FuelError::ActiveGrant);\n    }\n    if minimum"),
+        ("fuel-minimum-equality", "if remaining < minimum {", "if remaining <= minimum {"),
+        ("fuel-report-equality", "if used > ledger.grant {", "if used >= ledger.grant {"),
+        ("fuel-cleanup-transition", "ledger.cleaning = true;", "ledger.cleaning = false;"),
+        ("fuel-release-grant", "ledger.active = false;", "ledger.active = true;"),
+    ]
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            rust.write_text(original.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Fuel"], False,
+                    ("unsolved goals", "omega could not prove", "scalar_tac failed"))
+            command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
+                    "panicked at crates/vdiff-kernel/tests/fuel.rs")
+    finally:
+        rust.write_text(original)
+    command("fuel-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("fuel-restore-proof", ["lake", "build", "VerifiedDiff.Contract", "VerifiedDiff.FuelFixtures"], True)
+    command("fuel-restore-tests", ["python3", "tools/verify.py", "test"], True)
+    public = dest / "formal/VerifiedDiff/Public.lean"
+    original_public = public.read_text()
+    anchor = "theorem fuel_reserve_success (s : vdiff_kernel.fuel.Ledger)"
+    if original_public.count(anchor) != 1:
+        raise RuntimeError("mutation anchor fuel-weakened-statement is ambiguous or missing")
+    try:
+        public.write_text(original_public.replace(anchor, anchor + " (vacuous : False)"))
+        command("fuel-weakened-statement", ["lake", "build", "VerifiedDiff.Contract"], False,
+                "error: formal/VerifiedDiff/Contract.lean:")
+    finally:
+        public.write_text(original_public)
+    command("fuel-restore-statement", ["lake", "build", "VerifiedDiff.Contract"], True)
+
+
 def plan_spec_mutations(dest, command):
     """M1d foundation only: semantic rejection, concrete witness, restored control.
     No Rust correspondence claim is made by these specification mutations."""
@@ -437,6 +486,7 @@ def run_mutations(root, logs, review_record):
         extraction_boundary_mutations(dest, command)
         admission_mutations(dest, command)
         workspace_mutations(dest, command)
+        fuel_mutations(dest, command)
         rust = dest / "crates/vdiff-check/src/apply.rs"
         original = rust.read_text()
         cases = {

@@ -576,8 +576,78 @@ def render_workspace(root: Path) -> str:
     return "\n".join(lines)
 
 
+def fuel_cases(root: Path):
+    for line in (root / "conformance/fuel.tsv").read_text().splitlines():
+        if line and not line.startswith("#"):
+            fields = line.split()
+            if len(fields) != 10:
+                raise ValueError("fuel fixture must have 10 fields")
+            yield fields
+
+
+def render_fuel(root: Path) -> str:
+    lines = ["-- Generated from conformance/fuel.tsv by tools/fixtures.py.",
+             "import VerifiedDiff.Refinement.Fuel", "",
+             "open Aeneas Aeneas.Std Result WP VerifiedDiffRust",
+             "open VerifiedDiff VerifiedDiff.Refinement", "",
+             "namespace VerifiedDiff.FuelFixtures", "",
+             "private theorem small_valid (s : vdiff_kernel.fuel.Ledger)",
+             "    (h : Spec.Fuel.Valid 65535 (absLedger s)) : Spec.Fuel.Valid Usize.max (absLedger s) :=",
+             "  ⟨h.1.trans (by scalar_tac), h.2⟩", ""]
+    def number(s):
+        if s == "MAX": return USIZE_MAX
+        if s.startswith("MAX-"): return USIZE_MAX - int(s[4:])
+        return int(s)
+    for f in fuel_cases(root):
+        name, total, cleanup, actions, outcomes, comp, clean, grant, active, cleaning = f
+        total, cleanup = number(total), number(cleanup)
+        if outcomes == "cleanupLimit":
+            lines += [f"theorem {name}_spec : Spec.Fuel.create {total} {cleanup} = .error .cleanupLimit := by decide", ""]
+            continue
+        initial = f"⟨{total - cleanup}, {cleanup}, 0, false, false⟩"
+        lines += [f"def {name}_s0 : Spec.Fuel.Ledger := {initial}",
+                  f"theorem {name}_create : Spec.Fuel.create {total} {cleanup} = .ok {name}_s0 := by decide"]
+        steps = [] if actions == "-" else actions.split(",")
+        expected = [] if outcomes == "-" else outcomes.split(",")
+        if len(steps) != len(expected):
+            raise ValueError("fuel action/outcome lengths differ")
+        portable = "MAX" not in " ".join(f)
+        for i, (action, outcome) in enumerate(zip(steps, expected)):
+            parts = action.split(":")
+            args = list(map(number, parts[1:]))
+            operation = {"R": "reserve", "S": "settle", "C": "startCleanup"}[parts[0]]
+            rust_operation = {"R": "reserve", "S": "settle", "C": "start_cleanup"}[parts[0]]
+            result = (f".ok {number(outcome[3:])}" if parts[0] == "R" else ".ok ()") if outcome.startswith("ok:") else f".error .{outcome}"
+            call = f"Spec.Fuel.{operation} {name}_s{i}" + "".join(f" {x}" for x in args)
+            lines += [f"def {name}_s{i+1} : Spec.Fuel.Ledger := ({call}).2",
+                      f"theorem {name}_step{i} : ({call}).1 = {result} := by decide"]
+            if portable:
+                # Construct the Rust model state from the independent Nat state.
+                lines += [f"def {name}_r{i} : vdiff_kernel.fuel.Ledger :=",
+                          f"  ⟨Usize.ofNat {name}_s{i}.computation (by decide),",
+                          f"    Usize.ofNat {name}_s{i}.cleanup (by decide),",
+                          f"    Usize.ofNat {name}_s{i}.grant (by decide),",
+                          f"    {name}_s{i}.active, {name}_s{i}.cleaning⟩"]
+                refine = {"R": "fuel_reserve_refines", "S": "fuel_settle_refines", "C": "fuel_cleanup_refines"}[parts[0]]
+                abstract = "(·.val)" if parts[0] == "R" else "id"
+                rust_args = "".join(f" {x}#usize" for x in args)
+                wf = f" (small_valid {name}_r{i} (by unfold Spec.Fuel.Valid Spec.Fuel.potential Spec.Fuel.balance; decide))" if parts[0] == "S" else ""
+                nat_args = "".join(f" {x}" for x in args)
+                lines += [f"theorem {name}_rust{i} : vdiff_kernel.fuel.{rust_operation} {name}_r{i}{rust_args}",
+                          f"    ⦃ r t => (absFuelResult {abstract} r, absLedger t) = ({result}, {name}_s{i+1}) ⦄ := by",
+                          f"  apply spec_mono ({refine} {name}_r{i}{rust_args}{wf})",
+                          "  rintro ⟨r, t⟩ h",
+                          f"  have hs : Spec.Fuel.{operation} (absLedger {name}_r{i}){nat_args} = ({result}, {name}_s{i+1}) := by decide",
+                          "  exact h.trans hs"]
+        final = f"⟨{number(comp)}, {number(clean)}, {number(grant)}, {active}, {cleaning}⟩"
+        lines += [f"theorem {name}_final : {name}_s{len(steps)} = {final} := by decide", ""]
+    lines += ["end VerifiedDiff.FuelFixtures", ""]
+    return "\n".join(lines)
+
+
 def modules(root: Path) -> dict:
-    return {"formal/VerifiedDiff/WorkspaceFixtures.lean": render_workspace(root),
+    return {"formal/VerifiedDiff/FuelFixtures.lean": render_fuel(root),
+            "formal/VerifiedDiff/WorkspaceFixtures.lean": render_workspace(root),
             "formal/VerifiedDiff/Fixtures.lean": render(root),
             "formal/VerifiedDiff/PublicFixtures.lean": render_public(root),
             "formal/VerifiedDiff/NormalizeFixtures.lean": render_normalize(root),
