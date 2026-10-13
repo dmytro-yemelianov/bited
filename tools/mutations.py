@@ -1065,6 +1065,41 @@ def lifecycle_mutations(dest, command):
     command("lifecycle-restore-tests", tests, True)
 
 
+def publication_mutations(dest, command):
+    """Native no-clobber publication: each host mutant changes one outcome, one
+    cleanup, one sync or the commit gate, keeping the shape of the code. The
+    fault-injecting tests must reject it; no Lean goal is involved, since the
+    filesystem is outside the verified core (ADR 0022). The restored tree must pass."""
+    publish = dest / "crates/vdiff-host/src/publish.rs"
+    original = publish.read_text()
+    tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+             "-p", "vdiff-host", "--test", "publish"]
+    cases = [
+        ("publish-exists-outcome",
+         "        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {",
+         "        Err(error) if error.kind() == io::ErrorKind::NotFound => {"),
+        ("publish-dir-sync-ignored",
+         "    let dir_synced = store.sync_dir(dir).is_ok();",
+         "    let _ = store.sync_dir(dir);\n    let dir_synced = true;"),
+        ("publish-stage-cleanup",
+         "        let _ = store.remove(&staged);\n        return Ok(Publication::StagingFailed);",
+         "        return Ok(Publication::StagingFailed);"),
+        ("publish-commit-gate",
+         "    if !matches!(committed.phase, Phase::Committed) {",
+         "    if !matches!(committed.phase, Phase::Committed) && false {"),
+    ]
+    command("publish-control-tests", tests, True)
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            publish.write_text(original.replace(old, new))
+            command(name + "-tests", tests, False, ("panicked at crates/vdiff-host/tests/publish.rs",))
+    finally:
+        publish.write_text(original)
+    command("publish-restore-tests", tests, True)
+
+
 def run_mutations(root, logs, review_record):
     """Run every mutation, writing logs to `logs`, a milestone-specific directory."""
     records = []
@@ -1262,6 +1297,7 @@ def run_mutations(root, logs, review_record):
         digest_scan_mutations(dest, command)
         sha256_mutations(dest, command)
         lifecycle_mutations(dest, command)
+        publication_mutations(dest, command)
         # M1b decoder and applier mutants, under the same three requirements.
         codec = dest / "crates/vdiff-check/src/vdp1.rs"
         original_codec = codec.read_text()

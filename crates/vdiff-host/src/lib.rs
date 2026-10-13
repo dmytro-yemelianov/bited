@@ -20,6 +20,7 @@ use vdiff_kernel::digest::{self as digest_scan, Scan};
 use vdiff_kernel::workspace::reference_storage;
 use vdiff_kernel::{coordinator, fuel, initialization};
 
+pub mod publish;
 pub mod sha256;
 
 pub enum WorkspaceFailure {

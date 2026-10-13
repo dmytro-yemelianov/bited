@@ -52,6 +52,7 @@ REVIEWED = [
     "spec/0021-m1e-commit-lifecycle.md", "formal/VerifiedDiff/Spec/Lifecycle.lean", "formal/VerifiedDiff/Proofs/Lifecycle.lean",
     "formal/VerifiedDiff/Refinement/Lifecycle.lean", "formal/VerifiedDiff/Refinement/LifecycleAbs.lean",
     "crates/vdiff-kernel/src/lifecycle.rs", "crates/vdiff-kernel/tests/lifecycle.rs",
+    "spec/0022-m1e-native-publication.md", "crates/vdiff-host/src/publish.rs", "crates/vdiff-host/tests/publish.rs",
     "crates/vdiff-kernel/src/digest.rs", "crates/vdiff-kernel/tests/digest.rs",
     "formal/VerifiedDiff/Spec/Digest.lean", "formal/VerifiedDiff/Proofs/Digest.lean",
     "formal/VerifiedDiff/Refinement/Digest.lean",

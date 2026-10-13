@@ -661,6 +661,37 @@ durability outcomes, the host wrapper that holds a lifecycle across a job, the b
 full historical mutation suite and the independent review. M1e remains open. No M1e tag is
 present.
 
+## M1e native no-clobber publication
+
+ADR 0022 adds `vdiff_host::publish::publish`, the host publication of a committed
+artifact. The verified part is the gate: publication is refused unless the lifecycle of
+ADR 0021 is `Committed`, before any filesystem operation, and the staged name is derived
+from that lifecycle's sealed artifact identity. The steps are: create an exclusive stage
+beside the destination, write and sync it, publish with a hard link (which never
+overwrites), remove the stage and sync the directory. Each failure maps to an explicit
+outcome: `Published`, `PublishedNotDurable`, `PublishedWithStage`, `Exists`,
+`StagingFailed` or `Ambiguous`. The filesystem is behind a `Storage` trait; `StdStorage`
+is the standard one. These are native claims with no Lean obligation: the filesystem is
+outside the verified core.
+
+`crates/vdiff-host/tests/publish.rs` has six tests: publish once and refuse to clobber,
+with no stage left behind; refusal without any filesystem operation; staging faults; link
+failures with and without effect (reported ambiguous, never success); the directory-sync
+and stage-removal outcomes; and a round trip on the standard filesystem in a temporary
+directory.
+
+Evidence is in `evidence/m1e-publish.json` and `evidence/m1e-publish-logs/`: 8 steps. They
+cover the clean control (the project verify), the control tests, four host mutants (an
+exists outcome mapped to ambiguous, the directory sync ignored, the stage cleanup removed, and
+the commit gate disabled), each rejected by a panic in `tests/publish.rs`, the restore, and
+the restored verify.
+
+Not in this slice: the byte CLI that calls publication, job-wide staging and native file
+storage for inputs, end-to-end hostile tests of the CLI, the full historical mutation suite
+and the independent review. Durability beyond the directory sync is not claimed: the outcomes
+report what the calls returned, not what survives a power loss. M1e remains open. No M1e tag
+is present.
+
 ## M1e native SHA-256 digest provider
 
 ADR 0020 adds the native digest. `vdiff_host::sha256::Sha256` implements the closed
@@ -868,8 +899,8 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
   cancellation cutoff, checked identity exhaustion and single-use commit bound to the exact
   sealed artifact and destination authorization (ADR 0021).
 - [x] SHA-256 digest provider for the closed and streaming contracts (ADR 0020).
-- [ ] Native safe staging/publication, no-clobber and explicit ambiguous/durability
-  outcomes, byte diff/apply CLI and end-to-end hostile/fault tests.
+- [x] Native no-clobber publication with explicit ambiguous and durability outcomes (ADR 0022).
+- [ ] Byte diff/apply CLI and end-to-end hostile/fault tests.
 - [ ] Full M1e semantic mutation evidence, separate independent review and fixes,
   current review pin, final evidence/coverage/docs, local commit and `m1e` tag.
 

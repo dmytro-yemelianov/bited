@@ -1,0 +1,27 @@
+   Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running tests/publish.rs (target/aarch64-apple-darwin/debug/deps/publish-7685affc4d93cf38)
+
+running 6 tests
+test link_failure_is_ambiguous_and_never_silently_published ... ok
+test durability_and_stage_outcomes_are_explicit ... ok
+test publishes_once_then_refuses_to_clobber ... ok
+test refuses_unless_committed_without_touching_the_filesystem ... ok
+test staging_failures_leave_the_destination_untouched ... FAILED
+test standard_filesystem_round_trip_never_overwrites ... ok
+
+failures:
+
+---- staging_failures_leave_the_destination_untouched stdout ----
+
+thread 'staging_failures_leave_the_destination_untouched' panicked at crates/vdiff-host/tests/publish.rs:178:9:
+stage removed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    staging_failures_leave_the_destination_untouched
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p vdiff-host --test publish`
