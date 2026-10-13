@@ -641,14 +641,19 @@ def plan_rust_mutations(dest, command):
             rust.write_text(original.replace(old, new))
             command(name + "-format", ["cargo", "fmt", "--all"], True)
             command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
-            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Plan"], False,
-                    ("unsolved goals", "omega could not prove", "scalar_tac failed"))
+            # The checker units are proved in Refinement.Checking; Refinement.Plan covers only
+            # the accessors. The remainder check's refinement fails at a type mismatch.
+            proof_markers = ("unsolved goals", "omega could not prove", "scalar_tac failed")
+            if name == "plan-rust-source-remainder":
+                proof_markers += ("Type mismatch: After simplification",)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Checking"], False,
+                    proof_markers)
             command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
-                    "panicked at crates/vdiff-check/tests/plan.rs")
+                    ("panicked at crates/vdiff-check/", "panicked at $DISPOSABLE/crates/vdiff-check/"))
     finally:
         rust.write_text(original)
     command("plan-rust-restore-extract", ["python3", "tools/verify.py", "extract"], True)
-    command("plan-rust-restore-proof", ["lake", "build", "VerifiedDiff.Refinement.Plan"], True)
+    command("plan-rust-restore-proof", ["lake", "build", "VerifiedDiff.Refinement.Checking"], True)
     command("plan-rust-restore-tests", ["python3", "tools/verify.py", "test"], True)
 
 
