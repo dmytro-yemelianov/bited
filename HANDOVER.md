@@ -624,6 +624,43 @@ provider crate, job-wide snapshot and staging, lifecycle and capabilities,
 publication and CLI, the full historical mutation suite and the independent
 review. M1e remains open. No M1e tag is present.
 
+## M1e commit lifecycle
+
+ADR 0021 adds the commit lifecycle of one sealed artifact as a pure kernel machine,
+`vdiff_kernel::lifecycle::step(&State, Event) -> Result<State, Error>`. Tentative
+admission (`admit(expected, last)`) is not final. Sealing needs the admitted length
+and issues the next identity below the bound; exhaustion is a typed refusal and the
+counter never wraps. Final validation moves a sealed artifact to `Validated` or to the
+terminal `Rejected`. The single-use authorization records the destination and is only
+available from `Validated`. Cancellation is allowed before authorization and cut off
+once it is outstanding. Commit needs the exact sealed artifact identity and the
+authorized destination, and a second commit is `Duplicate`. A refused event returns its
+error and no state.
+
+Lean: `Spec/Lifecycle` defines the machine, `Proofs/Lifecycle` proves the safety claims
+(commit requires authorization and binds, cancellation before authorization and cutoff,
+committed is final, authorization needs validation, validation needs a seal, seals issue
+the next identity, exhaustion is typed). `Refinement/LifecycleAbs` maps the extracted
+phases, events, errors and results into the spec without importing proofs, and
+`Refinement/Lifecycle` proves the extracted `step` and `admit` agree with the spec. Ten
+claims are bound in `Statements` and `Contract`, with proof-map rows `lifecycle-*`.
+
+Deviation, recorded in ADR 0021: this slice does not use the shared trace fixtures of ADR
+0012, because its claims are universal and the native table tests cover the transitions.
+
+Evidence is in `evidence/m1e-lifecycle.json` and `evidence/m1e-lifecycle-logs/`:
+21 steps. They cover the clean control (the project verify), the control tests,
+five kernel mutants (the cutoff error label, a commit that drops the destination check, an
+exhaustion bound of `<=`, an identity step of two, whose overflow bound the proof cannot establish, and an inverted
+validation branch), each
+rejected by a Lean goal in the refinement or by a panic in `tests/lifecycle.rs`, the restore,
+and the restored verify.
+
+Not in this slice: host publication and native staging, no-clobber file behavior and
+durability outcomes, the host wrapper that holds a lifecycle across a job, the byte CLI, the
+full historical mutation suite and the independent review. M1e remains open. No M1e tag is
+present.
+
 ## M1e native SHA-256 digest provider
 
 ADR 0020 adds the native digest. `vdiff_host::sha256::Sha256` implements the closed
@@ -827,9 +864,9 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
 - [x] Encoding finalization: the digest values written into the header, as a bounded unit under the coordinator (ADR 0019).
 - [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage.
 - [x] Latched decoder errors: the public `Stream` handle latches its first error (ADR 0015).
-- [ ] Pure lifecycle and generational capabilities; tentative versus final
-  validation, cancellation cutoff, checked identity exhaustion and single-use
-  commit bound to the exact sealed artifact and destination authorization.
+- [x] Pure lifecycle and generational capabilities: tentative versus final validation,
+  cancellation cutoff, checked identity exhaustion and single-use commit bound to the exact
+  sealed artifact and destination authorization (ADR 0021).
 - [x] SHA-256 digest provider for the closed and streaming contracts (ADR 0020).
 - [ ] Native safe staging/publication, no-clobber and explicit ambiguous/durability
   outcomes, byte diff/apply CLI and end-to-end hostile/fault tests.

@@ -1,0 +1,26 @@
+   Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/lifecycle.rs (target/aarch64-apple-darwin/debug/deps/lifecycle-675dcadeec07632b)
+
+running 5 tests
+test sealing_checks_the_admitted_length_and_refusals_keep_the_state ... ok
+test identity_exhaustion_is_typed_and_never_wraps ... ok
+test commit_path_binds_the_sealed_artifact_and_destination ... ok
+test authorization_requires_final_validation_and_rejection_is_terminal ... ok
+test cancellation_is_allowed_only_before_the_authorization_is_outstanding ... FAILED
+
+failures:
+
+---- cancellation_is_allowed_only_before_the_authorization_is_outstanding stdout ----
+
+thread 'cancellation_is_allowed_only_before_the_authorization_is_outstanding' panicked at crates/vdiff-kernel/tests/lifecycle.rs:42:5:
+assertion failed: matches!(apply(&authorized, Event::Cancel), Err(Error::Cutoff))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cancellation_is_allowed_only_before_the_authorization_is_outstanding
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vdiff-kernel --test lifecycle`

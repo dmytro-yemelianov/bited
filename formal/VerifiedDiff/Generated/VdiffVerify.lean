@@ -4160,6 +4160,298 @@ def vdiff_kernel.initialization.advance
   let io ← vdiff_kernel.initialization.outcome state1
   ok ({ work_used := used, outcome := io }, state1, sink1)
 
+/-- [vdiff_kernel::lifecycle::Phase]
+    Source: 'crates/vdiff-kernel/src/lifecycle.rs', lines 9:0-9:14
+    Name pattern: [vdiff_kernel::lifecycle::Phase]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_kernel::lifecycle::Phase"]
+inductive vdiff_kernel.lifecycle.Phase where
+| Tentative : vdiff_kernel.lifecycle.Phase
+| Sealed : vdiff_kernel.lifecycle.Phase
+| Validated : vdiff_kernel.lifecycle.Phase
+| Authorized : vdiff_kernel.lifecycle.Phase
+| Committed : vdiff_kernel.lifecycle.Phase
+| Cancelled : vdiff_kernel.lifecycle.Phase
+| Rejected : vdiff_kernel.lifecycle.Phase
+
+/-- [vdiff_kernel::lifecycle::State]
+    Source: 'crates/vdiff-kernel/src/lifecycle.rs', lines 22:0-22:16
+    Name pattern: [vdiff_kernel::lifecycle::State]
+    Visibility: public -/
+@[rust_type "vdiff_kernel::lifecycle::State"]
+structure vdiff_kernel.lifecycle.State where
+  phase : vdiff_kernel.lifecycle.Phase
+  expected : Std.Usize
+  next : Std.Usize
+  last : Std.Usize
+  artifact : Std.Usize
+  destination : Std.Usize
+
+/-- [vdiff_kernel::lifecycle::Event]
+    Source: 'crates/vdiff-kernel/src/lifecycle.rs', lines 33:0-33:14
+    Name pattern: [vdiff_kernel::lifecycle::Event]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_kernel::lifecycle::Event"]
+inductive vdiff_kernel.lifecycle.Event where
+| Seal : Std.Usize → vdiff_kernel.lifecycle.Event
+| Validate : Bool → vdiff_kernel.lifecycle.Event
+| Authorize : Std.Usize → vdiff_kernel.lifecycle.Event
+| Cancel : vdiff_kernel.lifecycle.Event
+| Commit : Std.Usize → Std.Usize → vdiff_kernel.lifecycle.Event
+
+/-- [vdiff_kernel::lifecycle::Error]
+    Source: 'crates/vdiff-kernel/src/lifecycle.rs', lines 43:0-43:14
+    Name pattern: [vdiff_kernel::lifecycle::Error]
+    Visibility: public -/
+@[discriminant isize, rust_type "vdiff_kernel::lifecycle::Error"]
+inductive vdiff_kernel.lifecycle.Error where
+| Length : vdiff_kernel.lifecycle.Error
+| Exhausted : vdiff_kernel.lifecycle.Error
+| Phase : vdiff_kernel.lifecycle.Error
+| Cutoff : vdiff_kernel.lifecycle.Error
+| Binding : vdiff_kernel.lifecycle.Error
+| Duplicate : vdiff_kernel.lifecycle.Error
+
+/-- [vdiff_kernel::lifecycle::admit]:
+    Source: 'crates/vdiff-kernel/src/lifecycle.rs', lines 54:0-54:51
+    Name pattern: [vdiff_kernel::lifecycle::admit]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::lifecycle::admit"]
+def vdiff_kernel.lifecycle.admit
+  (expected : Std.Usize) (last : Std.Usize) :
+  Result vdiff_kernel.lifecycle.State
+  := do
+  ok
+    {
+      phase := vdiff_kernel.lifecycle.Phase.Tentative,
+      expected,
+      next := 0#usize,
+      last,
+      artifact := 0#usize,
+      destination := 0#usize
+    }
+
+/-- [vdiff_kernel::lifecycle::moved]:
+    Source: 'crates/vdiff-kernel/src/lifecycle.rs', lines 75:0-75:46
+    Name pattern: [vdiff_kernel::lifecycle::moved] -/
+@[rust_fun "vdiff_kernel::lifecycle::moved"]
+def vdiff_kernel.lifecycle.moved
+  (state : vdiff_kernel.lifecycle.State) (phase : vdiff_kernel.lifecycle.Phase)
+  :
+  Result vdiff_kernel.lifecycle.State
+  := do
+  ok { state with phase }
+
+/-- [vdiff_kernel::lifecycle::commit]:
+    Source: 'crates/vdiff-kernel/src/lifecycle.rs', lines 140:0-140:85
+    Name pattern: [vdiff_kernel::lifecycle::commit] -/
+@[rust_fun "vdiff_kernel::lifecycle::commit"]
+def vdiff_kernel.lifecycle.commit
+  (state : vdiff_kernel.lifecycle.State) (artifact : Std.Usize)
+  (destination : Std.Usize) :
+  Result (core.result.Result vdiff_kernel.lifecycle.State
+    vdiff_kernel.lifecycle.Error)
+  := do
+  let (p, b) ←
+    match state.phase with
+    | vdiff_kernel.lifecycle.Phase.Tentative =>
+      ok (vdiff_kernel.lifecycle.Phase.Tentative, false)
+    | vdiff_kernel.lifecycle.Phase.Sealed =>
+      ok (vdiff_kernel.lifecycle.Phase.Sealed, false)
+    | vdiff_kernel.lifecycle.Phase.Validated =>
+      ok (vdiff_kernel.lifecycle.Phase.Validated, false)
+    | vdiff_kernel.lifecycle.Phase.Authorized =>
+      ok (vdiff_kernel.lifecycle.Phase.Authorized, false)
+    | vdiff_kernel.lifecycle.Phase.Committed =>
+      ok (vdiff_kernel.lifecycle.Phase.Committed, true)
+    | vdiff_kernel.lifecycle.Phase.Cancelled =>
+      ok (vdiff_kernel.lifecycle.Phase.Cancelled, false)
+    | vdiff_kernel.lifecycle.Phase.Rejected =>
+      ok (vdiff_kernel.lifecycle.Phase.Rejected, false)
+  if b
+  then ok (core.result.Result.Err vdiff_kernel.lifecycle.Error.Duplicate)
+  else
+    let b1 ←
+      match p with
+      | vdiff_kernel.lifecycle.Phase.Tentative => ok false
+      | vdiff_kernel.lifecycle.Phase.Sealed => ok false
+      | vdiff_kernel.lifecycle.Phase.Validated => ok false
+      | vdiff_kernel.lifecycle.Phase.Authorized => ok true
+      | vdiff_kernel.lifecycle.Phase.Committed => ok false
+      | vdiff_kernel.lifecycle.Phase.Cancelled => ok false
+      | vdiff_kernel.lifecycle.Phase.Rejected => ok false
+    if b1
+    then
+      if artifact != state.artifact
+      then ok (core.result.Result.Err vdiff_kernel.lifecycle.Error.Binding)
+      else
+        if destination != state.destination
+        then ok (core.result.Result.Err vdiff_kernel.lifecycle.Error.Binding)
+        else
+          let s ←
+            vdiff_kernel.lifecycle.moved { state with phase := p }
+              vdiff_kernel.lifecycle.Phase.Committed
+          ok (core.result.Result.Ok s)
+    else ok (core.result.Result.Err vdiff_kernel.lifecycle.Error.Phase)
+
+/-- [vdiff_kernel::lifecycle::cancel]:
+    Source: 'crates/vdiff-kernel/src/lifecycle.rs', lines 132:0-132:48
+    Name pattern: [vdiff_kernel::lifecycle::cancel] -/
+@[rust_fun "vdiff_kernel::lifecycle::cancel"]
+def vdiff_kernel.lifecycle.cancel
+  (state : vdiff_kernel.lifecycle.State) :
+  Result (core.result.Result vdiff_kernel.lifecycle.State
+    vdiff_kernel.lifecycle.Error)
+  := do
+  match state.phase with
+  | vdiff_kernel.lifecycle.Phase.Tentative =>
+    let s ←
+      vdiff_kernel.lifecycle.moved state vdiff_kernel.lifecycle.Phase.Cancelled
+    ok (core.result.Result.Ok s)
+  | vdiff_kernel.lifecycle.Phase.Sealed =>
+    let s ←
+      vdiff_kernel.lifecycle.moved state vdiff_kernel.lifecycle.Phase.Cancelled
+    ok (core.result.Result.Ok s)
+  | vdiff_kernel.lifecycle.Phase.Validated =>
+    let s ←
+      vdiff_kernel.lifecycle.moved state vdiff_kernel.lifecycle.Phase.Cancelled
+    ok (core.result.Result.Ok s)
+  | vdiff_kernel.lifecycle.Phase.Authorized =>
+    ok (core.result.Result.Err vdiff_kernel.lifecycle.Error.Cutoff)
+  | vdiff_kernel.lifecycle.Phase.Committed =>
+    ok (core.result.Result.Err vdiff_kernel.lifecycle.Error.Phase)
+  | vdiff_kernel.lifecycle.Phase.Cancelled =>
+    ok (core.result.Result.Err vdiff_kernel.lifecycle.Error.Phase)
+  | vdiff_kernel.lifecycle.Phase.Rejected =>
+    ok (core.result.Result.Err vdiff_kernel.lifecycle.Error.Phase)
+
+/-- [vdiff_kernel::lifecycle::authorize]:
+    Source: 'crates/vdiff-kernel/src/lifecycle.rs', lines 118:0-118:71
+    Name pattern: [vdiff_kernel::lifecycle::authorize] -/
+@[rust_fun "vdiff_kernel::lifecycle::authorize"]
+def vdiff_kernel.lifecycle.authorize
+  (state : vdiff_kernel.lifecycle.State) (destination : Std.Usize) :
+  Result (core.result.Result vdiff_kernel.lifecycle.State
+    vdiff_kernel.lifecycle.Error)
+  := do
+  let b ←
+    match state.phase with
+    | vdiff_kernel.lifecycle.Phase.Tentative => ok false
+    | vdiff_kernel.lifecycle.Phase.Sealed => ok false
+    | vdiff_kernel.lifecycle.Phase.Validated => ok true
+    | vdiff_kernel.lifecycle.Phase.Authorized => ok false
+    | vdiff_kernel.lifecycle.Phase.Committed => ok false
+    | vdiff_kernel.lifecycle.Phase.Cancelled => ok false
+    | vdiff_kernel.lifecycle.Phase.Rejected => ok false
+  if b
+  then
+    ok (core.result.Result.Ok
+      {
+        state
+          with
+          phase := vdiff_kernel.lifecycle.Phase.Authorized, destination
+      })
+  else ok (core.result.Result.Err vdiff_kernel.lifecycle.Error.Phase)
+
+/-- [vdiff_kernel::lifecycle::validate]:
+    Source: 'crates/vdiff-kernel/src/lifecycle.rs', lines 107:0-107:60
+    Name pattern: [vdiff_kernel::lifecycle::validate] -/
+@[rust_fun "vdiff_kernel::lifecycle::validate"]
+def vdiff_kernel.lifecycle.validate
+  (state : vdiff_kernel.lifecycle.State) (ok1 : Bool) :
+  Result (core.result.Result vdiff_kernel.lifecycle.State
+    vdiff_kernel.lifecycle.Error)
+  := do
+  let (p, b) ←
+    match state.phase with
+    | vdiff_kernel.lifecycle.Phase.Tentative =>
+      ok (vdiff_kernel.lifecycle.Phase.Tentative, false)
+    | vdiff_kernel.lifecycle.Phase.Sealed =>
+      ok (vdiff_kernel.lifecycle.Phase.Sealed, true)
+    | vdiff_kernel.lifecycle.Phase.Validated =>
+      ok (vdiff_kernel.lifecycle.Phase.Validated, false)
+    | vdiff_kernel.lifecycle.Phase.Authorized =>
+      ok (vdiff_kernel.lifecycle.Phase.Authorized, false)
+    | vdiff_kernel.lifecycle.Phase.Committed =>
+      ok (vdiff_kernel.lifecycle.Phase.Committed, false)
+    | vdiff_kernel.lifecycle.Phase.Cancelled =>
+      ok (vdiff_kernel.lifecycle.Phase.Cancelled, false)
+    | vdiff_kernel.lifecycle.Phase.Rejected =>
+      ok (vdiff_kernel.lifecycle.Phase.Rejected, false)
+  if b
+  then
+    if ok1
+    then
+      let s ←
+        vdiff_kernel.lifecycle.moved { state with phase := p }
+          vdiff_kernel.lifecycle.Phase.Validated
+      ok (core.result.Result.Ok s)
+    else
+      let s ←
+        vdiff_kernel.lifecycle.moved { state with phase := p }
+          vdiff_kernel.lifecycle.Phase.Rejected
+      ok (core.result.Result.Ok s)
+  else ok (core.result.Result.Err vdiff_kernel.lifecycle.Error.Phase)
+
+/-- [vdiff_kernel::lifecycle::seal]:
+    Source: 'crates/vdiff-kernel/src/lifecycle.rs', lines 86:0-86:58
+    Name pattern: [vdiff_kernel::lifecycle::seal] -/
+@[rust_fun "vdiff_kernel::lifecycle::seal"]
+def vdiff_kernel.lifecycle.seal
+  (state : vdiff_kernel.lifecycle.State) (len : Std.Usize) :
+  Result (core.result.Result vdiff_kernel.lifecycle.State
+    vdiff_kernel.lifecycle.Error)
+  := do
+  let b ←
+    match state.phase with
+    | vdiff_kernel.lifecycle.Phase.Tentative => ok true
+    | vdiff_kernel.lifecycle.Phase.Sealed => ok false
+    | vdiff_kernel.lifecycle.Phase.Validated => ok false
+    | vdiff_kernel.lifecycle.Phase.Authorized => ok false
+    | vdiff_kernel.lifecycle.Phase.Committed => ok false
+    | vdiff_kernel.lifecycle.Phase.Cancelled => ok false
+    | vdiff_kernel.lifecycle.Phase.Rejected => ok false
+  if b
+  then
+    if len != state.expected
+    then ok (core.result.Result.Err vdiff_kernel.lifecycle.Error.Length)
+    else
+      if state.next < state.last
+      then
+        let i ← state.next + 1#usize
+        ok (core.result.Result.Ok
+          {
+            state
+              with
+              phase := vdiff_kernel.lifecycle.Phase.Sealed,
+              next := i,
+              artifact := state.next
+          })
+      else ok (core.result.Result.Err vdiff_kernel.lifecycle.Error.Exhausted)
+  else ok (core.result.Result.Err vdiff_kernel.lifecycle.Error.Phase)
+
+/-- [vdiff_kernel::lifecycle::step]:
+    Source: 'crates/vdiff-kernel/src/lifecycle.rs', lines 65:0-65:64
+    Name pattern: [vdiff_kernel::lifecycle::step]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::lifecycle::step"]
+def vdiff_kernel.lifecycle.step
+  (state : vdiff_kernel.lifecycle.State) (event : vdiff_kernel.lifecycle.Event)
+  :
+  Result (core.result.Result vdiff_kernel.lifecycle.State
+    vdiff_kernel.lifecycle.Error)
+  := do
+  match event with
+  | vdiff_kernel.lifecycle.Event.Seal len =>
+    vdiff_kernel.lifecycle.seal state len
+  | vdiff_kernel.lifecycle.Event.Validate ok1 =>
+    vdiff_kernel.lifecycle.validate state ok1
+  | vdiff_kernel.lifecycle.Event.Authorize destination =>
+    vdiff_kernel.lifecycle.authorize state destination
+  | vdiff_kernel.lifecycle.Event.Cancel => vdiff_kernel.lifecycle.cancel state
+  | vdiff_kernel.lifecycle.Event.Commit artifact destination =>
+    vdiff_kernel.lifecycle.commit state artifact destination
+
 /-- [vdiff_kernel::workspace::buffer_bytes]:
     Source: 'crates/vdiff-kernel/src/workspace.rs', lines 7:0-11:32
     Name pattern: [vdiff_kernel::workspace::buffer_bytes]
@@ -4542,8 +4834,28 @@ def roots.fuel_snapshot
   := do
   vdiff_kernel.fuel.snapshot ledger
 
+/-- [vdiff_verify::roots::lifecycle_admit]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 195:4-197:5
+    Visibility: public -/
+def roots.lifecycle_admit
+  (expected : Std.Usize) (last : Std.Usize) :
+  Result vdiff_kernel.lifecycle.State
+  := do
+  vdiff_kernel.lifecycle.admit expected last
+
+/-- [vdiff_verify::roots::lifecycle_step]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 198:4-203:5
+    Visibility: public -/
+def roots.lifecycle_step
+  (state : vdiff_kernel.lifecycle.State) (event : vdiff_kernel.lifecycle.Event)
+  :
+  Result (core.result.Result vdiff_kernel.lifecycle.State
+    vdiff_kernel.lifecycle.Error)
+  := do
+  vdiff_kernel.lifecycle.step state event
+
 /-- [vdiff_verify::roots::coordinator_admit]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 195:4-204:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 205:4-214:5
     Visibility: public -/
 def roots.coordinator_admit
   (job : vdiff_contracts.coordinator.JobRef) (total : Std.Usize)
@@ -4554,7 +4866,7 @@ def roots.coordinator_admit
   vdiff_kernel.coordinator.admit job total cleanup
 
 /-- [vdiff_verify::roots::coordinator_reserve]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 205:4-212:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 215:4-222:5
     Visibility: public -/
 def roots.coordinator_reserve
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4567,7 +4879,7 @@ def roots.coordinator_reserve
   vdiff_kernel.coordinator.reserve c who requested minimum
 
 /-- [vdiff_verify::roots::coordinator_settle]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 213:4-219:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 223:4-229:5
     Visibility: public -/
 def roots.coordinator_settle
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4579,7 +4891,7 @@ def roots.coordinator_settle
   vdiff_kernel.coordinator.settle c who used
 
 /-- [vdiff_verify::roots::coordinator_enter_diffing]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 220:4-225:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 230:4-235:5
     Visibility: public -/
 def roots.coordinator_enter_diffing
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4591,7 +4903,7 @@ def roots.coordinator_enter_diffing
   vdiff_kernel.coordinator.enter_diffing c who
 
 /-- [vdiff_verify::roots::coordinator_enter_checking]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 226:4-231:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 236:4-241:5
     Visibility: public -/
 def roots.coordinator_enter_checking
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4603,7 +4915,7 @@ def roots.coordinator_enter_checking
   vdiff_kernel.coordinator.enter_checking c who
 
 /-- [vdiff_verify::roots::coordinator_enter_encoding]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 232:4-237:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 242:4-247:5
     Visibility: public -/
 def roots.coordinator_enter_encoding
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4615,7 +4927,7 @@ def roots.coordinator_enter_encoding
   vdiff_kernel.coordinator.enter_encoding c who
 
 /-- [vdiff_verify::roots::coordinator_start_cleanup]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 238:4-243:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 248:4-253:5
     Visibility: public -/
 def roots.coordinator_start_cleanup
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4627,7 +4939,7 @@ def roots.coordinator_start_cleanup
   vdiff_kernel.coordinator.start_cleanup c who
 
 /-- [vdiff_verify::roots::coordinator_fail]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 244:4-249:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 254:4-259:5
     Visibility: public -/
 def roots.coordinator_fail
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4639,7 +4951,7 @@ def roots.coordinator_fail
   vdiff_kernel.coordinator.fail c who
 
 /-- [vdiff_verify::roots::coordinator_finish]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 250:4-255:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 260:4-265:5
     Visibility: public -/
 def roots.coordinator_finish
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4651,7 +4963,7 @@ def roots.coordinator_finish
   vdiff_kernel.coordinator.finish c who
 
 /-- [vdiff_verify::roots::coordinator_snapshot]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 256:4-260:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 266:4-270:5
     Visibility: public -/
 def roots.coordinator_snapshot
   (c : vdiff_kernel.coordinator.Coordinator) :
@@ -4660,7 +4972,7 @@ def roots.coordinator_snapshot
   vdiff_kernel.coordinator.snapshot c
 
 /-- [vdiff_verify::roots::diff_start]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 262:4-269:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 272:4-279:5
     Visibility: public -/
 def roots.diff_start
   (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
@@ -4673,7 +4985,7 @@ def roots.diff_start
   vdiff_engine.sliced.start source target table out
 
 /-- [vdiff_verify::roots::diff_advance]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 270:4-278:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 280:4-288:5
     Visibility: public -/
 def roots.diff_advance
   (session : vdiff_engine.sliced.Session) (grant : Std.Usize) :
@@ -4693,7 +5005,7 @@ def roots.diff_advance
   ok ((dr, s), back)
 
 /-- [vdiff_verify::roots::diff_output]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 279:4-281:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 289:4-291:5
     Visibility: public -/
 def roots.diff_output
   (session : vdiff_engine.sliced.Session) :
@@ -4704,7 +5016,7 @@ def roots.diff_output
   ok (o, { session with table := s.table, out := s.out })
 
 /-- [vdiff_verify::roots::initialization_start]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 282:4-287:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 292:4-297:5
     Visibility: public -/
 def roots.initialization_start
   (cells : Std.Usize) (spans : Std.Usize) :
@@ -4713,7 +5025,7 @@ def roots.initialization_start
   vdiff_kernel.initialization.start cells spans
 
 /-- [vdiff_verify::roots::initialization_advance]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 288:4-294:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 298:4-304:5
     Visibility: public -/
 def roots.initialization_advance
   {S : Type} (vdiff_contractsinitializationInitializationSinkInst :

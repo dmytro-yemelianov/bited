@@ -192,6 +192,16 @@ pub mod roots {
         vdiff_kernel::fuel::snapshot(ledger)
     }
 
+    pub fn lifecycle_admit(expected: usize, last: usize) -> vdiff_kernel::lifecycle::State {
+        vdiff_kernel::lifecycle::admit(expected, last)
+    }
+    pub fn lifecycle_step(
+        state: &vdiff_kernel::lifecycle::State,
+        event: vdiff_kernel::lifecycle::Event,
+    ) -> Result<vdiff_kernel::lifecycle::State, vdiff_kernel::lifecycle::Error> {
+        vdiff_kernel::lifecycle::step(state, event)
+    }
+
     pub fn coordinator_admit(
         job: vdiff_contracts::coordinator::JobRef,
         total: usize,

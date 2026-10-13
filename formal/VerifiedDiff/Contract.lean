@@ -9,6 +9,8 @@ import VerifiedDiff.Refinement.Cleanup
 import VerifiedDiff.Refinement.SpoolSession
 import VerifiedDiff.Proofs.Digest
 import VerifiedDiff.Refinement.Digest
+import VerifiedDiff.Refinement.Lifecycle
+import VerifiedDiff.Proofs.Lifecycle
 
 /-! Each claimed theorem must prove its reviewed statement from
     `Statements.lean`, so weakening or otherwise changing a claim fails this
@@ -90,6 +92,30 @@ theorem encode_finalize_header : VerifiedDiff.Statements.FinalizeHeaderRefines :
   VerifiedDiff.Refinement.finalize_header_direct
 theorem encode_finalize_short : VerifiedDiff.Statements.FinalizeShortRefines :=
   VerifiedDiff.Refinement.finalize_short_spec
+theorem lifecycle_step_refines : VerifiedDiff.Statements.LifecycleStepRefines :=
+  VerifiedDiff.Refinement.lifecycle_step_refines
+theorem lifecycle_admit_refines : VerifiedDiff.Statements.LifecycleAdmitRefines :=
+  VerifiedDiff.Refinement.lifecycle_admit_refines
+theorem lifecycle_commit_requires_authorization :
+    VerifiedDiff.Statements.LifecycleCommitRequiresAuthorization :=
+  VerifiedDiff.Spec.Lifecycle.commit_requires_authorization
+theorem lifecycle_cancel_before_authorization :
+    VerifiedDiff.Statements.LifecycleCancelBeforeAuthorization :=
+  VerifiedDiff.Spec.Lifecycle.cancel_only_before_authorization
+theorem lifecycle_authorized_cancel_cutoff :
+    VerifiedDiff.Statements.LifecycleAuthorizedCancelCutoff :=
+  VerifiedDiff.Spec.Lifecycle.authorized_cancel_cutoff
+theorem lifecycle_committed_final : VerifiedDiff.Statements.LifecycleCommittedFinal :=
+  VerifiedDiff.Spec.Lifecycle.committed_is_final
+theorem lifecycle_authorize_requires_validation :
+    VerifiedDiff.Statements.LifecycleAuthorizeRequiresValidation :=
+  VerifiedDiff.Spec.Lifecycle.authorize_requires_validation
+theorem lifecycle_validate_requires_seal : VerifiedDiff.Statements.LifecycleValidateRequiresSeal :=
+  VerifiedDiff.Spec.Lifecycle.validate_requires_seal
+theorem lifecycle_seal_issues_identity : VerifiedDiff.Statements.LifecycleSealIssuesIdentity :=
+  VerifiedDiff.Spec.Lifecycle.seal_issues_next_identity
+theorem lifecycle_seal_exhausted : VerifiedDiff.Statements.LifecycleSealExhausted :=
+  VerifiedDiff.Spec.Lifecycle.seal_exhausted
 theorem digest_advance : VerifiedDiff.Statements.DigestAdvanceRefines :=
   VerifiedDiff.Refinement.digest_advance_spec
 theorem digest_scan_partition : VerifiedDiff.Statements.DigestScanPartition :=

@@ -1026,6 +1026,45 @@ def sha256_mutations(dest, command):
     command("sha256-restore-tests", tests, True)
 
 
+def lifecycle_mutations(dest, command):
+    """Commit lifecycle: each kernel mutant changes one error label, guard, bound,
+    counter step or branch, keeping the shape of the extracted model. A failure is
+    a Lean goal over the refinement or a failed native lifecycle test, and the
+    restored tree must pass again."""
+    kernel = dest / "crates/vdiff-kernel/src/lifecycle.rs"
+    original = kernel.read_text()
+    semantic = ("unsolved goals", "omega could not prove", "scalar_tac failed",
+                "maximum number of heartbeats", "simp made no progress", "type mismatch")
+    tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+             "-p", "vdiff-kernel", "--test", "lifecycle"]
+    cases = [
+        ("lifecycle-cutoff-label", "        Phase::Authorized => Err(Error::Cutoff),",
+         "        Phase::Authorized => Err(Error::Phase),"),
+        ("lifecycle-binding-destination", "    if artifact != state.artifact || destination != state.destination {",
+         "    if artifact != state.artifact {"),
+        ("lifecycle-exhaustion-bound", "    if state.next < state.last {",
+         "    if state.next <= state.last {"),
+        ("lifecycle-identity-step", "            next: state.next + 1,",
+         "            next: state.next + 2,"),
+        ("lifecycle-rejection-branch", "    if ok {\n        Ok(moved(state, Phase::Validated))",
+         "    if !ok {\n        Ok(moved(state, Phase::Validated))"),
+    ]
+    command("lifecycle-control-tests", tests, True)
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            kernel.write_text(original.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Lifecycle"], False, semantic)
+            command(name + "-tests", tests, False, ("panicked at crates/vdiff-kernel/tests/lifecycle.rs",))
+    finally:
+        kernel.write_text(original)
+    command("lifecycle-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("lifecycle-restore-proof", ["lake", "build", "VerifiedDiff.Refinement.Lifecycle"], True)
+    command("lifecycle-restore-tests", tests, True)
+
+
 def run_mutations(root, logs, review_record):
     """Run every mutation, writing logs to `logs`, a milestone-specific directory."""
     records = []
@@ -1222,6 +1261,7 @@ def run_mutations(root, logs, review_record):
         encoding_session_mutations(dest, command)
         digest_scan_mutations(dest, command)
         sha256_mutations(dest, command)
+        lifecycle_mutations(dest, command)
         # M1b decoder and applier mutants, under the same three requirements.
         codec = dest / "crates/vdiff-check/src/vdp1.rs"
         original_codec = codec.read_text()

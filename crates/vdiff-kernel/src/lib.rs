@@ -7,4 +7,5 @@ pub mod coordinator;
 pub mod digest;
 pub mod fuel;
 pub mod initialization;
+pub mod lifecycle;
 pub mod workspace;

@@ -1,4 +1,5 @@
 import VerifiedDiff.Refinement.Abstraction
+import VerifiedDiff.Refinement.LifecycleAbs
 import VerifiedDiff.Spec.Plan
 import VerifiedDiff.Spec.Cleanup
 import VerifiedDiff.Spec.Digest
@@ -306,6 +307,64 @@ def FinalizeShortRefines : Prop :=
     out.length < 144 →
     encoding.finalize p payload out sd td pd ⦃ r out' =>
       r = .Err vdiff_contracts.encoding.EncodeError.OutputCapacity ∧ out'.val = out.val ⦄
+
+/-- The extracted commit-lifecycle step agrees with the specification on every
+    state and event, through the abstraction of its phases, errors and results. -/
+def LifecycleStepRefines : Prop :=
+  ∀ (s : vdiff_kernel.lifecycle.State) (e : vdiff_kernel.lifecycle.Event),
+    vdiff_kernel.lifecycle.step s e ⦃ r =>
+      absLifecycleResult r = Spec.Lifecycle.step (absLifecycleState s) (absLifecycleEvent e) ⦄
+
+/-- Tentative admission of the extracted lifecycle matches the specification. -/
+def LifecycleAdmitRefines : Prop :=
+  ∀ (expected last : Usize), vdiff_kernel.lifecycle.admit expected last ⦃ s =>
+    absLifecycleState s = Spec.Lifecycle.admit expected.val last.val ⦄
+
+/-- A commit succeeds only from the authorized phase, and binds exactly the artifact
+    and destination the authorization recorded. -/
+def LifecycleCommitRequiresAuthorization : Prop :=
+  ∀ (s s' : Spec.Lifecycle.State) (artifact destination : Nat),
+    Spec.Lifecycle.step s (.commit artifact destination) = .ok s' →
+      s.phase = .authorized ∧ s'.phase = .committed ∧
+        artifact = s.artifact ∧ destination = s.destination
+
+/-- Cancellation succeeds only before the authorization is outstanding. -/
+def LifecycleCancelBeforeAuthorization : Prop :=
+  ∀ (s s' : Spec.Lifecycle.State), Spec.Lifecycle.step s .cancel = .ok s' →
+    (s.phase = .tentative ∨ s.phase = .sealed ∨ s.phase = .validated) ∧
+      s'.phase = .cancelled
+
+/-- Once the authorization is outstanding, cancellation is cut off. -/
+def LifecycleAuthorizedCancelCutoff : Prop :=
+  ∀ (s : Spec.Lifecycle.State), s.phase = .authorized →
+    Spec.Lifecycle.step s .cancel = .error .cutoff
+
+/-- A committed lifecycle refuses every further event. -/
+def LifecycleCommittedFinal : Prop :=
+  ∀ (s : Spec.Lifecycle.State), s.phase = .committed →
+    ∀ (e : Spec.Lifecycle.Event), ∃ err, Spec.Lifecycle.step s e = .error err
+
+/-- Authorization requires a validated artifact and records its destination. -/
+def LifecycleAuthorizeRequiresValidation : Prop :=
+  ∀ (s s' : Spec.Lifecycle.State) (d : Nat), Spec.Lifecycle.step s (.authorize d) = .ok s' →
+    s.phase = .validated ∧ s'.phase = .authorized ∧ s'.destination = d
+
+/-- Final validation is reached only from the sealed phase. -/
+def LifecycleValidateRequiresSeal : Prop :=
+  ∀ (s s' : Spec.Lifecycle.State) (ok : Bool), Spec.Lifecycle.step s (.validate ok) = .ok s' →
+    s.phase = .sealed
+
+/-- A successful seal comes from the tentative phase with the admitted length and
+    issues the next identity below the bound. -/
+def LifecycleSealIssuesIdentity : Prop :=
+  ∀ (s s' : Spec.Lifecycle.State) (len : Nat), Spec.Lifecycle.step s (.seal len) = .ok s' →
+    s.phase = .tentative ∧ len = s.expected ∧ s.next < s.last ∧
+      s'.artifact = s.next ∧ s'.next = s.next + 1
+
+/-- An exhausted lifecycle refuses to seal with the typed exhaustion error. -/
+def LifecycleSealExhausted : Prop :=
+  ∀ (s : Spec.Lifecycle.State) (len : Nat), s.phase = .tentative → len = s.expected →
+    s.last ≤ s.next → Spec.Lifecycle.step s (.seal len) = .error .exhausted
 
 /-- One bounded digest advance reports the specification's chunk, the grant or the
     bytes left, and moves the offset by exactly that chunk. -/

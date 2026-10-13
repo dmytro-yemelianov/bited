@@ -1,0 +1,39 @@
+   Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running tests/lifecycle.rs (target/aarch64-apple-darwin/debug/deps/lifecycle-675dcadeec07632b)
+
+running 5 tests
+test sealing_checks_the_admitted_length_and_refusals_keep_the_state ... ok
+test identity_exhaustion_is_typed_and_never_wraps ... ok
+test cancellation_is_allowed_only_before_the_authorization_is_outstanding ... FAILED
+test authorization_requires_final_validation_and_rejection_is_terminal ... FAILED
+test commit_path_binds_the_sealed_artifact_and_destination ... FAILED
+
+failures:
+
+---- cancellation_is_allowed_only_before_the_authorization_is_outstanding stdout ----
+
+thread 'cancellation_is_allowed_only_before_the_authorization_is_outstanding' panicked at crates/vdiff-kernel/tests/lifecycle.rs:40:5:
+assertion failed: matches!(apply(&validated, Event::Cancel).map(|s| s.phase),
+    Ok(Phase::Cancelled))
+
+---- authorization_requires_final_validation_and_rejection_is_terminal stdout ----
+
+thread 'authorization_requires_final_validation_and_rejection_is_terminal' panicked at crates/vdiff-kernel/tests/lifecycle.rs:56:5:
+assertion failed: is(&rejected, |p| matches!(p, Phase::Rejected))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- commit_path_binds_the_sealed_artifact_and_destination stdout ----
+
+thread 'commit_path_binds_the_sealed_artifact_and_destination' panicked at crates/vdiff-kernel/tests/lifecycle.rs:23:63:
+authorize
+
+
+failures:
+    authorization_requires_final_validation_and_rejection_is_terminal
+    cancellation_is_allowed_only_before_the_authorization_is_outstanding
+    commit_path_binds_the_sealed_artifact_and_destination
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vdiff-kernel --test lifecycle`

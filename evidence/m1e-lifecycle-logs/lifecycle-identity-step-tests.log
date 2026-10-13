@@ -1,0 +1,34 @@
+   Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/lifecycle.rs (target/aarch64-apple-darwin/debug/deps/lifecycle-675dcadeec07632b)
+
+running 5 tests
+test authorization_requires_final_validation_and_rejection_is_terminal ... ok
+test cancellation_is_allowed_only_before_the_authorization_is_outstanding ... ok
+test sealing_checks_the_admitted_length_and_refusals_keep_the_state ... ok
+test commit_path_binds_the_sealed_artifact_and_destination ... FAILED
+test identity_exhaustion_is_typed_and_never_wraps ... FAILED
+
+failures:
+
+---- commit_path_binds_the_sealed_artifact_and_destination stdout ----
+
+thread 'commit_path_binds_the_sealed_artifact_and_destination' panicked at crates/vdiff-kernel/tests/lifecycle.rs:21:5:
+assertion failed: matches!(s.phase, Phase::Sealed) && s.artifact == 0 && s.next == 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- identity_exhaustion_is_typed_and_never_wraps stdout ----
+
+thread 'identity_exhaustion_is_typed_and_never_wraps' panicked at crates/vdiff-kernel/tests/lifecycle.rs:79:5:
+assertion `left == right` failed
+  left: 2
+ right: 1
+
+
+failures:
+    commit_path_binds_the_sealed_artifact_and_destination
+    identity_exhaustion_is_typed_and_never_wraps
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vdiff-kernel --test lifecycle`
