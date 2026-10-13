@@ -1218,7 +1218,9 @@ def run_mutations(root, logs, review_record):
     logs.mkdir(parents=True)
     label = logs.relative_to(root)
     with tempfile.TemporaryDirectory(prefix="vdiff-mutations-") as tmp:
-        dest = Path(tmp)
+        # Resolve the symlinked temporary root (/var is /private/var on macOS), because
+        # the tools print resolved paths and the output substitution must match them.
+        dest = Path(tmp).resolve()
         snapshot(root, dest)
 
         def command(name, args, expected, marker=None):
