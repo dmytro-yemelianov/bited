@@ -3,7 +3,7 @@
   "slice": "byte diff and apply workflows",
   "milestone_closed": false,
   "independent_review": "pending",
-  "generated_utc": "2026-10-13T12:25:03.326836+00:00",
+  "generated_utc": "2026-10-13T13:22:20.571138+00:00",
   "inputs_sha256": {
     ".cargo/config.toml": "470d789b0b63b2a32096007ea7d329dcc4e9a2c421b69cb9a1fa6c8ab7007608",
     "Cargo.lock": "aef975a2600e0bb5b0015185e7e246ae13c97958027ecd840633a7a8ed51d036",
@@ -204,7 +204,7 @@
     "spec/0025-m1e-storage-scope.md": "8e2b5af07f678d33736dfa3e6fa494e154653452c1ad3306be571997052f594d",
     "tools/bootstrap.py": "c6ce65b71bfe32d8b167660b6e98a84a3c27430532066940a40b159b327424d6",
     "tools/fixtures.py": "37060cd5871f5d8b508bf4e43c8ead77025b1445be1a93c9d75060fb9a479be4",
-    "tools/mutations.py": "bf828f86b60962b9c902576e8cc432f7dcb466410d9c1e541fca944ed1337775",
+    "tools/mutations.py": "5adf30916185d66ceea1df9be6c7ce6d0a0f6a110b2d84f5e199106693eb1903",
     "tools/toolchain.env": "4c9cc1addda64b91bf7e8aaec52c8d3ff392b9222d6dc2fe0d01f4566fdb27c7",
     "tools/verify.py": "43e00969b02df5b883d2b2bd0e2cd34bbb7075c7a13511525bbc8fd08a1086c4",
     "xtask/Cargo.toml": "85b458ab2531f3feb0c65ca79f0e63b78275f888f4b1754bc88e892ea9a54623",
@@ -220,7 +220,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "6c9c22de47234460755668e5f1e29c83e643b05c38c4987e8db212fefa811fbc"
+      "log_sha256": "c4806aec617249164d768176d7cea32f06f9cd5a1f18814efec0efdf2732d29b"
     },
     {
       "name": "workflow-control-tests",
@@ -237,7 +237,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "0a6f986c6f4bc2f5ffe57b71675bda681c4652496668b906d9bb209f2099e386"
+      "log_sha256": "1d482ba3f44abcd8280e6859c654a77d3803312f07495570f1a41faee489e62a"
     },
     {
       "name": "workflow-source-digest-tests",
@@ -254,7 +254,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "186247a12bb58e39fe525d73a9ea905a64d344873ad2e0206a0179456fb16764"
+      "log_sha256": "58ea747f3c4ba100ca05c53b735e98d9815b27ec0920202e62769c9c50e521b8"
     },
     {
       "name": "workflow-payload-digest-tests",
@@ -271,7 +271,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "8ceb852a53ad30a82821575e2813169a7586c4aed8f211649284939f6de3865e"
+      "log_sha256": "7e808698f6bfe6415fcc58ceb74e3253b81d05f42bb0c609bf866334b4203cb7"
     },
     {
       "name": "workflow-target-digest-tests",
@@ -288,7 +288,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "6a2b3a4f84ba43710befa59bb86085ff17b4d0b1fc5326f7c6cf27cdf989afc4"
+      "log_sha256": "73b987fd0ff00de91666da5f913f64aa2cabd41cb1af8e6dc368c339774c8067"
     },
     {
       "name": "workflow-input-limit-tests",
@@ -305,7 +305,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "bae63bccf435db143a0522bf3eeec5086733233e475fb9f63e53ca74672b58f4"
+      "log_sha256": "d3709be8e9f3f986582ca9c3af1a5243a3b9e29b901f001df906b339a12f198a"
     },
     {
       "name": "workflow-diff-digest-wiring-tests",
@@ -322,7 +322,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "c8db3769f8612806abefd5589747e78c3b6e4727a93e63ed44cc49aa18ad6461"
+      "log_sha256": "2abf3d5e16abef61e87c930e14f672d249fe8d961617411e93d63d9b20ce44ac"
     },
     {
       "name": "workflow-diff-gate-with-engine-fault-tests",
@@ -339,7 +339,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "76de96ebb065cf9795afc5db8e65bdc13c2208a5006ac26bb2ba19ffe7f77021"
+      "log_sha256": "eabe98cf8da196ab3c77467ebef670a5cc4cd58339b0ca5c6e132f7f0bba82c3"
     },
     {
       "name": "workflow-restore-tests",
@@ -356,7 +356,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "15b40bfceedc0dc0514f97e36ab7723d2fa57fe2b12b5e7b75f899ec30ac911c"
+      "log_sha256": "2f919690db76367b2f8a77f5077f7058bc6b45b7b2317730b3e7d2dae216e213"
     },
     {
       "name": "restored-verify",
@@ -367,7 +367,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "3b6244b80ac3c049c0faaefc721b6091314b8850fd9ca47e077957364144feaf"
+      "log_sha256": "9f78c47c870eaf1610ab5edddcd75b57479e011b92148bf839b803f2c22f76f7"
     }
   ],
   "pending_obligations": []

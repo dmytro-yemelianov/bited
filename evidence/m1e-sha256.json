@@ -3,7 +3,7 @@
   "slice": "native SHA-256 digest provider",
   "milestone_closed": false,
   "independent_review": "pending",
-  "generated_utc": "2026-10-13T12:28:36.301114+00:00",
+  "generated_utc": "2026-10-13T13:26:38.961085+00:00",
   "inputs_sha256": {
     ".cargo/config.toml": "470d789b0b63b2a32096007ea7d329dcc4e9a2c421b69cb9a1fa6c8ab7007608",
     "Cargo.lock": "aef975a2600e0bb5b0015185e7e246ae13c97958027ecd840633a7a8ed51d036",
@@ -204,7 +204,7 @@
     "spec/0025-m1e-storage-scope.md": "8e2b5af07f678d33736dfa3e6fa494e154653452c1ad3306be571997052f594d",
     "tools/bootstrap.py": "c6ce65b71bfe32d8b167660b6e98a84a3c27430532066940a40b159b327424d6",
     "tools/fixtures.py": "37060cd5871f5d8b508bf4e43c8ead77025b1445be1a93c9d75060fb9a479be4",
-    "tools/mutations.py": "bf828f86b60962b9c902576e8cc432f7dcb466410d9c1e541fca944ed1337775",
+    "tools/mutations.py": "5adf30916185d66ceea1df9be6c7ce6d0a0f6a110b2d84f5e199106693eb1903",
     "tools/toolchain.env": "4c9cc1addda64b91bf7e8aaec52c8d3ff392b9222d6dc2fe0d01f4566fdb27c7",
     "tools/verify.py": "43e00969b02df5b883d2b2bd0e2cd34bbb7075c7a13511525bbc8fd08a1086c4",
     "xtask/Cargo.toml": "85b458ab2531f3feb0c65ca79f0e63b78275f888f4b1754bc88e892ea9a54623",
@@ -220,7 +220,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "828f9687f353c5d7716512bc49871bdca361f5690723faba8a4d55e20c465818"
+      "log_sha256": "4df868cf3269ac7373555e3b17ef26618de2db829105520abca8c6871ddcff25"
     },
     {
       "name": "sha256-control-tests",
@@ -237,7 +237,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "d42a5acd3a97168d36617708cefa0a5f471694ca917460eb9404315812c7b5cb"
+      "log_sha256": "254f555b0fc55bcc46e41aba26c63a20f910bc9255a5dfaa56f29e071ffa304f"
     },
     {
       "name": "sha256-one-shot-tests",
@@ -254,7 +254,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "1c311741f54fd0d46286e75c1a267fabce995eed8e4c8399bfebe81b0f069da1"
+      "log_sha256": "3d63385f41b31c0e69e25ed6faa151c7fbc4e5bc6cdaa444778716f90ab05838"
     },
     {
       "name": "sha256-update-tail-tests",
@@ -271,7 +271,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "2f41c7eedeed4db1aabe80cb4b62b5c95cc7ca2f860f0b8224a77e4be1a4c43e"
+      "log_sha256": "2c09695830eedd791e1ef999fb1270a99e60fb97bfbbd098f99454e784a77459"
     },
     {
       "name": "sha256-finish-byte-tests",
@@ -288,7 +288,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "16379943d4068e1f1363a91ce9641b6322526fa610bdc6b192155176e88813a3"
+      "log_sha256": "8e831a298496c30d60854d3ff9da1823de3199f0f564bff5efafb40f7c404548"
     },
     {
       "name": "sha256-padding-length-tests",
@@ -305,7 +305,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "a7ce1f65d074ed7a309b77abf10807ba4608103dcc3b9e7023529b47d8dafa5f"
+      "log_sha256": "4bacb1e6cdf3c49dba1b21baf4fd11c493e14e45eb23d385afc071b014394b1a"
     },
     {
       "name": "sha256-restore-tests",
@@ -322,7 +322,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "8e5c22615dfc26373260fce396a484f2cc793bebe2768517e33254a29e628f65"
+      "log_sha256": "905086e81f6968598c39a4fb8102d2fd8bb922b1325589d7257649137507dd1d"
     },
     {
       "name": "restored-verify",
@@ -333,7 +333,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "14d9e102a084dcdadc167d748d95d8477c0af3ff9478bfa3f12e7ac064c53888"
+      "log_sha256": "9274eb056f8cadf216b9d89f1802860bcab716bf2e80a6ab2b70dd00baf31052"
     }
   ],
   "pending_obligations": []

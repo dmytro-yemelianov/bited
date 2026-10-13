@@ -5,14 +5,14 @@
 running 10 tests
 test cell_quota_refuses_the_table_before_work ... ok
 test exhausted_budget_is_a_typed_refusal ... ok
-test identical_inputs_round_trip ... ok
-test input_limits_are_inclusive ... ok
 test apply_refuses_a_corrupted_payload ... ok
-test apply_refuses_a_wrong_source_without_output ... FAILED
-test apply_refuses_truncated_patches ... ok
+test input_limits_are_inclusive ... ok
 test apply_refuses_a_wrong_target_digest ... ok
-test diff_then_apply_reproduces_the_target ... ok
+test identical_inputs_round_trip ... ok
+test apply_refuses_truncated_patches ... ok
+test apply_refuses_a_wrong_source_without_output ... FAILED
 test empty_inputs_round_trip ... ok
+test diff_then_apply_reproduces_the_target ... ok
 
 failures:
 

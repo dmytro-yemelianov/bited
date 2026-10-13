@@ -1,14 +1,14 @@
    Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
      Running tests/lifecycle.rs (target/aarch64-apple-darwin/debug/deps/lifecycle-675dcadeec07632b)
 
 running 6 tests
 test sealing_checks_the_admitted_length_and_refusals_keep_the_state ... ok
 test issued_identities_are_fresh_and_exhaustion_is_typed ... ok
 test cancellation_is_allowed_only_before_the_authorization_is_outstanding ... FAILED
-test authorization_requires_final_validation_and_rejection_is_terminal ... FAILED
-test commit_path_binds_the_identity_and_destination ... FAILED
 test distinct_identities_bind_distinct_lifecycles ... FAILED
+test commit_path_binds_the_identity_and_destination ... FAILED
+test authorization_requires_final_validation_and_rejection_is_terminal ... FAILED
 
 failures:
 
@@ -17,22 +17,22 @@ failures:
 thread 'cancellation_is_allowed_only_before_the_authorization_is_outstanding' panicked at crates/vdiff-kernel/tests/lifecycle.rs:51:5:
 assertion failed: matches!(apply(&validated, Event::Cancel).map(|s| s.phase()),
     Ok(Phase::Cancelled))
-
----- authorization_requires_final_validation_and_rejection_is_terminal stdout ----
-
-thread 'authorization_requires_final_validation_and_rejection_is_terminal' panicked at crates/vdiff-kernel/tests/lifecycle.rs:79:5:
-assertion failed: is_phase(&rejected, |p| matches!(p, Phase::Rejected))
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- distinct_identities_bind_distinct_lifecycles stdout ----
+
+thread 'distinct_identities_bind_distinct_lifecycles' panicked at crates/vdiff-kernel/tests/lifecycle.rs:131:67:
+authorize
 
 ---- commit_path_binds_the_identity_and_destination stdout ----
 
 thread 'commit_path_binds_the_identity_and_destination' panicked at crates/vdiff-kernel/tests/lifecycle.rs:19:63:
 authorize
 
----- distinct_identities_bind_distinct_lifecycles stdout ----
+---- authorization_requires_final_validation_and_rejection_is_terminal stdout ----
 
-thread 'distinct_identities_bind_distinct_lifecycles' panicked at crates/vdiff-kernel/tests/lifecycle.rs:131:67:
-authorize
+thread 'authorization_requires_final_validation_and_rejection_is_terminal' panicked at crates/vdiff-kernel/tests/lifecycle.rs:79:5:
+assertion failed: is_phase(&rejected, |p| matches!(p, Phase::Rejected))
 
 
 failures:

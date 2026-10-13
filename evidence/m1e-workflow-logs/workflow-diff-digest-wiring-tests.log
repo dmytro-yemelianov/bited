@@ -6,13 +6,13 @@ running 10 tests
 test cell_quota_refuses_the_table_before_work ... ok
 test exhausted_budget_is_a_typed_refusal ... ok
 test input_limits_are_inclusive ... ok
-test apply_refuses_a_wrong_source_without_output ... FAILED
-test apply_refuses_truncated_patches ... FAILED
 test identical_inputs_round_trip ... ok
-test apply_refuses_a_corrupted_payload ... FAILED
-test diff_then_apply_reproduces_the_target ... FAILED
-test empty_inputs_round_trip ... FAILED
+test apply_refuses_a_wrong_source_without_output ... FAILED
 test apply_refuses_a_wrong_target_digest ... FAILED
+test apply_refuses_a_corrupted_payload ... FAILED
+test apply_refuses_truncated_patches ... FAILED
+test empty_inputs_round_trip ... FAILED
+test diff_then_apply_reproduces_the_target ... FAILED
 
 failures:
 
@@ -22,9 +22,9 @@ thread 'apply_refuses_a_wrong_source_without_output' panicked at crates/vdiff-ho
 diff: final validation rejected the artifact
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
----- apply_refuses_truncated_patches stdout ----
+---- apply_refuses_a_wrong_target_digest stdout ----
 
-thread 'apply_refuses_truncated_patches' panicked at crates/vdiff-host/tests/workflow.rs:12:29:
+thread 'apply_refuses_a_wrong_target_digest' panicked at crates/vdiff-host/tests/workflow.rs:12:29:
 diff: final validation rejected the artifact
 
 ---- apply_refuses_a_corrupted_payload stdout ----
@@ -32,9 +32,9 @@ diff: final validation rejected the artifact
 thread 'apply_refuses_a_corrupted_payload' panicked at crates/vdiff-host/tests/workflow.rs:12:29:
 diff: final validation rejected the artifact
 
----- diff_then_apply_reproduces_the_target stdout ----
+---- apply_refuses_truncated_patches stdout ----
 
-thread 'diff_then_apply_reproduces_the_target' panicked at crates/vdiff-host/tests/workflow.rs:12:29:
+thread 'apply_refuses_truncated_patches' panicked at crates/vdiff-host/tests/workflow.rs:12:29:
 diff: final validation rejected the artifact
 
 ---- empty_inputs_round_trip stdout ----
@@ -42,9 +42,9 @@ diff: final validation rejected the artifact
 thread 'empty_inputs_round_trip' panicked at crates/vdiff-host/tests/workflow.rs:12:29:
 diff: final validation rejected the artifact
 
----- apply_refuses_a_wrong_target_digest stdout ----
+---- diff_then_apply_reproduces_the_target stdout ----
 
-thread 'apply_refuses_a_wrong_target_digest' panicked at crates/vdiff-host/tests/workflow.rs:12:29:
+thread 'diff_then_apply_reproduces_the_target' panicked at crates/vdiff-host/tests/workflow.rs:12:29:
 diff: final validation rejected the artifact
 
 
