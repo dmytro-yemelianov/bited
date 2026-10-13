@@ -1,11 +1,11 @@
    Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
      Running tests/sha256.rs (target/aarch64-apple-darwin/debug/deps/sha256-82cb3a86a3611f60)
 
 running 4 tests
 test encoded_header_carries_the_sha256_of_each_region ... ok
-test streaming_equals_one_shot_under_every_partition ... FAILED
 test padding_boundaries_match_an_independent_reference ... ok
+test streaming_equals_one_shot_under_every_partition ... FAILED
 test nist_vectors ... ok
 
 failures:
@@ -22,6 +22,6 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 failures:
     streaming_equals_one_shot_under_every_partition
 
-test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
 
 error: test failed, to rerun pass `-p vdiff-host --test sha256`

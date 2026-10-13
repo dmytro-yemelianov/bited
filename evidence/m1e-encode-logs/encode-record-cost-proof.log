@@ -6,11 +6,11 @@ Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus fa
 warning: formal/VerifiedDiff/Proofs/Encoding.lean:60:57: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
 
 Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
-✔ [1743/1752] Built VerifiedDiff.Generated.VdiffVerify (7.4s)
-✔ [1744/1752] Built VerifiedDiff.Refinement.Abstraction (4.3s)
-✔ [1745/1752] Built VerifiedDiff.Refinement.Apply (4.9s)
-✔ [1746/1752] Built VerifiedDiff.Refinement.Normalization (5.1s)
-⚠ [1747/1752] Built VerifiedDiff.Refinement.Encoding (10s)
+✔ [1743/1752] Built VerifiedDiff.Generated.VdiffVerify (3.1s)
+✔ [1744/1752] Built VerifiedDiff.Refinement.Abstraction (1.5s)
+✔ [1745/1752] Built VerifiedDiff.Refinement.Apply (2.7s)
+✔ [1746/1752] Built VerifiedDiff.Refinement.Normalization (2.8s)
+⚠ [1747/1752] Built VerifiedDiff.Refinement.Encoding (4.5s)
 warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:2: 'all_goals try split_ifs' tactic does nothing
 
 Note: This linter can be disabled with `set_option linter.unusedTactic false`
@@ -35,9 +35,9 @@ Note: This linter can be disabled with `set_option linter.unusedTactic false`
 warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:12: this tactic is never executed
 
 Note: This linter can be disabled with `set_option linter.unreachableTactic false`
-✔ [1748/1752] Built VerifiedDiff.Refinement.Vdp1 (17s)
-✔ [1749/1752] Built VerifiedDiff.Refinement.Vdp1Apply (3.1s)
-⚠ [1750/1752] Built VerifiedDiff.Refinement.Spool (3.5s)
+✔ [1748/1752] Built VerifiedDiff.Refinement.Vdp1 (8.2s)
+✔ [1749/1752] Built VerifiedDiff.Refinement.Vdp1Apply (1.0s)
+⚠ [1750/1752] Built VerifiedDiff.Refinement.Spool (2.7s)
 warning: formal/VerifiedDiff/Refinement/Spool.lean:76:45: This simp argument is unused:
   Spec.Encoding.advance
 
@@ -91,7 +91,7 @@ Hint: Omit it from the simp argument list.
   simp only [Spec.Encoding.spool, hf, absEncodeResult, and_self,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-⚠ [1751/1752] Built VerifiedDiff.Refinement.Finalize (2.9s)
+⚠ [1751/1752] Built VerifiedDiff.Refinement.Finalize (2.6s)
 warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:27: This simp argument is unused:
   List.map_cons
 
@@ -141,7 +141,7 @@ Hint: Omit it from the simp argument list.
   ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲hpayload, hpl, S̵l̵i̵c̵e̵.̵l̵e̵n̵,̵ ̵S̵l̵i̵c̵e̵.̵l̵e̵n̵g̵t̵h̵]̵S̲l̲i̲c̲e̲.̲l̲e̲n̲]̲
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-✖ [1752/1752] Building VerifiedDiff.Refinement.SpoolSession (7.0s)
+✖ [1752/1752] Building VerifiedDiff.Refinement.SpoolSession (6.8s)
 trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/SpoolSession.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/SpoolSession.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/SpoolSession.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/SpoolSession.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/SpoolSession.setup.json --json
 error: formal/VerifiedDiff/Refinement/SpoolSession.lean:15:87: unsolved goals
 n r : Usize

@@ -1,22 +1,21 @@
-    Blocking waiting for file lock on package cache
    Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
      Running tests/sha256.rs (target/aarch64-apple-darwin/debug/deps/sha256-82cb3a86a3611f60)
 
 running 4 tests
 test encoded_header_carries_the_sha256_of_each_region ... ok
-test nist_vectors ... FAILED
-test padding_boundaries_match_an_independent_reference ... FAILED
 test streaming_equals_one_shot_under_every_partition ... FAILED
+test padding_boundaries_match_an_independent_reference ... FAILED
+test nist_vectors ... FAILED
 
 failures:
 
----- nist_vectors stdout ----
+---- streaming_equals_one_shot_under_every_partition stdout ----
 
-thread 'nist_vectors' panicked at crates/vdiff-host/tests/sha256.rs:35:9:
-assertion `left == right` failed: 3 bytes
-  left: [202, 151, 129, 18, 202, 27, 189, 202, 250, 194, 49, 179, 154, 35, 220, 77, 167, 134, 239, 248, 20, 124, 78, 114, 185, 128, 119, 133, 175, 238, 72, 187]
- right: [186, 120, 22, 191, 143, 1, 207, 234, 65, 65, 64, 222, 93, 174, 34, 35, 176, 3, 97, 163, 150, 23, 122, 156, 180, 16, 255, 97, 242, 0, 21, 173]
+thread 'streaming_equals_one_shot_under_every_partition' panicked at crates/vdiff-host/tests/sha256.rs:113:9:
+assertion `left == right` failed: partition [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  left: [154, 118, 184, 175, 143, 22, 241, 157, 96, 222, 43, 57, 153, 194, 47, 157, 16, 190, 67, 149, 201, 14, 163, 191, 197, 235, 108, 214, 37, 66, 67, 175]
+ right: [163, 38, 218, 122, 22, 218, 123, 123, 173, 163, 87, 139, 157, 138, 178, 124, 192, 29, 1, 12, 239, 51, 75, 82, 200, 240, 187, 108, 118, 62, 206, 122]
 
 ---- padding_boundaries_match_an_independent_reference stdout ----
 
@@ -26,12 +25,12 @@ assertion `left == right` failed: 55 bytes
  right: [159, 67, 144, 248, 211, 12, 45, 217, 46, 201, 240, 149, 182, 94, 43, 154, 233, 176, 169, 37, 165, 37, 142, 36, 28, 159, 30, 145, 15, 115, 67, 24]
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
----- streaming_equals_one_shot_under_every_partition stdout ----
+---- nist_vectors stdout ----
 
-thread 'streaming_equals_one_shot_under_every_partition' panicked at crates/vdiff-host/tests/sha256.rs:113:9:
-assertion `left == right` failed: partition [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-  left: [154, 118, 184, 175, 143, 22, 241, 157, 96, 222, 43, 57, 153, 194, 47, 157, 16, 190, 67, 149, 201, 14, 163, 191, 197, 235, 108, 214, 37, 66, 67, 175]
- right: [163, 38, 218, 122, 22, 218, 123, 123, 173, 163, 87, 139, 157, 138, 178, 124, 192, 29, 1, 12, 239, 51, 75, 82, 200, 240, 187, 108, 118, 62, 206, 122]
+thread 'nist_vectors' panicked at crates/vdiff-host/tests/sha256.rs:35:9:
+assertion `left == right` failed: 3 bytes
+  left: [202, 151, 129, 18, 202, 27, 189, 202, 250, 194, 49, 179, 154, 35, 220, 77, 167, 134, 239, 248, 20, 124, 78, 114, 185, 128, 119, 133, 175, 238, 72, 187]
+ right: [186, 120, 22, 191, 143, 1, 207, 234, 65, 65, 64, 222, 93, 174, 34, 35, 176, 3, 97, 163, 150, 23, 122, 156, 180, 16, 255, 97, 242, 0, 21, 173]
 
 
 failures:

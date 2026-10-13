@@ -135,9 +135,13 @@ fn cell_quota_refuses_the_table_before_work() {
 /// A job that runs out of its ledger is refused with the budget error, not a partial output.
 #[test]
 fn exhausted_budget_is_a_typed_refusal() {
+    // The cleanup pool holds the reference table, one cell per pair of positions, so the
+    // total is that table plus two units of computation, which the diff exhausts.
+    let cells = (SOURCE.len() + 1) * (TARGET.len() + 1);
+    // The policy's own cleanup quota is zero, so the table alone sizes the pool.
     let policy = Policy {
-        total_fuel: 2,
-        cleanup_fuel: 1,
+        total_fuel: cells + 2,
+        cleanup_fuel: 0,
         ..Policy::standard()
     };
     let refused = diff(SOURCE, TARGET, &policy, IDENTITY, DESTINATION);

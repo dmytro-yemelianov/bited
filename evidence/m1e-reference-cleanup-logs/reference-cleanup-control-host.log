@@ -1,7 +1,7 @@
-   Compiling vdiff-engine v0.0.0 ($DISPOSABLE/crates/vdiff-engine)
    Compiling vdiff-check v0.0.0 ($DISPOSABLE/crates/vdiff-check)
+   Compiling vdiff-engine v0.0.0 ($DISPOSABLE/crates/vdiff-engine)
    Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
      Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_host-109f5ea3220eafc3)
 
 running 2 tests

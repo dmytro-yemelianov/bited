@@ -175,15 +175,11 @@ pub fn diff(
         return Err(WorkflowError::TooLarge(Input::Target));
     }
     let (n, m) = (source.len(), target.len());
-    let mut job = JobCoordinator::admit(
-        JOB,
-        n,
-        m,
-        policy.workspace(),
-        policy.total_fuel,
-        policy.cleanup_fuel,
-    )
-    .map_err(WorkflowError::Workspace)?;
+    // The cleaning phase clears every cell through the pool, so the pool is at least the
+    // table, whatever the policy's cleanup quota says.
+    let cleanup = policy.cleanup_fuel.max((n + 1) * (m + 1));
+    let mut job = JobCoordinator::admit(JOB, n, m, policy.workspace(), policy.total_fuel, cleanup)
+        .map_err(WorkflowError::Workspace)?;
     initialize(&mut job)?;
     job.enter_diffing().map_err(WorkflowError::Workspace)?;
     let spans = diff_spans(&mut job, source, target)?;

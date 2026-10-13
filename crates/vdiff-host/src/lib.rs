@@ -602,7 +602,11 @@ impl JobCoordinator {
         coordinator::fail(&mut self.coordinator, self.job).map_err(WorkspaceFailure::Coordinator)
     }
 
-    pub fn finish(&mut self) -> Result<(), WorkspaceFailure> {
+    /// The phase-level finish, kept for the coordinator's own tests. It does not check
+    /// that a scan cleared its buffer or table, so it is not a route to `Done` for callers:
+    /// the byte and table cleaning scans finish a job only after every byte or cell is zero.
+    #[cfg(test)]
+    fn finish(&mut self) -> Result<(), WorkspaceFailure> {
         coordinator::finish(&mut self.coordinator, self.job).map_err(WorkspaceFailure::Coordinator)
     }
 

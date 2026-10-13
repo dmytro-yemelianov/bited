@@ -6,7 +6,9 @@ Status: implementation slice; M1e remains open.
 
 The diff's reference table holds cells derived from both inputs. Before the diff's
 lifecycle commits, the job clears that table through its cleanup pool, so the table is
-zero when the job finishes. The job finishes only after every cell is cleared.
+zero when the job finishes. The job finishes only after every cell is cleared. The
+phase-level `finish` of `JobCoordinator` does not check the scan, so it is kept for the
+coordinator's own tests; the only routes to `Done` are the byte and table scans.
 
 - `vdiff_kernel::cleanup_cells::scrub_cells` is the word version of the byte scan of ADR
   0016: it zeroes at most `grant` cells from the cursor, one cell per unit, and reports the
@@ -18,8 +20,9 @@ zero when the job finishes. The job finishes only after every cell is cleared.
   every cell is cleared; an incomplete table is refused with `CleanupIncomplete` and the
   scan is kept.
 - The workflow runs the cleaning after the replay gate and before the lifecycle commits.
-  The cleanup pool is sized to the cell quota (`Policy::standard().cleanup_fuel = 1 << 22`),
-  so every table the quotas admit fits in the pool.
+  The cleanup pool is at least the table's cells: `diff` takes the larger of the policy's
+  cleanup quota and `(n + 1) * (m + 1)`, so every table the cell quota admits fits in the pool
+  whatever the policy's cleanup quota is.
 - `apply` has no reference table, so the cleaning phase does not apply to it.
 
 ## What is not cleared
@@ -42,7 +45,7 @@ implementation does not overwrite freed memory.
 ## Acceptance
 
 - Kernel: `crates/vdiff-kernel/tests/cleanup_cells.rs` drives the scan with grant patterns
-  over every length in a small range, checks that every cell is zeroed and that the work
+  over every length from zero to forty, and 64 and 255, checks that every cell is zeroed and that the work
   equals the cells remaining, and checks that partitions reach the same final cells and that
   a zero grant does nothing.
 - Host: `crates/vdiff-host/src/cleaning.rs` has two tests. One diffs real inputs, clears the
@@ -50,8 +53,11 @@ implementation does not overwrite freed memory.
   per cell. The other gives a pool smaller than the table, and checks that the scan stops
   with a typed refusal and the job does not finish.
 - Mutants, `tools/mutations.py::reference_cleanup_mutations`: three kernel mutants (a stored
-  value of one, an overrun grant, a skipped last cell), each rejected by a Lean goal in the
-  refinement and by a kernel test; two host mutants (the completion check removed, and the
+  value of one, an overrun grant, a skipped last cell), each rejected by the Lean build of the
+  refinement and by a kernel test. For the stored value the elaborator reports heartbeat
+  exhaustion and an unknown constant, a proof-shape failure rather than a refuted goal, so the
+  kernel test carries the semantic kill; the other two are reported by the elaborator's
+  semantic markers. Two host mutants (the completion check removed, and the
   settlement charging nothing), each rejected by a host test. The focused runner
   `evidence/m1e-reference-cleanup-runner.py` records the clean control, the mutants, the
   restore and the restored verify.

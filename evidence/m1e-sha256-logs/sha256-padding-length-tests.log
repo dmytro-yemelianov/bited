@@ -1,11 +1,11 @@
    Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
      Running tests/sha256.rs (target/aarch64-apple-darwin/debug/deps/sha256-82cb3a86a3611f60)
 
 running 4 tests
 test encoded_header_carries_the_sha256_of_each_region ... ok
-test padding_boundaries_match_an_independent_reference ... FAILED
 test streaming_equals_one_shot_under_every_partition ... ok
+test padding_boundaries_match_an_independent_reference ... FAILED
 test nist_vectors ... FAILED
 
 failures:

@@ -26,7 +26,7 @@ fn drive(mut cells: Vec<usize>, grants: &[usize]) -> (Vec<usize>, usize) {
 
 #[test]
 fn drive_zeroes_every_cell_and_charges_the_cells_remaining() {
-    for len in [0, 1, 2, 7, 64, 255] {
+    for len in (0..=40).chain([64, 255]) {
         for grants in [
             &[1][..],
             &[2, 3][..],

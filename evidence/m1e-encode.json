@@ -3,7 +3,7 @@
   "slice": "bounded encoding spool and header finalization",
   "milestone_closed": false,
   "independent_review": "pending",
-  "generated_utc": "2026-10-13T09:59:46.164621+00:00",
+  "generated_utc": "2026-10-13T10:36:05.010799+00:00",
   "inputs_sha256": {
     ".cargo/config.toml": "470d789b0b63b2a32096007ea7d329dcc4e9a2c421b69cb9a1fa6c8ab7007608",
     "Cargo.lock": "aef975a2600e0bb5b0015185e7e246ae13c97958027ecd840633a7a8ed51d036",
@@ -57,13 +57,13 @@
     "crates/vdiff-engine/tests/sliced.rs": "01c4233b0bd4baf5ca98e3871cc54572edcd061029a3963eda422795488f8aa4",
     "crates/vdiff-host/Cargo.toml": "60e6d9271321fb4c1383b70381d52720894c27fc41a256904f87336ab7ffb6a9",
     "crates/vdiff-host/src/cleaning.rs": "e9c0a3c1a3bb60d8a425681d7033d7c52401649c68972bb75cb62118002bd5b0",
-    "crates/vdiff-host/src/lib.rs": "89afd398b88317120b75ac952125ca2deab0174de444d90115184341d368a1d5",
+    "crates/vdiff-host/src/lib.rs": "c3c021622eaed31d44b5c0ae343f82b912808cb63bd80316577f700699048ac8",
     "crates/vdiff-host/src/publish.rs": "600dfc12b226b6c9b9e19d766d2257bf3d99c584402619d8506151952c481415",
     "crates/vdiff-host/src/sha256.rs": "677cf5e18c97c75aa5492172d3d2abe553c880c64c43b0f1bc3c5f7a7eaf2c3f",
-    "crates/vdiff-host/src/workflow.rs": "bb22e560db14fa9d3f846a2ef65da17e2a75ef939bd8b4d440abe4895b66933b",
+    "crates/vdiff-host/src/workflow.rs": "056a306b842b9785204efdf3ac3fa612f44a594d54df302a8b14018da44f7ee6",
     "crates/vdiff-host/tests/publish.rs": "25c6326bb6bc4ee609510cacfb0feca4c834ab5eef846af82165bc4a6625ee6c",
     "crates/vdiff-host/tests/sha256.rs": "3ae2962ec064a91c29f042cd436d49efe75869f8e7ce2ec8f1e8a1f23d854390",
-    "crates/vdiff-host/tests/workflow.rs": "d9e690ee2e381011c31f37f14977f3ed70cc49cce2fd0d8a49d84b43f6ebed96",
+    "crates/vdiff-host/tests/workflow.rs": "1a55fd90765e572f3961e1f7f0f6540ad85a1d31a45684a64b4f74a40746ed6d",
     "crates/vdiff-kernel/Cargo.toml": "49ee54e04dfd5c5928bf7dc3ecbdc27d44bc569226d3c09827dc62bbb6be80db",
     "crates/vdiff-kernel/src/admission.rs": "de8c3956872d5f6073bbd11fa8c8b82fb384f228ab14ee916b866d98c935428f",
     "crates/vdiff-kernel/src/cleanup.rs": "447aff1449ffa565da179ddd4bbcf55fab26778b60ac4d7417bb7856bd73fb14",
@@ -77,7 +77,7 @@
     "crates/vdiff-kernel/src/workspace.rs": "a678534203ee4c27fb5dc6aec586afeef4bf4f202b3c69225f9e9f5082951a20",
     "crates/vdiff-kernel/tests/admission.rs": "db2aab6197a3666bd81d8987cf34125c492fefc23d37c927e338d835825488b3",
     "crates/vdiff-kernel/tests/cleanup.rs": "c5bd79745bfacb833b4b69eedbf267d631ef4d3a226e12a0d94ff6d22abd04e8",
-    "crates/vdiff-kernel/tests/cleanup_cells.rs": "9a4ca71fef91d39d54f03c7f24ee16aabe463b0620eb961e8cbdd0243804558b",
+    "crates/vdiff-kernel/tests/cleanup_cells.rs": "7657a3cf190fbdff18fbb4559aefb07091e555718ea583e72fa2e4f960353156",
     "crates/vdiff-kernel/tests/coordinator.rs": "878c44eaf6d47bded906abe7a92a2906bb579058d74bde11abef0ee4f484c477",
     "crates/vdiff-kernel/tests/digest.rs": "e141af3ba33808aa61deb7b68ce79b6817d2fa96023fb910f412d42f6470dbd5",
     "crates/vdiff-kernel/tests/fuel.rs": "85b4154de5c67610b037a10905a3ef08dccf7852a02d3ccf3799fd22dde009e4",
@@ -200,7 +200,7 @@
     "spec/0021-m1e-commit-lifecycle.md": "170d4646332583559dcc44ddaeddce881ac1f6377653df3348dcb4332a91028f",
     "spec/0022-m1e-native-publication.md": "4e27ca735a3f1aa4b3b344787c7b96bf9686c89149086258274faf5595c7010e",
     "spec/0023-m1e-byte-workflows.md": "bd6b78a16d32cbb46b72210d8685badb7a8677fa9a3b1231b869bda2444a5563",
-    "spec/0024-m1e-reference-cleanup.md": "a2172f6fa206fe1b36554dc9110646698ca9892613ad4c2ae5a754f79baf87a7",
+    "spec/0024-m1e-reference-cleanup.md": "6f37762223364b995b7bb94294ecbcabe8838a8fc9d020761599061e71184171",
     "tools/bootstrap.py": "c6ce65b71bfe32d8b167660b6e98a84a3c27430532066940a40b159b327424d6",
     "tools/fixtures.py": "37060cd5871f5d8b508bf4e43c8ead77025b1445be1a93c9d75060fb9a479be4",
     "tools/mutations.py": "bf828f86b60962b9c902576e8cc432f7dcb466410d9c1e541fca944ed1337775",
@@ -219,7 +219,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "5c4cfa8b5355e2fb819b70b5e4500f130941566fdde2e0d01f8342419f4e565b"
+      "log_sha256": "da49cb531dee78b6f7103d29ec0ffc70781b7804ac94069de01a72ddd0534092"
     },
     {
       "name": "encode-control-tests",
@@ -236,7 +236,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "09627451109ef7f80fc235fa1310ab1c0bdc9c8160559aa8b2699f2a7079714f"
+      "log_sha256": "df6c4ca0c068f273f6ed1f0f6ff91babfe1023e2030e1cca63c8e99e78ef6748"
     },
     {
       "name": "encode-header-length-extract",
@@ -247,7 +247,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "e1e39493587bcf42803dbd1bb6258559cf7ade48eeb68a875be5c1cba65789d6"
+      "log_sha256": "ac2e00144c1323126141f019567df4e7690b7e296d02f5b7dc948f2702f0694f"
     },
     {
       "name": "encode-header-length-proof",
@@ -258,7 +258,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "c3d3642c4e3e26feaf5fcdfcc697b3eabc1c73cfd055d62e47ee1102f84ff8be"
+      "log_sha256": "7a6b19e309568e15d36540c5a7d86b8c538a51a8eb141bb9c4a59dda0e0a4f13"
     },
     {
       "name": "encode-header-length-tests",
@@ -275,7 +275,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "ce64475fb1da07e6cc4c018ab760aa7434119b522951a923efd5c7846d79f484"
+      "log_sha256": "e7ff5ec0ce0dd305bcb8d1a057a4c0814b55a7523710c63ef50223b161cf4f1d"
     },
     {
       "name": "encode-record-cost-extract",
@@ -286,7 +286,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "56f837468badf29a7bb70ac3736d29cfd5ee924cf7534e279b04de4edf3cea98"
+      "log_sha256": "e740abb107d5e6d73b18719eeba8d3570f5dfb34266eae1f28f5c16c579de3b4"
     },
     {
       "name": "encode-record-cost-proof",
@@ -297,7 +297,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "b937c76747f3feef74b486ab5d912e858b949a5fa87505875a55a5fda8d442cb"
+      "log_sha256": "0046bd7a455b49504736c134b26b8ca506525631bbc66b7f15b769c571cdb76c"
     },
     {
       "name": "encode-record-cost-tests",
@@ -314,7 +314,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "2d0cab3160d20f7b67d9161db0c0501cbf5e0be4440739338f7e8890b078aaf8"
+      "log_sha256": "b48f16899f8616aef14055d0cbb68efe748f454e262f9678e7338aaaac283c01"
     },
     {
       "name": "encode-clear-threshold-extract",
@@ -325,7 +325,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "cb67c6b0ff0b52390a68b7a0147f45e695c7739d8b895cba9577186ee722adba"
+      "log_sha256": "5b088c24e70b93f82ebf1022055f3e48876f186e988addda247d81c0f04239df"
     },
     {
       "name": "encode-clear-threshold-proof",
@@ -336,7 +336,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "4a735dc96f0868d2fa8a9dc8deb0416b10c5a896bb56d60cd7cc040345132292"
+      "log_sha256": "85c47701a619bb8864594f95a15d0f0e9b8163d395aa17e3231276b82eedfd53"
     },
     {
       "name": "encode-clear-threshold-tests",
@@ -353,7 +353,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "7bab7555389bfcc29bad15cfdcad6bbd9ccec1b344252c52681608bf92accea5"
+      "log_sha256": "14ad16a2e41176c6fdd282ed63c78c64c72348313e3ac5377337c9bb8397b2d1"
     },
     {
       "name": "finalize-capacity-extract",
@@ -364,7 +364,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "6ed5bccd58bb49ab46792341a942e8d87cd153b365895fe47756cc62f493f8d0"
+      "log_sha256": "9eff67d1bd6ed8634ec78494da0317db8b62f51eca5ba9d2fe071cdce7804474"
     },
     {
       "name": "finalize-capacity-proof",
@@ -375,7 +375,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "0d68eae4198cb672ac9b01e8500e343b6d3032708bc5f3de1436802017630bb2"
+      "log_sha256": "780b75089ec784f433ef8dfb78a2d85e4735bf9818316c3c1bf16ad36097c3a3"
     },
     {
       "name": "finalize-capacity-tests",
@@ -392,7 +392,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "fd27778fcff5cc5e87e484edca8023a633f33ee0a9a037d1b14f492f61f05229"
+      "log_sha256": "db19fc2eead301f34f45590138d3df69225c6b9f7c66d4b9538de02b65b885f9"
     },
     {
       "name": "finalize-digest-order-extract",
@@ -403,7 +403,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "da245855f58b2629f8c9608ab77e8b8a13e1fa0a2e72284888317c33aece4971"
+      "log_sha256": "6257dbb17e8fe3ca076cc22accd754516eca44878427753e1e926913afbee0bb"
     },
     {
       "name": "finalize-digest-order-proof",
@@ -414,7 +414,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "830f4f9958636a7f3dfa5c1523296311c950671ebb6833c222727560c649e7a2"
+      "log_sha256": "60ab295e73a5cd7088e7da1e5a821b73b5d861a92a40a86fd12022a8f7fecc4d"
     },
     {
       "name": "finalize-digest-order-tests",
@@ -431,7 +431,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "55cfb3e64e9e9fecda7f7d0e8a55022bb32254b81c26e6151718723c917bb537"
+      "log_sha256": "b10fdaca8c9604414a4a15fdba3fa754af1b84ce2332fd1d72ea187bd5521435"
     },
     {
       "name": "finalize-payload-digest-order-extract",
@@ -442,7 +442,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "a66c6ca6b8cbdbd2a79944fabcd2341fb124b9afee90a077a5bd01cd93756787"
+      "log_sha256": "4493d00ed685f54f898ab8bf9501efbb10784bcf946e7cfc903d02730010d252"
     },
     {
       "name": "finalize-payload-digest-order-proof",
@@ -453,7 +453,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "fd95722eddd7d9ca2bb1cd644d970425d09277e8e8a31a91bdc05a09c9006c51"
+      "log_sha256": "3bb569e4b8c6d05225c8726e4bf9e0a587710303af2848448f73af816999b796"
     },
     {
       "name": "finalize-payload-digest-order-tests",
@@ -470,7 +470,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "6a297c05013fa36fbd936ff5a40ef1a26bef683eeaed75a8b3e6972a6ddb3891"
+      "log_sha256": "6843cbe8026c935979f79ed73e1c5fab0bfec220888bef3543edd18d870d77f2"
     },
     {
       "name": "encode-restore-extract",
@@ -481,7 +481,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "76aef5f944c0e1f6ec2d09cce0f4ec73bea4e301253355735d676335e8cd44af"
+      "log_sha256": "edeb50c80a279ee83ba128b55ef34e77d7ac7e83d7ed51cdfce64726d39ebd05"
     },
     {
       "name": "encode-restore-proof",
@@ -492,7 +492,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "1e578bb819774a007bd974051cf7f4debfbf23e3bc5a31f04044514d870cc9ed"
+      "log_sha256": "af94114243808db8a987e81205878d30e0e682fb528fc890cf9d84a0a3c74ec6"
     },
     {
       "name": "encode-restore-tests",
@@ -509,7 +509,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "13695082b8a19ad32bf67cfe72d05c985151402d4e646ec86899d68a0b2f7d77"
+      "log_sha256": "1354d18101126fe57149a5a6ff6bea38b3483e344f843cbfe405347c8365cbfa"
     },
     {
       "name": "restored-verify",
@@ -520,7 +520,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "0e00b11481a8d3214168fa08102d1250bceb7304195fa8fbf303d3d840a04b70"
+      "log_sha256": "8ddeebc7072cd67049b277750ed99f548423f1ea5bc22eefaf5b40d3edd884fe"
     }
   ],
   "pending_obligations": [

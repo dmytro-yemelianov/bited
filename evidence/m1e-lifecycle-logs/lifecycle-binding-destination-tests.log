@@ -8,7 +8,7 @@ warning: unused variable: `destination`
     = note: `#[warn(unused_variables)]` on by default
 
 warning: `vdiff-kernel` (lib) generated 1 warning
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
      Running tests/lifecycle.rs (target/aarch64-apple-darwin/debug/deps/lifecycle-675dcadeec07632b)
 
 running 6 tests
