@@ -11,9 +11,10 @@ checklist is closed on that basis:
   policy's limits (`Policy::standard`: 64 KiB per input, a 1 MiB patch), into an owned
   buffer that is never mutated afterwards (ADR 0023). A file over its limit is refused
   without being read in full.
-- Staging and no-clobber publication to a file. The finished output is staged in a private
-  file beside the destination, made durable, and published by a hard link that never
-  overwrites (ADR 0022). That is the file-backed step of the pipeline.
+- Staging and no-clobber publication to a file. The finished output is staged under a hidden,
+  predictable name beside the destination. Its contents are synced before the link, and the
+  directory is synced after it. The stage is published by a hard link that never overwrites
+  (ADR 0022). That is the file-backed step of the pipeline.
 
 The following are out of M1e and are recorded as post-M1e work:
 
@@ -38,3 +39,11 @@ a post-M1e slice should own them with their own ADR and proofs.
   refers here for the scope decision.
 - Nothing is claimed about larger inputs, crash recovery of partially written inputs, or
   streaming output.
+
+## The pending list and the closure gates
+
+The pending list of `tools/verify.py` is empty. The mutation and review item of the M1e
+checklist is not a scope item: it is the closure gate itself. The full evidence run supplies
+the mutation evidence, and the review pin supplies the review. `evidence()` records both in
+`evidence/m1e.json`, and a closed milestone needs both to be current. The checklist entry
+stays open until that record exists.

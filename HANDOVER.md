@@ -964,7 +964,7 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
   sealed artifact and destination authorization (ADR 0021).
 - [x] SHA-256 digest provider for the closed and streaming contracts (ADR 0020).
 - [x] Native no-clobber publication with explicit ambiguous and durability outcomes (ADR 0022).
-- [x] Byte diff/apply CLI and end-to-end hostile/fault tests (ADR 0023; the cleaning phase and file-backed storage remain, see that section).
+- [x] Byte diff/apply CLI and end-to-end hostile/fault tests (ADR 0023; the cleaning phase is done in ADR 0024; file-backed storage is post-M1e, ADR 0025).
 - [ ] Full M1e semantic mutation evidence, separate independent review and fixes,
   current review pin, final evidence/coverage/docs, local commit and `m1e` tag.
 

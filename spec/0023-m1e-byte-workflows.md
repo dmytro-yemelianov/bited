@@ -30,7 +30,7 @@ wrong source is refused before any byte is written.
 
 `Policy::standard()`: 64 KiB per input, a 1 MiB patch, at most 4 Mi reference cells,
 65536 spans, 64 MiB of reference storage, a total budget of 2^32 units and a cleanup pool
-of 4096. The quotas are inclusive. The reference table holds `(n + 1) * (m + 1)` cells, so
+of 4 Mi cells (`1 << 22`, equal to the cell quota). The quotas are inclusive. The reference table holds `(n + 1) * (m + 1)` cells, so
 the cell quota is the effective bound on the pair of input lengths. About 2 KiB per input
 reaches it, not 64 KiB; the 64 KiB ceiling is a per-input check that the cell quota
 dominates. A refusal by the cell quota is reported as a workspace quota refusal, which
