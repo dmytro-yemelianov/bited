@@ -46,8 +46,19 @@ can fail any step, with or without its effect.
 Native claims: a destination is never overwritten; a staging failure leaves the
 destination absent; a link failure is never a success and always removes the stage; a
 stage is never written through a second name; the directory sync and the stage removal
-each report their own outcome; a commit publishes at most once and only to the destination
-it authorized; an over-long name is refused before any operation.
+each report their own outcome; a commit publishes at most once, and only to the destination
+identity it authorized; an over-long name is refused before any operation.
+
+Limits of these claims. The destination identity is a host value, and the path is not bound
+to it: the CLI passes the same constant for both steps, so that check is constant against
+constant there. The fsync calls in `StdStorage` (`sync_all` on the stage and on the
+directory) are not observable by the tests, which use an in-memory store for the outcome
+claims. Their presence is checked by reading the code, not by a mutant.
+
+Trust boundary. The output directory must not be writable by another principal during
+publication. A symlink placed at the staged name before the link is linked as a symlink,
+so the published name would point at its target. Closing this needs a handle-level link,
+which the platform does not offer here; it is a documented boundary, not a checked property.
 
 ## Acceptance
 

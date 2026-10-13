@@ -59,6 +59,14 @@ plan; the direct statement is derived from the existential form
   Mutants that remove an accessor or binding are not used: the name-based proof
   would fail before reaching the claim, which would not be a semantic kill.
 
+## Residual: the staged-complete precondition
+
+`JobCoordinator::finalize` checks only the encoding phase. The precondition that the payload
+is fully staged is documented on `encoding::finalize` and is met by the workflow's order
+(encode to completion, then digest, then finalize). The coordinator does not enforce it, and
+a caller that bypasses the workflow could finalize over an incomplete payload. Closing this
+needs a staged token from `into_staged`, which the coordinator would then require; it is open.
+
 ## Not in this slice
 
 The streaming digest provider contract under the coordinator (the host

@@ -42,13 +42,10 @@ fn identical_inputs_round_trip() {
 #[test]
 fn apply_refuses_a_wrong_source_without_output() {
     let patch = patch_of(SOURCE, TARGET);
-    let refused = apply(
-        b"a different source",
-        &patch,
-        &Policy::standard(),
-        IDENTITY,
-        DESTINATION,
-    );
+    // The same length, so only the source digest can refuse it.
+    let mut wrong = SOURCE.to_vec();
+    wrong[0] ^= 1;
+    let refused = apply(&wrong, &patch, &Policy::standard(), IDENTITY, DESTINATION);
     assert!(matches!(refused, Err(WorkflowError::SourceDigest)));
 }
 

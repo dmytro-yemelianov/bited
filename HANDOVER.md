@@ -651,10 +651,11 @@ Tests: `crates/vdiff-host/tests/workflow.rs` (ten) and `crates/vdiff-cli/tests/c
 (seven), which run the built binary on real files, including a bare output name and a
 non-UTF-8 argument.
 
-Evidence is in `evidence/m1e-workflow.json` and `evidence/m1e-workflow-logs/`: 9
-steps. Five mutants (the three apply digest checks, the target check made vacuous, the
-inclusive input limit made exclusive, and the digests handed to finalization swapped) are
-each rejected by a panic in `tests/workflow.rs`.
+Evidence is in `evidence/m1e-workflow.json` and `evidence/m1e-workflow-logs/`: 10
+steps. Six mutants (the three apply digest checks, the target check made vacuous, the
+inclusive input limit made exclusive, the digests handed to finalization swapped, and the diff
+gate disabled together with a payload corruption) are each rejected by a panic in
+`tests/workflow.rs`. The gate alone is not killable with a correct engine, so it is paired.
 
 Gaps, stated in ADR 0023: the cleaning phase is not run, because the staged buffer is the
 output and the reference workspace is dropped with the job; the scrub discipline of ADR

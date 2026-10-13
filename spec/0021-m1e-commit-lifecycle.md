@@ -33,8 +33,10 @@ produce states, so a committed state cannot be written by hand. Read accessors a
 returns the next identity and the successor issuer. It is refused with `Exhausted` when
 no identity below `last` remains, and it never wraps. Because the issuer is consumed, a
 copy cannot issue the same identity twice. The host admits each lifecycle with an
-identity from an issuer, so identities are fresh across lifecycles; the kernel does not
-persist them across processes.
+identity from an issuer. Freshness across lifecycles is host discipline, not a kernel
+guarantee: one issuer cannot repeat an identity, but a second issuer over the same range
+can, and the kernel does not persist issuers across processes. The destination identity
+is likewise a host value. The lifecycle binds a commit to that identity, not to a file path.
 
 This replaces the earlier per-lifecycle counter, which could issue only one identity per
 lifecycle and so proved nothing about exhaustion or reuse.
@@ -71,6 +73,10 @@ identity, binding and duplicate refusals; cancellation before and after the auth
 final validation as a separate step, with rejection terminal; the admitted length, with
 refusals keeping the state; the issuer's fresh identities and typed exhaustion without
 wrap; and distinct identities binding distinct lifecycles.
+
+The issuer-step mutant is killed in two ways. Its Lean refinement breaks at an unknown
+identifier in the proof script, so the Lean kill is by proof shape; the native tests carry
+the semantic kill, a wrong next identity.
 
 `tools/mutations.py::lifecycle_mutations` runs six kernel mutants: the cutoff error label,
 a commit that drops the destination check, an inverted length check, an issuer bound of

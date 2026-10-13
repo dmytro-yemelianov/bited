@@ -8,6 +8,9 @@ import subprocess
 import tempfile
 
 
+# The pinned target, read from the same file verify.py reads.
+TARGET = next(line.split("=", 1)[1] for line in (Path(__file__).resolve().parent / "toolchain.env").read_text().splitlines() if line.startswith("TARGET="))
+
 def snapshot(root, dest):
     for name in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "lean-toolchain",
                  "lakefile.toml", "lake-manifest.json", ".cargo", "crates", "xtask",
@@ -205,7 +208,7 @@ def sliced_mutations(dest, command):
             command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
             command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.SlicedDiff"], False,
                     ("unsolved goals", "omega could not prove", "scalar_tac failed"))
-            command(name + "-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+            command(name + "-tests", ["cargo", "test", "--locked", "--target", TARGET,
                     "-p", "vdiff-engine", "--test", "sliced", "shared_sliced_traces"], False,
                     "panicked at crates/vdiff-engine/")
     finally:
@@ -303,7 +306,7 @@ def initialization_mutations(dest, command):
             # A mutant may panic in the shared test file (relative path) or
             # inside the kernel source (absolute path, shown as $DISPOSABLE by
             # the runners); accept either native rejection.
-            command(name + "-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+            command(name + "-tests", ["cargo", "test", "--locked", "--target", TARGET,
                     "-p", "vdiff-kernel", "--test", "initialization", "shared_initialization_traces"], False,
                     ("panicked at crates/vdiff-kernel/", "panicked at $DISPOSABLE/crates/vdiff-kernel/"))
     finally:
@@ -377,7 +380,7 @@ def coordinator_mutations(dest, command):
     original = rust.read_text()
     command("coordinator-control-proof", ["lake", "build", "VerifiedDiff.Contract",
                                           "VerifiedDiff.CoordinatorFixtures"], True)
-    command("coordinator-control-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    command("coordinator-control-tests", ["cargo", "test", "--locked", "--target", TARGET,
             "-p", "vdiff-kernel", "--test", "coordinator", "shared_coordinator_traces"], True)
     cases = coordinator_kernel_cases()
     try:
@@ -388,7 +391,7 @@ def coordinator_mutations(dest, command):
             command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
             command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Coordinator"], False,
                     ("unsolved goals", "omega could not prove", "scalar_tac failed"))
-            command(name + "-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+            command(name + "-tests", ["cargo", "test", "--locked", "--target", TARGET,
                     "-p", "vdiff-kernel", "--test", "coordinator", "shared_coordinator_traces"], False,
                     ("panicked at crates/vdiff-kernel/", "panicked at $DISPOSABLE/crates/vdiff-kernel/"))
     finally:
@@ -396,7 +399,7 @@ def coordinator_mutations(dest, command):
     command("coordinator-restore-extract", ["python3", "tools/verify.py", "extract"], True)
     command("coordinator-restore-proof", ["lake", "build", "VerifiedDiff.Contract",
                                           "VerifiedDiff.CoordinatorFixtures"], True)
-    command("coordinator-restore-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    command("coordinator-restore-tests", ["cargo", "test", "--locked", "--target", TARGET,
             "-p", "vdiff-kernel", "--test", "coordinator", "shared_coordinator_traces"], True)
     public = dest / "formal/VerifiedDiff/Public.lean"
     original_public = public.read_text()
@@ -449,7 +452,7 @@ def checking_mutations(dest, command):
     original = rust.read_text()
     command("checking-control-proof", ["lake", "build", "VerifiedDiff.Contract",
                                        "VerifiedDiff.Public"], True)
-    command("checking-control-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    command("checking-control-tests", ["cargo", "test", "--locked", "--target", TARGET,
             "-p", "vdiff-check", "--test", "plan"], True)
     cases = checking_kernel_cases()
     try:
@@ -460,7 +463,7 @@ def checking_mutations(dest, command):
             command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
             command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Checking"], False,
                     ("unsolved goals", "omega could not prove", "scalar_tac failed"))
-            command(name + "-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+            command(name + "-tests", ["cargo", "test", "--locked", "--target", TARGET,
                     "-p", "vdiff-check", "--test", "plan"], False,
                     ("panicked at crates/vdiff-check/", "panicked at $DISPOSABLE/crates/vdiff-check/"))
     finally:
@@ -468,7 +471,7 @@ def checking_mutations(dest, command):
     command("checking-restore-extract", ["python3", "tools/verify.py", "extract"], True)
     command("checking-restore-proof", ["lake", "build", "VerifiedDiff.Contract",
                                        "VerifiedDiff.Public"], True)
-    command("checking-restore-tests", ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    command("checking-restore-tests", ["cargo", "test", "--locked", "--target", TARGET,
             "-p", "vdiff-check", "--test", "plan"], True)
 
 
@@ -497,7 +500,7 @@ def checking_host_mutations(dest, command):
     host tests with a panic in the host crate, and the restored tree must pass."""
     host = dest / "crates/vdiff-host/src/lib.rs"
     original = host.read_text()
-    test_command = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    test_command = ["cargo", "test", "--locked", "--target", TARGET,
                     "-p", "vdiff-host"]
     command("host-checking-control-tests", test_command, True)
     try:
@@ -856,9 +859,9 @@ def cleanup_mutations(dest, command):
     # the elaborator reports that as heartbeat exhaustion at the same proof.
     semantic = ("unsolved goals", "omega could not prove", "scalar_tac failed",
                 "maximum number of heartbeats")
-    kernel_tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    kernel_tests = ["cargo", "test", "--locked", "--target", TARGET,
                     "-p", "vdiff-kernel", "--test", "cleanup"]
-    host_tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    host_tests = ["cargo", "test", "--locked", "--target", TARGET,
                   "-p", "vdiff-host", "--lib", "coordinator_tests"]
     kernel_cases = [
         ("cleanup-overrun-grant", "    while i < buf.len() && used < grant {",
@@ -913,7 +916,7 @@ def encoding_session_mutations(dest, command):
     semantic = ("unsolved goals", "omega could not prove", "scalar_tac failed",
                 "maximum number of heartbeats", "simp made no progress",
                 "Type mismatch\n  out1_post")
-    tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    tests = ["cargo", "test", "--locked", "--target", TARGET,
              "-p", "vdiff-check", "--test", "encoding"]
     cases = [
         ("encode-header-length", "        (true, 144, grant - 144)", "        (true, 143, grant - 144)"),
@@ -954,9 +957,9 @@ def digest_scan_mutations(dest, command):
     original_kernel, original_host = kernel.read_text(), host.read_text()
     semantic = ("unsolved goals", "omega could not prove", "scalar_tac failed",
                 "maximum number of heartbeats", "simp made no progress")
-    kernel_tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    kernel_tests = ["cargo", "test", "--locked", "--target", TARGET,
                     "-p", "vdiff-kernel", "--test", "digest"]
-    host_tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    host_tests = ["cargo", "test", "--locked", "--target", TARGET,
                   "-p", "vdiff-host", "--lib", "coordinator_tests"]
     kernel_cases = [
         ("digest-offset-step", "            offset: s.offset + chunk,", "            offset: s.offset + grant,"),
@@ -1001,7 +1004,7 @@ def sha256_mutations(dest, command):
     0020). The restored tree must pass again."""
     provider = dest / "crates/vdiff-host/src/sha256.rs"
     original = provider.read_text()
-    tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    tests = ["cargo", "test", "--locked", "--target", TARGET,
              "-p", "vdiff-host", "--test", "sha256"]
     cases = [
         ("sha256-one-shot", "        state.update(bytes);\n        state.finish()",
@@ -1035,7 +1038,7 @@ def lifecycle_mutations(dest, command):
     original = kernel.read_text()
     semantic = ("unsolved goals", "omega could not prove", "scalar_tac failed",
                 "maximum number of heartbeats", "simp made no progress", "type mismatch")
-    tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    tests = ["cargo", "test", "--locked", "--target", TARGET,
              "-p", "vdiff-kernel", "--test", "lifecycle"]
     cases = [
         ("lifecycle-cutoff-label", "        Phase::Authorized => Err(Error::Cutoff),",
@@ -1076,7 +1079,7 @@ def publication_mutations(dest, command):
     The restored tree must pass again."""
     publish = dest / "crates/vdiff-host/src/publish.rs"
     original = publish.read_text()
-    tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    tests = ["cargo", "test", "--locked", "--target", TARGET,
              "-p", "vdiff-host", "--test", "publish"]
     cases = [
         ("publish-exists-outcome",
@@ -1117,7 +1120,7 @@ def workflow_mutations(dest, command):
     The restored tree must pass again. No Lean goal is involved (ADR 0023)."""
     workflow = dest / "crates/vdiff-host/src/workflow.rs"
     original = workflow.read_text()
-    tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+    tests = ["cargo", "test", "--locked", "--target", TARGET,
              "-p", "vdiff-host", "--test", "workflow"]
     cases = [
         ("workflow-source-digest",
@@ -1135,6 +1138,11 @@ def workflow_mutations(dest, command):
         ("workflow-diff-digest-wiring",
          "        &[source_digest, target_digest, payload_digest],",
          "        &[target_digest, source_digest, payload_digest],"),
+        # The gate is observable only when the engine is faulty, so the gate-off change
+        # is paired with a payload corruption that the gate would have refused.
+        ("workflow-diff-gate-with-engine-fault",
+         "    let replay = apply(source, &out, policy, identity, destination)\n        .map(|applied| applied.bytes() == target)\n        .unwrap_or(false);",
+         "    let replay = {\n        if out.len() > HEADER {\n            out[HEADER] ^= 1;\n        }\n        true\n    };"),
     ]
     command("workflow-control-tests", tests, True)
     try:

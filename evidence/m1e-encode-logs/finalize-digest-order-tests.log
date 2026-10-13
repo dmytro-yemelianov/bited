@@ -1,16 +1,16 @@
    Compiling vdiff-check v0.0.0 ($DISPOSABLE/crates/vdiff-check)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.48s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.51s
      Running tests/encoding.rs (target/aarch64-apple-darwin/debug/deps/encoding-9bf9e230781139c2)
 
 running 9 tests
-test arithmetic_boundaries::all_u64_bytes_and_output_boundaries ... ok
 test arithmetic_boundaries::header_preserves_every_digest_byte_and_full_width_length ... ok
+test arithmetic_boundaries::all_u64_bytes_and_output_boundaries ... ok
 test bounded_spool_matches_spool_under_every_grant_partition ... ok
 test spool_tracks_target_across_multiple_insertions_and_wide_counts ... ok
-test finalize_writes_the_closed_header_and_refuses_short_output ... FAILED
-test arithmetic_boundaries::native_overflow_boundaries ... ok
 test zero_grant_and_undersized_grant_write_nothing ... ok
+test finalize_writes_the_closed_header_and_refuses_short_output ... FAILED
 test provider_panic_leaves_invalid_staging ... ok
+test arithmetic_boundaries::native_overflow_boundaries ... ok
 test shared_storage_admission ... ok
 
 failures:

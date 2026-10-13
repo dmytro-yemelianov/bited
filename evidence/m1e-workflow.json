@@ -3,7 +3,7 @@
   "slice": "byte diff and apply workflows",
   "milestone_closed": false,
   "independent_review": "pending",
-  "generated_utc": "2026-10-13T08:14:21.508359+00:00",
+  "generated_utc": "2026-10-13T08:54:15.429230+00:00",
   "inputs_sha256": {
     ".cargo/config.toml": "470d789b0b63b2a32096007ea7d329dcc4e9a2c421b69cb9a1fa6c8ab7007608",
     "Cargo.lock": "aef975a2600e0bb5b0015185e7e246ae13c97958027ecd840633a7a8ed51d036",
@@ -62,7 +62,7 @@
     "crates/vdiff-host/src/workflow.rs": "45ad71088375742dad7dc5a6505fd3b2ec1880ae78b5f0fee7bcf051e21d4ff9",
     "crates/vdiff-host/tests/publish.rs": "25c6326bb6bc4ee609510cacfb0feca4c834ab5eef846af82165bc4a6625ee6c",
     "crates/vdiff-host/tests/sha256.rs": "3ae2962ec064a91c29f042cd436d49efe75869f8e7ce2ec8f1e8a1f23d854390",
-    "crates/vdiff-host/tests/workflow.rs": "8bc500eaa39c58ebe3215d1cc8ce5b04dd36aa84979af22b887f4495eff43af1",
+    "crates/vdiff-host/tests/workflow.rs": "d9e690ee2e381011c31f37f14977f3ed70cc49cce2fd0d8a49d84b43f6ebed96",
     "crates/vdiff-kernel/Cargo.toml": "49ee54e04dfd5c5928bf7dc3ecbdc27d44bc569226d3c09827dc62bbb6be80db",
     "crates/vdiff-kernel/src/admission.rs": "de8c3956872d5f6073bbd11fa8c8b82fb384f228ab14ee916b866d98c935428f",
     "crates/vdiff-kernel/src/cleanup.rs": "447aff1449ffa565da179ddd4bbcf55fab26778b60ac4d7417bb7856bd73fb14",
@@ -191,14 +191,14 @@
     "spec/0016-m1e-bounded-cleanup.md": "e4814031d73c6b1a3b10d6ec84f4bbc12bf1f2431250729a439f2f81813d54fd",
     "spec/0017-m1e-bounded-encoding.md": "6d71c6faadba207cde1bfb848d9380e3e0b15c189fcf8272ef8bc9b133e91ccd",
     "spec/0018-m1e-bounded-digest-scan.md": "f017b9c7f283c0a35000029dfbfcd0a278cfb9224f10c75ba5e76af8df2c77b4",
-    "spec/0019-m1e-bounded-finalize.md": "fc8e4d311f4729f13d724e8db7affefe921768db83df10e5a08a2677741676f4",
+    "spec/0019-m1e-bounded-finalize.md": "b561cacd2ac906b4f94cfc17473eb895794d4ad0bff119f9192ea7319f22c634",
     "spec/0020-m1e-sha256-provider.md": "33f6f575b15ab85a5d8f99987208d5f5abd77b725aae99d294f3c3203a60b1e2",
-    "spec/0021-m1e-commit-lifecycle.md": "8dda730122aa77fea958552cab97806bf7e9b8309b2f29d12b1a42d4e591cc25",
-    "spec/0022-m1e-native-publication.md": "319619ec62559474fc96691af64788eaa1742f3e40c412e2fe279f7c715d6b7f",
-    "spec/0023-m1e-byte-workflows.md": "6d89915fadaebbbb419e0bac418e8c1f27ec665ea5a045a0bf47962d9539c8b5",
+    "spec/0021-m1e-commit-lifecycle.md": "170d4646332583559dcc44ddaeddce881ac1f6377653df3348dcb4332a91028f",
+    "spec/0022-m1e-native-publication.md": "4e27ca735a3f1aa4b3b344787c7b96bf9686c89149086258274faf5595c7010e",
+    "spec/0023-m1e-byte-workflows.md": "14706da8d83dbd8c851603fa3d2c8d1b60dd4a17ee162946bf011d9669117ada",
     "tools/bootstrap.py": "c6ce65b71bfe32d8b167660b6e98a84a3c27430532066940a40b159b327424d6",
     "tools/fixtures.py": "37060cd5871f5d8b508bf4e43c8ead77025b1445be1a93c9d75060fb9a479be4",
-    "tools/mutations.py": "d58bba88941815f906ba284727994d36ae3b2eb1e2aba325697af553275fff7a",
+    "tools/mutations.py": "9e64ccb356975e56c73c39fa9a768eb4d291084f2f0bb57bec61b25231f9b620",
     "tools/toolchain.env": "4c9cc1addda64b91bf7e8aaec52c8d3ff392b9222d6dc2fe0d01f4566fdb27c7",
     "tools/verify.py": "d6ea7350927c88936aae2532f9ce00693c528213b43c4dd91af53562aef91c16",
     "xtask/Cargo.toml": "85b458ab2531f3feb0c65ca79f0e63b78275f888f4b1754bc88e892ea9a54623",
@@ -214,7 +214,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "b109989b94e2a2690318effdebeebd851233c5317ac55dd69f2121fe71fea2af"
+      "log_sha256": "00072b42b310dd7b7b50eafaa9543a1546c7e69dfef2ec7c9744bcd928414645"
     },
     {
       "name": "workflow-control-tests",
@@ -231,7 +231,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "f4e51542777557b58a2779c429cac56179b61b84acb92081645a994a993fa2a8"
+      "log_sha256": "9598e949fdeaff68fb5778ab62e523c69e3d2eb57b65816f53f9a5f3ca471f49"
     },
     {
       "name": "workflow-source-digest-tests",
@@ -248,7 +248,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "9a83cbddfe46cd9b3069a02b165759cd0fc1a4efd02c0a1d3ec5a17a59d15e6b"
+      "log_sha256": "bc35718f89c880ae3d06344b0da5ed61fdfff3f7a624340ce1b3806362655eae"
     },
     {
       "name": "workflow-payload-digest-tests",
@@ -265,7 +265,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "d6258332d7e8876f61be35111e2164ac34afda545812a739b01e20ffdf3999f0"
+      "log_sha256": "100b13f3bb50cde8fdb4d59cb2d2e5e642720b17dc9cb570e0f66718971223d3"
     },
     {
       "name": "workflow-target-digest-tests",
@@ -282,7 +282,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "34aa420e38d30186567540bb94e7dbce032803ad82130318d91dacd13d61f5d0"
+      "log_sha256": "f125439ce037229d6613b14ec1196f9ae154529aa1d634d82c3d83c758b91f1f"
     },
     {
       "name": "workflow-input-limit-tests",
@@ -299,7 +299,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "3d3cba0f1d6ca81c23c1c10e09a501334fa14c3d00e367ce1be56b064fc61440"
+      "log_sha256": "d7b8a0dcd58f8a0174c790f09f8e1d9cdf1da67a70861978d2a00a9521ac5295"
     },
     {
       "name": "workflow-diff-digest-wiring-tests",
@@ -316,7 +316,24 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "5bc4b509074b049a382f2652cc2e931f01999b619e423e43267c2a7a8af664ab"
+      "log_sha256": "f7e17b4cad242fd579fd9552a975b6ed2c88015b6f969fbbc0bf33adf5b94816"
+    },
+    {
+      "name": "workflow-diff-gate-with-engine-fault-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--target",
+        "aarch64-apple-darwin",
+        "-p",
+        "vdiff-host",
+        "--test",
+        "workflow"
+      ],
+      "exit_code": 101,
+      "expected_success": false,
+      "log_sha256": "c0d4e04d506980a3176f89158198639c1fbb75067b3ce7940c8ef236dbdb1adc"
     },
     {
       "name": "workflow-restore-tests",
@@ -333,7 +350,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "b59afc4c7eebe51eaca11f42953be47ef64ca03ad3c6304933368540c02f64ce"
+      "log_sha256": "be7c12e53919ed090efea515be141c2d0d9e3a5906bfc3aa076aac751ff01e40"
     },
     {
       "name": "restored-verify",
@@ -344,7 +361,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "3c19099cfddfdfea506b5b093105600275d152a0f647b44d72c7a4bf9451b6cf"
+      "log_sha256": "0c31a40f1e3de64967278e375c4b440c378ec49265f0b077cc1bbc3e75c0e004"
     }
   ],
   "pending_obligations": [

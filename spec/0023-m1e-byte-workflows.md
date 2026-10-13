@@ -69,10 +69,16 @@ The SHA-256 provider is the host assumption of ADR 0020. No new Lean obligation 
 `crates/vdiff-host/tests/workflow.rs` has ten tests. `crates/vdiff-cli/tests/cli.rs` has
 seven: the binary on real files with no-clobber, a wrong source and a truncated patch
 writing nothing, an oversized input, missing files and usage, a bare output name, and a
-non-UTF-8 argument. `tools/mutations.py::workflow_mutations` runs five mutants, each
+non-UTF-8 argument. `tools/mutations.py::workflow_mutations` runs six mutants, each
 rejected by a panic in `tests/workflow.rs`: the source digest check disabled, the payload
 digest check disabled, the target check made vacuous, the inclusive input limit made
-exclusive, and the digests handed to finalization swapped. The focused runner
+exclusive, the digests handed to finalization swapped, and the diff gate disabled together
+with a payload corruption. The source-digest test uses a wrong source of the same length,
+so only the source digest can refuse it.
+
+The diff gate is not killed by disabling it alone. With a correct engine the replay never
+fails, so the gate changes no test outcome. Its effect shows only when the engine is faulty,
+which is why the gate is paired with a corruption in the mutant that it would refuse. The focused runner
 `evidence/m1e-workflow-runner.py` records the clean control, the control tests, the mutants,
 the restore and the restored verify.
 

@@ -1,24 +1,24 @@
    Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
      Running tests/workflow.rs (target/aarch64-apple-darwin/debug/deps/workflow-219a0505bd0453f4)
 
 running 10 tests
+test apply_refuses_a_corrupted_payload ... ok
+test apply_refuses_a_wrong_target_digest ... ok
 test cell_quota_refuses_the_table_before_work ... ok
 test exhausted_budget_is_a_typed_refusal ... ok
+test apply_refuses_truncated_patches ... ok
 test input_limits_are_inclusive ... ok
 test identical_inputs_round_trip ... ok
-test apply_refuses_a_corrupted_payload ... ok
-test apply_refuses_truncated_patches ... ok
-test apply_refuses_a_wrong_target_digest ... ok
 test diff_then_apply_reproduces_the_target ... ok
-test empty_inputs_round_trip ... ok
 test apply_refuses_a_wrong_source_without_output ... FAILED
+test empty_inputs_round_trip ... ok
 
 failures:
 
 ---- apply_refuses_a_wrong_source_without_output stdout ----
 
-thread 'apply_refuses_a_wrong_source_without_output' panicked at crates/vdiff-host/tests/workflow.rs:52:5:
+thread 'apply_refuses_a_wrong_source_without_output' panicked at crates/vdiff-host/tests/workflow.rs:49:5:
 assertion failed: matches!(refused, Err(WorkflowError::SourceDigest))
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
@@ -26,6 +26,6 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 failures:
     apply_refuses_a_wrong_source_without_output
 
-test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
 error: test failed, to rerun pass `-p vdiff-host --test workflow`

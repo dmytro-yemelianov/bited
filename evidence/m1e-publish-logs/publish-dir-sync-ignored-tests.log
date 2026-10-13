@@ -1,16 +1,16 @@
    Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
      Running tests/publish.rs (target/aarch64-apple-darwin/debug/deps/publish-7685affc4d93cf38)
 
 running 9 tests
-test an_existing_stage_is_not_removed_by_a_failed_create ... ok
-test refuses_a_destination_the_commit_did_not_authorize ... ok
 test a_bare_name_syncs_the_current_directory ... ok
 test link_failure_is_ambiguous_and_removes_the_stage ... ok
+test an_existing_stage_is_not_removed_by_a_failed_create ... ok
+test refuses_a_destination_the_commit_did_not_authorize ... ok
 test an_over_long_name_is_refused_before_any_operation ... ok
+test publishes_once_then_refuses_to_clobber ... ok
 test durability_and_stage_outcomes_are_explicit ... FAILED
 test staging_failures_leave_the_destination_untouched ... ok
-test publishes_once_then_refuses_to_clobber ... ok
 test standard_filesystem_round_trip_never_overwrites ... ok
 
 failures:
