@@ -86,6 +86,10 @@ theorem encode_spool_next_cost : VerifiedDiff.Statements.SpoolNextCostRefines :=
   VerifiedDiff.Refinement.spool_next_cost_spec
 theorem encode_spool_done_matches : VerifiedDiff.Statements.SpoolDoneMatchesSpool :=
   VerifiedDiff.Refinement.spool_advance_done_matches
+theorem encode_finalize_header : VerifiedDiff.Statements.FinalizeHeaderRefines :=
+  VerifiedDiff.Refinement.finalize_header_direct
+theorem encode_finalize_short : VerifiedDiff.Statements.FinalizeShortRefines :=
+  VerifiedDiff.Refinement.finalize_short_spec
 theorem digest_advance : VerifiedDiff.Statements.DigestAdvanceRefines :=
   VerifiedDiff.Refinement.digest_advance_spec
 theorem digest_scan_partition : VerifiedDiff.Statements.DigestScanPartition :=

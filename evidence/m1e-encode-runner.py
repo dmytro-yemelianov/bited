@@ -49,7 +49,7 @@ command("restored-verify", ["python3", "tools/verify.py", "verify"], True)
 if before != verify.input_hashes():
     raise RuntimeError("source inputs changed during focused evidence")
 report = {
-    "milestone": "M1e", "slice": "bounded encoding spool",
+    "milestone": "M1e", "slice": "bounded encoding spool and header finalization",
     "milestone_closed": False, "independent_review": "pending",
     "generated_utc": datetime.now(timezone.utc).isoformat(),
     "inputs_sha256": before, "steps": records,

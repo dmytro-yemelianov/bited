@@ -29,7 +29,7 @@ SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 
 # Boundary and admission slices preserve previous claims; they do not close M1e.
 PENDING_OBLIGATIONS = [
     "job-wide snapshot/staging admission and native file storage",
-    "digest scans, streaming digest contract and encoding finalization under the coordinator",
+    "streaming digest provider contract under the coordinator",
     "pure kernel lifecycle, capability, cancellation and single-use commit transitions",
     "native staging/publication behavior and CLI",
     "full M1e mutation evidence and independent review",
@@ -47,6 +47,7 @@ REVIEWED = [
     "spec/0013-m1e-bounded-checking.md", "spec/0012-m1e-job-coordinator.md", "conformance/coordinator.tsv",
     "spec/0014-m1e-coordinator-checking.md", "spec/0015-m1e-latched-decoder.md",
     "spec/0016-m1e-bounded-cleanup.md", "spec/0017-m1e-bounded-encoding.md", "spec/0018-m1e-bounded-digest-scan.md",
+    "spec/0019-m1e-bounded-finalize.md",
     "crates/vdiff-kernel/src/digest.rs", "crates/vdiff-kernel/tests/digest.rs",
     "formal/VerifiedDiff/Spec/Digest.lean", "formal/VerifiedDiff/Proofs/Digest.lean",
     "formal/VerifiedDiff/Refinement/Digest.lean",
@@ -276,6 +277,8 @@ def coverage():
         "encode-spool-next-cost": "VerifiedDiff.Refinement.spool_next_cost_spec",
         "encode-spool-done": "VerifiedDiff.Refinement.spool_advance_done_matches",
         "encode-spool-records": "VerifiedDiff.Refinement.stage_records_loop_spec",
+        "encode-finalize-header": "VerifiedDiff.Refinement.finalize_header_direct",
+        "encode-finalize-short": "VerifiedDiff.Refinement.finalize_short_spec",
         "digest-scan-advance": "VerifiedDiff.Refinement.digest_advance_spec",
         "digest-scan-partition": "VerifiedDiff.Spec.Digest.fed_eq",
         "digest-scan-complete": "VerifiedDiff.Spec.Digest.fed_complete",

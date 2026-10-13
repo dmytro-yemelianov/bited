@@ -901,14 +901,18 @@ def cleanup_mutations(dest, command):
 
 
 def encoding_session_mutations(dest, command):
-    """Bounded spool: each mutant changes one constant or one comparison and keeps
-    the branch structure, so a failure is a semantic Lean goal (the header
-    plan, the record cost or the clearing threshold) and a failed native test
-    of the spool partitions. The restored tree must pass again."""
+    """Bounded spool and header finalization: each mutant changes one constant,
+    one comparison or one argument and keeps the branch structure, so a failure
+    is a Lean goal over the extracted model (the header plan, the record cost,
+    the clearing threshold, the capacity guard or the digest order) or a failed
+    native test. The restored tree must pass again."""
     rust = dest / "crates/vdiff-check/src/encoding.rs"
     original = rust.read_text()
+    # The finalize digest-order mutant fails at the header equation, where the
+    # swapped digests no longer equal the specification's header.
     semantic = ("unsolved goals", "omega could not prove", "scalar_tac failed",
-                "maximum number of heartbeats", "simp made no progress")
+                "maximum number of heartbeats", "simp made no progress",
+                "Type mismatch\n  out1_post")
     tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
              "-p", "vdiff-check", "--test", "encoding"]
     cases = [
@@ -916,6 +920,13 @@ def encoding_session_mutations(dest, command):
         ("encode-record-cost", "    9 + if let Kind::Insert = span.kind {",
          "    8 + if let Kind::Insert = span.kind {"),
         ("encode-clear-threshold", "    } else if grant >= 144 {", "    } else if grant > 144 {"),
+        ("finalize-capacity", "    if out.len() < FINALIZE_COST {", "    if out.len() <= FINALIZE_COST {"),
+        ("finalize-digest-order",
+         "    write_header(out, header, source_digest, target_digest, payload_digest);",
+         "    write_header(out, header, target_digest, source_digest, payload_digest);"),
+        ("finalize-payload-digest-order",
+         "    write_header(out, header, source_digest, target_digest, payload_digest);",
+         "    write_header(out, header, payload_digest, target_digest, source_digest);"),
     ]
     command("encode-control-tests", tests, True)
     try:

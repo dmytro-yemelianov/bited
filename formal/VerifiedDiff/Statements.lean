@@ -287,6 +287,26 @@ def SpoolDoneMatchesSpool : Prop :=
           Spec.write (out.val.map (·.val)) 0
             (Spec.Encoding.staged (p.target.val.map (·.val)) (p.spans.val.map absSpan)) ⦄
 
+/-- Finalizing with room for the header writes the 144-byte header of the plan's
+    lengths and the three digests at the start of the buffer, and leaves its length
+    unchanged. The payload is the staged length the caller reports. -/
+def FinalizeHeaderRefines : Prop :=
+  ∀ (p : plan.ValidatedPlan) (payload : Usize) (out : Slice U8) (sd td pd : Array U8 32#usize),
+    144 ≤ out.length →
+    encoding.finalize p payload out sd td pd ⦃ r out' =>
+      r = .Ok () ∧ out'.length = out.length ∧
+      out'.val.map (·.val) = Spec.write (out.val.map (·.val)) 0
+        (Spec.Vdp1.Header.encode ⟨p.source.length, p.target.length, p.spans.length,
+          payload.val, sd.val.map (·.val), td.val.map (·.val), pd.val.map (·.val)⟩) ⦄
+
+/-- Finalizing with less room than the header is refused, and the refusal changes
+    no byte of the buffer. -/
+def FinalizeShortRefines : Prop :=
+  ∀ (p : plan.ValidatedPlan) (payload : Usize) (out : Slice U8) (sd td pd : Array U8 32#usize),
+    out.length < 144 →
+    encoding.finalize p payload out sd td pd ⦃ r out' =>
+      r = .Err vdiff_contracts.encoding.EncodeError.OutputCapacity ∧ out'.val = out.val ⦄
+
 /-- One bounded digest advance reports the specification's chunk, the grant or the
     bytes left, and moves the offset by exactly that chunk. -/
 def DigestAdvanceRefines : Prop :=

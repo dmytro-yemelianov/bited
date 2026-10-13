@@ -281,6 +281,33 @@ fn finished(cleared: bool, index: usize, len: usize) -> bool {
     cleared && index == len
 }
 
+/// The bytes a finalization writes: the complete 144-byte header.
+pub const FINALIZE_COST: usize = 144;
+
+/// Writes the header over a staged document whose payload is `payload` bytes,
+/// with the digests of the source, the target and the staged payload. The
+/// staged payload must already be in place; the output must hold the header.
+pub fn finalize(
+    validated: &ValidatedPlan<'_>,
+    payload: usize,
+    out: &mut [u8],
+    source_digest: &[u8; 32],
+    target_digest: &[u8; 32],
+    payload_digest: &[u8; 32],
+) -> Result<(), EncodeError> {
+    if out.len() < FINALIZE_COST {
+        return Err(EncodeError::OutputCapacity);
+    }
+    let header = Header {
+        source_length: validated.source().len() as u64,
+        target_length: validated.target().len() as u64,
+        operations: validated.spans().len() as u64,
+        payload_length: payload as u64,
+    };
+    write_header(out, header, source_digest, target_digest, payload_digest);
+    Ok(())
+}
+
 /// Encode a complete VDP1 document into caller-owned staging.
 /// Admission errors preserve the whole buffer and never call the provider.
 /// Success preserves bytes after `storage.total` and returns detached policy

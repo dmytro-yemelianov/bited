@@ -1,4 +1,5 @@
 import VerifiedDiff.Refinement.Spool
+import VerifiedDiff.Refinement.Finalize
 import VerifiedDiff.Proofs.SpoolSession
 
 /-! The bounded spool session (ADR 0017): one record cost, the header plan, the
@@ -648,5 +649,73 @@ theorem spool_advance_done_matches (p : plan.ValidatedPlan) (st : encoding.Spool
   unfold Spec.write
   rw [hdest, ← hS, List.take_length]
   simp
+
+/-- A short output is refused, and the refusal writes nothing. -/
+theorem finalize_short_spec (p : plan.ValidatedPlan) (payload : Usize) (out : Slice U8)
+    (sd td pd : Array U8 32#usize) (hs : out.length < 144) :
+    encoding.finalize p payload out sd td pd ⦃ r out' =>
+      r = .Err vdiff_contracts.encoding.EncodeError.OutputCapacity ∧ out'.val = out.val ⦄ := by
+  unfold encoding.finalize
+  dsimp only
+  split
+  · simp only [WP.spec_ok]
+    exact ⟨rfl, rfl⟩
+  · rename_i hlt
+    exfalso
+    unfold encoding.FINALIZE_COST at hlt
+    simp only [Slice.len, Slice.length] at hlt hs
+    scalar_tac
+
+/-- With room for the header, finalizing writes the header of the plan's lengths and
+    the three digests at the start of the buffer, exactly as the closed encoder's
+    header, and leaves the length unchanged. -/
+theorem finalize_header_spec (p : plan.ValidatedPlan) (payload : Usize) (out : Slice U8)
+    (sd td pd : Array U8 32#usize) (hd : 144 ≤ out.length) :
+    encoding.finalize p payload out sd td pd ⦃ r out' =>
+      r = .Ok () ∧ out'.length = out.length ∧
+      ∃ h : vdiff_contracts.vdp1.Header,
+        h.source_length.val = p.source.length ∧ h.target_length.val = p.target.length ∧
+        h.operations.val = p.spans.length ∧ h.payload_length.val = payload.val ∧
+        out'.val.map (·.val) = Spec.write (out.val.map (·.val)) 0 (encodedHeader h sd td pd).encode ⦄ := by
+  unfold encoding.finalize
+  dsimp only
+  split
+  · rename_i hlt
+    exfalso
+    unfold encoding.FINALIZE_COST at hlt
+    simp only [Slice.len, Slice.length] at hlt hd
+    scalar_tac
+  unfold plan.ValidatedPlan.impl.source plan.ValidatedPlan.impl.target
+    plan.ValidatedPlan.impl.spans
+  step*
+  refine ⟨?_, ⟨⟨i2, i4, i6, i7⟩, ?_, ?_, ?_, ?_, ?_⟩⟩
+  · exact out1_post1
+  · show i2.val = p.source.length
+    rw [i2_post, usize_cast_u64_val]
+    rfl
+  · show i4.val = p.target.length
+    rw [i4_post, usize_cast_u64_val]
+    rfl
+  · show i6.val = p.spans.length
+    rw [i6_post, usize_cast_u64_val]
+    rfl
+  · show i7.val = payload.val
+    rw [i7_post, usize_cast_u64_val]
+  · exact out1_post
+
+/-- The same header claim over the specification's header of the plan's lengths and
+    the given digests, without the existential witness. -/
+theorem finalize_header_direct (p : plan.ValidatedPlan) (payload : Usize) (out : Slice U8)
+    (sd td pd : Array U8 32#usize) (hd : 144 ≤ out.length) :
+    encoding.finalize p payload out sd td pd ⦃ r out' =>
+      r = .Ok () ∧ out'.length = out.length ∧
+      out'.val.map (·.val) = Spec.write (out.val.map (·.val)) 0
+        (Spec.Vdp1.Header.encode ⟨p.source.length, p.target.length, p.spans.length,
+          payload.val, sd.val.map (·.val), td.val.map (·.val), pd.val.map (·.val)⟩) ⦄ := by
+  apply spec_mono (finalize_header_spec p payload out sd td pd hd)
+  rintro ⟨r, out'⟩ ⟨hr, hl, h, hs, ht, ho, hp, hw⟩
+  refine ⟨hr, hl, ?_⟩
+  rw [hw]
+  simp only [encodedHeader, hs, ht, ho, hp]
 
 end VerifiedDiff.Refinement

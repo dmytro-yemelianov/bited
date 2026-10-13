@@ -62,6 +62,23 @@ pub mod roots {
     ) -> Option<Result<ValidatedPlan<'a>, PlanError>> {
         vdiff_check::plan::into_plan(session)
     }
+    pub fn finalize(
+        validated: &ValidatedPlan<'_>,
+        payload: usize,
+        out: &mut [u8],
+        source_digest: &[u8; 32],
+        target_digest: &[u8; 32],
+        payload_digest: &[u8; 32],
+    ) -> Result<(), EncodeError> {
+        vdiff_check::encoding::finalize(
+            validated,
+            payload,
+            out,
+            source_digest,
+            target_digest,
+            payload_digest,
+        )
+    }
     pub fn spool_start(
         validated: &ValidatedPlan<'_>,
         limits: Limits,

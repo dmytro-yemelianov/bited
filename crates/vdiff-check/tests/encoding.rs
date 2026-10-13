@@ -20,6 +20,18 @@ impl DigestProvider for RecordingDigest {
     }
 }
 
+/// Returns the three digests in the order `encode` requests them: the source,
+/// the target, then the staged payload.
+struct InOrder(std::cell::Cell<usize>, [[u8; 32]; 3]);
+
+impl DigestProvider for InOrder {
+    fn digest(&self, _bytes: &[u8]) -> [u8; 32] {
+        let i = self.0.get();
+        self.0.set(i + 1);
+        self.1[i]
+    }
+}
+
 fn hex(s: &str) -> Vec<u8> {
     if s == "-" {
         return vec![];
@@ -490,4 +502,67 @@ fn zero_grant_and_undersized_grant_write_nothing() {
     assert!(report.work_used == 0 && !report.done);
     assert_eq!(encoding::spool_next_cost(&validated, state), Some(144));
     assert_eq!(out, vec![0x56; 500]);
+}
+
+/// Finalizing over a staged payload writes the closed encoder's header, so the
+/// bounded path equals `encode` byte for byte. A short output is refused and keeps
+/// every byte, and a buffer of exactly the header's length is accepted.
+#[test]
+fn finalize_writes_the_closed_header_and_refuses_short_output() {
+    let (source, target, spans, limits) = mixed_plan();
+    let validated = validate(&source, &target, &spans, PolicyId::Unspecified)
+        .unwrap_or_else(|_| panic!("valid mixed plan"));
+    let digests = [[0x11; 32], [0x22; 32], [0x33; 32]];
+    let mut closed = vec![0x56; 500];
+    encoding::encode(
+        &validated,
+        limits,
+        &mut closed,
+        &InOrder(std::cell::Cell::new(0), digests),
+    )
+    .unwrap_or_else(|_| panic!("admitted encode"));
+    let mut bounded = vec![0x56; 500];
+    let sizes = encoding::spool(&validated, limits, &mut bounded)
+        .unwrap_or_else(|_| panic!("admitted spool"));
+    encoding::finalize(
+        &validated,
+        sizes.payload,
+        &mut bounded,
+        &digests[0],
+        &digests[1],
+        &digests[2],
+    )
+    .unwrap_or_else(|_| panic!("finalize with room"));
+    assert_eq!(bounded, closed, "finalize equals the closed encoder");
+
+    let mut short = bounded[..143].to_vec();
+    let before = short.clone();
+    assert!(matches!(
+        encoding::finalize(
+            &validated,
+            sizes.payload,
+            &mut short,
+            &digests[0],
+            &digests[1],
+            &digests[2]
+        ),
+        Err(EncodeError::OutputCapacity)
+    ));
+    assert_eq!(short, before, "a refused finalize changes no byte");
+
+    let mut exact = vec![0x56; 144];
+    encoding::finalize(
+        &validated,
+        sizes.payload,
+        &mut exact,
+        &digests[0],
+        &digests[1],
+        &digests[2],
+    )
+    .unwrap_or_else(|_| panic!("exact header room"));
+    assert_eq!(
+        exact,
+        closed[..144],
+        "the header alone is the closed header"
+    );
 }

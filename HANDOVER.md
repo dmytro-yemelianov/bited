@@ -4,7 +4,7 @@
 
 - **Location:** worktree `/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f`, branch `casual-greeting-95b91c5f`. The repository has no remote. Nothing has been pushed, and `main` is untouched.
 - **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice is `b3913c1`. The payload-spooling slice is `0bac1d3`; complete encoder finalization and milestone closure are at tag `m1d` on this branch. Local tags are `m0`, `m1a`, `m1b`, `m1c` and `m1d`.
-- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`), pure configured table-cell admission (`7b81e9a`), byte workspace admission with native reference-buffer allocation (`f3c3784`), the cumulative fuel ledger (`efb67b9`), the bounded DP/traceback session (`a12e622`), and the bounded reference preparation described below; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations. The coordinator slice (spec/0012) is implemented, verified and recorded in the coordinator section below; it is committed locally on top of `0ef9e26`.
+- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`), pure configured table-cell admission (`7b81e9a`), byte workspace admission with native reference-buffer allocation (`f3c3784`), the cumulative fuel ledger (`efb67b9`), the bounded DP/traceback session (`a12e622`), and the bounded reference preparation described below; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations. The coordinator slice (spec/0012) is implemented, verified and recorded in the coordinator section below; it is committed locally on top of `0ef9e26`. The newest slice is bounded header finalization (ADR 0019, its section below), committed on top of `a4969e7`.
 - **Closed baseline gates:** M1d is closed at tag `m1d`. `cargo xtask evidence` passed the full historical and M1d suite; independent review is pinned and current, pending obligations are empty, and `evidence/m1d.json` reports `milestone_closed: true`. All source/configuration hashes and all 309 retained mutation-log hashes match. These are the historical M1d closure records; reproduce them from tag `m1d`. See `evidence/m1d-review.md` for the executed checks.
 
 | Milestone | Scope | Records |
@@ -582,6 +582,48 @@ Not in this slice: the digest values written into the header. That is the
 encoding finalization, a bounded unit to follow, and the SHA-256 provider crate
 (its dependency is not yet added). M1e remains open. No M1e tag is present.
 
+## M1e bounded header finalization
+
+ADR 0019 writes the 144-byte header over a staged payload as one bounded unit.
+`vdiff_check::encoding::finalize` refuses an output shorter than `FINALIZE_COST`
+(144) with `OutputCapacity` and changes no byte. Otherwise it writes the plan's
+source, target and operation counts, the given payload length and the three
+digests through the same `write_header` the closed encoder uses. The digests are
+host inputs (the provider assumption of ADR 0005); the proof establishes that
+exactly the digests given are written, in source, target, payload order.
+`JobCoordinator::finalize` requires the encoding phase, reserves `FINALIZE_COST`
+as both request and minimum from the computation pool, settles 144 on success and
+0 on failure, and returns a typed `WorkspaceFailure`.
+
+Lean: `Refinement/SpoolSession` proves `finalize_short_spec` (a short output is
+refused and unchanged) and `finalize_header_spec` (the existential header form),
+and `finalize_header_direct` restates the latter over `Spec.Vdp1.Header.encode`
+with `spec_mono`. `Statements` has `FinalizeHeaderRefines` and
+`FinalizeShortRefines`, bound in `Contract` as `encode_finalize_header` and
+`encode_finalize_short`. The proof-map rows `encode-finalize-header` and
+`encode-finalize-short` are required by `verify.py`'s coverage check.
+
+Native: `finalize_writes_the_closed_header_and_refuses_short_output` in
+`crates/vdiff-check/tests/encoding.rs` checks that a bounded spool followed by
+finalize equals `encode` byte for byte, that a 143-byte output is refused and
+keeps every byte, and that a 144-byte output receives exactly the closed header.
+The host test `bounded_encoding_matches_the_closed_encode_end_to_end` finalizes
+through the coordinator under one ledger.
+
+Evidence is in `evidence/m1e-encode.json` and `evidence/m1e-encode-logs/`:
+24 steps. The encode section now also runs three finalize mutants: the
+capacity guard (`<=` for `<`) and two digest permutations (source and target
+swapped; source and payload swapped). The guard is rejected by `scalar_tac` at the
+capacity split; each permutation by a type mismatch at the final header equation.
+Mutants that remove an accessor are not used, since the name-based proof would
+fail before the claim. The restore and the restored verify pass.
+
+Not in this slice: the streaming digest provider contract under the coordinator
+(the host `StreamingDigest` assumption and its independent review), the SHA-256
+provider crate, job-wide snapshot and staging, lifecycle and capabilities,
+publication and CLI, the full historical mutation suite and the independent
+review. M1e remains open. No M1e tag is present.
+
 ## M1d foundation and Rust checker implemented
 
 - `Spec/Plan.lean` and `Proofs/Plan.lean` define and prove strict checking, exact coverage, the bridge from M1c reconstruction to strict validity, and lowering to the existing VDP1 `Document`.
@@ -753,7 +795,7 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
 - [x] Bounded cleanup scan of a job buffer, driven through the coordinator's cleanup pool (ADR 0016).
 - [x] Bounded spool (codec) session, driven through the coordinator's encoding phase (ADR 0017).
 - [x] Bounded digest scans: the verified chunk cursor, with a host streaming provider driven through the coordinator (ADR 0018).
-- [ ] Encoding finalization: the digest values written into the header, as a bounded unit under the coordinator.
+- [x] Encoding finalization: the digest values written into the header, as a bounded unit under the coordinator (ADR 0019).
 - [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage.
 - [x] Latched decoder errors: the public `Stream` handle latches its first error (ADR 0015).
 - [ ] Pure lifecycle and generational capabilities; tentative versus final

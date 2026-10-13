@@ -542,6 +542,39 @@ impl JobCoordinator {
         })
     }
 
+    /// Writes the header over the staged payload with the three digests, as one
+    /// bounded unit of `FINALIZE_COST` bytes. The coordinator must be in the
+    /// encoding phase. A failed write settles nothing.
+    pub fn finalize(
+        &mut self,
+        validated: &ValidatedPlan<'_>,
+        payload: usize,
+        out: &mut [u8],
+        digests: &[[u8; 32]; 3],
+    ) -> Result<(), WorkspaceFailure> {
+        if !matches!(
+            coordinator::snapshot(&self.coordinator).phase,
+            Phase::Encoding
+        ) {
+            return Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase));
+        }
+        let cost = encoding::FINALIZE_COST;
+        coordinator::reserve(&mut self.coordinator, self.job, cost, cost)
+            .map_err(WorkspaceFailure::Coordinator)?;
+        let written = encoding::finalize(
+            validated,
+            payload,
+            out,
+            &digests[0],
+            &digests[1],
+            &digests[2],
+        );
+        let used = if written.is_ok() { cost } else { 0 };
+        coordinator::settle(&mut self.coordinator, self.job, used)
+            .map_err(WorkspaceFailure::Coordinator)?;
+        written.map_err(WorkspaceFailure::Encode)
+    }
+
     /// Enters the cleaning phase, which cannot be left once entered, and borrows
     /// `buffer` for the scan. Only a fully scrubbed buffer can finish the job.
     pub fn clean<'a>(
@@ -2287,5 +2320,82 @@ mod coordinator_tests {
             job_coord.start_digest(&RecordingDigest, b"abc"),
             Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase))
         ));
+    }
+    /// The validated plan of the encoding fixture, admitted against the same spans.
+    fn validated_plan<'a>(
+        source: &'a [u8],
+        target: &'a [u8],
+        spans: &'a [Span],
+    ) -> ValidatedPlan<'a> {
+        validate(source, target, spans, PolicyId::Unspecified)
+            .unwrap_or_else(|_| panic!("valid plan"))
+    }
+
+    /// The digest provider of the closed `encode`, computing the same values as the
+    /// streaming test provider over whole slices.
+    struct ExpectedDigest;
+    impl vdiff_contracts::encoding::DigestProvider for ExpectedDigest {
+        fn digest(&self, bytes: &[u8]) -> [u8; 32] {
+            expected_digest(bytes)
+        }
+    }
+
+    #[test]
+    fn bounded_encoding_matches_the_closed_encode_end_to_end() {
+        let (source, target, spans, plimits) = encoding_fixture();
+        let mut reference = vec![0x56; 600];
+        let encoded = vdiff_check::encoding::encode(
+            &validated_plan(&source, &target, &spans),
+            plimits,
+            &mut reference,
+            &ExpectedDigest,
+        )
+        .unwrap_or_else(|_| panic!("closed encode"));
+        let payload = encoded.storage.payload;
+        let total = encoded.storage.total;
+
+        let mut job_coord = JobCoordinator::admit(job(), 2, 2, limits(), 5000, 100)
+            .unwrap_or_else(|_| panic!("admit"));
+        job_coord
+            .enter_diffing()
+            .unwrap_or_else(|_| panic!("diffing"));
+        job_coord
+            .enter_checking()
+            .unwrap_or_else(|_| panic!("checking"));
+        let mut out = vec![0x56; 600];
+        let mut session = job_coord
+            .start_encoding(validated_plan(&source, &target, &spans), plimits, &mut out)
+            .unwrap_or_else(|_| panic!("start"));
+        let mut k = 0;
+        loop {
+            assert!(k < 1000, "a grant pattern must finish");
+            let (result, next) = session.advance([144, 265, 9, 300, 1000][k % 5]);
+            session = next;
+            k += 1;
+            match result {
+                Ok(report) if report.done => break,
+                Ok(_)
+                | Err(WorkspaceFailure::Coordinator(CoordinatorError::Fuel(
+                    FuelError::BelowMinimum,
+                ))) => {}
+                Err(_) => panic!("unexpected encoding failure"),
+            }
+        }
+        let staged = match session.into_staged() {
+            Some(Ok(buffer)) => buffer,
+            _ => panic!("a completed session yields the staged buffer"),
+        };
+        let payload_digest = digest_through(&mut job_coord, &staged[144..total], &[64, 1000]);
+        let source_digest = digest_through(&mut job_coord, &source, &[7, 1000]);
+        let target_digest = digest_through(&mut job_coord, &target, &[1, 300]);
+        job_coord
+            .finalize(
+                &validated_plan(&source, &target, &spans),
+                payload,
+                staged,
+                &[source_digest, target_digest, payload_digest],
+            )
+            .unwrap_or_else(|_| panic!("finalize"));
+        assert_eq!(staged, &reference[..]);
     }
 }

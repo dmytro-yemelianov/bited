@@ -198,8 +198,11 @@ an incomplete scan cannot finish (`evidence/m1e-cleanup.json`, 19 steps). M1e re
 open; next are the codec and digest scans, job-wide snapshot/staging admission and
 kernel transitions. ADR 0017 stages an admitted plan as a bounded session of
 record units under the coordinator's encoding phase, with the staged bytes equal
-to the closed `spool`'s (`evidence/m1e-encode.json`, 15 steps). The digest contract
-and header finalization stay pending. No M1e closure or release is claimed.
+to the closed `spool`'s. ADR 0019 writes the header with the three digests as one
+bounded unit and refuses a short output; its bytes equal the closed `encode`, with
+finalize mutants rejected by Lean and the native test (`evidence/m1e-encode.json`,
+24 steps). The streaming digest provider contract under the coordinator stays
+pending. No M1e closure or release is claimed.
 
 M1b's streaming proof connects arbitrary chunk partitions to the semantic `PatchDocument`; large ADD literals never require a matching in-memory allocation. Test truncation and boundaries inside headers, length fields and literals. M1e distinguishes tentative header/plan admission from final artifact validation. Test cancellation before and after the single-use commit authorization, duplicate commit events and generation exhaustion.
 
