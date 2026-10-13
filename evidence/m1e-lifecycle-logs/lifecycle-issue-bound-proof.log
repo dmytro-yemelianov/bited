@@ -2,10 +2,10 @@
 warning: formal/VerifiedDiff/Spec/Checking.lean:104:30: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
 
 Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
-✔ [1738/1741] Built VerifiedDiff.Generated.VdiffVerify (3.4s)
-✔ [1739/1741] Built VerifiedDiff.Refinement.Abstraction (2.1s)
-✔ [1740/1741] Built VerifiedDiff.Refinement.LifecycleAbs (1.3s)
-✖ [1741/1741] Building VerifiedDiff.Refinement.Lifecycle (1.5s)
+✔ [1738/1741] Built VerifiedDiff.Generated.VdiffVerify (6.3s)
+✔ [1739/1741] Built VerifiedDiff.Refinement.Abstraction (10s)
+✔ [1740/1741] Built VerifiedDiff.Refinement.LifecycleAbs (4.5s)
+✖ [1741/1741] Building VerifiedDiff.Refinement.Lifecycle (3.6s)
 trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/Lifecycle.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Lifecycle.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Lifecycle.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Lifecycle.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Lifecycle.setup.json --json
 error: formal/VerifiedDiff/Refinement/Lifecycle.lean:30:59: Unknown identifier `hj`
 error: formal/VerifiedDiff/Refinement/Lifecycle.lean:28:2: unsolved goals

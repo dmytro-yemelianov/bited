@@ -29,7 +29,6 @@ SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 
 # Boundary and admission slices preserve previous claims; they do not close M1e.
 PENDING_OBLIGATIONS = [
     "job-wide bounded snapshots, file-backed spooling and native file storage for inputs (ADR 0023)",
-    "reference workspace cleaning phase for the byte workflows (ADR 0023)",
     "full M1e mutation evidence and independent review",
 ]
 REVIEW_PIN = ROOT / f"evidence/{MILESTONE.lower()}-review-pin.json"
@@ -49,9 +48,11 @@ REVIEWED = [
     "spec/0020-m1e-sha256-provider.md", "crates/vdiff-host/src/sha256.rs", "crates/vdiff-host/tests/sha256.rs",
     "spec/0021-m1e-commit-lifecycle.md", "formal/VerifiedDiff/Spec/Lifecycle.lean", "formal/VerifiedDiff/Proofs/Lifecycle.lean",
     "formal/VerifiedDiff/Refinement/Lifecycle.lean", "formal/VerifiedDiff/Refinement/LifecycleAbs.lean",
+    "formal/VerifiedDiff/Refinement/CleanupCells.lean", "crates/vdiff-kernel/src/cleanup_cells.rs", "crates/vdiff-kernel/tests/cleanup_cells.rs",
     "crates/vdiff-kernel/src/lifecycle.rs", "crates/vdiff-kernel/tests/lifecycle.rs",
     "spec/0022-m1e-native-publication.md", "crates/vdiff-host/src/publish.rs", "crates/vdiff-host/tests/publish.rs",
     "spec/0023-m1e-byte-workflows.md", "crates/vdiff-host/src/workflow.rs", "crates/vdiff-host/tests/workflow.rs",
+    "spec/0024-m1e-reference-cleanup.md", "crates/vdiff-host/src/cleaning.rs",
     "crates/vdiff-cli/src/main.rs", "crates/vdiff-cli/tests/cli.rs", "crates/vdiff-cli/Cargo.toml",
     "crates/vdiff-kernel/src/digest.rs", "crates/vdiff-kernel/tests/digest.rs",
     "formal/VerifiedDiff/Spec/Digest.lean", "formal/VerifiedDiff/Proofs/Digest.lean",
@@ -277,6 +278,8 @@ def coverage():
         "cleanup-drive-complete": "VerifiedDiff.Spec.Cleanup.drive_complete",
         "cleanup-partitions-equivalent": "VerifiedDiff.Spec.Cleanup.drive_partitions",
         "cleanup-drive-bounded": "VerifiedDiff.Spec.Cleanup.drive_bounded",
+        "cleanup-cells-loop": "VerifiedDiff.Refinement.scrub_cells_loop_spec",
+        "cleanup-cells-refines": "VerifiedDiff.Refinement.scrub_cells_refines",
         "encode-spool-start": "VerifiedDiff.Refinement.spool_start_spec",
         "encode-spool-advance": "VerifiedDiff.Refinement.spool_advance_spec",
         "encode-spool-next-cost": "VerifiedDiff.Refinement.spool_next_cost_spec",

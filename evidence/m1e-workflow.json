@@ -3,7 +3,7 @@
   "slice": "byte diff and apply workflows",
   "milestone_closed": false,
   "independent_review": "pending",
-  "generated_utc": "2026-10-13T08:54:15.429230+00:00",
+  "generated_utc": "2026-10-13T09:46:47.703245+00:00",
   "inputs_sha256": {
     ".cargo/config.toml": "470d789b0b63b2a32096007ea7d329dcc4e9a2c421b69cb9a1fa6c8ab7007608",
     "Cargo.lock": "aef975a2600e0bb5b0015185e7e246ae13c97958027ecd840633a7a8ed51d036",
@@ -56,25 +56,28 @@
     "crates/vdiff-engine/tests/dp.rs": "7ca8a2fe7d221d4e14bcca5713375a81a36e32a8e68cf685a9343a2cecd6452f",
     "crates/vdiff-engine/tests/sliced.rs": "01c4233b0bd4baf5ca98e3871cc54572edcd061029a3963eda422795488f8aa4",
     "crates/vdiff-host/Cargo.toml": "60e6d9271321fb4c1383b70381d52720894c27fc41a256904f87336ab7ffb6a9",
-    "crates/vdiff-host/src/lib.rs": "cbaf30ec84e6e3642048df1d054f3ce5b73d9e798825acd13a9a9d92ea7c9e35",
+    "crates/vdiff-host/src/cleaning.rs": "e9c0a3c1a3bb60d8a425681d7033d7c52401649c68972bb75cb62118002bd5b0",
+    "crates/vdiff-host/src/lib.rs": "89afd398b88317120b75ac952125ca2deab0174de444d90115184341d368a1d5",
     "crates/vdiff-host/src/publish.rs": "600dfc12b226b6c9b9e19d766d2257bf3d99c584402619d8506151952c481415",
     "crates/vdiff-host/src/sha256.rs": "677cf5e18c97c75aa5492172d3d2abe553c880c64c43b0f1bc3c5f7a7eaf2c3f",
-    "crates/vdiff-host/src/workflow.rs": "45ad71088375742dad7dc5a6505fd3b2ec1880ae78b5f0fee7bcf051e21d4ff9",
+    "crates/vdiff-host/src/workflow.rs": "bb22e560db14fa9d3f846a2ef65da17e2a75ef939bd8b4d440abe4895b66933b",
     "crates/vdiff-host/tests/publish.rs": "25c6326bb6bc4ee609510cacfb0feca4c834ab5eef846af82165bc4a6625ee6c",
     "crates/vdiff-host/tests/sha256.rs": "3ae2962ec064a91c29f042cd436d49efe75869f8e7ce2ec8f1e8a1f23d854390",
     "crates/vdiff-host/tests/workflow.rs": "d9e690ee2e381011c31f37f14977f3ed70cc49cce2fd0d8a49d84b43f6ebed96",
     "crates/vdiff-kernel/Cargo.toml": "49ee54e04dfd5c5928bf7dc3ecbdc27d44bc569226d3c09827dc62bbb6be80db",
     "crates/vdiff-kernel/src/admission.rs": "de8c3956872d5f6073bbd11fa8c8b82fb384f228ab14ee916b866d98c935428f",
     "crates/vdiff-kernel/src/cleanup.rs": "447aff1449ffa565da179ddd4bbcf55fab26778b60ac4d7417bb7856bd73fb14",
+    "crates/vdiff-kernel/src/cleanup_cells.rs": "4512df6f57c211a93fedf0871b3fff8785aa79b8d9e16b2ea5fc2bae228f9e03",
     "crates/vdiff-kernel/src/coordinator.rs": "ad4f1eff39fedb535113cf3c3ba5769fc9901ea7f19ea1b720c7bf3558e5317b",
     "crates/vdiff-kernel/src/digest.rs": "db876a0d282562140e3f40a385a291bbc6ff859a38fdd1b652f3b20aefab980e",
     "crates/vdiff-kernel/src/fuel.rs": "dc7ebc6db342830109db3eb4793db6c805767f690f8ab8fac5891a6dc76529a3",
     "crates/vdiff-kernel/src/initialization.rs": "a845bcff395ea8c965ee0109675c8a8d89cef80dc57c56e850b520fc9afcdd3e",
-    "crates/vdiff-kernel/src/lib.rs": "cccd82342f5da95f4bd9c88d5b5b060a6b85f20cb51f30c0b61372f8b6fd8d8d",
+    "crates/vdiff-kernel/src/lib.rs": "ba1bcbe8740b63012e75de9e5646b0f8f9e9a1d6d5f2848a924e3b5186e74fce",
     "crates/vdiff-kernel/src/lifecycle.rs": "70f5b50e4442659e47cb462bfe46e76381d0379d524b2de4c8d62f77938e331f",
     "crates/vdiff-kernel/src/workspace.rs": "a678534203ee4c27fb5dc6aec586afeef4bf4f202b3c69225f9e9f5082951a20",
     "crates/vdiff-kernel/tests/admission.rs": "db2aab6197a3666bd81d8987cf34125c492fefc23d37c927e338d835825488b3",
     "crates/vdiff-kernel/tests/cleanup.rs": "c5bd79745bfacb833b4b69eedbf267d631ef4d3a226e12a0d94ff6d22abd04e8",
+    "crates/vdiff-kernel/tests/cleanup_cells.rs": "9a4ca71fef91d39d54f03c7f24ee16aabe463b0620eb961e8cbdd0243804558b",
     "crates/vdiff-kernel/tests/coordinator.rs": "878c44eaf6d47bded906abe7a92a2906bb579058d74bde11abef0ee4f484c477",
     "crates/vdiff-kernel/tests/digest.rs": "e141af3ba33808aa61deb7b68ce79b6817d2fa96023fb910f412d42f6470dbd5",
     "crates/vdiff-kernel/tests/fuel.rs": "85b4154de5c67610b037a10905a3ef08dccf7852a02d3ccf3799fd22dde009e4",
@@ -82,12 +85,12 @@
     "crates/vdiff-kernel/tests/lifecycle.rs": "5be121beaa57463b81e5d3e5b087fba53d5448ad8fa73607c4be47988376f884",
     "crates/vdiff-kernel/tests/workspace.rs": "1897e42c8e4be2423a4a926ada1703763ea716a5e3d7defcd220a92b3c10cf9b",
     "crates/vdiff-verify/Cargo.toml": "5ef0f8bee4a481267d2106ee4dc52f53a398529194f432663cc8e847062372de",
-    "crates/vdiff-verify/src/lib.rs": "7f670a6df106f646ba1c5e7cbf5d596fd64c617402aa45669d3e2e9cefb0c825",
+    "crates/vdiff-verify/src/lib.rs": "acf5db996694444f55d68b36c3ce8b23f01cee0fc8040970c8cd467831523a0e",
     "crates/vdiff-verify/tests/admission.rs": "d814ff5419692f316289bf3f35fd5018fb9e760fb0b9afba2e5f9893fe6eaf94",
-    "evidence/proof-map.json": "33174d927fb926dfbec06535e7dfd87f009931fefeec031ad43b54b1b5f2d899",
+    "evidence/proof-map.json": "817cb5dde60f69226b7be27ae7e6d8ff6cd042ba4fe5043026b6ec28ae6b1378",
     "formal/VerifiedDiff/AdmissionFixtures.lean": "6b70b137943445a4de82370ce17b3289a5d244f1f09a13352d663c6238becf08",
     "formal/VerifiedDiff/Audit.lean": "bd45bd2d19d635d44eb77b98507a7ddda40becfa2cf99a02516c3464c6f33d53",
-    "formal/VerifiedDiff/Contract.lean": "397d111c65ad6ec6721361a68402be42838115840150ca1638b5c22e47221ce9",
+    "formal/VerifiedDiff/Contract.lean": "61c6d896927e400caf1dd67e8a444e13346d75f054c4af4992346a0c1f03845b",
     "formal/VerifiedDiff/CoordinatorFixtures.lean": "ebb8b5defe796333426a1991208d03fed7e50a7e5c26d61bf8bb2a1e8dd85f72",
     "formal/VerifiedDiff/DiffFixtures.lean": "fc3b8f50ccfdcfdb0f13a0a9b8d9c1734feee14c6d1c6397477a77a58cc3d7ac",
     "formal/VerifiedDiff/DiffPublicFixtures.lean": "538134046a73d28a07136ff3c7447994eb4953c0e13fd9aa2344dff55a36df09",
@@ -95,7 +98,7 @@
     "formal/VerifiedDiff/FinalizedFixtures.lean": "a7c232dbf0d25cd0fcbb7f06e500909d97cea9bdbbbe811faf184b65790a78fa",
     "formal/VerifiedDiff/Fixtures.lean": "afa60dceb43ab9cb981e137cc44cf57f542e5a0e82be62efcc4edccd9b9ce116",
     "formal/VerifiedDiff/FuelFixtures.lean": "b3da3fe775c03b131c1658faf0b0f827545e140c9a22c4e39b2c94ed0fe037b3",
-    "formal/VerifiedDiff/Generated/VdiffVerify.lean": "ba86ca75b68518b75b3ef7a9afdd4506aca58229d8ae1ece2e808265e37ac275",
+    "formal/VerifiedDiff/Generated/VdiffVerify.lean": "8347c8951f62b6f18c213acfbee9679f5561beafce2e3494cd3c315037fa4718",
     "formal/VerifiedDiff/InitializationFixtures.lean": "331a66a9ddd8ee6881e7ea19c3444f8938fb94b063ae2413c78e4894abb58569",
     "formal/VerifiedDiff/NormalizeFixtures.lean": "e46942a3b2fb737a795a447ff34c03e952a5bfe69c8c9bdca170850e8de07126",
     "formal/VerifiedDiff/PlanFixtures.lean": "bcdb45a4f90c719f08842d1474a1db58ec0ce139dbf21690e2c3cc04a178ae28",
@@ -125,6 +128,7 @@
     "formal/VerifiedDiff/Refinement/Apply.lean": "751a6d2089a7240d91f3782bf369af46963d2090565f74c9c3fd9c3c44c19090",
     "formal/VerifiedDiff/Refinement/Checking.lean": "98d7c7bc09b79611594d22062b37394517e02ed12507be3a704067ca6ea89e2f",
     "formal/VerifiedDiff/Refinement/Cleanup.lean": "ab860e282181b75c64f2b526250087496be5f6a718a496209909fd8b72910d8d",
+    "formal/VerifiedDiff/Refinement/CleanupCells.lean": "a850c6a635456f114c0a79d0a246d67831bbc0e0897f07d78dff312bd96bc0fb",
     "formal/VerifiedDiff/Refinement/Coordinator.lean": "ff30815bf93a7ce1a3fa3814d77a7f65fa1242e7945e3b835e74f3ac7c66a05d",
     "formal/VerifiedDiff/Refinement/Diff.lean": "87369a51f91214220fae9aed107b24ee81965b07906745f2c4a904522a9588d9",
     "formal/VerifiedDiff/Refinement/Digest.lean": "11f2cdebbad06af4a4d34d68660d73f2a5d31e4ff31ff3f0cf11f49a5af89b6e",
@@ -163,7 +167,7 @@
     "formal/VerifiedDiff/Spec/Slicing.lean": "7f329687648ef3b00b1ad9bea333c6bae3b4c4f6cc641ab8bf74cbc6a1b52549",
     "formal/VerifiedDiff/Spec/Vdp1.lean": "41bea435edd44b35586153b287466273bce1beacdfef5039b0e7a2ebbad43dff",
     "formal/VerifiedDiff/Spec/Workspace.lean": "6f4920ea6b62ff20dc07b2c50f764f1fee1132ae947368efa449361239b25a26",
-    "formal/VerifiedDiff/Statements.lean": "e39414891dc942dde2379e8cc6c4322a98ddcbbd8b06b076f9bade72e6cdcb29",
+    "formal/VerifiedDiff/Statements.lean": "3ccab6b007366e692e6a213537750546a3e132e4f43f608912f3c2661be1911c",
     "formal/VerifiedDiff/Vdp1Fixtures.lean": "fdbb35e396f4c237ed84b44cd1624273420cda91e375dc8392ac030246647d22",
     "formal/VerifiedDiff/Vdp1PublicFixtures.lean": "35629de067d0d3b91c6019458ff7a6a3686f411dc2aad4283be85ff92ef30bd3",
     "formal/VerifiedDiff/WorkspaceFixtures.lean": "7c3177a6a4735a951e80977dab6a05ea7179e81b0e61641421a252159b997731",
@@ -195,12 +199,13 @@
     "spec/0020-m1e-sha256-provider.md": "33f6f575b15ab85a5d8f99987208d5f5abd77b725aae99d294f3c3203a60b1e2",
     "spec/0021-m1e-commit-lifecycle.md": "170d4646332583559dcc44ddaeddce881ac1f6377653df3348dcb4332a91028f",
     "spec/0022-m1e-native-publication.md": "4e27ca735a3f1aa4b3b344787c7b96bf9686c89149086258274faf5595c7010e",
-    "spec/0023-m1e-byte-workflows.md": "14706da8d83dbd8c851603fa3d2c8d1b60dd4a17ee162946bf011d9669117ada",
+    "spec/0023-m1e-byte-workflows.md": "bd6b78a16d32cbb46b72210d8685badb7a8677fa9a3b1231b869bda2444a5563",
+    "spec/0024-m1e-reference-cleanup.md": "a2172f6fa206fe1b36554dc9110646698ca9892613ad4c2ae5a754f79baf87a7",
     "tools/bootstrap.py": "c6ce65b71bfe32d8b167660b6e98a84a3c27430532066940a40b159b327424d6",
     "tools/fixtures.py": "37060cd5871f5d8b508bf4e43c8ead77025b1445be1a93c9d75060fb9a479be4",
-    "tools/mutations.py": "9e64ccb356975e56c73c39fa9a768eb4d291084f2f0bb57bec61b25231f9b620",
+    "tools/mutations.py": "bf828f86b60962b9c902576e8cc432f7dcb466410d9c1e541fca944ed1337775",
     "tools/toolchain.env": "4c9cc1addda64b91bf7e8aaec52c8d3ff392b9222d6dc2fe0d01f4566fdb27c7",
-    "tools/verify.py": "d6ea7350927c88936aae2532f9ce00693c528213b43c4dd91af53562aef91c16",
+    "tools/verify.py": "24bfa602d866d0b399f63053207952020223b0db27701b58f649a8c05c343e84",
     "xtask/Cargo.toml": "85b458ab2531f3feb0c65ca79f0e63b78275f888f4b1754bc88e892ea9a54623",
     "xtask/src/main.rs": "47d80e22accec23da6267cd447dbbe319ca35ba63bc8bf68bf8602e816674b2b"
   },
@@ -214,7 +219,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "00072b42b310dd7b7b50eafaa9543a1546c7e69dfef2ec7c9744bcd928414645"
+      "log_sha256": "df56e0f9536e50ead97319a800da00a39929013adcc8299d5cfc982abbe51a93"
     },
     {
       "name": "workflow-control-tests",
@@ -231,7 +236,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "9598e949fdeaff68fb5778ab62e523c69e3d2eb57b65816f53f9a5f3ca471f49"
+      "log_sha256": "4c930a3de0e1ae169f57608730e5f7d3dfaa1ffd35db3720d0322cc973a861b1"
     },
     {
       "name": "workflow-source-digest-tests",
@@ -248,7 +253,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "bc35718f89c880ae3d06344b0da5ed61fdfff3f7a624340ce1b3806362655eae"
+      "log_sha256": "f12c87a3423edea94c0a391b293286ae9d71fbed0a34e7367bac91647a416954"
     },
     {
       "name": "workflow-payload-digest-tests",
@@ -265,7 +270,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "100b13f3bb50cde8fdb4d59cb2d2e5e642720b17dc9cb570e0f66718971223d3"
+      "log_sha256": "7171600276073c4355a8268bec0bb255a755ca9b14e1973d80258b22250df341"
     },
     {
       "name": "workflow-target-digest-tests",
@@ -282,7 +287,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "f125439ce037229d6613b14ec1196f9ae154529aa1d634d82c3d83c758b91f1f"
+      "log_sha256": "e81c2d5d2aba981d9610572783d7f202cd1d65283c811d33a43b3c184c25344a"
     },
     {
       "name": "workflow-input-limit-tests",
@@ -299,7 +304,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "d7b8a0dcd58f8a0174c790f09f8e1d9cdf1da67a70861978d2a00a9521ac5295"
+      "log_sha256": "41148feba084ff2394b14f959b38b481587eb486727b134f60a8c58819fd8e94"
     },
     {
       "name": "workflow-diff-digest-wiring-tests",
@@ -316,7 +321,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "f7e17b4cad242fd579fd9552a975b6ed2c88015b6f969fbbc0bf33adf5b94816"
+      "log_sha256": "42cced948e5735e87a5b2a1400b07117f54185c15a8df09eff3bc1cfd0c07f39"
     },
     {
       "name": "workflow-diff-gate-with-engine-fault-tests",
@@ -333,7 +338,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "c0d4e04d506980a3176f89158198639c1fbb75067b3ce7940c8ef236dbdb1adc"
+      "log_sha256": "d6781ae3080ddc702363d9b67f6be504dae120262c2d24f28e6431490fea48f3"
     },
     {
       "name": "workflow-restore-tests",
@@ -350,7 +355,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "be7c12e53919ed090efea515be141c2d0d9e3a5906bfc3aa076aac751ff01e40"
+      "log_sha256": "1871e766538010261eaafdd1320d2f9b0fbfdf363de1261980bb73c03669350a"
     },
     {
       "name": "restored-verify",
@@ -361,12 +366,11 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "0c31a40f1e3de64967278e375c4b440c378ec49265f0b077cc1bbc3e75c0e004"
+      "log_sha256": "40df1f8aae5c46cbed70af3c670ce15c9ec840e9a8b4415efa37c8beb77910ff"
     }
   ],
   "pending_obligations": [
     "job-wide bounded snapshots, file-backed spooling and native file storage for inputs (ADR 0023)",
-    "reference workspace cleaning phase for the byte workflows (ADR 0023)",
     "full M1e mutation evidence and independent review"
   ]
 }

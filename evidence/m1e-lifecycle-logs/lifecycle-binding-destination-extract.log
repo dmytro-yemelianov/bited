@@ -15,9 +15,9 @@ warning: unused variable: `destination`
 
    Compiling vdiff-verify v0.0.0 ($DISPOSABLE/crates/vdiff-verify)
 warning: `vdiff-kernel` (lib) generated 1 warning (run `cargo fix --lib -p vdiff-kernel` to apply 1 suggestion)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.95s
-+ $DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpko8i05ku $DISPOSABLE/.work/vdiff_verify.llbc
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.99s
++ $DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmp8c44chro $DISPOSABLE/.work/vdiff_verify.llbc
 [[92mInfo[39m ] Imported: $DISPOSABLE/.work/vdiff_verify.llbc
-[[92mInfo[39m ] Generated: /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpko8i05ku/VdiffVerify.lean
+[[92mInfo[39m ] Generated: /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmp8c44chro/VdiffVerify.lean
 [[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
-[[92mInfo[39m ] Total execution time: 1.409961 seconds
+[[92mInfo[39m ] Total execution time: 27.542926 seconds

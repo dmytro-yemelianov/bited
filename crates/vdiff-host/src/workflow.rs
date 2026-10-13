@@ -58,7 +58,7 @@ impl Policy {
             max_spans: 1 << 16,
             max_bytes: 1 << 26,
             total_fuel: 1 << 32,
-            cleanup_fuel: 1 << 12,
+            cleanup_fuel: 1 << 22,
         }
     }
 
@@ -220,6 +220,7 @@ pub fn diff(
     let replay = apply(source, &out, policy, identity, destination)
         .map(|applied| applied.bytes() == target)
         .unwrap_or(false);
+    clean_reference(&mut job)?;
     let lifecycle = commit_lifecycle(identity, destination, sized.total, out.len(), replay)?;
     Ok(Committed {
         bytes: out,
@@ -292,6 +293,22 @@ fn header_usize(patch: &[u8], at: usize, which: Input) -> Result<usize, Workflow
     let mut bytes = [0u8; 8];
     bytes.copy_from_slice(&patch[at..at + 8]);
     usize::try_from(u64::from_le_bytes(bytes)).map_err(|_| WorkflowError::TooLarge(which))
+}
+
+/// The cleaning phase: the reference table is cleared through the cleanup pool, one
+/// charge per cell, before the job finishes (ADR 0024).
+fn clean_reference(job: &mut JobCoordinator) -> Result<(), WorkflowError> {
+    let mut cleaning = job.clean_reference().map_err(WorkflowError::Workspace)?;
+    while cleaning.scrubbed() < cleaning.len() {
+        let (report, next) = cleaning.advance(usize::MAX);
+        cleaning = next;
+        if report.map_err(WorkflowError::Workspace)? == 0 {
+            return Err(WorkflowError::Stalled);
+        }
+    }
+    cleaning
+        .finish()
+        .map_err(|(error, _)| WorkflowError::Workspace(error))
 }
 
 /// Preparation: initializes the admitted workspace to completion, in grants.

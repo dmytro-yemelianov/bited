@@ -1156,6 +1156,61 @@ def workflow_mutations(dest, command):
     command("workflow-restore-tests", tests, True)
 
 
+def reference_cleanup_mutations(dest, command):
+    """Cleaning of the reference table (ADR 0024). Kernel mutants change one stored
+    value, one bound or the cursor step of the word scan, keeping the loop structure,
+    so a failure is a semantic Lean goal in the word-scan refinement or a failed kernel
+    test. Host mutants change the settlement and the completion check of the table
+    cleaning, and fail its host tests. The restored tree must pass again."""
+    kernel = dest / "crates/vdiff-kernel/src/cleanup_cells.rs"
+    host = dest / "crates/vdiff-host/src/cleaning.rs"
+    original_kernel, original_host = kernel.read_text(), host.read_text()
+    semantic = ("unsolved goals", "omega could not prove", "scalar_tac failed",
+                "maximum number of heartbeats", "simp made no progress")
+    kernel_tests = ["cargo", "test", "--locked", "--target", TARGET,
+                    "-p", "vdiff-kernel", "--test", "cleanup_cells"]
+    host_tests = ["cargo", "test", "--locked", "--target", TARGET,
+                  "-p", "vdiff-host", "--lib", "cleaning"]
+    kernel_cases = [
+        ("cells-stored-value", "        cells[i] = 0;\n", "        cells[i] = 1;\n"),
+        ("cells-overrun-grant", "    while i < cells.len() && used < grant {",
+         "    while i < cells.len() && used <= grant {"),
+        ("cells-skip-last", "    while i < cells.len() && used < grant {",
+         "    while i + 1 < cells.len() && used < grant {"),
+    ]
+    host_cases = [
+        ("cleaning-finish-unchecked", "        if self.next < self.table.len() {\n",
+         "        if false {\n"),
+        ("cleaning-charge-nothing",
+         "        match kernel::settle(self.coordinator, self.job, used) {",
+         "        match kernel::settle(self.coordinator, self.job, 0) {"),
+    ]
+    command("reference-cleanup-control-tests", kernel_tests, True)
+    try:
+        for name, old, new in kernel_cases:
+            if original_kernel.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            kernel.write_text(original_kernel.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.CleanupCells"], False, semantic)
+            command(name + "-tests", kernel_tests, False, ("panicked at crates/vdiff-kernel/",))
+    finally:
+        kernel.write_text(original_kernel)
+    command("reference-cleanup-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("reference-cleanup-restore-proof", ["lake", "build", "VerifiedDiff.Refinement.CleanupCells"], True)
+    command("reference-cleanup-restore-tests", kernel_tests, True)
+    command("reference-cleanup-control-host", host_tests, True)
+    try:
+        for name, old, new in host_cases:
+            if original_host.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            host.write_text(original_host.replace(old, new))
+            command(name + "-tests", host_tests, False, ("panicked at crates/vdiff-host/src/cleaning.rs",))
+    finally:
+        host.write_text(original_host)
+    command("reference-cleanup-restore-host", host_tests, True)
+
+
 def run_mutations(root, logs, review_record):
     """Run every mutation, writing logs to `logs`, a milestone-specific directory."""
     records = []
@@ -1349,6 +1404,7 @@ def run_mutations(root, logs, review_record):
         normalizer.write_text(original_normalizer)
         stream_mutations(dest, command)
         cleanup_mutations(dest, command)
+        reference_cleanup_mutations(dest, command)
         encoding_session_mutations(dest, command)
         digest_scan_mutations(dest, command)
         sha256_mutations(dest, command)

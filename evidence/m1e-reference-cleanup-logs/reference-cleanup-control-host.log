@@ -1,0 +1,12 @@
+   Compiling vdiff-engine v0.0.0 ($DISPOSABLE/crates/vdiff-engine)
+   Compiling vdiff-check v0.0.0 ($DISPOSABLE/crates/vdiff-check)
+   Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_host-109f5ea3220eafc3)
+
+running 2 tests
+test cleaning::tests::a_cleanup_pool_smaller_than_the_table_refuses_to_finish ... ok
+test cleaning::tests::the_table_is_cleared_through_the_pool_and_finishes_the_job ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.00s
+

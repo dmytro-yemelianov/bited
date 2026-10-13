@@ -220,6 +220,18 @@ def CleanupScrubRefines : Prop :=
       x.1.2.val = (VerifiedDiff.Spec.Cleanup.scrub (buf.val.map (·.val)) next.val grant.val).2.2 ∧
       x.1.1.val ≤ grant.val ∧ x.1.1.val ≤ buf.val.length - next.val ⦄
 
+/-- One scan step over reference-table cells is the specification's step: the cells,
+    the work used and the cursor agree, and the work stays within the grant and the
+    cells remaining (ADR 0024). -/
+def CleanupCellsRefines : Prop :=
+  ∀ (cells : Slice Usize) (next grant : Usize),
+    vdiff_kernel.cleanup_cells.scrub_cells cells next grant ⦃ x =>
+      x.2.val.map (·.val) =
+          (VerifiedDiff.Spec.Cleanup.scrub (cells.val.map (·.val)) next.val grant.val).1 ∧
+      x.1.1.val = (VerifiedDiff.Spec.Cleanup.scrub (cells.val.map (·.val)) next.val grant.val).2.1 ∧
+      x.1.2.val = (VerifiedDiff.Spec.Cleanup.scrub (cells.val.map (·.val)) next.val grant.val).2.2 ∧
+      x.1.1.val ≤ grant.val ∧ x.1.1.val ≤ cells.val.length - next.val ⦄
+
 /-- Scans with grants that reach the end of the buffer leave every byte from the
     start zero, with the cursor at the end and the work the bytes remaining. -/
 def CleanupDriveComplete : Prop :=

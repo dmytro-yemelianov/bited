@@ -1,0 +1,21 @@
+⚠ [1721/1723] Replayed VerifiedDiff.Proofs.Cleanup
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:39:62: Variable name `hi` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:46:40: 'simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:46:40: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:76:40: 'simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:76:40: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1722/1723] Built VerifiedDiff.Generated.VdiffVerify (3.7s)
+✔ [1723/1723] Built VerifiedDiff.Refinement.CleanupCells (1.5s)
+Build completed successfully (1723 jobs).

@@ -657,11 +657,34 @@ inclusive input limit made exclusive, the digests handed to finalization swapped
 gate disabled together with a payload corruption) are each rejected by a panic in
 `tests/workflow.rs`. The gate alone is not killable with a correct engine, so it is paired.
 
-Gaps, stated in ADR 0023: the cleaning phase is not run, because the staged buffer is the
-output and the reference workspace is dropped with the job; the scrub discipline of ADR
-0016 is not applied to it. Inputs are in-memory bounded snapshots; staged bytes are not
-spooled to files and inputs are not read from native file storage. These belong to the
-remaining job-wide storage item. M1e remains open. No M1e tag is present.
+Gaps, stated in ADR 0023: inputs are in-memory bounded snapshots; staged bytes are not spooled to
+files and inputs are not read from native file storage. The cleaning phase now runs for `diff`
+(ADR 0024); `apply` has no reference table. These belong to the remaining job-wide storage item. M1e remains open. No M1e tag is present.
+
+## M1e reference table cleaning
+
+ADR 0024 closes the cleaning gap of ADR 0023. The diff's reference table holds cells derived
+from both inputs, so the job clears it through its cleanup pool before the lifecycle commits.
+`vdiff_kernel::cleanup_cells::scrub_cells` is the word version of the byte scan of ADR 0016:
+one cell per unit, bounded by the grant. `vdiff_host::cleaning` adds
+`JobCoordinator::clean_reference`, which enters the cleaning phase and borrows the table, and
+`JobTableCleaning`, whose `finish` refuses an incomplete table with `CleanupIncomplete` and keeps
+the scan. The cleanup pool equals the cell quota, so every admissible table fits. `apply` has no
+reference table, so it has nothing to clean. The spans are not cleared; the claim is about the
+table's cells, not about memory the allocator may retain (ADR 0024).
+
+Lean: `Refinement/CleanupCells` proves the word scan refines `Spec.Cleanup.scrub`, as the byte
+scan does, with keys `cleanup-cells-loop` and `cleanup-cells-refines`.
+
+Tests: `crates/vdiff-kernel/tests/cleanup_cells.rs` (three), and two host tests in
+`crates/vdiff-host/src/cleaning.rs` (the table is cleared through the pool, one charge per cell,
+an incomplete finish refused; a pool smaller than the table refuses).
+
+Evidence is in `evidence/m1e-reference-cleanup.json` and `evidence/m1e-reference-cleanup-logs/`:
+19 steps. They cover the clean control, three kernel mutants (a stored value of one, an overrun
+grant, a skipped last cell), each rejected by a Lean goal and a kernel test, two host mutants (the
+completion check removed, and the settlement charging nothing), each rejected by a host test, the
+restore, and the restored verify.
 
 ## M1e commit lifecycle
 
@@ -926,7 +949,8 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
 - [x] Bounded spool (codec) session, driven through the coordinator's encoding phase (ADR 0017).
 - [x] Bounded digest scans: the verified chunk cursor, with a host streaming provider driven through the coordinator (ADR 0018).
 - [x] Encoding finalization: the digest values written into the header, as a bounded unit under the coordinator (ADR 0019).
-- [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage.
+- [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage (ADR 0023 gaps).
+- [x] Reference table cleaning through the cleanup pool before the diff commits (ADR 0024).
 - [x] Latched decoder errors: the public `Stream` handle latches its first error (ADR 0015).
 - [x] Pure lifecycle and generational capabilities: tentative versus final validation,
   cancellation cutoff, checked identity exhaustion and single-use commit bound to the exact

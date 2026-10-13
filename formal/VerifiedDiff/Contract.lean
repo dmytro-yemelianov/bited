@@ -6,6 +6,7 @@ import VerifiedDiff.Proofs.Checking
 import VerifiedDiff.Proofs.Coordinator
 import VerifiedDiff.Proofs.Cleanup
 import VerifiedDiff.Refinement.Cleanup
+import VerifiedDiff.Refinement.CleanupCells
 import VerifiedDiff.Refinement.SpoolSession
 import VerifiedDiff.Proofs.Digest
 import VerifiedDiff.Refinement.Digest
@@ -74,6 +75,8 @@ theorem vdp1_stream_finish_refines : VerifiedDiff.Statements.Vdp1StreamFinishRef
   VerifiedDiff.Refinement.stream_finish_refines
 theorem cleanup_scrub_refines : VerifiedDiff.Statements.CleanupScrubRefines :=
   VerifiedDiff.Refinement.scrub_refines
+theorem cleanup_cells_refines : VerifiedDiff.Statements.CleanupCellsRefines :=
+  VerifiedDiff.Refinement.scrub_cells_refines
 theorem cleanup_drive_complete : VerifiedDiff.Statements.CleanupDriveComplete :=
   VerifiedDiff.Spec.Cleanup.drive_complete
 theorem cleanup_partitions_equivalent : VerifiedDiff.Statements.CleanupPartitionsEquivalent :=

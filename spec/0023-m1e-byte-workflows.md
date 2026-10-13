@@ -73,8 +73,8 @@ non-UTF-8 argument. `tools/mutations.py::workflow_mutations` runs six mutants, e
 rejected by a panic in `tests/workflow.rs`: the source digest check disabled, the payload
 digest check disabled, the target check made vacuous, the inclusive input limit made
 exclusive, the digests handed to finalization swapped, and the diff gate disabled together
-with a payload corruption. The source-digest test uses a wrong source of the same length,
-so only the source digest can refuse it.
+with a payload corruption. The source-digest test uses a wrong source of the same length, so only the source digest
+reports `SourceDigest`, and it does so before the applier runs.
 
 The diff gate is not killed by disabling it alone. With a correct engine the replay never
 fails, so the gate changes no test outcome. Its effect shows only when the engine is faulty,
@@ -84,9 +84,9 @@ the restore and the restored verify.
 
 ## Not in this slice
 
-- The cleaning phase is not run. The staged buffer is the output, and the reference
-  workspace is private and dropped with the job. The scrub discipline of ADR 0016 is not
-  applied to it, which is a gap to close before closure.
+- The cleaning phase runs for `diff`, which clears the reference table through the cleanup
+  pool before the lifecycle commits (ADR 0024). `apply` has no reference table, so it has
+  nothing to clean.
 - Inputs are held in memory as bounded snapshots. Spooling staged bytes to files, and
   native file storage for inputs, are not implemented.
 - Identities are not persisted across runs.

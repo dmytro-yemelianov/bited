@@ -1,6 +1,6 @@
    Compiling vdiff-contracts v0.0.0 ($DISPOSABLE/crates/vdiff-contracts)
    Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
      Running tests/cleanup.rs (target/aarch64-apple-darwin/debug/deps/cleanup-5d43a034071d849f)
 
 running 4 tests

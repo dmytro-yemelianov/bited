@@ -1,5 +1,5 @@
    Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s
      Running tests/lifecycle.rs (target/aarch64-apple-darwin/debug/deps/lifecycle-675dcadeec07632b)
 
 running 6 tests

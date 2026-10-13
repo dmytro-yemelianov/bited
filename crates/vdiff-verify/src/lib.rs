@@ -120,6 +120,9 @@ pub mod roots {
     pub fn stream_finish(s: &Stream) -> Result<(), DecodeError> {
         vdiff_check::vdp1::stream_finish(s)
     }
+    pub fn scrub_cells(cells: &mut [usize], next: usize, grant: usize) -> (usize, usize) {
+        vdiff_kernel::cleanup_cells::scrub_cells(cells, next, grant)
+    }
     pub fn scrub(buf: &mut [u8], next: usize, grant: usize) -> (usize, usize) {
         vdiff_kernel::cleanup::scrub(buf, next, grant)
     }

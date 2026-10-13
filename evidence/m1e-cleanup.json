@@ -3,11 +3,11 @@
   "slice": "bounded cleanup scan",
   "milestone_closed": false,
   "independent_review": "pending",
-  "generated_utc": "2026-10-13T03:39:03.672257+00:00",
+  "generated_utc": "2026-10-13T10:04:55.682220+00:00",
   "inputs_sha256": {
     ".cargo/config.toml": "470d789b0b63b2a32096007ea7d329dcc4e9a2c421b69cb9a1fa6c8ab7007608",
-    "Cargo.lock": "c4d9dc0e0a2694b34aa1c7007a154567ef34a5575944347c0f43cb41d8f57c1c",
-    "Cargo.toml": "9310f2b019e525866df8f81f6e87662fd81867a561881a692df388a2ce4e1d31",
+    "Cargo.lock": "aef975a2600e0bb5b0015185e7e246ae13c97958027ecd840633a7a8ed51d036",
+    "Cargo.toml": "e62c9903829465ae3da8d2730cbccffd6bc7cabe668a1aec0d72278200cb7ad9",
     "conformance/admission.tsv": "f0ed0cb0d2c167ac1c5dd0ba156f062d6c2ba7548eb4101dae14fa29c32953fb",
     "conformance/apply.tsv": "5ee734ff4891acb658698bb79ee595585f108f5763b7827242127e4d70ddfe5f",
     "conformance/coordinator.tsv": "1c3d084697db5a42c8445cc977cf044c688a403d39a302fac1362bfbaa0b382e",
@@ -23,16 +23,19 @@
     "conformance/workspace.tsv": "80d7ba459bd9ccbce95a8bb51553b066a3ba0684b4e15668229d7c7ae8895393",
     "crates/vdiff-check/Cargo.toml": "9ecf2ff67641bf58ba8e4f7a20fa28727b1b4625044bd3f5f207c5449d5ac777",
     "crates/vdiff-check/src/apply.rs": "358ef8b0003ac46f0e79ba3e059b3b9a5d446980c4ded8d1cdaff8e6b780202e",
-    "crates/vdiff-check/src/encoding.rs": "3ca308398e9b73da16c7d906ba2bcbfba03bb5c0ff5d2888143f2d8e357ace91",
+    "crates/vdiff-check/src/encoding.rs": "c7a349a13a974578f4da50cd86a02cb07fabb1749e01c8ec1aabeed90fb346b4",
     "crates/vdiff-check/src/lib.rs": "831d845378a589d63a6e4ed755fa555ce36c9f17a55a01bad89d1b7af751dc1b",
     "crates/vdiff-check/src/normalize.rs": "1d448c2000ff8dbc5b5a72fb0d5b7f9708dd02d1e97dfecaa5e2f0e554d59f03",
     "crates/vdiff-check/src/plan.rs": "55600977202a845f20bcf87b066c23f395bc73e2236388d807a15ef696d04076",
     "crates/vdiff-check/src/vdp1.rs": "386ac8d2051669df4cdd2452c414ffbd3aab03feba6d7705e0095251057436b0",
     "crates/vdiff-check/tests/conformance.rs": "aa2f5fe6dbf8dd43ba1288089984bc78bc084e4bdc902f84f0116ee76021696a",
-    "crates/vdiff-check/tests/encoding.rs": "10c6a43a355f9c0c78c247f3381d6af5c74655933e312ca07a6d5514e1aee3cc",
+    "crates/vdiff-check/tests/encoding.rs": "698d19fdb4a1152221879034227d5bf343d833c810b1a2bdbf02f4c7a7f743da",
     "crates/vdiff-check/tests/normalize.rs": "d9a3557c0503bac89389fc862ed83922a282a8c5c6b7f50766f7b22d2e9daf8d",
     "crates/vdiff-check/tests/plan.rs": "5e4c902efc72e46265c54b8576834087f4d355d5acced52070298f2a8199727e",
     "crates/vdiff-check/tests/vdp1.rs": "3ce741b18bca31c25023bc54b53a0178a726a5f5f5eafd26d7cd2a8923b063e6",
+    "crates/vdiff-cli/Cargo.toml": "83e3f070227721b6e92bc46d058fa60c7ae3b57609f7d6cca8be6b41258a7887",
+    "crates/vdiff-cli/src/main.rs": "40e9ea0f740ecd51bae9ed1f6e8b3eea8678f026018feef4e12f3c5c2aa0765d",
+    "crates/vdiff-cli/tests/cli.rs": "29b9bdbaa6129d64e38fc789b61e0c31ac51370c81a6a6ae02c847245acce125",
     "crates/vdiff-contracts/Cargo.toml": "3fb2f19fd71c6b7f7068558d9d4a498c3cf9363dedb0e9e419f287d69f35d02e",
     "crates/vdiff-contracts/src/coordinator.rs": "7c77fc881f41a7be9443e3d7382c2d4d6ef7e6d018093cfef57040357e165410",
     "crates/vdiff-contracts/src/diff.rs": "ec8bfd85239fd84a28758e26b2afcafb2705d9c9b7bb4b1d440f1e235eb4b7f6",
@@ -53,28 +56,41 @@
     "crates/vdiff-engine/tests/dp.rs": "7ca8a2fe7d221d4e14bcca5713375a81a36e32a8e68cf685a9343a2cecd6452f",
     "crates/vdiff-engine/tests/sliced.rs": "01c4233b0bd4baf5ca98e3871cc54572edcd061029a3963eda422795488f8aa4",
     "crates/vdiff-host/Cargo.toml": "60e6d9271321fb4c1383b70381d52720894c27fc41a256904f87336ab7ffb6a9",
-    "crates/vdiff-host/src/lib.rs": "73d9c0af606d22763d685448cfbda3b842cd62e124fd37bbab0cee21c00af3c6",
+    "crates/vdiff-host/src/cleaning.rs": "e9c0a3c1a3bb60d8a425681d7033d7c52401649c68972bb75cb62118002bd5b0",
+    "crates/vdiff-host/src/lib.rs": "89afd398b88317120b75ac952125ca2deab0174de444d90115184341d368a1d5",
+    "crates/vdiff-host/src/publish.rs": "600dfc12b226b6c9b9e19d766d2257bf3d99c584402619d8506151952c481415",
+    "crates/vdiff-host/src/sha256.rs": "677cf5e18c97c75aa5492172d3d2abe553c880c64c43b0f1bc3c5f7a7eaf2c3f",
+    "crates/vdiff-host/src/workflow.rs": "bb22e560db14fa9d3f846a2ef65da17e2a75ef939bd8b4d440abe4895b66933b",
+    "crates/vdiff-host/tests/publish.rs": "25c6326bb6bc4ee609510cacfb0feca4c834ab5eef846af82165bc4a6625ee6c",
+    "crates/vdiff-host/tests/sha256.rs": "3ae2962ec064a91c29f042cd436d49efe75869f8e7ce2ec8f1e8a1f23d854390",
+    "crates/vdiff-host/tests/workflow.rs": "d9e690ee2e381011c31f37f14977f3ed70cc49cce2fd0d8a49d84b43f6ebed96",
     "crates/vdiff-kernel/Cargo.toml": "49ee54e04dfd5c5928bf7dc3ecbdc27d44bc569226d3c09827dc62bbb6be80db",
     "crates/vdiff-kernel/src/admission.rs": "de8c3956872d5f6073bbd11fa8c8b82fb384f228ab14ee916b866d98c935428f",
     "crates/vdiff-kernel/src/cleanup.rs": "447aff1449ffa565da179ddd4bbcf55fab26778b60ac4d7417bb7856bd73fb14",
+    "crates/vdiff-kernel/src/cleanup_cells.rs": "4512df6f57c211a93fedf0871b3fff8785aa79b8d9e16b2ea5fc2bae228f9e03",
     "crates/vdiff-kernel/src/coordinator.rs": "ad4f1eff39fedb535113cf3c3ba5769fc9901ea7f19ea1b720c7bf3558e5317b",
+    "crates/vdiff-kernel/src/digest.rs": "db876a0d282562140e3f40a385a291bbc6ff859a38fdd1b652f3b20aefab980e",
     "crates/vdiff-kernel/src/fuel.rs": "dc7ebc6db342830109db3eb4793db6c805767f690f8ab8fac5891a6dc76529a3",
     "crates/vdiff-kernel/src/initialization.rs": "a845bcff395ea8c965ee0109675c8a8d89cef80dc57c56e850b520fc9afcdd3e",
-    "crates/vdiff-kernel/src/lib.rs": "345645f2c854b9276c56cbe77b393bdc5dd8d4ab6923a1c22f0ca8bbb0fa5960",
+    "crates/vdiff-kernel/src/lib.rs": "ba1bcbe8740b63012e75de9e5646b0f8f9e9a1d6d5f2848a924e3b5186e74fce",
+    "crates/vdiff-kernel/src/lifecycle.rs": "70f5b50e4442659e47cb462bfe46e76381d0379d524b2de4c8d62f77938e331f",
     "crates/vdiff-kernel/src/workspace.rs": "a678534203ee4c27fb5dc6aec586afeef4bf4f202b3c69225f9e9f5082951a20",
     "crates/vdiff-kernel/tests/admission.rs": "db2aab6197a3666bd81d8987cf34125c492fefc23d37c927e338d835825488b3",
     "crates/vdiff-kernel/tests/cleanup.rs": "c5bd79745bfacb833b4b69eedbf267d631ef4d3a226e12a0d94ff6d22abd04e8",
+    "crates/vdiff-kernel/tests/cleanup_cells.rs": "9a4ca71fef91d39d54f03c7f24ee16aabe463b0620eb961e8cbdd0243804558b",
     "crates/vdiff-kernel/tests/coordinator.rs": "878c44eaf6d47bded906abe7a92a2906bb579058d74bde11abef0ee4f484c477",
+    "crates/vdiff-kernel/tests/digest.rs": "e141af3ba33808aa61deb7b68ce79b6817d2fa96023fb910f412d42f6470dbd5",
     "crates/vdiff-kernel/tests/fuel.rs": "85b4154de5c67610b037a10905a3ef08dccf7852a02d3ccf3799fd22dde009e4",
     "crates/vdiff-kernel/tests/initialization.rs": "10fe43213b054bd938e4952bdc857056d69f5e23fbcfa7a2bf9e002c2daa1198",
+    "crates/vdiff-kernel/tests/lifecycle.rs": "5be121beaa57463b81e5d3e5b087fba53d5448ad8fa73607c4be47988376f884",
     "crates/vdiff-kernel/tests/workspace.rs": "1897e42c8e4be2423a4a926ada1703763ea716a5e3d7defcd220a92b3c10cf9b",
     "crates/vdiff-verify/Cargo.toml": "5ef0f8bee4a481267d2106ee4dc52f53a398529194f432663cc8e847062372de",
-    "crates/vdiff-verify/src/lib.rs": "dc6bdbc1a5e9888febf41a4c92fa2b8d1f2cca0d8905a5b4b5d88cff36ac3fb4",
+    "crates/vdiff-verify/src/lib.rs": "acf5db996694444f55d68b36c3ce8b23f01cee0fc8040970c8cd467831523a0e",
     "crates/vdiff-verify/tests/admission.rs": "d814ff5419692f316289bf3f35fd5018fb9e760fb0b9afba2e5f9893fe6eaf94",
-    "evidence/proof-map.json": "db328d488f3279abbc196c9ed3ebe9508bdaca4ed03c2269a85183730c32104d",
+    "evidence/proof-map.json": "817cb5dde60f69226b7be27ae7e6d8ff6cd042ba4fe5043026b6ec28ae6b1378",
     "formal/VerifiedDiff/AdmissionFixtures.lean": "6b70b137943445a4de82370ce17b3289a5d244f1f09a13352d663c6238becf08",
     "formal/VerifiedDiff/Audit.lean": "bd45bd2d19d635d44eb77b98507a7ddda40becfa2cf99a02516c3464c6f33d53",
-    "formal/VerifiedDiff/Contract.lean": "0dd6d5ff003fdf3058d4959e9132cbb6074f1806b87bf826609edae84f28a3d3",
+    "formal/VerifiedDiff/Contract.lean": "61c6d896927e400caf1dd67e8a444e13346d75f054c4af4992346a0c1f03845b",
     "formal/VerifiedDiff/CoordinatorFixtures.lean": "ebb8b5defe796333426a1991208d03fed7e50a7e5c26d61bf8bb2a1e8dd85f72",
     "formal/VerifiedDiff/DiffFixtures.lean": "fc3b8f50ccfdcfdb0f13a0a9b8d9c1734feee14c6d1c6397477a77a58cc3d7ac",
     "formal/VerifiedDiff/DiffPublicFixtures.lean": "538134046a73d28a07136ff3c7447994eb4953c0e13fd9aa2344dff55a36df09",
@@ -82,7 +98,7 @@
     "formal/VerifiedDiff/FinalizedFixtures.lean": "a7c232dbf0d25cd0fcbb7f06e500909d97cea9bdbbbe811faf184b65790a78fa",
     "formal/VerifiedDiff/Fixtures.lean": "afa60dceb43ab9cb981e137cc44cf57f542e5a0e82be62efcc4edccd9b9ce116",
     "formal/VerifiedDiff/FuelFixtures.lean": "b3da3fe775c03b131c1658faf0b0f827545e140c9a22c4e39b2c94ed0fe037b3",
-    "formal/VerifiedDiff/Generated/VdiffVerify.lean": "c088094968b42411855f07762c669c86961d78b8dde625fd7a250c11f1fbf8a6",
+    "formal/VerifiedDiff/Generated/VdiffVerify.lean": "8347c8951f62b6f18c213acfbee9679f5561beafce2e3494cd3c315037fa4718",
     "formal/VerifiedDiff/InitializationFixtures.lean": "331a66a9ddd8ee6881e7ea19c3444f8938fb94b063ae2413c78e4894abb58569",
     "formal/VerifiedDiff/NormalizeFixtures.lean": "e46942a3b2fb737a795a447ff34c03e952a5bfe69c8c9bdca170850e8de07126",
     "formal/VerifiedDiff/PlanFixtures.lean": "bcdb45a4f90c719f08842d1474a1db58ec0ce139dbf21690e2c3cc04a178ae28",
@@ -93,33 +109,41 @@
     "formal/VerifiedDiff/Proofs/Cleanup.lean": "bc30f5884305d737629f65450adf68b1130f1115191afcd88a42ed7a1c1b000e",
     "formal/VerifiedDiff/Proofs/Coordinator.lean": "0b2e0f4c47fe8ecd6de8d45fabebfb6259d1bb15493f13d0586fa1c2f3e07b07",
     "formal/VerifiedDiff/Proofs/Diff.lean": "304c64340536e6bcb3d8c3010f66899952229a2b42737decdfc4ccd1e85dcdc7",
+    "formal/VerifiedDiff/Proofs/Digest.lean": "82f2dec3c4ba47476b4d78376526f75d6dd74d755acdec70c8898f804fd8920e",
     "formal/VerifiedDiff/Proofs/Encoding.lean": "824aed6b550077777c690b54a6930bba62d876450f6263148b8d781f57df93d7",
     "formal/VerifiedDiff/Proofs/Fuel.lean": "9337f459ace55b38837c980c0433c34b536536c4eae59198e69285f0d4f7be1f",
     "formal/VerifiedDiff/Proofs/Initialization.lean": "b023c669ca65fb23889c115935fa7b4fa2e7c8aa795413c6557dd24252293f8a",
+    "formal/VerifiedDiff/Proofs/Lifecycle.lean": "4243aca6404d67ec363df16a4256ae86b7bc8a30a700557a56a6e69cb2676c23",
     "formal/VerifiedDiff/Proofs/Normalization.lean": "8aed0edf375223c8667639e64719d1e4c06687f70d5f7bcd1617ff988d64cbab",
     "formal/VerifiedDiff/Proofs/Plan.lean": "39f352da8c1a9cc9a1725c29e9ca95e6c4dc16dadf95a3b56315a0f88abff7a8",
     "formal/VerifiedDiff/Proofs/SlicedDiff.lean": "2df257e98c73b5ee32c636bec6a39b5a09ad93b065d524b1ceaba41287b92d31",
     "formal/VerifiedDiff/Proofs/Slicing.lean": "636981c138fd9924636b9aac65eb8825f24f6019eba33b211f1e2aac996c0bc9",
+    "formal/VerifiedDiff/Proofs/SpoolSession.lean": "8830379128f2c2331eb58629e5d71ef90416fa3970d7b38b3615b40fea9581e4",
     "formal/VerifiedDiff/Proofs/Vdp1.lean": "a41561f039037830ece77a8860f1727c9347a5979d904150a1f7165b139d3283",
     "formal/VerifiedDiff/Proofs/Workspace.lean": "ce90811329fb5cee5bf1fcd18bfceb86c7f4347d52c9f66d4708192ebcde98df",
     "formal/VerifiedDiff/Public.lean": "ba1295242834f0fe200c0f482ced25f7033b62d0adec229b856dde2ab6194ce0",
     "formal/VerifiedDiff/PublicFixtures.lean": "ad704a9febf71f4d2e1be989eb1c5b6aff04430149d0652fe6893ae10414daf8",
-    "formal/VerifiedDiff/Refinement/Abstraction.lean": "6ce968565011b3beda96bbed17788c159296a7c2b4edd2c5499ce5e54f8ccb61",
+    "formal/VerifiedDiff/Refinement/Abstraction.lean": "c3f664fd98449b1194a0c76e916d81278b73fe3851ea198b4261a29041861420",
     "formal/VerifiedDiff/Refinement/Admission.lean": "dc4fd91e8411cebfd93c02bd7c41db932fc2e60fd34ed5b99dd0a4053ef2739a",
     "formal/VerifiedDiff/Refinement/Apply.lean": "751a6d2089a7240d91f3782bf369af46963d2090565f74c9c3fd9c3c44c19090",
     "formal/VerifiedDiff/Refinement/Checking.lean": "98d7c7bc09b79611594d22062b37394517e02ed12507be3a704067ca6ea89e2f",
     "formal/VerifiedDiff/Refinement/Cleanup.lean": "ab860e282181b75c64f2b526250087496be5f6a718a496209909fd8b72910d8d",
+    "formal/VerifiedDiff/Refinement/CleanupCells.lean": "a850c6a635456f114c0a79d0a246d67831bbc0e0897f07d78dff312bd96bc0fb",
     "formal/VerifiedDiff/Refinement/Coordinator.lean": "ff30815bf93a7ce1a3fa3814d77a7f65fa1242e7945e3b835e74f3ac7c66a05d",
     "formal/VerifiedDiff/Refinement/Diff.lean": "87369a51f91214220fae9aed107b24ee81965b07906745f2c4a904522a9588d9",
+    "formal/VerifiedDiff/Refinement/Digest.lean": "11f2cdebbad06af4a4d34d68660d73f2a5d31e4ff31ff3f0cf11f49a5af89b6e",
     "formal/VerifiedDiff/Refinement/Encoding.lean": "1d3de50d93f178ee8679db6b6d47ec899283f2df1face04476cc052dfaa0ead2",
     "formal/VerifiedDiff/Refinement/Finalize.lean": "339ad011055c84e8fa8cf6741f711f09fa872155b6b957d6de05639bc1ee28fd",
     "formal/VerifiedDiff/Refinement/Fuel.lean": "99d7ff68854463e2f61241c9dd09e4db85a137bf9d28a29ad6fa84c35e4454f8",
     "formal/VerifiedDiff/Refinement/Initialization.lean": "10cd0e37cbd26e0a83a4b2873378f594c0d675f29ff4eb5fb7684baa0a9df2db",
+    "formal/VerifiedDiff/Refinement/Lifecycle.lean": "776d1105083c006c6a32a2ef139ea92ef97a93d93278a9a5bda9ac32ccb9936a",
+    "formal/VerifiedDiff/Refinement/LifecycleAbs.lean": "8924e0320d047b43d71362d5f69c36627b7dced641d2511c7ef20ae49f63520f",
     "formal/VerifiedDiff/Refinement/Normalization.lean": "33ef90577d6d73d40826c8458dc087e312ecdeaf924a8b544444542b5ffe9eca",
     "formal/VerifiedDiff/Refinement/Plan.lean": "e7afa232b5f87e52df73ad5d8729587cd1aaa88d438235591c2a36e5e88efd05",
     "formal/VerifiedDiff/Refinement/Preparation.lean": "e937b2cf64d4fcf03db3e556507f5ca98c7e89d4bbe3ab49bb3672efedf341e2",
     "formal/VerifiedDiff/Refinement/SlicedDiff.lean": "499adce08cea7d13cd9ea820d63181157dd51fde6c868e6acc0e1b125f5136ae",
     "formal/VerifiedDiff/Refinement/Spool.lean": "e89d8c0a54a17bc5e1caa33fb3779c91108071798373012807e8ab9b4d0072c3",
+    "formal/VerifiedDiff/Refinement/SpoolSession.lean": "1ffb6daa0e47751a251119128c07ceb7b0791b26c7b02ff612b913a9a4fbaf8e",
     "formal/VerifiedDiff/Refinement/Vdp1.lean": "96eca0e023296ad8898e11155dca134d12bc4863bcbeb2a2a7f74c83dfa9fe9b",
     "formal/VerifiedDiff/Refinement/Vdp1Apply.lean": "b5936e74ed03409732ae4379b0bac916643f9d5f04dd1d168421383e78e890ba",
     "formal/VerifiedDiff/Refinement/Workspace.lean": "a4159f7872f7819d899b8dc348e0d0099a6f3992fc5ec4a6bfb1809bcb1b1715",
@@ -130,10 +154,12 @@
     "formal/VerifiedDiff/Spec/Coordinator.lean": "1daf57a0bbcb3ccf166e0c482df57ee235dea50cbafe559dd282dbd5dbe50b2b",
     "formal/VerifiedDiff/Spec/Cost.lean": "b65f4cf5590c3a2cf131bd51dc247bb8b10f104a7c8c5dfc81ef636573947679",
     "formal/VerifiedDiff/Spec/Diff.lean": "916272b16d055e1bc694465635ee7847d471b588d4e296db719409067e0e15a8",
+    "formal/VerifiedDiff/Spec/Digest.lean": "035bf6bf70b5b728e9175fe930dcf16c3dd8bf9eac9ba261c00f6db985f808a2",
     "formal/VerifiedDiff/Spec/Edit.lean": "91633eb7e3a8498513d214c467a3a6bb9c3ceec414d0e786327e346ecee6d764",
     "formal/VerifiedDiff/Spec/Encoding.lean": "2eca93ee524f383d353d2f7b18bcc6f8fc1da7405adc1bb3a4f1fb9fbf5ea995",
     "formal/VerifiedDiff/Spec/Fuel.lean": "07676bd1df3ec3edc60774ef1c976c7fd24d696c545a3ba5450fd2d9f0f542ec",
     "formal/VerifiedDiff/Spec/Initialization.lean": "84eb9a32ed957bed350d7aa323a8e3568f2bf80d6a06ae99e74cdddee928a1aa",
+    "formal/VerifiedDiff/Spec/Lifecycle.lean": "f9b5d2a4fefc2aa81abaa59c7e043fcdcd6739c959212b2c22e9ca41f280712d",
     "formal/VerifiedDiff/Spec/Normalization.lean": "e5164e439d26c1f4cf8844da0dfc66b9396c223b5e19f4143e62c537bc1afd7d",
     "formal/VerifiedDiff/Spec/Patch.lean": "1d0c5605d927425bd292ab0703cee786ae3f4f6114dd5a303b66f252bcc56430",
     "formal/VerifiedDiff/Spec/Plan.lean": "b9dbe94d632359a94b2436f00d9987204bd77808762e4b166be81c6c9fc3e52a",
@@ -141,7 +167,7 @@
     "formal/VerifiedDiff/Spec/Slicing.lean": "7f329687648ef3b00b1ad9bea333c6bae3b4c4f6cc641ab8bf74cbc6a1b52549",
     "formal/VerifiedDiff/Spec/Vdp1.lean": "41bea435edd44b35586153b287466273bce1beacdfef5039b0e7a2ebbad43dff",
     "formal/VerifiedDiff/Spec/Workspace.lean": "6f4920ea6b62ff20dc07b2c50f764f1fee1132ae947368efa449361239b25a26",
-    "formal/VerifiedDiff/Statements.lean": "88a1a65d01255212ca6d2849a61c9a3b84e4d2359e3e0ebeb38f51679297fdf0",
+    "formal/VerifiedDiff/Statements.lean": "3ccab6b007366e692e6a213537750546a3e132e4f43f608912f3c2661be1911c",
     "formal/VerifiedDiff/Vdp1Fixtures.lean": "fdbb35e396f4c237ed84b44cd1624273420cda91e375dc8392ac030246647d22",
     "formal/VerifiedDiff/Vdp1PublicFixtures.lean": "35629de067d0d3b91c6019458ff7a6a3686f411dc2aad4283be85ff92ef30bd3",
     "formal/VerifiedDiff/WorkspaceFixtures.lean": "7c3177a6a4735a951e80977dab6a05ea7179e81b0e61641421a252159b997731",
@@ -167,11 +193,19 @@
     "spec/0014-m1e-coordinator-checking.md": "eaedea361a79d106b02bcb4c7e66c6918908dde13691dc9590d0c1cfb943b7ed",
     "spec/0015-m1e-latched-decoder.md": "297489294f0daec048d0b2a9aa4b1b560074b31849dbf69210105e0d8853ab51",
     "spec/0016-m1e-bounded-cleanup.md": "e4814031d73c6b1a3b10d6ec84f4bbc12bf1f2431250729a439f2f81813d54fd",
+    "spec/0017-m1e-bounded-encoding.md": "6d71c6faadba207cde1bfb848d9380e3e0b15c189fcf8272ef8bc9b133e91ccd",
+    "spec/0018-m1e-bounded-digest-scan.md": "f017b9c7f283c0a35000029dfbfcd0a278cfb9224f10c75ba5e76af8df2c77b4",
+    "spec/0019-m1e-bounded-finalize.md": "b561cacd2ac906b4f94cfc17473eb895794d4ad0bff119f9192ea7319f22c634",
+    "spec/0020-m1e-sha256-provider.md": "33f6f575b15ab85a5d8f99987208d5f5abd77b725aae99d294f3c3203a60b1e2",
+    "spec/0021-m1e-commit-lifecycle.md": "170d4646332583559dcc44ddaeddce881ac1f6377653df3348dcb4332a91028f",
+    "spec/0022-m1e-native-publication.md": "4e27ca735a3f1aa4b3b344787c7b96bf9686c89149086258274faf5595c7010e",
+    "spec/0023-m1e-byte-workflows.md": "bd6b78a16d32cbb46b72210d8685badb7a8677fa9a3b1231b869bda2444a5563",
+    "spec/0024-m1e-reference-cleanup.md": "a2172f6fa206fe1b36554dc9110646698ca9892613ad4c2ae5a754f79baf87a7",
     "tools/bootstrap.py": "c6ce65b71bfe32d8b167660b6e98a84a3c27430532066940a40b159b327424d6",
     "tools/fixtures.py": "37060cd5871f5d8b508bf4e43c8ead77025b1445be1a93c9d75060fb9a479be4",
-    "tools/mutations.py": "271586a999aeadb337127729fe3160b05a6c01fbc9fd20865804e3e517e4d6ff",
+    "tools/mutations.py": "bf828f86b60962b9c902576e8cc432f7dcb466410d9c1e541fca944ed1337775",
     "tools/toolchain.env": "4c9cc1addda64b91bf7e8aaec52c8d3ff392b9222d6dc2fe0d01f4566fdb27c7",
-    "tools/verify.py": "2ad7615912df27287c733cd45cbaf8d61bd2e569bba8d5147b15fc45e8eed28d",
+    "tools/verify.py": "24bfa602d866d0b399f63053207952020223b0db27701b58f649a8c05c343e84",
     "xtask/Cargo.toml": "85b458ab2531f3feb0c65ca79f0e63b78275f888f4b1754bc88e892ea9a54623",
     "xtask/src/main.rs": "47d80e22accec23da6267cd447dbbe319ca35ba63bc8bf68bf8602e816674b2b"
   },
@@ -185,7 +219,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "a1050fa70f5e8db296cb08700cfe8b130cd7c71585df690fa9d854ae2eb66b69"
+      "log_sha256": "bbdd78332ffe542b6c70b39647bddf06111e8e32290550bddf464e7ef248641c"
     },
     {
       "name": "cleanup-control-tests",
@@ -202,7 +236,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "6592a8fdc9e93c9206fe1afd195a4b44524b81e0ce36e6c8d9db302ea5b5b0b2"
+      "log_sha256": "4d73946002c9a7b73ccd925c04038daa1bf31c8b5a642238756074a129c917aa"
     },
     {
       "name": "cleanup-overrun-grant-extract",
@@ -213,7 +247,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "ba2d4f7348f54ce80f7f08b3ab48a5bcafc925a5e6197da1e7fa0d0705caff66"
+      "log_sha256": "0d62c51b87be67a78cd3a9c3af2ada19187fc33174ce8738eeb841d0015f1846"
     },
     {
       "name": "cleanup-overrun-grant-proof",
@@ -224,7 +258,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "5bd28f0875e0d46dd6bd5aaa3eb5e0b422c868197bdb4847dfb431de3e6ba0cc"
+      "log_sha256": "15aad5f10674d0c9637df8cc2878fd1bcc8011923f169d9f77f0ad67c41083c5"
     },
     {
       "name": "cleanup-overrun-grant-tests",
@@ -252,7 +286,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "5e2674cce458ce883d51bbe2fc38f684453078d234665d256251ae6ccad679ac"
+      "log_sha256": "079ffbec899d58946250d4ee6a6e6cdbf7af3122dcc7c75b2a2105d86d9b1ebf"
     },
     {
       "name": "cleanup-stored-byte-proof",
@@ -263,7 +297,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "ea0fb1ccb8a2249c9c3a0d526f0b1d55ae5312d46bee1c06eab27b37a6dd6a4b"
+      "log_sha256": "45d33c560aec82c3437e20620e0223283f9f1d793c37613f5bbe6336683af2df"
     },
     {
       "name": "cleanup-stored-byte-tests",
@@ -280,7 +314,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "f7cd27b4d461d7ef3dd03b8046db4f5aa78e599adfd9e857af98a22d536acbb3"
+      "log_sha256": "971b6d10575a1ec008b1a17c88949eb13a431aef081c4d7c1597d6a83696947d"
     },
     {
       "name": "cleanup-skip-last-byte-extract",
@@ -291,7 +325,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "54d64491dc32199f1c9ca3d466a64a8cd7c43a9fe8dda61874201895ea7eac19"
+      "log_sha256": "10945e06b0ca872c5afeca41a054dd61ae8b2c43bdd82aab8297adebbeeb6303"
     },
     {
       "name": "cleanup-skip-last-byte-proof",
@@ -302,7 +336,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "b3b4187f46822eda0f6a571acaff0b9093970e1daef334cd333672086c3fb6eb"
+      "log_sha256": "78ec8980649f10668c5c3375de4989e595186c64bdebc110c54ccba779ccfe5e"
     },
     {
       "name": "cleanup-skip-last-byte-tests",
@@ -319,7 +353,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "9afb1d79029b5c2a72f28a74db85e4b2bfa42525ecf6206ff09475b8337833c6"
+      "log_sha256": "96bdcd7a6b7bc6891ddc4c5f38b373b454d1517c4decb45703601d1386fac703"
     },
     {
       "name": "cleanup-restore-extract",
@@ -330,7 +364,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "e402f9c2078f173f14dc11f76f92e901a1a81978780c31b355c488a9c82de0f9"
+      "log_sha256": "220852351c0bbeca42172f9950d3113e2bdc243d422bfbcc5b1a8cc32e408036"
     },
     {
       "name": "cleanup-restore-proof",
@@ -341,7 +375,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "a783a032827b26a481a7eee04f19456173b5996196a345b339476f01a7935170"
+      "log_sha256": "04ca3392b5ee0f9ff2826524f3560dae7e26a1cb370bd40db80fd486abfa8f85"
     },
     {
       "name": "cleanup-restore-tests",
@@ -358,7 +392,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "bf57943a49b8eab4af0bc8e5c5b1318acb7730275802d4615ebe1100dc62962f"
+      "log_sha256": "1f350b411260ffd529e5d8b66225c4a966d9baff3f8398de86e042d9d0fc9077"
     },
     {
       "name": "cleanup-control-host",
@@ -375,7 +409,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "88a231f39f450d284f36d96ab9efebb6a669c57ab6c576feee0b57e79fc16214"
+      "log_sha256": "e8435abf0d5ce93e1cb2782102d83d913c2315191f98cf60133011cb64e33b20"
     },
     {
       "name": "cleanup-charge-nothing-tests",
@@ -392,7 +426,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "579a5719acfec094b68ea83980634ba92beaf447408d6a215d8ba92da5f9d5f5"
+      "log_sha256": "701716307b64d03dc033f7e23f56de07a52edb268aac2be31f69fc7b9c3a2e32"
     },
     {
       "name": "cleanup-finish-unchecked-tests",
@@ -409,7 +443,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "2fed3ff569d17ee25f147c84ed410d71f3ae9e97a4286e506b70b9c58dfaf794"
+      "log_sha256": "35df48f9a27306b938bd1cb0107fef9918292f4b8251771daca873e7845efff4"
     },
     {
       "name": "cleanup-restore-host",
@@ -426,7 +460,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "f9797636f2453ae91e94d96c0656cc738b22bcdf040ea43c1c6ae2be7ffc5748"
+      "log_sha256": "171305b00b463d3041db807ff45ca9a6a3437ac4cd530e08988af1abf8f84ef0"
     },
     {
       "name": "restored-verify",
@@ -437,14 +471,11 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "4024d7b8d9e8a6c99c879d25e183ce1518f78b7c1448ef8b4305743c8bf0a33e"
+      "log_sha256": "ffc2b504589c893d52c32dd59ddaebe59187774c9cdebe45cab8eace5312db35"
     }
   ],
   "pending_obligations": [
-    "job-wide snapshot/staging admission and native file storage",
-    "serialization/digest scans and their coordinator-driven phases",
-    "pure kernel lifecycle, capability, cancellation and single-use commit transitions",
-    "native staging/publication behavior and CLI",
+    "job-wide bounded snapshots, file-backed spooling and native file storage for inputs (ADR 0023)",
     "full M1e mutation evidence and independent review"
   ]
 }

@@ -3477,6 +3477,42 @@ def vdiff_kernel.cleanup.scrub
     vdiff_kernel.cleanup.scrub_loop buf grant next 0#usize
   ok ((used, i), buf1)
 
+/-- [vdiff_kernel::cleanup_cells::scrub_cells]: loop 0:
+    Source: 'crates/vdiff-kernel/src/cleanup_cells.rs', lines 11:4-15:5
+    Name pattern: [vdiff_kernel::cleanup_cells::scrub_cells]
+    Visibility: public -/
+@[rust_loop, rust_fun "vdiff_kernel::cleanup_cells::scrub_cells"]
+def vdiff_kernel.cleanup_cells.scrub_cells_loop
+  (cells : Slice Std.Usize) (grant : Std.Usize) (i : Std.Usize)
+  (used : Std.Usize) :
+  Result ((Slice Std.Usize) × Std.Usize × Std.Usize)
+  := do
+  let i1 := Slice.len cells
+  if i < i1
+  then
+    if used < grant
+    then
+      let s ← Slice.update cells i 0#usize
+      let i2 ← i + 1#usize
+      let used1 ← used + 1#usize
+      vdiff_kernel.cleanup_cells.scrub_cells_loop s grant i2 used1
+    else ok (cells, i, used)
+  else ok (cells, i, used)
+partial_fixpoint
+
+/-- [vdiff_kernel::cleanup_cells::scrub_cells]:
+    Source: 'crates/vdiff-kernel/src/cleanup_cells.rs', lines 8:0-8:84
+    Name pattern: [vdiff_kernel::cleanup_cells::scrub_cells]
+    Visibility: public -/
+@[rust_fun "vdiff_kernel::cleanup_cells::scrub_cells"]
+def vdiff_kernel.cleanup_cells.scrub_cells
+  (cells : Slice Std.Usize) (next : Std.Usize) (grant : Std.Usize) :
+  Result ((Std.Usize × Std.Usize) × (Slice Std.Usize))
+  := do
+  let (cells1, i, used) ←
+    vdiff_kernel.cleanup_cells.scrub_cells_loop cells grant next 0#usize
+  ok ((used, i), cells1)
+
 /-- [vdiff_kernel::fuel::Ledger]
     Source: 'crates/vdiff-kernel/src/fuel.rs', lines 8:0-8:17
     Name pattern: [vdiff_kernel::fuel::Ledger]
@@ -4740,8 +4776,17 @@ def roots.stream_finish
   := do
   vdiff_check.vdp1.stream_finish s
 
-/-- [vdiff_verify::roots::scrub]:
+/-- [vdiff_verify::roots::scrub_cells]:
     Source: 'crates/vdiff-verify/src/lib.rs', lines 123:4-125:5
+    Visibility: public -/
+def roots.scrub_cells
+  (cells : Slice Std.Usize) (next : Std.Usize) (grant : Std.Usize) :
+  Result ((Std.Usize × Std.Usize) × (Slice Std.Usize))
+  := do
+  vdiff_kernel.cleanup_cells.scrub_cells cells next grant
+
+/-- [vdiff_verify::roots::scrub]:
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 126:4-128:5
     Visibility: public -/
 def roots.scrub
   (buf : Slice Std.U8) (next : Std.Usize) (grant : Std.Usize) :
@@ -4750,14 +4795,14 @@ def roots.scrub
   vdiff_kernel.cleanup.scrub buf next grant
 
 /-- [vdiff_verify::roots::digest_start]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 126:4-128:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 129:4-131:5
     Visibility: public -/
 def roots.digest_start
   (total : Std.Usize) : Result vdiff_kernel.digest.Scan := do
   vdiff_kernel.digest.start total
 
 /-- [vdiff_verify::roots::digest_advance]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 129:4-134:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 132:4-137:5
     Visibility: public -/
 def roots.digest_advance
   (s : vdiff_kernel.digest.Scan) (grant : Std.Usize) :
@@ -4766,13 +4811,13 @@ def roots.digest_advance
   vdiff_kernel.digest.advance s grant
 
 /-- [vdiff_verify::roots::written]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 135:4-137:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 138:4-140:5
     Visibility: public -/
 def roots.written (a : vdiff_check.vdp1.Applier) : Result Std.Usize := do
   vdiff_check.vdp1.written a
 
 /-- [vdiff_verify::roots::apply_patch]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 138:4-145:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 141:4-148:5
     Visibility: public -/
 def roots.apply_patch
   (source : Slice Std.U8) (patch : Slice Std.U8) (out : Slice Std.U8)
@@ -4783,7 +4828,7 @@ def roots.apply_patch
   vdiff_check.vdp1.apply_patch source patch out limits
 
 /-- [vdiff_verify::roots::reference_cells]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 146:4-152:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 149:4-155:5
     Visibility: public -/
 def roots.reference_cells
   (n : Std.Usize) (m : Std.Usize) (max_cells : Std.Usize) :
@@ -4793,7 +4838,7 @@ def roots.reference_cells
   vdiff_kernel.admission.reference_cells n m max_cells
 
 /-- [vdiff_verify::roots::reference_storage]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 153:4-163:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 156:4-166:5
     Visibility: public -/
 def roots.reference_storage
   (n : Std.Usize) (m : Std.Usize)
@@ -4805,7 +4850,7 @@ def roots.reference_storage
   vdiff_kernel.workspace.reference_storage n m layout limits
 
 /-- [vdiff_verify::roots::fuel_new_ledger]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 165:4-170:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 168:4-173:5
     Visibility: public -/
 def roots.fuel_new_ledger
   (total : Std.Usize) (cleanup : Std.Usize) :
@@ -4815,7 +4860,7 @@ def roots.fuel_new_ledger
   vdiff_kernel.fuel.new_ledger total cleanup
 
 /-- [vdiff_verify::roots::fuel_reserve]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 171:4-177:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 174:4-180:5
     Visibility: public -/
 def roots.fuel_reserve
   (ledger : vdiff_kernel.fuel.Ledger) (requested : Std.Usize)
@@ -4826,7 +4871,7 @@ def roots.fuel_reserve
   vdiff_kernel.fuel.reserve ledger requested minimum
 
 /-- [vdiff_verify::roots::fuel_settle]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 178:4-183:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 181:4-186:5
     Visibility: public -/
 def roots.fuel_settle
   (ledger : vdiff_kernel.fuel.Ledger) (used : Std.Usize) :
@@ -4836,7 +4881,7 @@ def roots.fuel_settle
   vdiff_kernel.fuel.settle ledger used
 
 /-- [vdiff_verify::roots::fuel_start_cleanup]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 184:4-188:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 187:4-191:5
     Visibility: public -/
 def roots.fuel_start_cleanup
   (ledger : vdiff_kernel.fuel.Ledger) :
@@ -4846,7 +4891,7 @@ def roots.fuel_start_cleanup
   vdiff_kernel.fuel.start_cleanup ledger
 
 /-- [vdiff_verify::roots::fuel_snapshot]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 189:4-193:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 192:4-196:5
     Visibility: public -/
 def roots.fuel_snapshot
   (ledger : vdiff_kernel.fuel.Ledger) :
@@ -4855,7 +4900,7 @@ def roots.fuel_snapshot
   vdiff_kernel.fuel.snapshot ledger
 
 /-- [vdiff_verify::roots::lifecycle_admit]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 195:4-197:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 198:4-200:5
     Visibility: public -/
 def roots.lifecycle_admit
   (identity : Std.Usize) (expected : Std.Usize) :
@@ -4864,7 +4909,7 @@ def roots.lifecycle_admit
   vdiff_kernel.lifecycle.admit identity expected
 
 /-- [vdiff_verify::roots::lifecycle_issue]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 198:4-202:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 201:4-205:5
     Visibility: public -/
 def roots.lifecycle_issue
   (issuer : vdiff_kernel.lifecycle.Issuer) :
@@ -4874,7 +4919,7 @@ def roots.lifecycle_issue
   vdiff_kernel.lifecycle.issue issuer
 
 /-- [vdiff_verify::roots::lifecycle_step]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 203:4-208:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 206:4-211:5
     Visibility: public -/
 def roots.lifecycle_step
   (state : vdiff_kernel.lifecycle.State) (event : vdiff_kernel.lifecycle.Event)
@@ -4885,7 +4930,7 @@ def roots.lifecycle_step
   vdiff_kernel.lifecycle.step state event
 
 /-- [vdiff_verify::roots::coordinator_admit]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 210:4-219:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 213:4-222:5
     Visibility: public -/
 def roots.coordinator_admit
   (job : vdiff_contracts.coordinator.JobRef) (total : Std.Usize)
@@ -4896,7 +4941,7 @@ def roots.coordinator_admit
   vdiff_kernel.coordinator.admit job total cleanup
 
 /-- [vdiff_verify::roots::coordinator_reserve]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 220:4-227:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 223:4-230:5
     Visibility: public -/
 def roots.coordinator_reserve
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4909,7 +4954,7 @@ def roots.coordinator_reserve
   vdiff_kernel.coordinator.reserve c who requested minimum
 
 /-- [vdiff_verify::roots::coordinator_settle]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 228:4-234:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 231:4-237:5
     Visibility: public -/
 def roots.coordinator_settle
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4921,7 +4966,7 @@ def roots.coordinator_settle
   vdiff_kernel.coordinator.settle c who used
 
 /-- [vdiff_verify::roots::coordinator_enter_diffing]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 235:4-240:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 238:4-243:5
     Visibility: public -/
 def roots.coordinator_enter_diffing
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4933,7 +4978,7 @@ def roots.coordinator_enter_diffing
   vdiff_kernel.coordinator.enter_diffing c who
 
 /-- [vdiff_verify::roots::coordinator_enter_checking]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 241:4-246:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 244:4-249:5
     Visibility: public -/
 def roots.coordinator_enter_checking
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4945,7 +4990,7 @@ def roots.coordinator_enter_checking
   vdiff_kernel.coordinator.enter_checking c who
 
 /-- [vdiff_verify::roots::coordinator_enter_encoding]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 247:4-252:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 250:4-255:5
     Visibility: public -/
 def roots.coordinator_enter_encoding
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4957,7 +5002,7 @@ def roots.coordinator_enter_encoding
   vdiff_kernel.coordinator.enter_encoding c who
 
 /-- [vdiff_verify::roots::coordinator_start_cleanup]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 253:4-258:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 256:4-261:5
     Visibility: public -/
 def roots.coordinator_start_cleanup
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4969,7 +5014,7 @@ def roots.coordinator_start_cleanup
   vdiff_kernel.coordinator.start_cleanup c who
 
 /-- [vdiff_verify::roots::coordinator_fail]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 259:4-264:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 262:4-267:5
     Visibility: public -/
 def roots.coordinator_fail
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4981,7 +5026,7 @@ def roots.coordinator_fail
   vdiff_kernel.coordinator.fail c who
 
 /-- [vdiff_verify::roots::coordinator_finish]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 265:4-270:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 268:4-273:5
     Visibility: public -/
 def roots.coordinator_finish
   (c : vdiff_kernel.coordinator.Coordinator)
@@ -4993,7 +5038,7 @@ def roots.coordinator_finish
   vdiff_kernel.coordinator.finish c who
 
 /-- [vdiff_verify::roots::coordinator_snapshot]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 271:4-275:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 274:4-278:5
     Visibility: public -/
 def roots.coordinator_snapshot
   (c : vdiff_kernel.coordinator.Coordinator) :
@@ -5002,7 +5047,7 @@ def roots.coordinator_snapshot
   vdiff_kernel.coordinator.snapshot c
 
 /-- [vdiff_verify::roots::diff_start]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 277:4-284:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 280:4-287:5
     Visibility: public -/
 def roots.diff_start
   (source : Slice Std.U8) (target : Slice Std.U8) (table : Slice Std.Usize)
@@ -5015,7 +5060,7 @@ def roots.diff_start
   vdiff_engine.sliced.start source target table out
 
 /-- [vdiff_verify::roots::diff_advance]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 285:4-293:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 288:4-296:5
     Visibility: public -/
 def roots.diff_advance
   (session : vdiff_engine.sliced.Session) (grant : Std.Usize) :
@@ -5035,7 +5080,7 @@ def roots.diff_advance
   ok ((dr, s), back)
 
 /-- [vdiff_verify::roots::diff_output]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 294:4-296:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 297:4-299:5
     Visibility: public -/
 def roots.diff_output
   (session : vdiff_engine.sliced.Session) :
@@ -5046,7 +5091,7 @@ def roots.diff_output
   ok (o, { session with table := s.table, out := s.out })
 
 /-- [vdiff_verify::roots::initialization_start]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 297:4-302:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 300:4-305:5
     Visibility: public -/
 def roots.initialization_start
   (cells : Std.Usize) (spans : Std.Usize) :
@@ -5055,7 +5100,7 @@ def roots.initialization_start
   vdiff_kernel.initialization.start cells spans
 
 /-- [vdiff_verify::roots::initialization_advance]:
-    Source: 'crates/vdiff-verify/src/lib.rs', lines 303:4-309:5
+    Source: 'crates/vdiff-verify/src/lib.rs', lines 306:4-312:5
     Visibility: public -/
 def roots.initialization_advance
   {S : Type} (vdiff_contractsinitializationInitializationSinkInst :
