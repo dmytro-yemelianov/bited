@@ -1,0 +1,13 @@
+[package]
+name = "vdiff-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "vdiff"
+path = "src/main.rs"
+
+[dependencies]
+vdiff-host = { path = "../vdiff-host" }

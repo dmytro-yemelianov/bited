@@ -1100,6 +1100,40 @@ def publication_mutations(dest, command):
     command("publish-restore-tests", tests, True)
 
 
+def workflow_mutations(dest, command):
+    """Byte workflows: each mutant disables one digest check in apply or moves the
+    inclusive diff input limit by one byte. The workflow tests must reject it. The
+    restored tree must pass again. No Lean goal is involved (ADR 0023)."""
+    workflow = dest / "crates/vdiff-host/src/workflow.rs"
+    original = workflow.read_text()
+    tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+             "-p", "vdiff-host", "--test", "workflow"]
+    cases = [
+        ("workflow-source-digest",
+         "    if Sha256.digest(source)[..] != patch[48..80] {",
+         "    if false && Sha256.digest(source)[..] != patch[48..80] {"),
+        ("workflow-payload-digest",
+         "    if Sha256.digest(&patch[HEADER..HEADER + payload_length])[..] != patch[112..144] {",
+         "    if false && Sha256.digest(&patch[HEADER..HEADER + payload_length])[..] != patch[112..144] {"),
+        ("workflow-target-digest",
+         "    if Sha256.digest(&out)[..] != patch[80..112] {",
+         "    if false && Sha256.digest(&out)[..] != patch[80..112] {"),
+        ("workflow-input-limit",
+         "    if source.len() > policy.max_input {\n        return Err(WorkflowError::TooLarge(Input::Source));\n    }\n    if target.len() > policy.max_input {",
+         "    if source.len() >= policy.max_input {\n        return Err(WorkflowError::TooLarge(Input::Source));\n    }\n    if target.len() > policy.max_input {"),
+    ]
+    command("workflow-control-tests", tests, True)
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            workflow.write_text(original.replace(old, new))
+            command(name + "-tests", tests, False, ("panicked at crates/vdiff-host/tests/workflow.rs",))
+    finally:
+        workflow.write_text(original)
+    command("workflow-restore-tests", tests, True)
+
+
 def run_mutations(root, logs, review_record):
     """Run every mutation, writing logs to `logs`, a milestone-specific directory."""
     records = []
@@ -1298,6 +1332,7 @@ def run_mutations(root, logs, review_record):
         sha256_mutations(dest, command)
         lifecycle_mutations(dest, command)
         publication_mutations(dest, command)
+        workflow_mutations(dest, command)
         # M1b decoder and applier mutants, under the same three requirements.
         codec = dest / "crates/vdiff-check/src/vdp1.rs"
         original_codec = codec.read_text()

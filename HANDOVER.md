@@ -624,6 +624,40 @@ provider crate, job-wide snapshot and staging, lifecycle and capabilities,
 publication and CLI, the full historical mutation suite and the independent
 review. M1e remains open. No M1e tag is present.
 
+## M1e byte diff and apply workflows, and the `vdiff` CLI
+
+ADR 0023 adds `vdiff_host::workflow` and the `vdiff` binary (`crates/vdiff-cli`).
+`diff` runs the verified job pipeline under one coordinator ledger: admit under the
+policy's quotas, initialize, reference diff, check, copy the checked spans out, encode
+into a buffer sized by `encoding::storage`, digest the source, target and payload with
+the native SHA-256, finalize the header, then decode and apply the patch again and
+require the target before the lifecycle commits. `apply` parses the little-endian
+header, bounds the declared sizes by the policy, checks the source and payload digests
+before the verified applier, and checks the target digest after it. Both commit through
+the lifecycle of ADR 0021. Publication is `publish` (ADR 0022), so nothing overwrites.
+
+Policy: `Policy::standard()` allows 64 KiB inputs, a 1 MiB patch and at most 4 Mi
+reference cells. The reference diff is quadratic, so the cell quota bounds its work.
+
+CLI exit codes: 0 written; 1 refused by a policy limit or workflow step; 2 usage or I/O;
+3 destination exists; 4 written but not fully confirmed; 5 not written and not confirmed.
+
+Tests: `crates/vdiff-host/tests/workflow.rs` (ten: round trip, identical and empty
+inputs, wrong source, corrupted payload, wrong target digest, truncation, inclusive input
+limit, cell quota, budget exhaustion); `crates/vdiff-cli/tests/cli.rs` (five: the binary on
+real files, no-clobber, a wrong source and a truncated patch writing nothing, an oversized
+input, and usage).
+
+Evidence is in `evidence/m1e-workflow.json` and `evidence/m1e-workflow-logs/`: 8 steps.
+Four mutants (the three apply digest checks disabled, and the inclusive input limit made
+exclusive) are each rejected by a panic in `tests/workflow.rs`.
+
+Gaps, stated in ADR 0023: the cleaning phase is not run, because the staged buffer is the
+output and the reference workspace is dropped with the job; the scrub discipline of ADR
+0016 is not applied to it. Inputs are in-memory bounded snapshots; staged bytes are not
+spooled to files and inputs are not read from native file storage. Both belong to the
+remaining job-wide storage item. M1e remains open. No M1e tag is present.
+
 ## M1e commit lifecycle
 
 ADR 0021 adds the commit lifecycle of one sealed artifact as a pure kernel machine,
@@ -900,7 +934,7 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
   sealed artifact and destination authorization (ADR 0021).
 - [x] SHA-256 digest provider for the closed and streaming contracts (ADR 0020).
 - [x] Native no-clobber publication with explicit ambiguous and durability outcomes (ADR 0022).
-- [ ] Byte diff/apply CLI and end-to-end hostile/fault tests.
+- [x] Byte diff/apply CLI and end-to-end hostile/fault tests (ADR 0023; the cleaning phase and file-backed storage remain, see that section).
 - [ ] Full M1e semantic mutation evidence, separate independent review and fixes,
   current review pin, final evidence/coverage/docs, local commit and `m1e` tag.
 

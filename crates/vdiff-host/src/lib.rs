@@ -22,6 +22,7 @@ use vdiff_kernel::{coordinator, fuel, initialization};
 
 pub mod publish;
 pub mod sha256;
+pub mod workflow;
 
 pub enum WorkspaceFailure {
     Admission(StorageError),

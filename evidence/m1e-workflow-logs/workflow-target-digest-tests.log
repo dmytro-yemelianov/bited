@@ -1,0 +1,32 @@
+   Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests/workflow.rs (target/aarch64-apple-darwin/debug/deps/workflow-219a0505bd0453f4)
+
+running 10 tests
+test cell_quota_refuses_the_table_before_work ... ok
+test exhausted_budget_is_a_typed_refusal ... ok
+test identical_inputs_round_trip ... ok
+test apply_refuses_a_wrong_source_without_output ... ok
+test apply_refuses_a_corrupted_payload ... ok
+test input_limits_are_inclusive ... ok
+test empty_inputs_round_trip ... ok
+test apply_refuses_truncated_patches ... ok
+test diff_then_apply_reproduces_the_target ... ok
+test apply_refuses_a_wrong_target_digest ... FAILED
+
+failures:
+
+---- apply_refuses_a_wrong_target_digest stdout ----
+
+thread 'apply_refuses_a_wrong_target_digest' panicked at crates/vdiff-host/tests/workflow.rs:56:5:
+assertion failed: matches!(apply(SOURCE, &patch, &Policy::standard()),
+    Err(WorkflowError::TargetDigest))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    apply_refuses_a_wrong_target_digest
+
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vdiff-host --test workflow`

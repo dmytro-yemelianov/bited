@@ -53,6 +53,8 @@ REVIEWED = [
     "formal/VerifiedDiff/Refinement/Lifecycle.lean", "formal/VerifiedDiff/Refinement/LifecycleAbs.lean",
     "crates/vdiff-kernel/src/lifecycle.rs", "crates/vdiff-kernel/tests/lifecycle.rs",
     "spec/0022-m1e-native-publication.md", "crates/vdiff-host/src/publish.rs", "crates/vdiff-host/tests/publish.rs",
+    "spec/0023-m1e-byte-workflows.md", "crates/vdiff-host/src/workflow.rs", "crates/vdiff-host/tests/workflow.rs",
+    "crates/vdiff-cli/src/main.rs", "crates/vdiff-cli/tests/cli.rs",
     "crates/vdiff-kernel/src/digest.rs", "crates/vdiff-kernel/tests/digest.rs",
     "formal/VerifiedDiff/Spec/Digest.lean", "formal/VerifiedDiff/Proofs/Digest.lean",
     "formal/VerifiedDiff/Refinement/Digest.lean",

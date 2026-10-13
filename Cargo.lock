@@ -10,6 +10,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "vdiff-cli"
+version = "0.0.0"
+dependencies = [
+ "vdiff-host",
+]
+
+[[package]]
 name = "vdiff-contracts"
 version = "0.0.0"
 
