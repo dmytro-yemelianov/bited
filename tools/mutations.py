@@ -472,6 +472,47 @@ def checking_mutations(dest, command):
             "-p", "vdiff-check", "--test", "plan"], True)
 
 
+def checking_host_cases():
+    """Native checking-phase mutants: settlement must charge the work actually used,
+    the checking phase must be entered and guarded, and each must fail the host tests."""
+    return [
+        ("host-checking-settle",
+         "        // Settlement precedes observing the outcome, as in the DP phase.\n"
+         "        match coordinator::settle(self.coordinator, self.job, report.work_used) {",
+         "        // Settlement precedes observing the outcome, as in the DP phase.\n"
+         "        match coordinator::settle(self.coordinator, self.job, 0) {"),
+        ("host-checking-guard",
+         "        if !matches!(self.snapshot().phase, Phase::Checking) {",
+         "        if false {"),
+        ("host-checking-entry",
+         "        coordinator::enter_checking(self.coordinator, self.job)\n"
+         "            .map_err(WorkspaceFailure::Coordinator)?;",
+         "        Ok::<(), CoordinatorError>(())\n"
+         "            .map_err(WorkspaceFailure::Coordinator)?;"),
+    ]
+
+
+def checking_host_mutations(dest, command):
+    """Checking-phase orchestration is native host code: each mutant must fail the
+    host tests with a panic in the host crate, and the restored tree must pass."""
+    host = dest / "crates/vdiff-host/src/lib.rs"
+    original = host.read_text()
+    test_command = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+                    "-p", "vdiff-host"]
+    command("host-checking-control-tests", test_command, True)
+    try:
+        for name, old, new in checking_host_cases():
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            host.write_text(original.replace(old, new))
+            command(name + "-tests", test_command, False,
+                    ("panicked at crates/vdiff-host/src/lib.rs",
+                     "panicked at $DISPOSABLE/crates/vdiff-host/src/lib.rs"))
+    finally:
+        host.write_text(original)
+    command("host-checking-restored-tests", test_command, True)
+
+
 def fuel_mutations(dest, command):
     """Cumulative fuel, useful grants, protected cleanup and single settlement."""
     rust = dest / "crates/vdiff-kernel/src/fuel.rs"

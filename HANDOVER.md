@@ -417,6 +417,36 @@ decoder latching, lifecycle and capabilities, publication, CLI, the full
 historical mutation suite and independent review remain pending. No M1e tag is
 present.
 
+## M1e checking phase under the job coordinator
+
+ADR 0014 drives the bounded checking session (ADR 0013) through the job's owned
+ledger. `JobCandidate::begin_checking` consumes a completed DP candidate, enters
+the checking phase through the coordinator and starts a session over its spans.
+`JobCoordinator::start_checking` checks any candidate plan, which makes
+rejection reachable, and requires the checking phase. `JobChecking::advance`
+reserves a grant, runs the units and settles the work actually used. A latched
+budget fault is reported first. `JobChecking::into_plan` yields the validated
+handle only from a completed session, so the engine's `Complete` outcome alone
+never issues a plan.
+
+The coordinator stays in the checking phase after a successful plan. Encoding
+enters through the existing `enter_encoding`, which keeps the phase machine and
+its proofs unchanged. A plan rejection is a checking outcome, not a worker
+fault, so the job is not latched as failed.
+
+Native tests cover the composed DP-then-checking run under one ledger, with the
+total checking work equal to the plan's units; a rejected plan that reports its
+typed error after its work; exhaustion that is typed and yields no plan; and
+the phase guard. Evidence is in `evidence/m1e-host-checking.json` and
+`evidence/m1e-host-checking-logs/`: 7 steps, with three native mutants (settlement
+charging nothing, the phase guard removed, checking entry skipped), each failing
+the host tests with a panic in the host crate. The host is not extracted, so
+these claims rest on native tests and the kernel proofs it relies on. M1e
+remains open: codec, digest and cleanup scans, job-wide snapshot and staging,
+decoder latching, lifecycle and capabilities, publication, CLI, the full
+historical mutation suite and independent review remain pending. No M1e tag is
+present.
+
 ## M1d foundation and Rust checker implemented
 
 - `Spec/Plan.lean` and `Proofs/Plan.lean` define and prove strict checking, exact coverage, the bridge from M1c reconstruction to strict validity, and lowering to the existing VDP1 `Document`.
@@ -584,6 +614,7 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
 - [x] Bounded initialization with native ledger adapters (ADR 0011).
 - [x] Cumulative job coordinator owning one ledger across preparation and DP (ADR 0012).
 - [x] Bounded strict checking session with unit-by-unit proof and shared-precedence checks (ADR 0013).
+- [x] Checking phase under the job coordinator: owned ledger, composed DP and checking (ADR 0014).
 - [ ] Bounded codec/digest/cleanup scans, driven through the coordinator.
 - [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage.
 - [ ] Latched decoder errors.

@@ -186,7 +186,9 @@ inspects a span, compares one KEEP byte, or finishes coverage. The unit machine'
 meaning is `Plan.checkFrom`, proved equivalent to `Plan.check` for any sufficient
 budget, and grant partitions are observationally equal. The extracted session and
 `validate` refine it, with nine semantic mutants checked (`evidence/m1e-checking.json`).
-M1e remains open; next are coordinator-driven checking (ADR 0014), then bounded
+ADR 0014 drives checking under the job's owned ledger: a completed DP candidate
+enters the checking phase, every unit is reserved and settled, and only a completed
+session yields the validated handle. M1e remains open; next are bounded
 codec/digest/cleanup scans, job-wide snapshot/staging admission and kernel transitions.
 No M1e closure or release is claimed.
 

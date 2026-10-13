@@ -1,12 +1,12 @@
 //! Native allocation/orchestration, outside the extracted computational core.
 #![forbid(unsafe_code)]
 
-use vdiff_check::plan::{validate, ValidatedPlan};
+use vdiff_check::plan::{self, validate, CheckSession, ValidatedPlan};
 use vdiff_contracts::coordinator::{CoordinatorError, CoordinatorSnapshot, JobRef, Phase};
 use vdiff_contracts::diff::DiffError;
 use vdiff_contracts::fuel::{FuelError, FuelSnapshot};
 use vdiff_contracts::initialization::{InitOutcome, InitReport, InitializationSink};
-use vdiff_contracts::plan::{PlanError, PolicyId};
+use vdiff_contracts::plan::{PlanError, PlanOutcome, PlanReport, PolicyId};
 use vdiff_contracts::slicing::{DiffOutcome, DiffReport};
 use vdiff_contracts::span::{Kind, Span};
 use vdiff_contracts::workspace::{
@@ -501,6 +501,26 @@ impl JobCoordinator {
         coordinator::finish(&mut self.coordinator, self.job).map_err(WorkspaceFailure::Coordinator)
     }
 
+    /// Checks any candidate plan under the owned ledger. The coordinator must
+    /// already be in the checking phase.
+    pub fn start_checking<'a>(
+        &'a mut self,
+        source: &'a [u8],
+        target: &'a [u8],
+        spans: &'a [Span],
+    ) -> Result<JobChecking<'a>, WorkspaceFailure> {
+        if !matches!(self.snapshot().phase, Phase::Checking) {
+            return Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase));
+        }
+        Ok(JobChecking::new(
+            source,
+            target,
+            spans,
+            &mut self.coordinator,
+            self.job,
+        ))
+    }
+
     /// The DP phase execution borrows this coordinator exclusively for its
     /// lifetime, the same discipline as ReferenceExecution borrowing the
     /// caller's ledger. The workspace stays with its owner.
@@ -585,16 +605,35 @@ impl<'a> JobExecution<'a> {
             target: self.target,
             spans,
             coordinator: self.coordinator,
+            job: self.job,
         })
     }
 }
 
-/// Candidate data, not a validated plan or publication authority.
+/// Candidate data, not a validated plan or publication authority. Only the
+/// checking phase issues a plan, so a completed DP run must still be checked.
 pub struct JobCandidate<'a> {
     source: &'a [u8],
     target: &'a [u8],
     spans: &'a [Span],
     coordinator: &'a mut coordinator::Coordinator,
+    job: JobRef,
+}
+
+impl<'a> JobCandidate<'a> {
+    /// Enters the checking phase through the coordinator and consumes the
+    /// candidate, so its borrows end before the checking session starts.
+    pub fn begin_checking(self) -> Result<JobChecking<'a>, WorkspaceFailure> {
+        coordinator::enter_checking(self.coordinator, self.job)
+            .map_err(WorkspaceFailure::Coordinator)?;
+        Ok(JobChecking::new(
+            self.source,
+            self.target,
+            self.spans,
+            self.coordinator,
+            self.job,
+        ))
+    }
 }
 
 impl<'a> JobCandidate<'a> {
@@ -607,6 +646,81 @@ impl<'a> JobCandidate<'a> {
         &'a mut coordinator::Coordinator,
     ) {
         (self.source, self.target, self.spans, self.coordinator)
+    }
+}
+
+/// The checking phase borrows the coordinator for its lifetime and reserves and
+/// settles through it on every advance. The session borrows the candidate's
+/// immutable inputs and spans, and only a completed session yields a plan.
+pub struct JobChecking<'a> {
+    session: CheckSession<'a>,
+    coordinator: &'a mut coordinator::Coordinator,
+    job: JobRef,
+    latest: PlanOutcome,
+    budget_fault: Option<CoordinatorError>,
+}
+
+impl<'a> JobChecking<'a> {
+    fn new(
+        source: &'a [u8],
+        target: &'a [u8],
+        spans: &'a [Span],
+        coordinator: &'a mut coordinator::Coordinator,
+        job: JobRef,
+    ) -> Self {
+        Self {
+            session: plan::start(source, target, spans, PolicyId::DpDeleteFirstV1),
+            coordinator,
+            job,
+            latest: PlanOutcome::Yield,
+            budget_fault: None,
+        }
+    }
+
+    pub fn snapshot(&self) -> CoordinatorSnapshot {
+        coordinator::snapshot(self.coordinator)
+    }
+
+    /// Reserves at most `requested` units, checks them, and settles the work
+    /// actually used. A terminal session charges nothing.
+    pub fn advance(mut self, requested: usize) -> (Result<PlanReport, WorkspaceFailure>, Self) {
+        if let Some(error) = self.budget_fault {
+            return (Err(WorkspaceFailure::Coordinator(error)), self);
+        }
+        if !matches!(self.latest, PlanOutcome::Yield) {
+            let report = PlanReport {
+                work_used: 0,
+                outcome: self.latest,
+            };
+            return (Ok(report), self);
+        }
+        let grant = match coordinator::reserve(self.coordinator, self.job, requested, 1) {
+            Ok(grant) => grant,
+            Err(error) => return (Err(WorkspaceFailure::Coordinator(error)), self),
+        };
+        let (report, session) = plan::advance(self.session, grant);
+        self.session = session;
+        // Settlement precedes observing the outcome, as in the DP phase.
+        match coordinator::settle(self.coordinator, self.job, report.work_used) {
+            Ok(()) => {
+                self.latest = report.outcome;
+                (Ok(report), self)
+            }
+            Err(error) => {
+                self.budget_fault = Some(error);
+                (Err(WorkspaceFailure::Coordinator(error)), self)
+            }
+        }
+    }
+
+    /// Only a completed session yields the handle. A latched budget fault is
+    /// reported first. An incomplete session yields `None` and is cancelled,
+    /// releasing its borrows without exposing any plan.
+    pub fn into_plan(self) -> Option<Result<ValidatedPlan<'a>, WorkspaceFailure>> {
+        if let Some(error) = self.budget_fault {
+            return Some(Err(WorkspaceFailure::Coordinator(error)));
+        }
+        plan::into_plan(self.session).map(|result| result.map_err(WorkspaceFailure::Plan))
     }
 }
 
@@ -1440,5 +1554,150 @@ mod coordinator_tests {
             Err(WorkspaceFailure::InputLengths)
         ));
         assert!(ready.start_diffing(b"ab", b"bb").is_ok());
+    }
+
+    #[test]
+    fn checking_composes_with_dp_under_one_ledger() {
+        let job = job();
+        let mut job_coord =
+            JobCoordinator::admit(job, 2, 2, limits(), 34, 4).unwrap_or_else(|_| panic!("admit"));
+        let init = job_coord
+            .initialize(usize::MAX)
+            .unwrap_or_else(|_| panic!("initialize"));
+        assert_eq!(init.work_used, 13);
+        job_coord
+            .enter_diffing()
+            .unwrap_or_else(|_| panic!("enter diffing"));
+        let execution = job_coord
+            .start_diffing(b"ab", b"bb")
+            .unwrap_or_else(|_| panic!("start"));
+        let (report, execution) = execution.advance(usize::MAX);
+        let report = report.unwrap_or_else(|_| panic!("diff"));
+        assert_eq!(report.work_used, 12);
+        let candidate = execution
+            .into_candidate()
+            .unwrap_or_else(|| panic!("candidate"));
+        // The DP outcome alone is not a plan: checking must run under the same ledger.
+        let checking = candidate
+            .begin_checking()
+            .unwrap_or_else(|_| panic!("begin checking"));
+        assert_eq!(phase_name(checking.snapshot().phase), "checking");
+        let (report, checking) = checking.advance(2);
+        let report = report.unwrap_or_else(|_| panic!("first check"));
+        assert_eq!(report.work_used, 2);
+        assert!(matches!(report.outcome, PlanOutcome::Yield));
+        let (report, checking) = checking.advance(3);
+        let report = report.unwrap_or_else(|_| panic!("second check"));
+        assert_eq!(report.work_used, 3);
+        assert!(matches!(report.outcome, PlanOutcome::Complete));
+        assert_eq!(fuel_view(checking.snapshot().fuel), (0, 4, 0, false, false));
+        let (report, checking) = checking.advance(100);
+        let report = report.unwrap_or_else(|_| panic!("terminal check"));
+        assert_eq!(report.work_used, 0);
+        let plan = match checking.into_plan() {
+            Some(Ok(plan)) => plan,
+            _ => panic!("completed checking yields the plan"),
+        };
+        assert_eq!(
+            (plan.source(), plan.target()),
+            (b"ab".as_slice(), b"bb".as_slice())
+        );
+        assert!(matches!(plan.policy(), PolicyId::DpDeleteFirstV1));
+    }
+
+    #[test]
+    fn rejected_plan_reports_its_typed_error_after_its_work() {
+        let job = job();
+        let mut job_coord =
+            JobCoordinator::admit(job, 2, 2, limits(), 10, 2).unwrap_or_else(|_| panic!("admit"));
+        job_coord
+            .enter_diffing()
+            .unwrap_or_else(|_| panic!("enter diffing"));
+        job_coord
+            .enter_checking()
+            .unwrap_or_else(|_| panic!("enter checking"));
+        let spans = [Span {
+            kind: Kind::Keep,
+            len: 2,
+        }];
+        let checking = job_coord
+            .start_checking(b"ab", b"bb", &spans)
+            .unwrap_or_else(|_| panic!("start checking"));
+        let (report, checking) = checking.advance(usize::MAX);
+        let report = report.unwrap_or_else(|_| panic!("advance"));
+        // One inspection and one mismatching byte, then the latched failure.
+        assert_eq!(report.work_used, 2);
+        assert!(matches!(
+            report.outcome,
+            PlanOutcome::Failed(PlanError::UnequalKeep)
+        ));
+        assert_eq!(fuel_view(checking.snapshot().fuel), (6, 2, 0, false, false));
+        assert!(matches!(
+            checking.into_plan(),
+            Some(Err(WorkspaceFailure::Plan(PlanError::UnequalKeep)))
+        ));
+    }
+
+    #[test]
+    fn checking_exhaustion_is_typed_and_yields_no_plan() {
+        let job = job();
+        let mut job_coord =
+            JobCoordinator::admit(job, 2, 2, limits(), 3, 0).unwrap_or_else(|_| panic!("admit"));
+        job_coord
+            .enter_diffing()
+            .unwrap_or_else(|_| panic!("enter diffing"));
+        job_coord
+            .enter_checking()
+            .unwrap_or_else(|_| panic!("enter checking"));
+        let spans = [
+            Span {
+                kind: Kind::Delete,
+                len: 1,
+            },
+            Span {
+                kind: Kind::Keep,
+                len: 1,
+            },
+            Span {
+                kind: Kind::Insert,
+                len: 1,
+            },
+        ];
+        let checking = job_coord
+            .start_checking(b"ab", b"bb", &spans)
+            .unwrap_or_else(|_| panic!("start checking"));
+        let (report, checking) = checking.advance(usize::MAX);
+        let report = report.unwrap_or_else(|_| panic!("first grant"));
+        assert_eq!(report.work_used, 3);
+        assert!(matches!(report.outcome, PlanOutcome::Yield));
+        assert_eq!(fuel_view(checking.snapshot().fuel), (0, 0, 0, false, false));
+        let (report, checking) = checking.advance(usize::MAX);
+        assert!(matches!(
+            report,
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Fuel(
+                FuelError::Exhausted
+            )))
+        ));
+        assert_eq!(fuel_view(checking.snapshot().fuel), (0, 0, 0, false, false));
+        assert!(checking.into_plan().is_none());
+    }
+
+    #[test]
+    fn checking_requires_its_phase() {
+        let job = job();
+        let mut job_coord =
+            JobCoordinator::admit(job, 2, 2, limits(), 10, 2).unwrap_or_else(|_| panic!("admit"));
+        let spans: &[Span] = &[];
+        assert!(matches!(
+            job_coord.start_checking(b"", b"", spans),
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase))
+        ));
+        job_coord
+            .enter_diffing()
+            .unwrap_or_else(|_| panic!("enter diffing"));
+        assert!(matches!(
+            job_coord.start_checking(b"", b"", spans),
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase))
+        ));
     }
 }
