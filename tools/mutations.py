@@ -619,17 +619,20 @@ def plan_rust_mutations(dest, command):
     rust = dest / "crates/vdiff-check/src/plan.rs"
     original = rust.read_text()
     cases = [
-        ("plan-rust-byte-comparison", "if source[s + i] != target[t + i] {",
-         "if source[s + i] == target[t + i] {"),
+        ("plan-rust-byte-comparison", "if source[c.s + c.offset] != target[c.t + c.offset] {",
+         "if source[c.s + c.offset] == target[c.t + c.offset] {"),
         ("plan-rust-zero-length", "if span.len == 0 {", "if span.len == usize::MAX {"),
-        ("plan-rust-insert-bound", "Kind::Insert => {\n            if span.len > target.len() - t {",
-         "Kind::Insert => {\n            if span.len >= target.len() - t {"),
-        ("plan-rust-source-remainder", "if s != source.len() {", "if s > source.len() {"),
+        ("plan-rust-insert-bound", "Kind::Insert => {\n            if span.len > target.len() - c.t {",
+         "Kind::Insert => {\n            if span.len >= target.len() - c.t {"),
+        ("plan-rust-source-remainder", "if c.s != source.len() {", "if c.s > source.len() {"),
         ("plan-rust-adjacency", "if same_kind(kind, span.kind) {", "if !same_kind(kind, span.kind) {"),
-        ("plan-rust-target-binding", "        target,\n        spans,", "        target: source,\n        spans,"),
-        ("plan-rust-policy-binding", "        policy,\n    })", "        policy: PolicyId::Unspecified,\n    })"),
-        ("plan-rust-always-error", "    Ok(ValidatedPlan {", "    if source.len() == source.len() {\n"
-         "        return Err(PlanError::ZeroLength);\n    }\n    Ok(ValidatedPlan {"),
+        ("plan-rust-target-binding", "None => Ok(ValidatedPlan {\n            source,\n            target,",
+         "None => Ok(ValidatedPlan {\n            source,\n            target: source,"),
+        ("plan-rust-policy-binding", "            spans,\n            policy,\n        })",
+         "            spans,\n            policy: PolicyId::Unspecified,\n        })"),
+        ("plan-rust-always-error", "    match cursor.error {\n        Some(e) => Err(e),",
+         "    if source.len() == source.len() {\n        return Err(PlanError::ZeroLength);\n    }\n"
+         "    match cursor.error {\n        Some(e) => Err(e),"),
     ]
     try:
         for name, old, new in cases:
@@ -730,7 +733,8 @@ def spool_mutations(dest, command):
         ("spool-length-offset", "write_u64(out, dest + 1,", "write_u64(out, dest + 2,"),
         ("spool-keep-cursor", "Kind::Keep => (t + span.len, next)", "Kind::Keep => (t, next)"),
         ("spool-literal-offset", "copy_bytes(target, t, span.len, out, next);", "copy_bytes(target, 0, span.len, out, next);"),
-        ("spool-header-byte", "copy_bytes(&[0; 144],", "copy_bytes(&[1; 144],"),
+        ("spool-header-byte", "let sizes = preflight(validated, limits, out.len())?;\n    copy_bytes(&[0; 144], 0, 144, out, 0);",
+         "let sizes = preflight(validated, limits, out.len())?;\n    copy_bytes(&[1; 144], 0, 144, out, 0);"),
         ("spool-header-short", "copy_bytes(&[0; 144], 0, 144, out, 0);", "copy_bytes(&[0; 144], 0, 143, out, 0);"),
     ]
     try:
