@@ -28,10 +28,7 @@ SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 
          "M1e engine/checker separation, proved cell/byte workspace admission, native reference allocation, cumulative fuel ledger, bounded sliced DP/traceback, provider-backed initialization with native ledger adapters, the job coordinator owning one cumulative ledger and bounded strict checking (remaining kernel work pending)")
 # Boundary and admission slices preserve previous claims; they do not close M1e.
 PENDING_OBLIGATIONS = [
-    "job-wide snapshot/staging admission and native file storage",
-    "streaming digest provider contract under the coordinator",
-    "pure kernel lifecycle, capability, cancellation and single-use commit transitions",
-    "native staging/publication behavior and CLI",
+    "reference workspace cleaning phase for the byte workflows (ADR 0023)",
     "full M1e mutation evidence and independent review",
 ]
 REVIEW_PIN = ROOT / f"evidence/{MILESTONE.lower()}-review-pin.json"
