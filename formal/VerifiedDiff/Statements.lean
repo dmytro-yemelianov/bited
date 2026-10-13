@@ -237,6 +237,55 @@ def CleanupDriveBounded : Prop :=
     (VerifiedDiff.Spec.Cleanup.drive buf n gs).2.2 ≤ gs.sum ∧
       (VerifiedDiff.Spec.Cleanup.drive buf n gs).2.2 ≤ buf.length - n
 
+/-- Starting a bounded spool admits the plan exactly as `spool` does, and the
+    session starts at the header's end with nothing written. -/
+def SpoolStartRefines : Prop :=
+  ∀ (p : plan.ValidatedPlan) (limits : vdiff_contracts.vdp1.Limits) (out : Slice U8), PlanWf p →
+    encoding.spool_start p limits out ⦃ r => match r with
+      | .Ok st => st.cleared = false ∧ SpoolInv p.target p.spans out st.cleared st.index st.t st.dest
+      | .Err _ => True ⦄
+
+/-- One bounded advance keeps the session invariant, stages exactly the bytes
+    between the cursors, does at most its grant, and is done exactly when every
+    record is staged. -/
+def SpoolAdvanceRefines : Prop :=
+  ∀ (p : plan.ValidatedPlan) (st : encoding.SpoolState) (out : Slice U8) (grant : Usize),
+    SpoolInv p.target p.spans out st.cleared st.index st.t st.dest →
+    encoding.spool_advance p st out grant ⦃ x =>
+      SpoolInv p.target p.spans x.2 x.1.2.cleared x.1.2.index x.1.2.t x.1.2.dest ∧
+      x.2.length = out.length ∧
+      (x.2.val.map (·.val)) =
+        (Stage (p.target.val.map (·.val)) (p.spans.val.map absSpan)).take
+            (if x.1.2.cleared then x.1.2.dest.val else 0) ++
+          (out.val.map (·.val)).drop (if x.1.2.cleared then x.1.2.dest.val else 0) ∧
+      x.1.1.work_used.val ≤ grant.val ∧
+      x.1.1.work_used.val = (if x.1.2.cleared then x.1.2.dest.val else 0) -
+        (if st.cleared then st.dest.val else 0) ∧
+      (x.1.1.done = (x.1.2.cleared && decide (x.1.2.index.val = p.spans.val.length))) ⦄
+
+/-- The next unit costs the header's 144 bytes before clearing, the record cost
+    of the next span afterwards, and nothing once every record is staged. -/
+def SpoolNextCostRefines : Prop :=
+  ∀ (p : plan.ValidatedPlan) (st : encoding.SpoolState),
+    st.index.val ≤ p.spans.val.length →
+    Spec.Plan.payloadSize (p.spans.val.map absSpan) ≤ Usize.max →
+    encoding.spool_next_cost p st ⦃ r => match r with
+      | none => st.cleared = true ∧ st.index.val = p.spans.val.length
+      | some c => (st.cleared = false ∧ c.val = 144) ∨
+          (st.cleared = true ∧ st.index.val < p.spans.val.length ∧
+            c.val = Spec.Plan.payloadSize (((p.spans.val.drop st.index.val).map absSpan).take 1)) ⦄
+
+/-- A bounded advance that completes the document stages exactly the bytes of the
+    closed `spool`. -/
+def SpoolDoneMatchesSpool : Prop :=
+  ∀ (p : plan.ValidatedPlan) (st : encoding.SpoolState) (out : Slice U8) (grant : Usize),
+    SpoolInv p.target p.spans out st.cleared st.index st.t st.dest →
+    encoding.spool_advance p st out grant ⦃ x =>
+      x.1.1.done = true →
+        x.2.val.map (·.val) =
+          Spec.write (out.val.map (·.val)) 0
+            (Spec.Encoding.staged (p.target.val.map (·.val)) (p.spans.val.map absSpan)) ⦄
+
 /-- Caller-driven application. A fresh applier is well formed for any staging
     buffer; applying an event that `next` reported, with the decoder it
     returned, is the specification's event application and keeps the applier

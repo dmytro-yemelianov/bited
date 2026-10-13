@@ -515,6 +515,43 @@ was replaced. M1e remains open: codec and digest scans, job-wide snapshot and
 staging, lifecycle and capabilities, publication and CLI, the full historical
 mutation suite and independent review remain pending. No M1e tag is present.
 
+## M1e bounded encoding spool
+
+ADR 0017 stages an admitted plan as a bounded session. `spool_start` admits the
+plan exactly as `spool` does and yields a `SpoolState` of positions only.
+`spool_advance` performs whole units while they fit the grant: the 144-byte
+header clear (cost 144), then one span record (cost 9, plus the literal bytes of
+an INSERT). Its work is at most the grant and equals the bytes written.
+`spool_next_cost` is the next unit's cost, which the host requests as the
+minimum, so an unfunded unit is a typed minimum error and never a partial write.
+`JobCoordinator::start_encoding` admits first and then enters the encoding phase,
+so a failed admission changes neither the buffer nor the phase. `JobEncoding`
+reserves each advance from the computation pool and settles the bytes written;
+`into_staged` yields the buffer only from a completed session.
+
+The Lean side is `Refinement/SpoolSession` over `Proofs/SpoolSession`. The
+invariant `SpoolInv` (in `Refinement/Abstraction`) ties the cursors to the records
+they passed and the buffer to the staged prefix before the output cursor. Five
+obligations are in `evidence/proof-map.json`: `encode-spool-start`,
+`encode-spool-advance`, `encode-spool-next-cost`, `encode-spool-done` (a single
+advance that completes the document stages the closed `spool`'s bytes) and
+`encode-spool-records` (the record loop). The composition over a sequence of
+advances is native: each advance preserves the invariant, which the host tests
+exercise. The digest is not part of this slice; `DigestProvider` remains the
+closed whole-slice contract, so digest scans and header finalization stay pending.
+
+Evidence is in `evidence/m1e-encode.json` and `evidence/m1e-encode-logs/`: 15
+steps. They cover the clean control, three shape-preserving mutants (header
+length 143 for 144, record cost 8 for 9, and the clearing threshold `>` for
+`>=`), each rejected by an unsolved Lean goal at the refinement and by the native
+partition test `bounded_spool_matches_spool_under_every_grant_partition` (which
+now includes the exact grant 144 that the threshold mutant needs), the restore,
+and the restored verify. Native host tests cover a full encoding under one
+ledger, the typed minimum, typed exhaustion and the phase guard. M1e remains
+open: digest scans and header finalization, job-wide snapshot and staging,
+lifecycle and capabilities, publication and CLI, the full historical mutation
+suite and independent review remain pending. No M1e tag is present.
+
 ## M1d foundation and Rust checker implemented
 
 - `Spec/Plan.lean` and `Proofs/Plan.lean` define and prove strict checking, exact coverage, the bridge from M1c reconstruction to strict validity, and lowering to the existing VDP1 `Document`.
@@ -683,8 +720,9 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
 - [x] Cumulative job coordinator owning one ledger across preparation and DP (ADR 0012).
 - [x] Bounded strict checking session with unit-by-unit proof and shared-precedence checks (ADR 0013).
 - [x] Checking phase under the job coordinator: owned ledger, composed DP and checking (ADR 0014).
-- [ ] Bounded codec and digest scans, driven through the coordinator.
 - [x] Bounded cleanup scan of a job buffer, driven through the coordinator's cleanup pool (ADR 0016).
+- [x] Bounded spool (codec) session, driven through the coordinator's encoding phase (ADR 0017).
+- [ ] Digest scans (a streaming digest contract) and encoding finalization (header and digest writes), driven through the coordinator.
 - [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage.
 - [x] Latched decoder errors: the public `Stream` handle latches its first error (ADR 0015).
 - [ ] Pure lifecycle and generational capabilities; tentative versus final

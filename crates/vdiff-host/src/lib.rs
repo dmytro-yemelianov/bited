@@ -1,9 +1,11 @@
 //! Native allocation/orchestration, outside the extracted computational core.
 #![forbid(unsafe_code)]
 
+use vdiff_check::encoding::{self, SpoolReport, SpoolState};
 use vdiff_check::plan::{self, validate, CheckSession, ValidatedPlan};
 use vdiff_contracts::coordinator::{CoordinatorError, CoordinatorSnapshot, JobRef, Phase};
 use vdiff_contracts::diff::DiffError;
+use vdiff_contracts::encoding::EncodeError;
 use vdiff_contracts::fuel::{FuelError, FuelSnapshot};
 use vdiff_contracts::initialization::{InitOutcome, InitReport, InitializationSink};
 use vdiff_contracts::plan::{PlanError, PlanOutcome, PlanReport, PolicyId};
@@ -27,6 +29,7 @@ pub enum WorkspaceFailure {
     Fuel(FuelError),
     CleanupPhase,
     CleanupIncomplete,
+    Encode(EncodeError),
     Coordinator(CoordinatorError),
 }
 
@@ -493,6 +496,27 @@ impl JobCoordinator {
             .map_err(WorkspaceFailure::Coordinator)
     }
 
+    /// Admits the plan against `out` as `spool` does, then enters the encoding
+    /// phase. Admission errors leave the output unchanged and the phase as it was.
+    pub fn start_encoding<'a>(
+        &'a mut self,
+        validated: ValidatedPlan<'a>,
+        limits: vdiff_contracts::vdp1::Limits,
+        out: &'a mut [u8],
+    ) -> Result<JobEncoding<'a>, WorkspaceFailure> {
+        let state =
+            encoding::spool_start(&validated, limits, out).map_err(WorkspaceFailure::Encode)?;
+        self.enter_encoding()?;
+        Ok(JobEncoding {
+            validated,
+            out,
+            state,
+            coordinator: &mut self.coordinator,
+            job: self.job,
+            budget_fault: None,
+        })
+    }
+
     /// Enters the cleaning phase, which cannot be left once entered, and borrows
     /// `buffer` for the scan. Only a fully scrubbed buffer can finish the job.
     pub fn clean<'a>(
@@ -739,6 +763,66 @@ impl<'a> JobChecking<'a> {
             return Some(Err(WorkspaceFailure::Coordinator(error)));
         }
         plan::into_plan(self.session).map(|result| result.map_err(WorkspaceFailure::Plan))
+    }
+}
+
+/// The encoding phase stages one admitted plan into the job's buffer. Each
+/// advance reserves a grant from the owned ledger, with the next unit's cost as
+/// the minimum, and settles the bytes actually written.
+pub struct JobEncoding<'a> {
+    validated: ValidatedPlan<'a>,
+    out: &'a mut [u8],
+    state: SpoolState,
+    coordinator: &'a mut coordinator::Coordinator,
+    job: JobRef,
+    budget_fault: Option<CoordinatorError>,
+}
+
+impl<'a> JobEncoding<'a> {
+    pub fn snapshot(&self) -> CoordinatorSnapshot {
+        coordinator::snapshot(self.coordinator)
+    }
+
+    /// Stages whole units within a grant of at least the next unit's cost.
+    /// A finished session reserves nothing. A grant below the next unit is
+    /// refused as a typed minimum error, and the session is unchanged.
+    pub fn advance(mut self, requested: usize) -> (Result<SpoolReport, WorkspaceFailure>, Self) {
+        if let Some(error) = self.budget_fault {
+            return (Err(WorkspaceFailure::Coordinator(error)), self);
+        }
+        let Some(minimum) = encoding::spool_next_cost(&self.validated, self.state) else {
+            let report = SpoolReport {
+                work_used: 0,
+                done: true,
+            };
+            return (Ok(report), self);
+        };
+        let grant = match coordinator::reserve(self.coordinator, self.job, requested, minimum) {
+            Ok(grant) => grant,
+            Err(error) => return (Err(WorkspaceFailure::Coordinator(error)), self),
+        };
+        let (report, state) = encoding::spool_advance(&self.validated, self.state, self.out, grant);
+        self.state = state;
+        // Settlement precedes observing the report, as in the checking phase.
+        match coordinator::settle(self.coordinator, self.job, report.work_used) {
+            Ok(()) => (Ok(report), self),
+            Err(error) => {
+                self.budget_fault = Some(error);
+                (Err(WorkspaceFailure::Coordinator(error)), self)
+            }
+        }
+    }
+
+    /// Yields the staged buffer only from a completed session. An incomplete
+    /// session yields nothing; it is released without exposing any bytes.
+    pub fn into_staged(self) -> Option<Result<&'a mut [u8], WorkspaceFailure>> {
+        if let Some(error) = self.budget_fault {
+            return Some(Err(WorkspaceFailure::Coordinator(error)));
+        }
+        match encoding::spool_next_cost(&self.validated, self.state) {
+            None => Some(Ok(self.out)),
+            Some(_) => None,
+        }
     }
 }
 
@@ -1857,5 +1941,170 @@ mod coordinator_tests {
         assert_eq!(buffer[..4], [0u8; 4]);
         assert_eq!(buffer[4..], [7u8; 6]);
         assert_eq!(phase_name(job_coord.snapshot().phase), "cleaning");
+    }
+    /// The mixed plan of the bounded spool tests: four spans, one wide count.
+    fn encoding_fixture() -> (Vec<u8>, Vec<u8>, Vec<Span>, vdiff_contracts::vdp1::Limits) {
+        let source = vec![0x31; 514];
+        let mut target = vec![0x31; 257];
+        target.extend((0..256).map(|i| i as u8));
+        target.extend([0x31; 257]);
+        target.extend([0xff, 0x00]);
+        let spans = vec![
+            Span {
+                kind: Kind::Keep,
+                len: 257,
+            },
+            Span {
+                kind: Kind::Insert,
+                len: 256,
+            },
+            Span {
+                kind: Kind::Keep,
+                len: 257,
+            },
+            Span {
+                kind: Kind::Insert,
+                len: 2,
+            },
+        ];
+        let limits = vdiff_contracts::vdp1::Limits {
+            source: 514,
+            target: 772,
+            operations: 4,
+            payload: 294,
+        };
+        (source, target, spans, limits)
+    }
+
+    #[test]
+    fn encoding_stages_the_closed_spool_bytes_under_one_ledger() {
+        let (source, target, spans, plimits) = encoding_fixture();
+        let validated = validate(&source, &target, &spans, PolicyId::Unspecified)
+            .unwrap_or_else(|_| panic!("valid plan"));
+        let mut reference = vec![0x56; 600];
+        let sizes = vdiff_check::encoding::spool(&validated, plimits, &mut reference)
+            .unwrap_or_else(|_| panic!("closed spool"));
+        let mut job_coord = JobCoordinator::admit(job(), 2, 2, limits(), 1000, 100)
+            .unwrap_or_else(|_| panic!("admit"));
+        job_coord
+            .enter_diffing()
+            .unwrap_or_else(|_| panic!("diffing"));
+        job_coord
+            .enter_checking()
+            .unwrap_or_else(|_| panic!("checking"));
+        let mut out = vec![0x56; 600];
+        let mut session = job_coord
+            .start_encoding(validated, plimits, &mut out)
+            .unwrap_or_else(|_| panic!("start"));
+        assert_eq!(phase_name(session.snapshot().phase), "encoding");
+        let grants = [144, 265, 9, 300, 1000];
+        let mut total = 0;
+        let mut k = 0;
+        loop {
+            assert!(k < 1000, "a grant pattern must finish");
+            let requested = grants[k % grants.len()];
+            k += 1;
+            let (result, next) = session.advance(requested);
+            session = next;
+            match result {
+                Ok(report) => {
+                    assert!(report.work_used <= requested, "work within grant");
+                    total += report.work_used;
+                    if report.done {
+                        break;
+                    }
+                }
+                // A grant below the next unit waits for a larger request.
+                Err(WorkspaceFailure::Coordinator(CoordinatorError::Fuel(
+                    FuelError::BelowMinimum,
+                ))) => {}
+                Err(_) => panic!("unexpected encoding failure"),
+            }
+        }
+        assert_eq!(total, sizes.total, "work equals the staged bytes");
+        assert_eq!(
+            fuel_view(session.snapshot().fuel),
+            (900 - sizes.total, 100, 0, false, false)
+        );
+        let staged = match session.into_staged() {
+            Some(Ok(buffer)) => buffer,
+            _ => panic!("a completed session yields the staged buffer"),
+        };
+        assert_eq!(staged, &reference[..]);
+    }
+
+    #[test]
+    fn encoding_refuses_a_grant_below_the_next_unit_and_keeps_its_state() {
+        let (source, target, spans, plimits) = encoding_fixture();
+        let validated = validate(&source, &target, &spans, PolicyId::Unspecified)
+            .unwrap_or_else(|_| panic!("valid plan"));
+        let mut job_coord = JobCoordinator::admit(job(), 2, 2, limits(), 1000, 100)
+            .unwrap_or_else(|_| panic!("admit"));
+        job_coord
+            .enter_diffing()
+            .unwrap_or_else(|_| panic!("diffing"));
+        job_coord
+            .enter_checking()
+            .unwrap_or_else(|_| panic!("checking"));
+        let mut out = vec![0x56; 600];
+        let session = job_coord
+            .start_encoding(validated, plimits, &mut out)
+            .unwrap_or_else(|_| panic!("start"));
+        let before = fuel_view(session.snapshot().fuel);
+        let (result, session) = session.advance(143);
+        assert!(matches!(
+            result,
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Fuel(
+                FuelError::BelowMinimum
+            )))
+        ));
+        assert_eq!(fuel_view(session.snapshot().fuel), before);
+        drop(session);
+        assert_eq!(out, vec![0x56; 600]);
+    }
+
+    #[test]
+    fn encoding_exhaustion_is_typed_and_writes_nothing() {
+        let (source, target, spans, plimits) = encoding_fixture();
+        let validated = validate(&source, &target, &spans, PolicyId::Unspecified)
+            .unwrap_or_else(|_| panic!("valid plan"));
+        // The computation pool holds 50 bytes, below the 144-byte header unit.
+        let mut job_coord = JobCoordinator::admit(job(), 2, 2, limits(), 100, 50)
+            .unwrap_or_else(|_| panic!("admit"));
+        job_coord
+            .enter_diffing()
+            .unwrap_or_else(|_| panic!("diffing"));
+        job_coord
+            .enter_checking()
+            .unwrap_or_else(|_| panic!("checking"));
+        let mut out = vec![0x56; 600];
+        let session = job_coord
+            .start_encoding(validated, plimits, &mut out)
+            .unwrap_or_else(|_| panic!("start"));
+        let (result, session) = session.advance(600);
+        assert!(matches!(
+            result,
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Fuel(
+                FuelError::Exhausted
+            )))
+        ));
+        assert!(session.into_staged().is_none());
+        assert_eq!(out, vec![0x56; 600]);
+    }
+
+    #[test]
+    fn encoding_start_requires_its_phase_and_admits_nothing_on_error() {
+        let (source, target, spans, plimits) = encoding_fixture();
+        let validated = validate(&source, &target, &spans, PolicyId::Unspecified)
+            .unwrap_or_else(|_| panic!("valid plan"));
+        let mut job_coord = JobCoordinator::admit(job(), 2, 2, limits(), 1000, 100)
+            .unwrap_or_else(|_| panic!("admit"));
+        let mut out = vec![0x56; 600];
+        assert!(matches!(
+            job_coord.start_encoding(validated, plimits, &mut out),
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase))
+        ));
+        assert_eq!(out, vec![0x56; 600]);
+        assert_eq!(phase_name(job_coord.snapshot().phase), "preparing");
     }
 }

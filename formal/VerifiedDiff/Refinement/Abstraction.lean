@@ -493,4 +493,25 @@ def absOutcome : vdiff_contracts.plan.PlanOutcome → Option (Except Spec.Plan.E
   | .Complete => some (.ok ())
   | .Failed e => some (.error (absPlanError e))
 
+/-! The bounded spool session (ADR 0017): the staged bytes and the invariant. -/
+
+/-- The staged bytes of a plan, as the closed spool writes them. -/
+def Stage (tg : List Nat) (L : List Spec.Span) : List Nat :=
+  List.replicate 144 0 ++ Spec.Encoding.payloadFrom tg L
+
+/-- The session invariant: the cursors are the records they have passed, and the
+    buffer agrees with the staged bytes before the cursor. Before the header is
+    cleared the cursor is at zero. -/
+def SpoolInv (target : Slice U8) (spans : Slice vdiff_contracts.span.Span) (out : Slice U8)
+    (cleared : Bool) (index t dest : Usize) : Prop :=
+  index.val ≤ spans.length ∧
+  (cleared = false → index.val = 0 ∧ t.val = 0 ∧ dest.val = 144) ∧
+  (cleared = true →
+    t.val = Spec.Vdp1.targetCount ((spans.val.map absSpan).take index.val) ∧
+    dest.val = 144 + Spec.Plan.payloadSize ((spans.val.map absSpan).take index.val)) ∧
+  (out.val.map (·.val)).take (if cleared then dest.val else 0) =
+    (Stage (target.val.map (·.val)) (spans.val.map absSpan)).take (if cleared then dest.val else 0) ∧
+  144 + Spec.Plan.payloadSize (spans.val.map absSpan) ≤ out.length ∧
+  Spec.Vdp1.targetCount (spans.val.map absSpan) ≤ target.length
+
 end VerifiedDiff.Refinement

@@ -6,6 +6,7 @@ import VerifiedDiff.Proofs.Checking
 import VerifiedDiff.Proofs.Coordinator
 import VerifiedDiff.Proofs.Cleanup
 import VerifiedDiff.Refinement.Cleanup
+import VerifiedDiff.Refinement.SpoolSession
 
 /-! Each claimed theorem must prove its reviewed statement from
     `Statements.lean`, so weakening or otherwise changing a claim fails this
@@ -75,6 +76,14 @@ theorem cleanup_partitions_equivalent : VerifiedDiff.Statements.CleanupPartition
   VerifiedDiff.Spec.Cleanup.drive_partitions
 theorem cleanup_drive_bounded : VerifiedDiff.Statements.CleanupDriveBounded :=
   VerifiedDiff.Spec.Cleanup.drive_bounded
+theorem encode_spool_start : VerifiedDiff.Statements.SpoolStartRefines :=
+  VerifiedDiff.Refinement.spool_start_spec
+theorem encode_spool_advance : VerifiedDiff.Statements.SpoolAdvanceRefines :=
+  VerifiedDiff.Refinement.spool_advance_spec
+theorem encode_spool_next_cost : VerifiedDiff.Statements.SpoolNextCostRefines :=
+  VerifiedDiff.Refinement.spool_next_cost_spec
+theorem encode_spool_done_matches : VerifiedDiff.Statements.SpoolDoneMatchesSpool :=
+  VerifiedDiff.Refinement.spool_advance_done_matches
 theorem vdp1_apply_patch_refines : VerifiedDiff.Statements.Vdp1ApplyPatchRefines :=
   VerifiedDiff.Refinement.apply_patch_spec
 theorem vdp1_apply_patch_terminates : VerifiedDiff.Statements.Vdp1ApplyPatchTerminates :=

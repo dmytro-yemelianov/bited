@@ -196,7 +196,10 @@ scan of a job buffer accounted work: `scrub` zeroes at most a grant from a curso
 refined by its extracted loop, and runs through the cleaning phase's protected pool;
 an incomplete scan cannot finish (`evidence/m1e-cleanup.json`, 19 steps). M1e remains
 open; next are the codec and digest scans, job-wide snapshot/staging admission and
-kernel transitions. No M1e closure or release is claimed.
+kernel transitions. ADR 0017 stages an admitted plan as a bounded session of
+record units under the coordinator's encoding phase, with the staged bytes equal
+to the closed `spool`'s (`evidence/m1e-encode.json`, 15 steps). The digest contract
+and header finalization stay pending. No M1e closure or release is claimed.
 
 M1b's streaming proof connects arbitrary chunk partitions to the semantic `PatchDocument`; large ADD literals never require a matching in-memory allocation. Test truncation and boundaries inside headers, length fields and literals. M1e distinguishes tentative header/plan admission from final artifact validation. Test cancellation before and after the single-use commit authorization, duplicate commit events and generation exhaustion.
 

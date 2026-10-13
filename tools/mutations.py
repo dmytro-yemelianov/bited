@@ -900,6 +900,39 @@ def cleanup_mutations(dest, command):
     command("cleanup-restore-host", host_tests, True)
 
 
+def encoding_session_mutations(dest, command):
+    """Bounded spool: each mutant changes one constant or one comparison and keeps
+    the branch structure, so a failure is a semantic Lean goal (the header
+    plan, the record cost or the clearing threshold) and a failed native test
+    of the spool partitions. The restored tree must pass again."""
+    rust = dest / "crates/vdiff-check/src/encoding.rs"
+    original = rust.read_text()
+    semantic = ("unsolved goals", "omega could not prove", "scalar_tac failed",
+                "maximum number of heartbeats", "simp made no progress")
+    tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+             "-p", "vdiff-check", "--test", "encoding"]
+    cases = [
+        ("encode-header-length", "        (true, 144, grant - 144)", "        (true, 143, grant - 144)"),
+        ("encode-record-cost", "    9 + if let Kind::Insert = span.kind {",
+         "    8 + if let Kind::Insert = span.kind {"),
+        ("encode-clear-threshold", "    } else if grant >= 144 {", "    } else if grant > 144 {"),
+    ]
+    command("encode-control-tests", tests, True)
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            rust.write_text(original.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.SpoolSession"], False, semantic)
+            command(name + "-tests", tests, False, ("panicked at crates/vdiff-check/tests/encoding.rs",))
+    finally:
+        rust.write_text(original)
+    command("encode-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("encode-restore-proof", ["lake", "build", "VerifiedDiff.Refinement.SpoolSession"], True)
+    command("encode-restore-tests", tests, True)
+
+
 def run_mutations(root, logs, review_record):
     """Run every mutation, writing logs to `logs`, a milestone-specific directory."""
     records = []
@@ -1093,6 +1126,7 @@ def run_mutations(root, logs, review_record):
         normalizer.write_text(original_normalizer)
         stream_mutations(dest, command)
         cleanup_mutations(dest, command)
+        encoding_session_mutations(dest, command)
         # M1b decoder and applier mutants, under the same three requirements.
         codec = dest / "crates/vdiff-check/src/vdp1.rs"
         original_codec = codec.read_text()

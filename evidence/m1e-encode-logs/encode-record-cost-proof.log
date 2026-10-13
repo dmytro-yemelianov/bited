@@ -1,0 +1,233 @@
+⚠ [1735/1751] Replayed VerifiedDiff.Spec.Checking
+warning: formal/VerifiedDiff/Spec/Checking.lean:104:30: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [1741/1751] Replayed VerifiedDiff.Proofs.Encoding
+warning: formal/VerifiedDiff/Proofs/Encoding.lean:60:57: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [1743/1751] Built VerifiedDiff.Generated.VdiffVerify (3.8s)
+✔ [1744/1751] Built VerifiedDiff.Refinement.Abstraction (3.4s)
+✔ [1745/1751] Built VerifiedDiff.Refinement.Apply (3.6s)
+✔ [1746/1751] Built VerifiedDiff.Refinement.Normalization (3.7s)
+⚠ [1747/1751] Built VerifiedDiff.Refinement.Encoding (5.6s)
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:2: 'all_goals try split_ifs' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:2: 'all_goals try simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1748/1751] Built VerifiedDiff.Refinement.Vdp1 (9.2s)
+✔ [1749/1751] Built VerifiedDiff.Refinement.Vdp1Apply (2.1s)
+⚠ [1750/1751] Built VerifiedDiff.Refinement.Spool (2.8s)
+warning: formal/VerifiedDiff/Refinement/Spool.lean:76:45: This simp argument is unused:
+  Spec.Encoding.advance
+
+Hint: Omit it from the simp argument list.
+  simp only [absSpan, absKind, Spec.Encoding.a̵d̵v̵a̵n̵ce̵,̵ ̵S̵p̵e̵c̵.̵E̵n̵c̵o̵d̵i̵n̵g̵.̵c̵hunk,
+  ̵  ̵ ̵ ̵Spec.Vdp1.opcode, reduceCtorEq,
+  ̲  ̲ ̲ ̲↓reduceIte, Nat.add_zero, List.append_nil,
+  ̵  ̵ ̵ ̵List.length_cons, List.length_append,
+  ̲  ̲ ̲ ̲Spec.Vdp1.u64_length,
+  ̵  ̵ ̵ ̵List.length_take, List.length_drop, List.length_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:77:48: This simp argument is unused:
+  Nat.add_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [absSpan, absKind, Spec.Encoding.advance, Spec.Encoding.chunk,
+      Spec.Vdp1.opcode, reduceCtorEq, ↓reduceIte, N̵a̵t̵.̵a̵d̵d̵_̵z̵e̵r̵o̵,̵ ̵List.append_nil,
+  ̵  ̵ ̵ ̵List.length_cons,
+  ̲  ̲ ̲ ̲List.length_append, Spec.Vdp1.u64_length,
+  ̵  ̵ ̵ ̵List.length_take, List.length_drop, List.length_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:191:49: This simp argument is unused:
+  Nat.min_self
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.val_to_slice, Array.repeat_val, List.drop_zero, List.take_replicate,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲L̵i̵s̵t̵.̵m̵a̵p̵_̵r̵e̵p̵l̵i̵c̵a̵t̵e̵,̵ ̵N̵a̵t̵.̵m̵i̵n̵_̵s̵e̵l̵f̵]̵L̲i̲s̲t̲.̲m̲a̲p̲_̲r̲e̲p̲l̲i̲c̲a̲t̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:203:8: This simp argument is unused:
+  core.convert.FromSame
+
+Hint: Omit it from the simp argument list.
+  simp only [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵c̵o̵r̵e̵.̵c̵o̵n̵v̵e̵r̵t̵.̵F̵r̵o̵m̵S̵a̵m̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:209:59: This simp argument is unused:
+  and_self
+
+Hint: Omit it from the simp argument list.
+  simp only [Spec.Encoding.spool, hf, absEncodeResult, a̵n̵d̵_̵s̵e̵l̵f̵,̵ ̵WP.spec_ok]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:209:69: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [Spec.Encoding.spool, hf, absEncodeResult, and_self,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✖ [1751/1751] Building VerifiedDiff.Refinement.SpoolSession (7.2s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/SpoolSession.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/SpoolSession.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/SpoolSession.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/SpoolSession.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/SpoolSession.setup.json --json
+error: formal/VerifiedDiff/Refinement/SpoolSession.lean:14:87: unsolved goals
+n r : Usize
+_ : [> let r ← 8#usize + 0#usize <]
+r_post : ↑r = 8
+⊢ False
+
+n r : Usize
+_ : [> let r ← 8#usize + 0#usize <]
+r_post : ↑r = 8
+⊢ False
+
+n r : Usize
+_ : [> let r ← 8#usize + n <]
+hs : ↑n + 9 ≤ Usize.max
+r_post : ↑r = 8 + ↑n
+⊢ False
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:29:6: 'all_goals simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:29:16: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:80:57: This simp argument is unused:
+  Spec.insertLength
+
+Hint: Omit it from the simp argument list.
+  simp [absSpan, absKind, hk, Spec.Plan.payloadSize,̵ ̵S̵p̵e̵c̵.̵i̵n̵s̵e̵r̵t̵L̵e̵n̵g̵t̵h̵] at hd
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:169:14: This simp argument is unused:
+  Nat.sub_self
+
+Hint: Omit it from the simp argument list.
+  simp [N̵a̵t̵.̵s̵u̵b̵_̵s̵e̵l̵f̵,̵ ̵List.take_zero, Spec.Vdp1.targetCount]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:170:14: This simp argument is unused:
+  Nat.sub_self
+
+Hint: Omit it from the simp argument list.
+  simp [N̵a̵t̵.̵s̵u̵b̵_̵s̵e̵l̵f̵,̵ ̵List.take_zero, Spec.Plan.payloadSize, Spec.insertLength]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:171:14: This simp argument is unused:
+  Nat.sub_self
+
+Hint: Omit it from the simp argument list.
+  simp [N̵a̵t̵.̵s̵u̵b̵_̵s̵e̵l̵f̵,̵ ̵List.take_zero, Spec.Plan.payloadSize, Spec.insertLength]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:179:62: This simp argument is unused:
+  Nat.sub_self
+
+Hint: Omit it from the simp argument list.
+  simp only [hnil, List.map_nil, List.take_nil, WP.spec_ok, N̵a̵t̵.̵s̵u̵b̵_̵s̵e̵l̵f̵,̵ ̵List.take_zero,
+        Spec.Encoding.payloadFrom, Spec.Vdp1.targetCount, Spec.Plan.payloadSize,
+  ̵  ̵ ̵ ̵ ̵ ̵Spec.write,
+  ̲  ̲ ̲ ̲ ̲ ̲List.append_nil, List.take_append_drop, List.length_map, List.length_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:179:76: This simp argument is unused:
+  List.take_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [hnil, List.map_nil, List.take_nil, WP.spec_ok, Nat.sub_self, ̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵z̵e̵r̵o̵,̵
+        Spec.Encoding.payloadFrom, Spec.Vdp1.targetCount, Spec.Plan.payloadSize,
+  ̵  ̵ ̵ ̵ ̵ ̵Spec.write,
+  ̲  ̲ ̲ ̲ ̲ ̲List.append_nil, List.take_append_drop, List.length_map, List.length_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:181:35: This simp argument is unused:
+  List.take_append_drop
+
+Hint: Omit it from the simp argument list.
+  simp only [hnil, List.map_nil, List.take_nil, WP.spec_ok, Nat.sub_self, List.take_zero,
+        Spec.Encoding.payloadFrom, Spec.Vdp1.targetCount, Spec.Plan.payloadSize,
+  ̵  ̵ ̵ ̵ ̵ ̵Spec.write,
+  ̲  ̲ ̲ ̲ ̲ ̲List.append_nil, List.t̵a̵k̵e̵_̵a̵p̵p̵e̵n̵d̵_̵d̵r̵o̵p̵,̵ ̵L̵i̵s̵t̵.̵length_map, List.length_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:181:58: This simp argument is unused:
+  List.length_map
+
+Hint: Omit it from the simp argument list.
+  simp only [hnil, List.map_nil, List.take_nil, WP.spec_ok, Nat.sub_self, List.take_zero,
+        Spec.Encoding.payloadFrom, Spec.Vdp1.targetCount, Spec.Plan.payloadSize,
+  ̵  ̵ ̵ ̵ ̵ ̵Spec.write,
+  ̲  ̲ ̲ ̲ ̲ ̲List.append_nil, List.take_append_drop, List.length_m̵a̵p̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵ng̵t̵h̵_̵n̵il]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:185:12: This simp argument is unused:
+  Spec.insertLength
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵S̵p̵e̵c̵.̵i̵n̵s̵e̵r̵t̵L̵e̵n̵g̵t̵h̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:191:41: 'scalar_decr_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:191:41: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:357:14: This simp argument is unused:
+  List.map_append
+
+Hint: Omit it from the simp argument list.
+  simp [̵L̵i̵s̵t̵.̵m̵a̵p̵_̵a̵p̵p̵e̵n̵d̵,̵ ̵L̵i̵s̵t̵.̵m̵a̵p̵_̵d̵r̵o̵p̵]̵[̲L̲i̲s̲t̲.̲m̲a̲p̲_̲d̲r̲o̲p̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:375:16: This simp argument is unused:
+  List.drop_append
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵d̵r̵o̵p̵_̵a̵p̵p̵e̵n̵d̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:403:19: This simp argument is unused:
+  hst
+
+Hint: Omit it from the simp argument list.
+  simp only [h̵s̵t̵,̵ ̵Bool.false_eq_true, if_false, if_true, Nat.sub_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:448:8: '(try simp only [hst, Bool.false_eq_true, if_false, ↓reduceIte])' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:595:15: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.SpoolSession
+error: build failed

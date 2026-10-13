@@ -4,6 +4,7 @@
 
 pub mod roots {
     use vdiff_check::{
+        encoding::{SpoolReport, SpoolState},
         plan::{CheckSession, ValidatedPlan},
         vdp1::{Applier, Decoder, Stream},
     };
@@ -60,6 +61,24 @@ pub mod roots {
         session: CheckSession<'a>,
     ) -> Option<Result<ValidatedPlan<'a>, PlanError>> {
         vdiff_check::plan::into_plan(session)
+    }
+    pub fn spool_start(
+        validated: &ValidatedPlan<'_>,
+        limits: Limits,
+        out: &[u8],
+    ) -> Result<SpoolState, EncodeError> {
+        vdiff_check::encoding::spool_start(validated, limits, out)
+    }
+    pub fn spool_advance(
+        validated: &ValidatedPlan<'_>,
+        state: SpoolState,
+        out: &mut [u8],
+        grant: usize,
+    ) -> (SpoolReport, SpoolState) {
+        vdiff_check::encoding::spool_advance(validated, state, out, grant)
+    }
+    pub fn spool_next_cost(validated: &ValidatedPlan<'_>, state: SpoolState) -> Option<usize> {
+        vdiff_check::encoding::spool_next_cost(validated, state)
     }
     pub fn encode<D: DigestProvider>(
         validated: &ValidatedPlan<'_>,

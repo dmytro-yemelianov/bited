@@ -1,0 +1,28 @@
+   Compiling vdiff-check v0.0.0 ($DISPOSABLE/crates/vdiff-check)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running tests/encoding.rs (target/aarch64-apple-darwin/debug/deps/encoding-9bf9e230781139c2)
+
+running 8 tests
+test arithmetic_boundaries::header_preserves_every_digest_byte_and_full_width_length ... ok
+test arithmetic_boundaries::all_u64_bytes_and_output_boundaries ... ok
+test zero_grant_and_undersized_grant_write_nothing ... ok
+test spool_tracks_target_across_multiple_insertions_and_wide_counts ... ok
+test arithmetic_boundaries::native_overflow_boundaries ... ok
+test bounded_spool_matches_spool_under_every_grant_partition ... FAILED
+test provider_panic_leaves_invalid_staging ... ok
+test shared_storage_admission ... ok
+
+failures:
+
+---- bounded_spool_matches_spool_under_every_grant_partition stdout ----
+
+thread 'bounded_spool_matches_spool_under_every_grant_partition' panicked at crates/vdiff-check/tests/encoding.rs:459:17:
+a unit waits only for a larger grant
+
+
+failures:
+    bounded_spool_matches_spool_under_every_grant_partition
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vdiff-check --test encoding`

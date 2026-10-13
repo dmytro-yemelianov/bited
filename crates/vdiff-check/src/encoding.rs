@@ -143,6 +143,144 @@ fn write_header(
     copy_bytes(payload_digest, 0, 32, out, 112);
 }
 
+/// A bounded spool of one admitted plan. A unit is the clearing of the 144
+/// header bytes, costing 144, or one span record, costing 9 bytes plus the
+/// literal bytes of an INSERT. `spool_advance` performs whole units while they
+/// fit the grant, so a call's work is at most its grant and equals the bytes it
+/// wrote. The staged bytes equal those of `spool` once the spool is done. The
+/// state holds positions only; the plan and the output are passed to each call.
+#[derive(Clone, Copy)]
+pub struct SpoolState {
+    cleared: bool,
+    index: usize,
+    t: usize,
+    dest: usize,
+}
+
+/// Work of one advance: bytes written, and whether the whole document is staged.
+#[derive(Clone, Copy)]
+pub struct SpoolReport {
+    pub work_used: usize,
+    pub done: bool,
+}
+
+/// Admits the plan against the output as `spool` does. Errors leave the output
+/// unchanged; success writes nothing until `spool_advance`.
+pub fn spool_start(
+    validated: &ValidatedPlan<'_>,
+    limits: Limits,
+    out: &[u8],
+) -> Result<SpoolState, EncodeError> {
+    preflight(validated, limits, out.len())?;
+    Ok(SpoolState {
+        cleared: false,
+        index: 0,
+        t: 0,
+        dest: 144,
+    })
+}
+
+/// Bytes the next unit writes, or `None` once the document is staged.
+pub fn spool_next_cost(validated: &ValidatedPlan<'_>, state: SpoolState) -> Option<usize> {
+    if !state.cleared {
+        return Some(144);
+    }
+    let spans = validated.spans();
+    if state.index == spans.len() {
+        None
+    } else {
+        Some(record_cost(spans[state.index]))
+    }
+}
+
+fn record_cost(span: Span) -> usize {
+    9 + if let Kind::Insert = span.kind {
+        span.len
+    } else {
+        0
+    }
+}
+
+/// Stages span records from `index` while they fit `left`. Returns the target
+/// cursor, the output cursor, the next index and the budget left.
+fn stage_records(
+    target: &[u8],
+    spans: &[Span],
+    out: &mut [u8],
+    mut t: usize,
+    mut dest: usize,
+    mut index: usize,
+    mut left: usize,
+) -> (usize, usize, usize, usize) {
+    while index < spans.len() && record_cost(spans[index]) <= left {
+        let span = spans[index];
+        let cost = record_cost(span);
+        (t, dest) = write_span(target, span, t, out, dest);
+        index += 1;
+        left -= cost;
+    }
+    (t, dest, index, left)
+}
+
+/// Stages whole units while they fit `grant`. The work reported is the bytes
+/// written, never more than `grant`; a unit that does not fit waits for a grant
+/// at least its cost.
+pub fn spool_advance(
+    validated: &ValidatedPlan<'_>,
+    state: SpoolState,
+    out: &mut [u8],
+    grant: usize,
+) -> (SpoolReport, SpoolState) {
+    let SpoolState {
+        cleared,
+        index,
+        t,
+        dest,
+    } = state;
+    let (cleared, clear_len, budget) = header_plan(cleared, grant);
+    copy_bytes(&[0; 144], 0, clear_len, out, 0);
+    let (t, dest, index, left) = stage_records(
+        validated.target(),
+        validated.spans(),
+        out,
+        t,
+        dest,
+        index,
+        budget,
+    );
+    let work = clear_len + (budget - left);
+    let done = finished(cleared, index, validated.spans().len());
+    (
+        SpoolReport {
+            work_used: work,
+            done,
+        },
+        SpoolState {
+            cleared,
+            index,
+            t,
+            dest,
+        },
+    )
+}
+
+/// The header step of an advance: whether it is cleared afterwards, how many
+/// header bytes this call clears, and the budget left for records. The header
+/// is cleared only when the grant covers it, and no record is staged before it.
+fn header_plan(cleared: bool, grant: usize) -> (bool, usize, usize) {
+    if cleared {
+        (true, 0, grant)
+    } else if grant >= 144 {
+        (true, 144, grant - 144)
+    } else {
+        (false, 0, 0)
+    }
+}
+
+fn finished(cleared: bool, index: usize, len: usize) -> bool {
+    cleared && index == len
+}
+
 /// Encode a complete VDP1 document into caller-owned staging.
 /// Admission errors preserve the whole buffer and never call the provider.
 /// Success preserves bytes after `storage.total` and returns detached policy

@@ -388,3 +388,106 @@ fn provider_panic_leaves_invalid_staging() {
         assert_eq!(&out[155..], &[0xff; 5]);
     }
 }
+
+/// The mixed plan of `spool_tracks_target_across_multiple_insertions_and_wide_counts`.
+fn mixed_plan() -> (Vec<u8>, Vec<u8>, Vec<Span>, Limits) {
+    let source = vec![0x31; 514];
+    let mut target = vec![0x31; 257];
+    target.extend((0..256).map(|i| i as u8));
+    target.extend([0x31; 257]);
+    target.extend([0xff, 0x00]);
+    let spans = vec![
+        Span {
+            kind: Kind::Keep,
+            len: 257,
+        },
+        Span {
+            kind: Kind::Insert,
+            len: 256,
+        },
+        Span {
+            kind: Kind::Keep,
+            len: 257,
+        },
+        Span {
+            kind: Kind::Insert,
+            len: 2,
+        },
+    ];
+    let limits = Limits {
+        source: 514,
+        target: 772,
+        operations: 4,
+        payload: 294,
+    };
+    (source, target, spans, limits)
+}
+
+/// Every grant partition stages the same bytes as `spool`. Each advance does at
+/// most its grant, reports the bytes it wrote, and a unit that does not fit
+/// waits for a grant at least its cost.
+#[test]
+fn bounded_spool_matches_spool_under_every_grant_partition() {
+    let (source, target, spans, limits) = mixed_plan();
+    let validated = validate(&source, &target, &spans, PolicyId::Unspecified)
+        .unwrap_or_else(|_| panic!("valid mixed plan"));
+    let mut reference = vec![0x56; 500];
+    let sizes = encoding::spool(&validated, limits, &mut reference)
+        .unwrap_or_else(|_| panic!("admitted spool"));
+    // The 256-byte INSERT costs 265, so every pattern must offer a grant that large.
+    for pattern in [
+        &[265][..],
+        &[9, 300][..],
+        &[1000][..],
+        &[300, 9, 9][..],
+        &[143, 300, 1][..],
+        &[144, 265][..],
+    ] {
+        let mut out = vec![0x56; 500];
+        let mut state = encoding::spool_start(&validated, limits, &out)
+            .unwrap_or_else(|_| panic!("admitted session"));
+        let mut total = 0;
+        let mut k = 0;
+        loop {
+            assert!(k < 10_000, "a grant pattern must make progress");
+            let grant = pattern[k % pattern.len()];
+            k += 1;
+            let (report, next) = encoding::spool_advance(&validated, state, &mut out, grant);
+            assert!(report.work_used <= grant, "work within grant");
+            let cost = encoding::spool_next_cost(&validated, next);
+            if report.work_used == 0 && !report.done {
+                assert!(
+                    cost.unwrap_or(0) > grant,
+                    "a unit waits only for a larger grant"
+                );
+            }
+            total += report.work_used;
+            state = next;
+            if report.done {
+                break;
+            }
+        }
+        assert_eq!(
+            total, sizes.total,
+            "work equals the staged bytes {pattern:?}"
+        );
+        assert_eq!(encoding::spool_next_cost(&validated, state), None);
+        assert_eq!(out, reference, "pattern {pattern:?}");
+    }
+}
+
+#[test]
+fn zero_grant_and_undersized_grant_write_nothing() {
+    let (source, target, spans, limits) = mixed_plan();
+    let validated = validate(&source, &target, &spans, PolicyId::Unspecified)
+        .unwrap_or_else(|_| panic!("valid mixed plan"));
+    let mut out = vec![0x56; 500];
+    let state = encoding::spool_start(&validated, limits, &out)
+        .unwrap_or_else(|_| panic!("admitted session"));
+    let (report, state) = encoding::spool_advance(&validated, state, &mut out, 0);
+    assert!(report.work_used == 0 && !report.done);
+    let (report, state) = encoding::spool_advance(&validated, state, &mut out, 143);
+    assert!(report.work_used == 0 && !report.done);
+    assert_eq!(encoding::spool_next_cost(&validated, state), Some(144));
+    assert_eq!(out, vec![0x56; 500]);
+}
