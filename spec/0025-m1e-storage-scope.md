@@ -45,5 +45,6 @@ a post-M1e slice should own them with their own ADR and proofs.
 The pending list of `tools/verify.py` is empty. The mutation and review item of the M1e
 checklist is not a scope item: it is the closure gate itself. The full evidence run supplies
 the mutation evidence, and the review pin supplies the review. `evidence()` records both in
-`evidence/m1e.json`, and a closed milestone needs both to be current. The checklist entry
+`evidence/m1e.json`. The report that sets `milestone_closed` is written only after the full
+mutation run passes, so the mutation evidence and the review are current together. The checklist entry
 stays open until that record exists.
