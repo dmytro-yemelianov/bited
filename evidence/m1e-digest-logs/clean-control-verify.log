@@ -1,0 +1,1846 @@
++ git -C $DISPOSABLE/.toolchains/aeneas diff --exit-code HEAD --
++ git -C $DISPOSABLE/.toolchains/aeneas/charon diff --exit-code HEAD --
++ $DISPOSABLE/.toolchains/aeneas/charon/bin/charon cargo --preset=aeneas --error-on-warnings --include vdiff_contracts --include vdiff_check --include vdiff_engine --include vdiff_kernel --start-from vdiff_verify --start-from vdiff_check --start-from vdiff_engine --start-from vdiff_kernel --dest-file $DISPOSABLE/.work/vdiff_verify.llbc -- --package vdiff-verify --lib --target aarch64-apple-darwin --no-default-features --locked
+   Compiling vdiff-contracts v0.0.0 ($DISPOSABLE/crates/vdiff-contracts)
+   Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
+   Compiling vdiff-engine v0.0.0 ($DISPOSABLE/crates/vdiff-engine)
+   Compiling vdiff-check v0.0.0 ($DISPOSABLE/crates/vdiff-check)
+   Compiling vdiff-verify v0.0.0 ($DISPOSABLE/crates/vdiff-verify)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.02s
++ $DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest $DISPOSABLE/.work/fresh-rpd1x9mz $DISPOSABLE/.work/vdiff_verify.llbc
+[[92mInfo[39m ] Imported: $DISPOSABLE/.work/vdiff_verify.llbc
+[[92mInfo[39m ] Generated: $DISPOSABLE/.work/fresh-rpd1x9mz/VdiffVerify.lean
+[[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
+[[92mInfo[39m ] Total execution time: 7.014470 seconds
++ lake build
+✔ [1720/1801] Built VerifiedDiff.Spec.Slicing (527ms)
+✔ [1721/1801] Built VerifiedDiff.Spec.Cleanup (542ms)
+✔ [1722/1801] Built VerifiedDiff.Spec.Digest (536ms)
+✔ [1723/1801] Built VerifiedDiff.Spec.Fuel (686ms)
+✔ [1724/1801] Built VerifiedDiff.Spec.Initialization (615ms)
+✔ [1725/1801] Built VerifiedDiff.Proofs.Digest (782ms)
+✔ [1726/1801] Built VerifiedDiff.Spec.Coordinator (878ms)
+✔ [1727/1801] Built VerifiedDiff.Audit (3.0s)
+✔ [1728/1801] Built VerifiedDiff.Spec.Edit (3.2s)
+✔ [1729/1801] Built VerifiedDiff.Spec.Cost (1.2s)
+✔ [1730/1801] Built VerifiedDiff.Proofs.Slicing (3.8s)
+✔ [1731/1801] Built VerifiedDiff.Spec.Patch (1.4s)
+⚠ [1732/1801] Built VerifiedDiff.Proofs.Cleanup (4.2s)
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:39:62: Variable name `hi` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:46:40: 'simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:46:40: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:76:40: 'simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:76:40: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1733/1801] Built VerifiedDiff.Spec.Normalization (1.3s)
+✔ [1734/1801] Built VerifiedDiff.Proofs.Fuel (4.0s)
+✔ [1735/1801] Built VerifiedDiff.Fixtures (1.4s)
+✔ [1736/1801] Built VerifiedDiff.Proofs.Apply (2.3s)
+✔ [1737/1801] Built VerifiedDiff.Proofs.Initialization (2.5s)
+✔ [1738/1801] Built VerifiedDiff.Spec.Diff (1.5s)
+✔ [1739/1801] Built VerifiedDiff.Proofs.Normalization (2.1s)
+✔ [1740/1801] Built VerifiedDiff.Spec.Vdp1 (2.1s)
+✔ [1741/1801] Built VerifiedDiff.Generated.VdiffVerify (8.3s)
+✔ [1742/1801] Built VerifiedDiff.Spec.Admission (1.7s)
+✔ [1743/1801] Built VerifiedDiff.Spec.SlicedDiff (1.8s)
+✔ [1744/1801] Built VerifiedDiff.Proofs.Coordinator (3.4s)
+✔ [1745/1801] Built VerifiedDiff.DiffFixtures (1.8s)
+✔ [1746/1801] Built VerifiedDiff.Spec.Plan (2.1s)
+✔ [1747/1801] Built VerifiedDiff.Proofs.Diff (2.0s)
+✔ [1748/1801] Built VerifiedDiff.Spec.Workspace (2.5s)
+✔ [1749/1801] Built VerifiedDiff.Spec.Encoding (2.6s)
+⚠ [1750/1801] Built VerifiedDiff.Spec.Checking (2.7s)
+warning: formal/VerifiedDiff/Spec/Checking.lean:104:30: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [1751/1801] Built VerifiedDiff.Refinement.Digest (4.9s)
+warning: formal/VerifiedDiff/Refinement/Digest.lean:21:4: 'all_goals (try simp_all)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:22:4: 'all_goals (try omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:24:4: 'all_goals (try simp_all)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:25:4: 'all_goals (try omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:21:14: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:22:14: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:24:14: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:25:14: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1752/1801] Built VerifiedDiff.Refinement.Cleanup (5.1s)
+⚠ [1753/1801] Built VerifiedDiff.Proofs.Admission (4.8s)
+warning: formal/VerifiedDiff/Proofs/Admission.lean:11:25: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [1754/1801] Built VerifiedDiff.Proofs.SlicedDiff (4.3s)
+warning: formal/VerifiedDiff/Proofs/SlicedDiff.lean:37:16: This simp argument is unused:
+  hf
+
+Hint: Omit it from the simp argument list.
+  simp [hb,̵ ̵h̵f̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Proofs/SlicedDiff.lean:60:30: This simp argument is unused:
+  rank
+
+Hint: Omit it from the simp argument list.
+  simp_all ̵[̵r̵a̵n̵k̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1755/1801] Built VerifiedDiff.Refinement.Abstraction (3.6s)
+✔ [1756/1801] Built VerifiedDiff.Proofs.Workspace (7.1s)
+⚠ [1757/1801] Built VerifiedDiff.Refinement.Initialization (4.5s)
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:35:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:35:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:66:35: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp_all [absInitialization,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Initialization.lean:81:35: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp_all [absInitialization,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1758/1801] Built VerifiedDiff.Refinement.Admission (5.2s)
+⚠ [1759/1801] Built VerifiedDiff.Statements (5.3s)
+warning: formal/VerifiedDiff/Statements.lean:879:5: Variable name `ht` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:879:24: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:884:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:890:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:897:5: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:897:29: Variable name `hm` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:897:48: Variable name `hr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:898:5: Variable name `hb` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:903:5: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:903:29: Variable name `hm` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:904:5: Variable name `hr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:904:32: Variable name `hb` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:911:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:915:58: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:920:5: Variable name `hv` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:920:47: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:927:53: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:932:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:937:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:942:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:947:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:951:88: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:971:5: Variable name `hv` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:985:29: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:991:29: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:996:5: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:996:29: Variable name `hm` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:997:5: Variable name `hr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:997:40: Variable name `hb` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1011:5: Variable name `hv` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1022:5: Variable name `hv` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1037:39: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1043:27: Variable name `hf` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1056:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1062:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1068:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1068:26: Variable name `hd` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1075:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1075:26: Variable name `hu` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1085:21: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1094:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1101:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1109:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1124:21: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1124:42: Variable name `hd` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1131:5: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1140:5: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1146:21: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1147:5: Variable name `hg` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1147:26: Variable name `hd` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1152:33: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1153:5: Variable name `hs` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1158:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1159:5: Variable name `hg` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1170:5: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1196:5: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1198:5: Variable name `hd` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1206:5: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1208:5: Variable name `hu` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1218:5: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1230:5: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1242:5: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1261:5: Variable name `hd` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1270:5: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1272:5: Variable name `hg` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1272:26: Variable name `hd` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1280:5: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1282:5: Variable name `hs` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1290:5: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1292:5: Variable name `hg` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1300:5: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1302:5: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1304:5: Variable name `hg` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1313:5: Variable name `hv` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1314:5: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1314:33: Variable name `hb` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1320:5: Variable name `hs` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1320:27: Variable name `hv` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1321:5: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1321:33: Variable name `hg` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1330:5: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1332:32: Variable name `hv` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1333:5: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1333:33: Variable name `hg` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1341:5: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1352:5: Variable name `hf` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1352:21: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1363:5: Variable name `hf` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1370:5: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1370:44: Variable name `hf` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1382:98: Variable name `ht` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1382:117: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1386:102: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1390:139: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1394:98: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1394:149: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1398:98: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1402:162: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1406:89: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1410:124: Variable name `hv` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1410:160: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1414:149: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1418:108: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1418:159: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1418:181: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1422:108: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1422:159: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1426:108: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1426:159: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1426:181: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1430:108: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1434:172: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1438:120: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1442:72: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1442:123: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1442:146: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1446:72: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1446:123: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1446:150: Variable name `hcl` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1446:183: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1450:72: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1450:123: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1454:136: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1458:84: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1462:72: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1462:123: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1462:174: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1466:72: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1466:123: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1466:148: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1470:72: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1470:123: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1470:175: Variable name `hne` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1474:72: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1474:123: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1474:174: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1478:98: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1478:149: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1482:136: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1486:84: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1490:72: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1490:123: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1490:150: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1494:136: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1498:84: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1502:103: Variable name `hcorr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1502:154: Variable name `hp` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1502:177: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1514:82: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1518:93: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1522:70: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1526:81: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1530:70: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1534:81: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1538:70: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1542:70: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1546:81: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1550:81: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1578:106: Variable name `hv` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1614:72: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1622:72: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1628:5: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1629:5: Variable name `hd` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1629:45: Variable name `hf` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1630:5: Variable name `ha` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1630:36: Variable name `hm` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1631:5: Variable name `hr` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1631:40: Variable name `hb` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1648:20: Variable name `hv` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1660:5: Variable name `hv` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1685:92: Variable name `hg` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1685:126: Variable name `hi` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1685:164: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1685:191: Variable name `he` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1685:213: Variable name `hd` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1689:92: Variable name `hg` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1689:126: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1689:152: Variable name `he` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1689:174: Variable name `hd` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1693:92: Variable name `hg` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1693:126: Variable name `hidx` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1693:166: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1693:193: Variable name `he` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1693:215: Variable name `hd` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1697:29: Variable name `hg` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1705:29: Variable name `ht` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Statements.lean:1717:45: Variable name `hg` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [1760/1801] Built VerifiedDiff.Refinement.Apply (5.4s)
+⚠ [1761/1801] Built VerifiedDiff.Refinement.Fuel (5.4s)
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:15:2: 'all_goals try split_ifs <;> simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:16:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:15:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:16:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:43:2: 'all_goals try split_ifs at *' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Fuel.lean:44:2: 'all_goals try simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [1762/1801] Built VerifiedDiff.Refinement.Normalization (5.5s)
+✔ [1763/1801] Built VerifiedDiff.Proofs.Vdp1 (15s)
+✔ [1764/1801] Built VerifiedDiff.FuelFixtures (5.2s)
+✔ [1765/1801] Built VerifiedDiff.Proofs.Plan (4.2s)
+⚠ [1766/1801] Built VerifiedDiff.Proofs.Encoding (2.9s)
+warning: formal/VerifiedDiff/Proofs/Encoding.lean:60:57: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [1767/1801] Built VerifiedDiff.Refinement.Plan (4.8s)
+✔ [1768/1801] Built VerifiedDiff.Proofs.SpoolSession (2.4s)
+⚠ [1769/1801] Built VerifiedDiff.Proofs.Checking (5.4s)
+warning: formal/VerifiedDiff/Proofs/Checking.lean:39:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.take_succ_of_getElem?`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:44:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.take_ne_of_getElem?`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:67:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.finish_terminal`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:90:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.compare_head`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:110:52: This simp argument is unused:
+  hpre
+
+Hint: Omit it from the simp argument list.
+  simp [meaning, he, hd, hs, checkFrom_keep, hn0, hpre,̵ ̵h̵p̵r̵e̵v, hal', hbl', htk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:161:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.terminal_of_error`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:165:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.rank_terminal_zero`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:208:67: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:217:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.rank_inspect_lt`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:273:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.inv_inspect`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:336:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.inv_finish`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:336:35: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:339:21: 'simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:339:21: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Proofs/Checking.lean:377:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.initial_inv`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [1770/1801] Built VerifiedDiff.PlanFixtures (9.2s)
+✔ [1771/1801] Built VerifiedDiff.Refinement.Coordinator (16s)
+✔ [1772/1801] Built VerifiedDiff.Refinement.Diff (17s)
+⚠ [1773/1801] Built VerifiedDiff.Refinement.Encoding (9.2s)
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:2: 'all_goals try split_ifs' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:2: 'all_goals try simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:45:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:46:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1774/1801] Built VerifiedDiff.CoordinatorFixtures (3.8s)
+✔ [1775/1801] Built VerifiedDiff.Refinement.Vdp1 (19s)
+⚠ [1776/1801] Built VerifiedDiff.Refinement.SlicedDiff (5.4s)
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:45:12: 'simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:46:2: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:45:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:46:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:92:17: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵,̵ ̵SlicedStartPost]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:211:35: This simp argument is unused:
+  htlen
+
+Hint: Omit it from the simp argument list.
+  simp [SessionFrame, h̵t̵l̵e̵n̵,̵ ̵t]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:211:42: This simp argument is unused:
+  t
+
+Hint: Omit it from the simp argument list.
+  simp [SessionFrame, htlen,̵ ̵t̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:223:37: This simp argument is unused:
+  htlen
+
+Hint: Omit it from the simp argument list.
+  simp [SessionFrame, h̵t̵l̵e̵n̵,̵ ̵t]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:223:44: This simp argument is unused:
+  t
+
+Hint: Omit it from the simp argument list.
+  simp [SessionFrame, htlen,̵ ̵t̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:228:37: This simp argument is unused:
+  htlen
+
+Hint: Omit it from the simp argument list.
+  simp [SessionFrame, h̵t̵l̵e̵n̵,̵ ̵t]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:228:44: This simp argument is unused:
+  t
+
+Hint: Omit it from the simp argument list.
+  simp [SessionFrame, htlen,̵ ̵t̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:234:53: This simp argument is unused:
+  hf
+
+Hint: Omit it from the simp argument list.
+  simp_all only [Bool.false_eq_true, ↓reduceIte, h̵f̵,̵ ̵t, and_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:240:5: Variable name `hlen` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:288:13: This simp argument is unused:
+  Spec.SlicedDiff.Word
+
+Hint: Omit it from the simp argument list.
+  simp only [S̵p̵e̵c̵.̵S̵l̵i̵c̵e̵d̵D̵i̵f̵f̵.̵W̵o̵r̵d̵,̵ ̵List.length_append] at hword
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:363:10: This simp argument is unused:
+  hcf
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵h̵c̵f̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:388:77: This simp argument is unused:
+  hcount
+
+Hint: Omit it from the simp argument list.
+  simp_all [WP.spec_ok, absDiffOutcome, Spec.SlicedDiff.outcome,̵ ̵h̵c̵o̵u̵n̵t̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:472:14: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp [W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵,̵ ̵haf, hd, hout, List.slice, h.output haf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1777/1801] Built VerifiedDiff.Vdp1Fixtures (37s)
+✔ [1778/1801] Built VerifiedDiff.Refinement.Vdp1Apply (2.9s)
+✔ [1779/1801] Built VerifiedDiff.Refinement.Preparation (1.7s)
+⚠ [1780/1801] Built VerifiedDiff.Refinement.Checking (13s)
+warning: formal/VerifiedDiff/Refinement/Checking.lean:15:8: This simp argument is unused:
+  List.isEmpty_iff
+
+Hint: Omit it from the simp argument list.
+  simp [List.i̵s̵E̵m̵p̵t̵y̵_̵i̵f̵f̵,̵ ̵L̵i̵s̵t̵.̵drop_eq_nil_iff, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:15:26: This simp argument is unused:
+  List.drop_eq_nil_iff
+
+Hint: Omit it from the simp argument list.
+  simp [List.isEmpty_iff, L̵i̵s̵t̵.̵d̵r̵o̵p̵_̵e̵q̵_̵n̵i̵l̵_̵i̵f̵f̵,̵ ̵h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:64:5: Variable name `hc` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:64:32: Variable name `he` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:64:54: Variable name `hd` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:91:23: This simp argument is unused:
+  absPlanError
+
+Hint: Omit it from the simp argument list.
+  simp [absCursor, a̵b̵s̵P̵l̵a̵n̵E̵r̵r̵o̵r̵,̵ ̵Spec.Checking.finishCoverage, checking_isEmpty_drop_of_le _ _ hsv.symm.le,
+          checking_isEmpty_drop_of_le _ _ htv.symm.le, hk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:132:2: 'all_goals (try simp_all [absCursor, absPlanError, absKind])' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:133:2: 'all_goals omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:132:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:133:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:160:4: This simp argument is unused:
+  hs'
+
+Hint: Omit it from the simp argument list.
+  simp_all [absCursor, Spec.Checking.inspectSpan, absPlanError, absKind, absSpan,
+      h̵s̵'̵,̵ ̵List.drop_drop, List.length_drop, UScalar.lt_equiv, UScalar.le_equiv, UScalar.eq_equiv]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:160:61: This simp argument is unused:
+  UScalar.le_equiv
+
+Hint: Omit it from the simp argument list.
+  simp_all [absCursor, Spec.Checking.inspectSpan, absPlanError, absKind, absSpan,
+      hs', List.drop_drop, List.length_drop, UScalar.lt_equiv, UScalar.l̵e_̵e̵qu̵i̵v̵,̵ ̵U̵S̵c̵a̵l̵a̵r̵.̵e̵q̵_equiv]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:161:69: This simp argument is unused:
+  absCursor
+
+Hint: Omit it from the simp argument list.
+  simp_all [absC̵u̵r̵s̵o̵r̵,̵ ̵a̵b̵s̵PlanError, absKind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:161:80: This simp argument is unused:
+  absPlanError
+
+Hint: Omit it from the simp argument list.
+  simp_all [absCursor, absP̵l̵a̵n̵E̵r̵r̵o̵r̵,̵ ̵a̵b̵s̵Kind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:161:94: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp_all [absCursor, absPlanError,̵ ̵a̵b̵s̵K̵i̵n̵d̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:163:2: 'all_goals (try simp_all [absCursor, absPlanError, absKind, List.length_drop])' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:164:2: 'all_goals (try omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:163:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:164:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:285:56: This simp argument is unused:
+  Spec.Checking.terminal
+
+Hint: Omit it from the simp argument list.
+  simp [absSession, absCursor, Spec.Checking.meaning, S̵p̵e̵c̵.̵C̵h̵e̵c̵k̵i̵n̵g̵.̵t̵e̵r̵m̵i̵n̵a̵l̵,̵ ̵hc, hcomp, absPlanResult, Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Checking.lean:287:56: This simp argument is unused:
+  Spec.Checking.terminal
+
+Hint: Omit it from the simp argument list.
+  simp [absSession, absCursor, Spec.Checking.meaning, S̵p̵e̵c̵.̵C̵h̵e̵c̵k̵i̵n̵g̵.̵t̵e̵r̵m̵i̵n̵a̵l̵,̵ ̵hc, absPlanResult, absPlanError,
+  ̲  ̲ ̲ ̲Except.map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [1781/1801] Built VerifiedDiff.Refinement.Spool (3.2s)
+warning: formal/VerifiedDiff/Refinement/Spool.lean:76:45: This simp argument is unused:
+  Spec.Encoding.advance
+
+Hint: Omit it from the simp argument list.
+  simp only [absSpan, absKind, Spec.Encoding.a̵d̵v̵a̵n̵ce̵,̵ ̵S̵p̵e̵c̵.̵E̵n̵c̵o̵d̵i̵n̵g̵.̵c̵hunk,
+  ̵  ̵ ̵ ̵Spec.Vdp1.opcode, reduceCtorEq,
+  ̲  ̲ ̲ ̲↓reduceIte, Nat.add_zero, List.append_nil,
+  ̵  ̵ ̵ ̵List.length_cons, List.length_append,
+  ̲  ̲ ̲ ̲Spec.Vdp1.u64_length,
+  ̵  ̵ ̵ ̵List.length_take, List.length_drop, List.length_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:77:48: This simp argument is unused:
+  Nat.add_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [absSpan, absKind, Spec.Encoding.advance, Spec.Encoding.chunk,
+      Spec.Vdp1.opcode, reduceCtorEq, ↓reduceIte, N̵a̵t̵.̵a̵d̵d̵_̵z̵e̵r̵o̵,̵ ̵List.append_nil,
+  ̵  ̵ ̵ ̵List.length_cons,
+  ̲  ̲ ̲ ̲List.length_append, Spec.Vdp1.u64_length,
+  ̵  ̵ ̵ ̵List.length_take, List.length_drop, List.length_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:191:49: This simp argument is unused:
+  Nat.min_self
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.val_to_slice, Array.repeat_val, List.drop_zero, List.take_replicate,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲L̵i̵s̵t̵.̵m̵a̵p̵_̵r̵e̵p̵l̵i̵c̵a̵t̵e̵,̵ ̵N̵a̵t̵.̵m̵i̵n̵_̵s̵e̵l̵f̵]̵L̲i̲s̲t̲.̲m̲a̲p̲_̲r̲e̲p̲l̲i̲c̲a̲t̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:203:8: This simp argument is unused:
+  core.convert.FromSame
+
+Hint: Omit it from the simp argument list.
+  simp only [core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵ ̵c̵o̵r̵e̵.̵c̵o̵n̵v̵e̵r̵t̵.̵F̵r̵o̵m̵S̵a̵m̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:209:59: This simp argument is unused:
+  and_self
+
+Hint: Omit it from the simp argument list.
+  simp only [Spec.Encoding.spool, hf, absEncodeResult, a̵n̵d̵_̵s̵e̵l̵f̵,̵ ̵WP.spec_ok]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Spool.lean:209:69: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp only [Spec.Encoding.spool, hf, absEncodeResult, and_self,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [1782/1801] Built VerifiedDiff.Refinement.Finalize (3.6s)
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:27: This simp argument is unused:
+  List.map_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_c̵o̵ns̵,̵ ̵L̵is̵t̵.̵m̵a̵p̵_̵n̵i̵l, List.take_succ_cons, List.take_zero,
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:42: This simp argument is unused:
+  List.map_nil
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_cons, List.m̵a̵p̵_̵n̵i̵l̵,̵ ̵L̵i̵s̵t.̵t̵ake_succ_cons, List.take_zero,
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:56: This simp argument is unused:
+  List.take_succ_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_cons, List.map_nil, List.take_s̵u̵c̵c̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵zero,
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:77: This simp argument is unused:
+  List.take_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [Array.make, List.map_cons, List.map_nil, List.take_succ_cons, ̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵z̵e̵r̵o̵,̵
+        List.take_of_length_le (show (sd.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (td.val.map (·.val)).length ≤ 32 by simp),
+        List.take_of_length_le (show (pd.val.map (·.val)).length ≤ 32 by simp)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Finalize.lean:124:55: This simp argument is unused:
+  Slice.length
+
+Hint: Omit it from the simp argument list.
+  simp only [encodedHeader, i1_post, i3_post, i5_post, i6_post, usize_cast_u64_val, s_post,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲target_digest_post, payload_digest_post, hexact, Spec.Plan.lower, List.length_map,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲hpayload, hpl, S̵l̵i̵c̵e̵.̵l̵e̵n̵,̵ ̵S̵l̵i̵c̵e̵.̵l̵e̵n̵g̵t̵h̵]̵S̲l̲i̲c̲e̲.̲l̲e̲n̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [1783/1801] Built VerifiedDiff.Refinement.SpoolSession (8.4s)
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:29:6: 'all_goals simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:29:16: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:80:57: This simp argument is unused:
+  Spec.insertLength
+
+Hint: Omit it from the simp argument list.
+  simp [absSpan, absKind, hk, Spec.Plan.payloadSize,̵ ̵S̵p̵e̵c̵.̵i̵n̵s̵e̵r̵t̵L̵e̵n̵g̵t̵h̵] at hd
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:169:14: This simp argument is unused:
+  Nat.sub_self
+
+Hint: Omit it from the simp argument list.
+  simp [N̵a̵t̵.̵s̵u̵b̵_̵s̵e̵l̵f̵,̵ ̵List.take_zero, Spec.Vdp1.targetCount]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:170:14: This simp argument is unused:
+  Nat.sub_self
+
+Hint: Omit it from the simp argument list.
+  simp [N̵a̵t̵.̵s̵u̵b̵_̵s̵e̵l̵f̵,̵ ̵List.take_zero, Spec.Plan.payloadSize, Spec.insertLength]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:171:14: This simp argument is unused:
+  Nat.sub_self
+
+Hint: Omit it from the simp argument list.
+  simp [N̵a̵t̵.̵s̵u̵b̵_̵s̵e̵l̵f̵,̵ ̵List.take_zero, Spec.Plan.payloadSize, Spec.insertLength]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:179:62: This simp argument is unused:
+  Nat.sub_self
+
+Hint: Omit it from the simp argument list.
+  simp only [hnil, List.map_nil, List.take_nil, WP.spec_ok, N̵a̵t̵.̵s̵u̵b̵_̵s̵e̵l̵f̵,̵ ̵List.take_zero,
+        Spec.Encoding.payloadFrom, Spec.Vdp1.targetCount, Spec.Plan.payloadSize,
+  ̵  ̵ ̵ ̵ ̵ ̵Spec.write,
+  ̲  ̲ ̲ ̲ ̲ ̲List.append_nil, List.take_append_drop, List.length_map, List.length_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:179:76: This simp argument is unused:
+  List.take_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [hnil, List.map_nil, List.take_nil, WP.spec_ok, Nat.sub_self, ̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵z̵e̵r̵o̵,̵
+        Spec.Encoding.payloadFrom, Spec.Vdp1.targetCount, Spec.Plan.payloadSize,
+  ̵  ̵ ̵ ̵ ̵ ̵Spec.write,
+  ̲  ̲ ̲ ̲ ̲ ̲List.append_nil, List.take_append_drop, List.length_map, List.length_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:181:35: This simp argument is unused:
+  List.take_append_drop
+
+Hint: Omit it from the simp argument list.
+  simp only [hnil, List.map_nil, List.take_nil, WP.spec_ok, Nat.sub_self, List.take_zero,
+        Spec.Encoding.payloadFrom, Spec.Vdp1.targetCount, Spec.Plan.payloadSize,
+  ̵  ̵ ̵ ̵ ̵ ̵Spec.write,
+  ̲  ̲ ̲ ̲ ̲ ̲List.append_nil, List.t̵a̵k̵e̵_̵a̵p̵p̵e̵n̵d̵_̵d̵r̵o̵p̵,̵ ̵L̵i̵s̵t̵.̵length_map, List.length_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:181:58: This simp argument is unused:
+  List.length_map
+
+Hint: Omit it from the simp argument list.
+  simp only [hnil, List.map_nil, List.take_nil, WP.spec_ok, Nat.sub_self, List.take_zero,
+        Spec.Encoding.payloadFrom, Spec.Vdp1.targetCount, Spec.Plan.payloadSize,
+  ̵  ̵ ̵ ̵ ̵ ̵Spec.write,
+  ̲  ̲ ̲ ̲ ̲ ̲List.append_nil, List.take_append_drop, List.length_m̵a̵p̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵ng̵t̵h̵_̵n̵il]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:185:12: This simp argument is unused:
+  Spec.insertLength
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵S̵p̵e̵c̵.̵i̵n̵s̵e̵r̵t̵L̵e̵n̵g̵t̵h̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:191:41: 'scalar_decr_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:191:41: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:357:14: This simp argument is unused:
+  List.map_append
+
+Hint: Omit it from the simp argument list.
+  simp [̵L̵i̵s̵t̵.̵m̵a̵p̵_̵a̵p̵p̵e̵n̵d̵,̵ ̵L̵i̵s̵t̵.̵m̵a̵p̵_̵d̵r̵o̵p̵]̵[̲L̲i̲s̲t̲.̲m̲a̲p̲_̲d̲r̲o̲p̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:375:16: This simp argument is unused:
+  List.drop_append
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵d̵r̵o̵p̵_̵a̵p̵p̵e̵n̵d̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:403:19: This simp argument is unused:
+  hst
+
+Hint: Omit it from the simp argument list.
+  simp only [h̵s̵t̵,̵ ̵Bool.false_eq_true, if_false, if_true, Nat.sub_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:448:8: '(try simp only [hst, Bool.false_eq_true, if_false, ↓reduceIte])' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:595:15: This simp argument is unused:
+  WP.spec_ok
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [1784/1801] Built VerifiedDiff.Refinement.Workspace (42s)
+warning: formal/VerifiedDiff/Refinement/Workspace.lean:31:42: This simp argument is unused:
+  absStorageError
+
+Hint: Omit it from the simp argument list.
+  simp_all [absStorageResult, a̵b̵s̵S̵t̵o̵r̵a̵g̵e̵E̵r̵r̵o̵r̵,̵ ̵Spec.Workspace.bufferBytes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Workspace.lean:32:4: 'all_goals scalar_tac' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Workspace.lean:32:14: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [1785/1801] Built VerifiedDiff.Public (2.3s)
+warning: formal/VerifiedDiff/Public.lean:764:45: This simp argument is unused:
+  Except.ok.injEq
+
+Hint: Omit it from the simp argument list.
+  simp only [absFuelResult, Prod.mk.injEq,̵ ̵E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1786/1801] Built VerifiedDiff.AdmissionFixtures (5.4s)
+✔ [1787/1801] Built VerifiedDiff.NormalizeFixtures (6.0s)
+✔ [1788/1801] Built VerifiedDiff.WorkspaceFixtures (6.0s)
+✔ [1789/1801] Built VerifiedDiff.Contract (6.2s)
+✔ [1790/1801] Built VerifiedDiff.PublicFixtures (6.2s)
+⚠ [1791/1801] Built VerifiedDiff.InitializationFixtures (6.2s)
+warning: formal/VerifiedDiff/InitializationFixtures.lean:21:36: This simp argument is unused:
+  InitializationSinkSpec
+
+Hint: Omit it from the simp argument list.
+  simp [̵I̵n̵i̵t̵i̵a̵l̵i̵z̵a̵t̵i̵o̵n̵S̵i̵n̵k̵S̵p̵e̵c̵,̵ ̵p̵r̵o̵v̵i̵d̵e̵r̵,̵[̲p̲r̲o̲v̲i̲d̲e̲r̲,̲ perform, WP.spec_ok]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1792/1801] Built VerifiedDiff.PlanPublicFixtures (6.7s)
+✔ [1793/1801] Built VerifiedDiff.SlicedFixtures (6.7s)
+✔ [1794/1801] Built VerifiedDiff.DiffPublicFixtures (6.8s)
+⚠ [1795/1801] Built VerifiedDiff.EncodingFixtures (2.6s)
+warning: formal/VerifiedDiff/EncodingFixtures.lean:35:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:38:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:38:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:67:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:70:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:70:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:99:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:102:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:102:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/EncodingFixtures.lean:195:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1796/1801] Built VerifiedDiff.Vdp1PublicFixtures (10s)
+⚠ [1797/1801] Built VerifiedDiff.FinalizedFixtures (2.3s)
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:32:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:35:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:35:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:50:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:53:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:53:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:68:15: This simp argument is unused:
+  List.length_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:71:58: This simp argument is unused:
+  absSpan
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absS̵p̵a̵n̵,̵ ̵a̵b̵s̵Kind] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/FinalizedFixtures.lean:71:67: This simp argument is unused:
+  absKind
+
+Hint: Omit it from the simp argument list.
+  simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1798/1801] Built VerifiedDiff (1.3s)
+ℹ [1800/1801] Built VerifiedDiffAudit (1.7s)
+info: formal/VerifiedDiffAudit.lean:4:0: module audit: all 78 project modules imported
+info: formal/VerifiedDiffAudit.lean:5:0: axiom audit: 10666 project declarations; allowed [propext, Classical.choice, Quot.sound]
+Build completed successfully (1801 jobs).
++ lake env lean formal/VerifiedDiffAudit.lean
+module audit: all 78 project modules imported
+axiom audit: 10666 project declarations; allowed [propext, Classical.choice, Quot.sound]
++ lake env lean $DISPOSABLE/.work/tmp9hgmoual.lean

@@ -1,0 +1,27 @@
+✔ [1722/1723] Built VerifiedDiff.Generated.VdiffVerify (3.6s)
+⚠ [1723/1723] Built VerifiedDiff.Refinement.Digest (3.8s)
+warning: formal/VerifiedDiff/Refinement/Digest.lean:21:4: 'all_goals (try simp_all)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:22:4: 'all_goals (try omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:24:4: 'all_goals (try simp_all)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:25:4: 'all_goals (try omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:21:14: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:22:14: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:24:14: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Refinement/Digest.lean:25:14: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+Build completed successfully (1723 jobs).

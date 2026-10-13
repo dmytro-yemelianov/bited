@@ -933,6 +933,55 @@ def encoding_session_mutations(dest, command):
     command("encode-restore-tests", tests, True)
 
 
+def digest_scan_mutations(dest, command):
+    """Bounded digest scan: kernel mutants change the offset step and the grant
+    comparison, keeping the structure, so a failure is a semantic Lean goal and a
+    failed kernel test. A host mutant feeds the wrong slice and fails the host
+    tests. The restored tree must pass again."""
+    kernel = dest / "crates/vdiff-kernel/src/digest.rs"
+    host = dest / "crates/vdiff-host/src/lib.rs"
+    original_kernel, original_host = kernel.read_text(), host.read_text()
+    semantic = ("unsolved goals", "omega could not prove", "scalar_tac failed",
+                "maximum number of heartbeats", "simp made no progress")
+    kernel_tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+                    "-p", "vdiff-kernel", "--test", "digest"]
+    host_tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+                  "-p", "vdiff-host", "--lib", "coordinator_tests"]
+    kernel_cases = [
+        ("digest-offset-step", "            offset: s.offset + chunk,", "            offset: s.offset + grant,"),
+        ("digest-grant-comparison", "    let chunk = if grant < remaining { grant } else { remaining };",
+         "    let chunk = if grant > remaining { grant } else { remaining };"),
+    ]
+    host_cases = [
+        ("digest-host-slice", "            self.provider.update(state, &self.input[at..at + chunk]);",
+         "            self.provider.update(state, &self.input[..chunk]);"),
+    ]
+    command("digest-control-tests", kernel_tests, True)
+    try:
+        for name, old, new in kernel_cases:
+            if original_kernel.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            kernel.write_text(original_kernel.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Digest"], False, semantic)
+            command(name + "-tests", kernel_tests, False, ("panicked at crates/vdiff-kernel/tests/digest.rs",))
+    finally:
+        kernel.write_text(original_kernel)
+    command("digest-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("digest-restore-proof", ["lake", "build", "VerifiedDiff.Refinement.Digest"], True)
+    command("digest-restore-tests", kernel_tests, True)
+    command("digest-control-host", host_tests, True)
+    try:
+        for name, old, new in host_cases:
+            if original_host.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            host.write_text(original_host.replace(old, new))
+            command(name + "-tests", host_tests, False, ("panicked at crates/vdiff-host/src/lib.rs",))
+    finally:
+        host.write_text(original_host)
+    command("digest-restore-host", host_tests, True)
+
+
 def run_mutations(root, logs, review_record):
     """Run every mutation, writing logs to `logs`, a milestone-specific directory."""
     records = []
@@ -1127,6 +1176,7 @@ def run_mutations(root, logs, review_record):
         stream_mutations(dest, command)
         cleanup_mutations(dest, command)
         encoding_session_mutations(dest, command)
+        digest_scan_mutations(dest, command)
         # M1b decoder and applier mutants, under the same three requirements.
         codec = dest / "crates/vdiff-check/src/vdp1.rs"
         original_codec = codec.read_text()

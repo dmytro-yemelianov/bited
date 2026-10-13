@@ -552,6 +552,36 @@ open: digest scans and header finalization, job-wide snapshot and staging,
 lifecycle and capabilities, publication and CLI, the full historical mutation
 suite and independent review remain pending. No M1e tag is present.
 
+## M1e bounded digest scan
+
+ADR 0018 accounts the digest work like the other scans. The verified part is the
+scan cursor `vdiff_kernel::digest::Scan`: `advance(grant)` reports
+`min(grant, remaining)` bytes and moves the offset by exactly that chunk, so no
+chunk exceeds its grant and the chunks partition the input. The hash itself is a
+host assumption: `StreamingDigest` (host only, not extracted) has `begin`,
+`update` and `finish`, and it is fed only the chunks the scan reports, in order.
+`JobCoordinator::start_digest` admits a digest only in the encoding phase, and
+`JobDigest::advance` reserves each chunk from the computation pool and settles
+the bytes fed. `into_digest` yields a value only once every byte has been fed.
+
+Lean: `Spec/Digest` defines the chunks a scan reports and the bytes it feeds;
+`Proofs/Digest` proves the feed is the input's prefix of the granted total
+(`fed_eq`) and the whole input once the grants reach its length (`fed_complete`),
+by induction over the grant sequence. `Refinement/Digest` proves the extracted
+`advance` against the chunk specification. Three obligations are in
+`evidence/proof-map.json`: `digest-scan-advance`, `digest-scan-partition` and
+`digest-scan-complete`.
+
+Evidence is in `evidence/m1e-digest.json` and `evidence/m1e-digest-logs/`: 15
+steps, with two kernel mutants (the offset step, and the grant comparison) each
+rejected by an unsolved Lean goal in the advance refinement and by the native
+kernel test, and one host mutant (the wrong slice fed) rejected by the host test
+`digest_feeds_each_input_once_in_order_under_one_ledger`.
+
+Not in this slice: the digest values written into the header. That is the
+encoding finalization, a bounded unit to follow, and the SHA-256 provider crate
+(its dependency is not yet added). M1e remains open. No M1e tag is present.
+
 ## M1d foundation and Rust checker implemented
 
 - `Spec/Plan.lean` and `Proofs/Plan.lean` define and prove strict checking, exact coverage, the bridge from M1c reconstruction to strict validity, and lowering to the existing VDP1 `Document`.
@@ -722,7 +752,8 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
 - [x] Checking phase under the job coordinator: owned ledger, composed DP and checking (ADR 0014).
 - [x] Bounded cleanup scan of a job buffer, driven through the coordinator's cleanup pool (ADR 0016).
 - [x] Bounded spool (codec) session, driven through the coordinator's encoding phase (ADR 0017).
-- [ ] Digest scans (a streaming digest contract) and encoding finalization (header and digest writes), driven through the coordinator.
+- [x] Bounded digest scans: the verified chunk cursor, with a host streaming provider driven through the coordinator (ADR 0018).
+- [ ] Encoding finalization: the digest values written into the header, as a bounded unit under the coordinator.
 - [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage.
 - [x] Latched decoder errors: the public `Stream` handle latches its first error (ADR 0015).
 - [ ] Pure lifecycle and generational capabilities; tentative versus final

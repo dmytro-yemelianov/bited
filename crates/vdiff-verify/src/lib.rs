@@ -106,6 +106,15 @@ pub mod roots {
     pub fn scrub(buf: &mut [u8], next: usize, grant: usize) -> (usize, usize) {
         vdiff_kernel::cleanup::scrub(buf, next, grant)
     }
+    pub fn digest_start(total: usize) -> vdiff_kernel::digest::Scan {
+        vdiff_kernel::digest::start(total)
+    }
+    pub fn digest_advance(
+        s: vdiff_kernel::digest::Scan,
+        grant: usize,
+    ) -> (usize, vdiff_kernel::digest::Scan) {
+        vdiff_kernel::digest::advance(s, grant)
+    }
     pub fn written(a: &Applier) -> usize {
         vdiff_check::vdp1::written(a)
     }

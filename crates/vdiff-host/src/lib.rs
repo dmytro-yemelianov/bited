@@ -16,6 +16,7 @@ use vdiff_contracts::workspace::{
 };
 use vdiff_engine::sliced;
 use vdiff_kernel::cleanup::scrub;
+use vdiff_kernel::digest::{self as digest_scan, Scan};
 use vdiff_kernel::workspace::reference_storage;
 use vdiff_kernel::{coordinator, fuel, initialization};
 
@@ -498,12 +499,12 @@ impl JobCoordinator {
 
     /// Admits the plan against `out` as `spool` does, then enters the encoding
     /// phase. Admission errors leave the output unchanged and the phase as it was.
-    pub fn start_encoding<'a>(
+    pub fn start_encoding<'a, 'b>(
         &'a mut self,
-        validated: ValidatedPlan<'a>,
+        validated: ValidatedPlan<'b>,
         limits: vdiff_contracts::vdp1::Limits,
-        out: &'a mut [u8],
-    ) -> Result<JobEncoding<'a>, WorkspaceFailure> {
+        out: &'b mut [u8],
+    ) -> Result<JobEncoding<'a, 'b>, WorkspaceFailure> {
         let state =
             encoding::spool_start(&validated, limits, out).map_err(WorkspaceFailure::Encode)?;
         self.enter_encoding()?;
@@ -511,6 +512,30 @@ impl JobCoordinator {
             validated,
             out,
             state,
+            coordinator: &mut self.coordinator,
+            job: self.job,
+            budget_fault: None,
+        })
+    }
+
+    /// Starts a bounded digest of `input`, which the encoding phase may run before
+    /// the job finishes. The coordinator must be in the encoding phase.
+    pub fn start_digest<'a, 'b, D: StreamingDigest>(
+        &'a mut self,
+        provider: &'b D,
+        input: &'b [u8],
+    ) -> Result<JobDigest<'a, 'b, D>, WorkspaceFailure> {
+        if !matches!(
+            coordinator::snapshot(&self.coordinator).phase,
+            Phase::Encoding
+        ) {
+            return Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase));
+        }
+        Ok(JobDigest {
+            provider,
+            input,
+            scan: digest_scan::start(input.len()),
+            state: Some(provider.begin()),
             coordinator: &mut self.coordinator,
             job: self.job,
             budget_fault: None,
@@ -769,16 +794,16 @@ impl<'a> JobChecking<'a> {
 /// The encoding phase stages one admitted plan into the job's buffer. Each
 /// advance reserves a grant from the owned ledger, with the next unit's cost as
 /// the minimum, and settles the bytes actually written.
-pub struct JobEncoding<'a> {
-    validated: ValidatedPlan<'a>,
-    out: &'a mut [u8],
+pub struct JobEncoding<'a, 'b> {
+    validated: ValidatedPlan<'b>,
+    out: &'b mut [u8],
     state: SpoolState,
     coordinator: &'a mut coordinator::Coordinator,
     job: JobRef,
     budget_fault: Option<CoordinatorError>,
 }
 
-impl<'a> JobEncoding<'a> {
+impl<'a, 'b> JobEncoding<'a, 'b> {
     pub fn snapshot(&self) -> CoordinatorSnapshot {
         coordinator::snapshot(self.coordinator)
     }
@@ -815,7 +840,7 @@ impl<'a> JobEncoding<'a> {
 
     /// Yields the staged buffer only from a completed session. An incomplete
     /// session yields nothing; it is released without exposing any bytes.
-    pub fn into_staged(self) -> Option<Result<&'a mut [u8], WorkspaceFailure>> {
+    pub fn into_staged(self) -> Option<Result<&'b mut [u8], WorkspaceFailure>> {
         if let Some(error) = self.budget_fault {
             return Some(Err(WorkspaceFailure::Coordinator(error)));
         }
@@ -823,6 +848,69 @@ impl<'a> JobEncoding<'a> {
             None => Some(Ok(self.out)),
             Some(_) => None,
         }
+    }
+}
+
+/// A host digest that consumes its input in chunks. The core never implements it:
+/// the digest is the chosen function of exactly the bytes supplied (ADR 0018).
+pub trait StreamingDigest {
+    type State;
+    fn begin(&self) -> Self::State;
+    fn update(&self, state: &mut Self::State, bytes: &[u8]);
+    fn finish(&self, state: Self::State) -> [u8; 32];
+}
+
+/// Digests one input in the encoding phase. The verified scan reports each chunk
+/// and its length is the work, charged to the ledger before the bytes are fed.
+pub struct JobDigest<'a, 'b, D: StreamingDigest> {
+    provider: &'b D,
+    input: &'b [u8],
+    scan: Scan,
+    state: Option<D::State>,
+    coordinator: &'a mut coordinator::Coordinator,
+    job: JobRef,
+    budget_fault: Option<CoordinatorError>,
+}
+
+impl<'a, 'b, D: StreamingDigest> JobDigest<'a, 'b, D> {
+    /// Feeds at most `requested` bytes, never more than the grant it reserves, and
+    /// settles the bytes actually fed. A finished scan reserves nothing.
+    pub fn advance(mut self, requested: usize) -> (Result<usize, WorkspaceFailure>, Self) {
+        if let Some(error) = self.budget_fault {
+            return (Err(WorkspaceFailure::Coordinator(error)), self);
+        }
+        if digest_scan::done(self.scan) {
+            return (Ok(0), self);
+        }
+        let grant = match coordinator::reserve(self.coordinator, self.job, requested, 1) {
+            Ok(grant) => grant,
+            Err(error) => return (Err(WorkspaceFailure::Coordinator(error)), self),
+        };
+        let at = digest_scan::offset(self.scan);
+        let (chunk, scan) = digest_scan::advance(self.scan, grant);
+        self.scan = scan;
+        if let Some(state) = self.state.as_mut() {
+            self.provider.update(state, &self.input[at..at + chunk]);
+        }
+        match coordinator::settle(self.coordinator, self.job, chunk) {
+            Ok(()) => (Ok(chunk), self),
+            Err(error) => {
+                self.budget_fault = Some(error);
+                (Err(WorkspaceFailure::Coordinator(error)), self)
+            }
+        }
+    }
+
+    /// Yields the digest only once every byte has been fed.
+    pub fn into_digest(mut self) -> Option<Result<[u8; 32], WorkspaceFailure>> {
+        if let Some(error) = self.budget_fault {
+            return Some(Err(WorkspaceFailure::Coordinator(error)));
+        }
+        if !digest_scan::done(self.scan) {
+            return None;
+        }
+        let state = self.state.take()?;
+        Some(Ok(self.provider.finish(state)))
     }
 }
 
@@ -2106,5 +2194,98 @@ mod coordinator_tests {
         ));
         assert_eq!(out, vec![0x56; 600]);
         assert_eq!(phase_name(job_coord.snapshot().phase), "preparing");
+    }
+    /// A test provider that records the bytes and the chunk lengths it is fed. Its
+    /// digest depends on the bytes alone, so it is the same whatever the chunking.
+    struct RecordingDigest;
+    impl StreamingDigest for RecordingDigest {
+        type State = (Vec<u8>, Vec<usize>);
+        fn begin(&self) -> Self::State {
+            (Vec::new(), Vec::new())
+        }
+        fn update(&self, state: &mut Self::State, bytes: &[u8]) {
+            state.0.extend_from_slice(bytes);
+            state.1.push(bytes.len());
+        }
+        fn finish(&self, state: Self::State) -> [u8; 32] {
+            let mut out = [0u8; 32];
+            out[..8].copy_from_slice(&(state.0.len() as u64).to_le_bytes());
+            let checksum = state.0.iter().enumerate().fold(0u64, |acc, (i, b)| {
+                acc.wrapping_add((i as u64 + 1) * *b as u64)
+            });
+            out[8..16].copy_from_slice(&checksum.to_le_bytes());
+            out
+        }
+    }
+
+    fn expected_digest(bytes: &[u8]) -> [u8; 32] {
+        RecordingDigest.finish((bytes.to_vec(), vec![bytes.len()]))
+    }
+
+    /// Digests `input` through the encoding phase in grants of `grants`, and
+    /// checks that the provider saw each byte once, in order, within each grant.
+    fn digest_through(job_coord: &mut JobCoordinator, input: &[u8], grants: &[usize]) -> [u8; 32] {
+        let mut digest = job_coord
+            .start_digest(&RecordingDigest, input)
+            .unwrap_or_else(|_| panic!("digest"));
+        let mut k = 0;
+        loop {
+            assert!(k < 1000, "a grant pattern must finish");
+            let requested = grants[k % grants.len()];
+            k += 1;
+            let (result, next) = digest.advance(requested);
+            digest = next;
+            match result {
+                Ok(fed) => assert!(fed <= requested, "fed within the grant"),
+                Err(_) => panic!("digest advance"),
+            }
+            if fed_all(&digest) {
+                break;
+            }
+        }
+        match digest.into_digest() {
+            Some(Ok(value)) => value,
+            _ => panic!("a finished digest yields its value"),
+        }
+    }
+
+    fn fed_all<D: StreamingDigest>(digest: &JobDigest<'_, '_, D>) -> bool {
+        digest_scan::done(digest.scan)
+    }
+
+    #[test]
+    fn digest_feeds_each_input_once_in_order_under_one_ledger() {
+        let (source, target, spans, plimits) = encoding_fixture();
+        let validated = validate(&source, &target, &spans, PolicyId::Unspecified)
+            .unwrap_or_else(|_| panic!("valid plan"));
+        let mut job_coord = JobCoordinator::admit(job(), 2, 2, limits(), 5000, 100)
+            .unwrap_or_else(|_| panic!("admit"));
+        job_coord
+            .enter_diffing()
+            .unwrap_or_else(|_| panic!("diffing"));
+        job_coord
+            .enter_checking()
+            .unwrap_or_else(|_| panic!("checking"));
+        let mut out = vec![0x56; 600];
+        let session = job_coord
+            .start_encoding(validated, plimits, &mut out)
+            .unwrap_or_else(|_| panic!("start"));
+        let (report, session) = session.advance(1000);
+        assert!(report.is_ok());
+        let _ = session;
+        let source_digest = digest_through(&mut job_coord, &source, &[7, 64, 1000]);
+        assert_eq!(source_digest, expected_digest(&source));
+        let target_digest = digest_through(&mut job_coord, &target, &[1, 300]);
+        assert_eq!(target_digest, expected_digest(&target));
+    }
+
+    #[test]
+    fn digest_requires_its_phase() {
+        let mut job_coord = JobCoordinator::admit(job(), 2, 2, limits(), 1000, 100)
+            .unwrap_or_else(|_| panic!("admit"));
+        assert!(matches!(
+            job_coord.start_digest(&RecordingDigest, b"abc"),
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase))
+        ));
     }
 }

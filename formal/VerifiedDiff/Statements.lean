@@ -1,6 +1,7 @@
 import VerifiedDiff.Refinement.Abstraction
 import VerifiedDiff.Spec.Plan
 import VerifiedDiff.Spec.Cleanup
+import VerifiedDiff.Spec.Digest
 
 /-! The reviewed M0, M1a, M1b and M1c claims as propositions. This module imports only
     the generated model, the specification and the abstraction functions, so
@@ -285,6 +286,27 @@ def SpoolDoneMatchesSpool : Prop :=
         x.2.val.map (·.val) =
           Spec.write (out.val.map (·.val)) 0
             (Spec.Encoding.staged (p.target.val.map (·.val)) (p.spans.val.map absSpan)) ⦄
+
+/-- One bounded digest advance reports the specification's chunk, the grant or the
+    bytes left, and moves the offset by exactly that chunk. -/
+def DigestAdvanceRefines : Prop :=
+  ∀ (s : vdiff_kernel.digest.Scan) (grant : Usize), s.offset.val ≤ s.total.val →
+    vdiff_kernel.digest.advance s grant ⦃ r s' =>
+      r.val = min grant.val (s.total.val - s.offset.val) ∧
+      s'.total.val = s.total.val ∧
+      s'.offset.val = s.offset.val + r.val ⦄
+
+/-- The bytes a scan feeds are the input's prefix of the granted total, in order
+    and once each, whatever the grant sequence. -/
+def DigestScanPartition : Prop :=
+  ∀ {α : Type} (input : List α) (total : Nat) (gs : List Nat),
+    VerifiedDiff.Spec.Digest.fed input total gs = input.take (min total gs.sum)
+
+/-- Grants that reach the end of an input of the total length feed the whole
+    input. -/
+def DigestScanComplete : Prop :=
+  ∀ {α : Type} (input : List α) (total : Nat) (gs : List Nat), input.length = total →
+    total ≤ gs.sum → VerifiedDiff.Spec.Digest.fed input total gs = input
 
 /-- Caller-driven application. A fresh applier is well formed for any staging
     buffer; applying an event that `next` reported, with the decoder it

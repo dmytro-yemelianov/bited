@@ -4,6 +4,7 @@
 pub mod admission;
 pub mod cleanup;
 pub mod coordinator;
+pub mod digest;
 pub mod fuel;
 pub mod initialization;
 pub mod workspace;

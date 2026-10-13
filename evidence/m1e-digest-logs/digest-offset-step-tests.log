@@ -1,0 +1,31 @@
+   Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/digest.rs (target/aarch64-apple-darwin/debug/deps/digest-63aca47cbfe94d2b)
+
+running 2 tests
+test zero_grant_reports_nothing_and_a_finished_scan_stays_finished ... FAILED
+test chunks_partition_every_input_under_every_grant_pattern ... FAILED
+
+failures:
+
+---- zero_grant_reports_nothing_and_a_finished_scan_stays_finished stdout ----
+
+thread 'zero_grant_reports_nothing_and_a_finished_scan_stays_finished' panicked at crates/vdiff-kernel/tests/digest.rs:51:5:
+assertion failed: done(scan)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- chunks_partition_every_input_under_every_grant_pattern stdout ----
+
+thread 'chunks_partition_every_input_under_every_grant_pattern' panicked at crates/vdiff-kernel/tests/digest.rs:16:9:
+assertion `left == right` failed: offset moves by the chunk
+  left: 2
+ right: 1
+
+
+failures:
+    chunks_partition_every_input_under_every_grant_pattern
+    zero_grant_reports_nothing_and_a_finished_scan_stays_finished
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vdiff-kernel --test digest`
