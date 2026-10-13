@@ -902,4 +902,74 @@ decreasing_by all_goals scalar_decr_tac
     · intro r e; cases e
   · simp [absControl, absPhase, Spec.Vdp1.Control.initial]
 
+/-- A latched stream returns its first error again and does not move. -/
+@[step] theorem stream_next_latched (s : vdp1.Stream) (chunk : Slice U8)
+    (e : vdiff_contracts.vdp1.DecodeError) (h : s.failed = some e) :
+    vdp1.stream_next s chunk ⦃ r s' => r = .Err e ∧ s' = s ⦄ := by
+  unfold vdp1.stream_next
+  rw [h]
+  simp [WP.spec_ok]
+
+/-- A latched stream reports its first error at end of input. -/
+@[step] theorem stream_finish_latched (s : vdp1.Stream) (e : vdiff_contracts.vdp1.DecodeError)
+    (h : s.failed = some e) :
+    vdp1.stream_finish s ⦃ r => r = .Err e ⦄ := by
+  unfold vdp1.stream_finish
+  rw [h]
+  simp [WP.spec_ok]
+
+/-- Both latched claims: the stream repeats the error for `next` and for `finish`. -/
+theorem stream_latched (s : vdp1.Stream) (chunk : Slice U8) (e : vdiff_contracts.vdp1.DecodeError)
+    (h : s.failed = some e) :
+    vdp1.stream_next s chunk ⦃ r s' => r = .Err e ∧ s' = s ⦄ ∧
+      vdp1.stream_finish s ⦃ r => r = .Err e ⦄ :=
+  ⟨stream_next_latched s chunk e h, stream_finish_latched s e h⟩
+
+/-- An unlatched stream refines the core `next`, and latches exactly the error
+    the core reports. -/
+@[step] theorem stream_next_refines (s : vdp1.Stream) (chunk : Slice U8) (wf : Wf s.decoder)
+    (live : s.failed = none) :
+    vdp1.stream_next s chunk ⦃ r s' => s'.decoder.limits = s.decoder.limits ∧
+      (match r with
+      | .Ok _ => s'.failed = none
+      | .Err e => s'.failed = some e) ∧
+      match r with
+      | .Ok (k, ev) => Wf s'.decoder ∧ k.val ≤ chunk.length ∧ (0 < chunk.length → 0 < k.val) ∧
+          (ev = none → k.val = chunk.length) ∧ EventShape 0 k.val s'.decoder ev ∧
+          Spec.Vdp1.run (absLimits s.decoder.limits) (absControl s.decoder)
+              ((chunk.val.take k.val).map (·.val)) =
+            .ok (absControl s'.decoder, absEvents chunk.val s'.decoder ev)
+      | .Err e => Wf s'.decoder ∧ ∃ k, k ≤ chunk.length ∧
+          Spec.Vdp1.run (absLimits s.decoder.limits) (absControl s.decoder)
+              ((chunk.val.take k).map (·.val)) = .error (absDecodeError e) ⦄ := by
+  unfold vdp1.stream_next
+  rw [live]
+  dsimp only
+  apply WP.spec_bind (next_refines s.decoder chunk wf)
+  rintro ⟨r, d'⟩ ⟨hlim, hr⟩
+  rcases r with ⟨k, ev⟩ | e
+  · dsimp only at hr
+    step*
+  · dsimp only at hr
+    step*
+
+/-- At end of input an unlatched stream reports the core `finish` result. -/
+@[step] theorem stream_finish_refines (s : vdp1.Stream) (wf : Wf s.decoder) (live : s.failed = none) :
+    vdp1.stream_finish s ⦃ r => (match r with
+      | .Ok () => .ok ()
+      | .Err e => .error (absDecodeError e)) = Spec.Vdp1.finish (absControl s.decoder) ⦄ := by
+  unfold vdp1.stream_finish
+  rw [live]
+  exact finish_refines s.decoder wf
+
+/-- A new stream is unlatched, with the core initial decoder. -/
+@[step] theorem stream_decoder_spec (limits : vdiff_contracts.vdp1.Limits) :
+    vdp1.stream limits ⦃ s => s.failed = none ∧ s.decoder.limits = limits ∧ Wf s.decoder ∧
+      absControl s.decoder = Spec.Vdp1.Control.initial ⦄ := by
+  unfold vdp1.stream
+  apply WP.spec_bind (decoder_spec limits)
+  rintro d ⟨hlim, hwf, hinit⟩
+  simp only [WP.spec_ok]
+  exact ⟨trivial, hlim, hwf, hinit⟩
+
 end VerifiedDiff.Refinement

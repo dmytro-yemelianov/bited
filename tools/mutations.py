@@ -795,6 +795,54 @@ def encoding_mutations(dest, command):
     encoding_spec_mutations(dest, command)
 
 
+def stream_mutations(dest, command):
+    """The latched stream handle: each mutant replaces one value (the recorded
+    error, the latched return or the finish report) and keeps the branch
+    structure, so a failure is a semantic goal in the stream refinement and a
+    failed native test, not a proof-shape mismatch. A weakened binding must
+    fail the Contract build, and the restored tree must pass again."""
+    rust = dest / "crates/vdiff-check/src/vdp1.rs"
+    original = rust.read_text()
+    semantic = ("unsolved goals", "omega could not prove", "scalar_tac failed")
+    cases = [
+        ("stream-recorded-error", "            s.failed = Some(e);\n            Err(e)\n",
+         "            s.failed = Some(DecodeError::Truncated);\n            Err(e)\n"),
+        ("stream-recorded-none", "            s.failed = Some(e);\n", "            s.failed = None;\n"),
+        ("stream-latched-return", "    if let Some(e) = s.failed {\n        return Err(e);\n    }",
+         "    if let Some(e) = s.failed {\n        return Err(DecodeError::Truncated);\n    }"),
+        ("stream-finish-report", "        Some(e) => Err(e),\n        None => finish(&s.decoder),",
+         "        Some(_) => Err(DecodeError::Truncated),\n        None => finish(&s.decoder),"),
+    ]
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            rust.write_text(original.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Vdp1"], False, semantic)
+            command(name + "-tests", ["python3", "tools/verify.py", "test"], False,
+                    ("panicked at crates/vdiff-check/tests/vdp1.rs",))
+    finally:
+        rust.write_text(original)
+    command("stream-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("stream-restore-proof", ["lake", "build", "VerifiedDiff.Refinement.Vdp1"], True)
+    command("stream-restore-tests", ["python3", "tools/verify.py", "test"], True)
+    # The vacuous argument goes on the refinement the binding uses, so the
+    # reviewed statement no longer matches and the Contract build fails.
+    refinement = dest / "formal/VerifiedDiff/Refinement/Vdp1.lean"
+    original_refinement = refinement.read_text()
+    anchor = "theorem stream_latched (s : vdp1.Stream)"
+    if original_refinement.count(anchor) != 1:
+        raise RuntimeError("mutation anchor stream-weakened-binding is ambiguous or missing")
+    try:
+        refinement.write_text(original_refinement.replace(anchor, "theorem stream_latched (vacuous : False) (s : vdp1.Stream)"))
+        command("stream-weakened-binding", ["lake", "build", "VerifiedDiff.Contract"], False,
+                "error: formal/VerifiedDiff/Contract.lean:")
+    finally:
+        refinement.write_text(original_refinement)
+    command("stream-restore-binding", ["lake", "build", "VerifiedDiff.Contract"], True)
+
+
 def run_mutations(root, logs, review_record):
     """Run every mutation, writing logs to `logs`, a milestone-specific directory."""
     records = []
@@ -986,6 +1034,7 @@ def run_mutations(root, logs, review_record):
         normalization_proofs.write_text(original_proofs)
         normalization.write_text(original_normalization)
         normalizer.write_text(original_normalizer)
+        stream_mutations(dest, command)
         # M1b decoder and applier mutants, under the same three requirements.
         codec = dest / "crates/vdiff-check/src/vdp1.rs"
         original_codec = codec.read_text()

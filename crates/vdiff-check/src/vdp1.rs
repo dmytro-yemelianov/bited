@@ -7,8 +7,8 @@ const FIXED: [u8; 16] = [
     0x56, 0x44, 0x50, 0x41, 0x54, 0x43, 0x48, 0x00, 1, 0, 0, 0, 1, 0, 0, 0,
 ];
 
-/// Bounded streaming decoder state. Fields are private: every state a caller
-/// can hold comes from `decoder` and `next`.
+/// Bounded decoder state behind `Stream`. Fields are private, and the stepping
+/// functions are crate-private: callers hold a `Stream`, which latches errors.
 pub struct Decoder {
     limits: Limits,
     header_bytes: [u8; 144],
@@ -22,7 +22,7 @@ pub struct Decoder {
     payload: u64,
 }
 
-pub fn decoder(limits: Limits) -> Decoder {
+pub(crate) fn decoder(limits: Limits) -> Decoder {
     Decoder {
         limits,
         header_bytes: [0; 144],
@@ -296,9 +296,10 @@ fn literal_run(
 /// Consumes bytes of `chunk` until one event is available or the chunk ends.
 /// Returns the number of bytes consumed and the event, if any. Literal
 /// events are ranges of `chunk` ending at the returned count. A chunk boundary
-/// may fall anywhere. After an error the stream is invalid: discard the
-/// decoder; it stays well formed, so further calls cannot panic.
-pub fn next(d: &mut Decoder, chunk: &[u8]) -> Result<(usize, Option<Event>), DecodeError> {
+/// may fall anywhere. After an error the state is partly advanced and the
+/// stream is invalid; it stays well formed, so further calls cannot panic.
+/// `stream_next` latches the error so that no caller steps past it.
+pub(crate) fn next(d: &mut Decoder, chunk: &[u8]) -> Result<(usize, Option<Event>), DecodeError> {
     next_at(d, chunk, 0)
 }
 
@@ -322,10 +323,9 @@ fn next_at(
     Ok((i, None))
 }
 
-/// End of input: everything declared must have been read. Only meaningful if
-/// `next` never returned an error: errors do not latch, so after one the
-/// caller discards the decoder rather than calling `finish`.
-pub fn finish(d: &Decoder) -> Result<(), DecodeError> {
+/// End of input: everything declared must have been read. `stream_finish`
+/// reports a latched error before calling this.
+pub(crate) fn finish(d: &Decoder) -> Result<(), DecodeError> {
     if d.header_len < 144
         || !matches!(d.phase, Phase::Opcode)
         || d.payload < d.header.payload_length
@@ -342,6 +342,51 @@ pub fn finish(d: &Decoder) -> Result<(), DecodeError> {
         return Err(DecodeError::TargetLength);
     }
     Ok(())
+}
+
+/// A streaming decoder handle. The first error it reports is latched: later
+/// `stream_next` calls return that error without consuming bytes or reporting
+/// events, and `stream_finish` returns it, so no caller steps past a failure.
+pub struct Stream {
+    decoder: Decoder,
+    failed: Option<DecodeError>,
+}
+
+pub fn stream(limits: Limits) -> Stream {
+    Stream {
+        decoder: decoder(limits),
+        failed: None,
+    }
+}
+
+impl Stream {
+    /// The decoder state, for `header_bytes` and `apply_event`.
+    pub fn decoder(&self) -> &Decoder {
+        &self.decoder
+    }
+}
+
+/// Consumes bytes of `chunk` as `next` does, latching the first error.
+pub fn stream_next(s: &mut Stream, chunk: &[u8]) -> Result<(usize, Option<Event>), DecodeError> {
+    if let Some(e) = s.failed {
+        return Err(e);
+    }
+    match next(&mut s.decoder, chunk) {
+        Ok(r) => Ok(r),
+        Err(e) => {
+            s.failed = Some(e);
+            Err(e)
+        }
+    }
+}
+
+/// End of input: a latched error is reported first, then the declared lengths
+/// are checked as `finish` does.
+pub fn stream_finish(s: &Stream) -> Result<(), DecodeError> {
+    match s.failed {
+        Some(e) => Err(e),
+        None => finish(&s.decoder),
+    }
 }
 
 /// Positions in the source and in the staging buffer.
@@ -411,7 +456,7 @@ fn apply_literal(
     Ok(())
 }
 
-/// Applies one event from `next` on `chunk`. Header events are checked with
+/// Applies one event from `stream_next` on `chunk`. Header events are checked with
 /// `check_header`. Partial output on error is invalid staging data.
 pub fn apply_event(
     a: &mut Applier,

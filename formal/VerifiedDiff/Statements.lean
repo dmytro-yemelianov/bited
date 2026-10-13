@@ -167,6 +167,45 @@ def Vdp1FinishRefines : Prop :=
       | .Ok () => .ok ()
       | .Err e => .error (absDecodeError e)) = VerifiedDiff.Spec.Vdp1.finish (absControl d) ⦄
 
+/-- A new stream is unlatched, with the core initial decoder. -/
+def Vdp1StreamDecoderInit : Prop :=
+  ∀ limits : vdiff_contracts.vdp1.Limits,
+    vdp1.stream limits ⦃ s => s.failed = none ∧ s.decoder.limits = limits ∧ Wf s.decoder ∧
+      absControl s.decoder = VerifiedDiff.Spec.Vdp1.Control.initial ⦄
+
+/-- A latched stream repeats its first error: `stream_next` returns that error
+    and leaves the stream unchanged, and `stream_finish` reports it. -/
+def Vdp1StreamLatched : Prop :=
+  ∀ (s : vdp1.Stream) (chunk : Slice U8) (e : vdiff_contracts.vdp1.DecodeError),
+    s.failed = some e →
+      vdp1.stream_next s chunk ⦃ r s' => r = .Err e ∧ s' = s ⦄ ∧
+        vdp1.stream_finish s ⦃ r => r = .Err e ⦄
+
+/-- An unlatched stream refines `next` on its decoder, and latches exactly the
+    error the core reports. -/
+def Vdp1StreamNextRefines : Prop :=
+  ∀ (s : vdp1.Stream) (chunk : Slice U8), Wf s.decoder → s.failed = none →
+    vdp1.stream_next s chunk ⦃ r s' => s'.decoder.limits = s.decoder.limits ∧
+      (match r with
+      | .Ok _ => s'.failed = none
+      | .Err e => s'.failed = some e) ∧
+      match r with
+      | .Ok (k, ev) => Wf s'.decoder ∧ k.val ≤ chunk.length ∧ (0 < chunk.length → 0 < k.val) ∧
+          (ev = none → k.val = chunk.length) ∧ EventShape 0 k.val s'.decoder ev ∧
+          VerifiedDiff.Spec.Vdp1.run (absLimits s.decoder.limits) (absControl s.decoder)
+              ((chunk.val.take k.val).map (·.val)) =
+            .ok (absControl s'.decoder, absEvents chunk.val s'.decoder ev)
+      | .Err e => Wf s'.decoder ∧ ∃ k, k ≤ chunk.length ∧
+          VerifiedDiff.Spec.Vdp1.run (absLimits s.decoder.limits) (absControl s.decoder)
+              ((chunk.val.take k).map (·.val)) = .error (absDecodeError e) ⦄
+
+/-- An unlatched stream reports the core `finish` result at end of input. -/
+def Vdp1StreamFinishRefines : Prop :=
+  ∀ (s : vdp1.Stream), Wf s.decoder → s.failed = none →
+    vdp1.stream_finish s ⦃ r => (match r with
+      | .Ok () => .ok ()
+      | .Err e => .error (absDecodeError e)) = VerifiedDiff.Spec.Vdp1.finish (absControl s.decoder) ⦄
+
 /-- Caller-driven application. A fresh applier is well formed for any staging
     buffer; applying an event that `next` reported, with the decoder it
     returned, is the specification's event application and keeps the applier

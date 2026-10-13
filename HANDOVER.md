@@ -447,6 +447,40 @@ decoder latching, lifecycle and capabilities, publication, CLI, the full
 historical mutation suite and independent review remain pending. No M1e tag is
 present.
 
+## M1e latched decoder errors
+
+ADR 0015 latches decoder errors in a public `Stream` handle. `stream(limits)`
+opens it, `stream_next` advances it and latches the first error, and
+`stream_finish` reports the latched error before the declared-length checks.
+While latched, `stream_next` returns the same error with no progress, no event
+and no state change. `Decoder`, `decoder`, `next` and `finish` are crate-private,
+so no caller outside the crate can step past a failure. `apply_patch` keeps
+driving the core directly; it returns on the first error and never latches.
+
+The latch lives in the handle, not in `Decoder`. The closed core proofs are
+unchanged, and the new obligations are wrapper claims: `vdp1-stream-decoder`,
+`vdp1-stream-latched`, `vdp1-stream-next` and `vdp1-stream-finish`.
+`stream_finish` is a pure check and does not latch: called on partial input it
+reports `Truncated`, and more bytes may still be fed.
+
+Public surface: `decoder`, `next` and `finish` are replaced by `stream`,
+`stream_next` and `stream_finish`. `header_bytes` and `apply_event` take
+`stream.decoder()`. A rejected header now reports `LimitExceeded` from
+`stream_finish`; before, it reported `Truncated`, because errors did not latch.
+
+Evidence is in `evidence/m1e-latched-decoder.json` and
+`evidence/m1e-latched-decoder-logs/`: 19 steps. They cover the clean control,
+four shape-preserving mutants (latched error, latched return, error not
+recorded, finish report), each rejected by a Lean semantic goal and by the
+native tests `latched_errors_repeat` and `limit_rejection_does_not_complete_the_header`, the restore, a weakened binding rejected at
+the Contract build, and the restored verify. The native test feeds every failing
+shared fixture to the handle until its first error, then feeds the whole patch
+again twice. The full
+`verify` and `test` gates pass. M1e remains open: codec, digest and cleanup
+scans, job-wide snapshot and staging, lifecycle and capabilities, publication and
+CLI, the full historical mutation suite and independent review remain pending.
+No M1e tag is present.
+
 ## M1d foundation and Rust checker implemented
 
 - `Spec/Plan.lean` and `Proofs/Plan.lean` define and prove strict checking, exact coverage, the bridge from M1c reconstruction to strict validity, and lowering to the existing VDP1 `Document`.
@@ -617,7 +651,7 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
 - [x] Checking phase under the job coordinator: owned ledger, composed DP and checking (ADR 0014).
 - [ ] Bounded codec/digest/cleanup scans, driven through the coordinator.
 - [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage.
-- [ ] Latched decoder errors.
+- [x] Latched decoder errors: the public `Stream` handle latches its first error (ADR 0015).
 - [ ] Pure lifecycle and generational capabilities; tentative versus final
   validation, cancellation cutoff, checked identity exhaustion and single-use
   commit bound to the exact sealed artifact and destination authorization.
@@ -635,7 +669,6 @@ These are in the plan's M1e row or the ADRs:
 - fuel accounting and sliced execution of the reference diff (section 5.3);
 - admission that enforces the configured cell or workspace limit before allocating the solver's table;
 - settling multi-crate extraction, and moving `dp` from `vdiff-check` to an engine crate before the kernel depends on `vdiff-check` (section 11.1);
-- latching decoder errors: today a caller must discard the decoder after an error (M1b);
 - tentative versus final admission, cancellation, and commit tests (plan, end of the slices section).
 
 ## How each milestone was run

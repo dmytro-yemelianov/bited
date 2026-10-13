@@ -188,9 +188,12 @@ budget, and grant partitions are observationally equal. The extracted session an
 `validate` refine it, with nine semantic mutants checked (`evidence/m1e-checking.json`).
 ADR 0014 drives checking under the job's owned ledger: a completed DP candidate
 enters the checking phase, every unit is reserved and settled, and only a completed
-session yields the validated handle. M1e remains open; next are bounded
-codec/digest/cleanup scans, job-wide snapshot/staging admission and kernel transitions.
-No M1e closure or release is claimed.
+session yields the validated handle. ADR 0015 latches decoder errors in the public
+`Stream` handle: the first `stream_next` error is repeated, with no progress, and
+`stream_finish` reports it; the stepping functions are crate-private, and the new
+obligations are wrapper lemmas over the closed core proofs. M1e remains open; next are
+bounded codec/digest/cleanup scans, job-wide snapshot/staging admission and kernel
+transitions. No M1e closure or release is claimed.
 
 M1b's streaming proof connects arbitrary chunk partitions to the semantic `PatchDocument`; large ADD literals never require a matching in-memory allocation. Test truncation and boundaries inside headers, length fields and literals. M1e distinguishes tentative header/plan admission from final artifact validation. Test cancellation before and after the single-use commit authorization, duplicate commit events and generation exhaustion.
 

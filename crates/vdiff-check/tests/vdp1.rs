@@ -1,6 +1,6 @@
 use vdiff_check::apply;
 use vdiff_check::vdp1::{
-    applier, apply_event, apply_patch, decoder, finish, header_bytes, next, written,
+    applier, apply_event, apply_patch, header_bytes, stream, stream_finish, stream_next, written,
 };
 use vdiff_contracts::patch::{Op, PatchProgram};
 use vdiff_contracts::span::Kind;
@@ -42,7 +42,7 @@ type Decoded = (Vec<String>, Vec<u8>, Vec<u8>);
 /// Feeds `bytes` in the given chunks through the streaming API and
 /// reassembles the spans, literals and digest fields from the events.
 fn decode(bytes: &[u8], limits: Limits, cuts: &[usize]) -> Result<Decoded, DecodeError> {
-    let mut d = decoder(limits);
+    let mut d = stream(limits);
     let mut spans = vec![];
     let mut literals = vec![];
     let mut headers = 0;
@@ -50,12 +50,12 @@ fn decode(bytes: &[u8], limits: Limits, cuts: &[usize]) -> Result<Decoded, Decod
     for &end in cuts.iter().chain([bytes.len()].iter()) {
         let mut rest = &bytes[begin..end.max(begin)];
         while !rest.is_empty() {
-            let (k, ev) = next(&mut d, rest)?;
+            let (k, ev) = stream_next(&mut d, rest)?;
             assert!(k > 0 && k <= rest.len(), "progress");
             match ev {
                 Some(Event::Header(h)) => {
                     headers += 1;
-                    let bytes = header_bytes(&d);
+                    let bytes = header_bytes(d.decoder());
                     let field =
                         |at: usize| u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap());
                     assert_eq!(h.source_length, field(16));
@@ -80,9 +80,9 @@ fn decode(bytes: &[u8], limits: Limits, cuts: &[usize]) -> Result<Decoded, Decod
         }
         begin = end.max(begin);
     }
-    finish(&d)?;
+    stream_finish(&d)?;
     assert_eq!(headers, 1);
-    Ok((spans, literals, header_bytes(&d)[48..].to_vec()))
+    Ok((spans, literals, header_bytes(d.decoder())[48..].to_vec()))
 }
 
 fn rows() -> Vec<Vec<&'static str>> {
@@ -193,27 +193,27 @@ fn apply_error(e: PatchError) -> String {
 }
 
 /// The streaming API driven by hand over fixed-size chunks.
-fn stream(
+fn apply_streamed(
     source: &[u8],
     patch: &[u8],
     out: &mut [u8],
     limits: Limits,
     size: usize,
 ) -> Result<usize, PatchError> {
-    let mut d = decoder(limits);
+    let mut d = stream(limits);
     let mut a = applier();
     for chunk in patch.chunks(size.max(1)) {
         let mut at = 0;
         while at < chunk.len() {
-            let (k, ev) = next(&mut d, &chunk[at..]).map_err(PatchError::Decode)?;
+            let (k, ev) = stream_next(&mut d, &chunk[at..]).map_err(PatchError::Decode)?;
             if let Some(ev) = ev {
-                apply_event(&mut a, &d, source, out, &chunk[at..], ev)
+                apply_event(&mut a, d.decoder(), source, out, &chunk[at..], ev)
                     .map_err(PatchError::Apply)?;
             }
             at += k;
         }
     }
-    finish(&d).map_err(PatchError::Decode)?;
+    stream_finish(&d).map_err(PatchError::Decode)?;
     Ok(written(&a))
 }
 
@@ -244,7 +244,7 @@ fn shared_fixtures_apply() {
             assert!(out[n..].iter().all(|b| *b == 0xcc), "{} frame", row[0]);
             for size in [1, 2, 5, 64] {
                 let mut streamed = vec![0xcc; target.len() + spare];
-                let m = stream(&source, &patch, &mut streamed, limits, size)
+                let m = apply_streamed(&source, &patch, &mut streamed, limits, size)
                     .unwrap_or_else(|e| panic!("{} stream: {}", row[0], apply_error(e)));
                 assert_eq!(m, n, "{}", row[0]);
                 assert_eq!(streamed, out, "{} stream", row[0]);
@@ -291,16 +291,16 @@ fn error_precedence_follows_stream_order() {
     ));
 }
 
-/// A rejected header leaves the decoder before the header: `finish` reports
-/// truncation rather than success.
+/// A rejected header latches its error: `stream_finish` reports the limit,
+/// not truncation, and the bytes that follow are not decoded.
 #[test]
 fn limit_rejection_does_not_complete_the_header() {
     let row = rows().into_iter().find(|r| r[0] == "axc").unwrap();
     let patch = hex(row[2]);
-    let mut d = decoder(limits("2,100,100,1000"));
+    let mut d = stream(limits("2,100,100,1000"));
     let mut rest = &patch[..];
     loop {
-        match next(&mut d, rest) {
+        match stream_next(&mut d, rest) {
             Ok((k, _)) => rest = &rest[k..],
             Err(e) => {
                 assert!(matches!(e, DecodeError::LimitExceeded));
@@ -308,5 +308,44 @@ fn limit_rejection_does_not_complete_the_header() {
             }
         }
     }
-    assert!(matches!(finish(&d), Err(DecodeError::Truncated)));
+    assert!(matches!(
+        stream_next(&mut d, &patch),
+        Err(DecodeError::LimitExceeded)
+    ));
+    assert!(matches!(stream_finish(&d), Err(DecodeError::LimitExceeded)));
+}
+
+/// Every failing fixture latches its first error. Later calls report that
+/// error again, consume nothing and report no event, even for the whole patch
+/// again, which may be valid on its own; `stream_finish` reports it too. A
+/// fixture that fails only at the end of input is reported by `stream_finish`.
+#[test]
+fn latched_errors_repeat() {
+    for row in rows().into_iter().filter(|r| r[3] != "ok") {
+        let patch = hex(row[2]);
+        let mut d = stream(limits(row[1]));
+        let mut at = 0;
+        let mut latched = None;
+        while at < patch.len() {
+            match stream_next(&mut d, &patch[at..]) {
+                Ok((k, _)) => at += k,
+                Err(e) => {
+                    latched = Some(e);
+                    break;
+                }
+            }
+        }
+        let Some(e) = latched else {
+            assert_eq!(error(stream_finish(&d).unwrap_err()), row[3], "{}", row[0]);
+            continue;
+        };
+        assert_eq!(error(e), row[3], "{}", row[0]);
+        for _ in 0..2 {
+            match stream_next(&mut d, &patch) {
+                Err(again) => assert_eq!(error(again), row[3], "{}", row[0]),
+                Ok(_) => panic!("{}: a latched stream made progress", row[0]),
+            }
+        }
+        assert_eq!(error(stream_finish(&d).unwrap_err()), row[3], "{}", row[0]);
+    }
 }

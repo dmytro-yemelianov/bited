@@ -19,7 +19,7 @@ Rust -> Charon LLBC -> Aeneas-generated Lean -> refinement proof
 - `finish` checks end of input.
 - `apply_patch` does all of this for a complete in-memory patch.
 
-The decoder keeps bounded state and never collects operations or literals. A caller driving `next` and `apply_event` passes each event's chunk and the returned decoder to `apply_event`, and the same staging buffer to every call. Digests are not checked; the host checks them with its SHA-256 provider. See [the M1b ADR](spec/0003-m1b-vdp1.md).
+The decoder keeps bounded state and never collects operations or literals. A caller opens a `stream(limits)` handle and drives `stream_next`; each event goes to `apply_event` with `stream.decoder()` and the same staging buffer. The handle latches its first error: later calls return it without consuming bytes, and `stream_finish` reports it. The stepping functions are crate-private, so no caller steps past a failure. Digests are not checked; the host checks them with its SHA-256 provider. See [the M1b ADR](spec/0003-m1b-vdp1.md) and [the latched decoder ADR](spec/0015-m1e-latched-decoder.md).
 
 `vdiff-engine::dp::diff` computes the `dp-delete-first-v1` reference diff between two byte slices as canonical spans. INSERT spans take their bytes from the target. The caller provides a distance table of `cells(n, m) = (n + 1)(m + 1)` entries and the output slice, and checks `cells` against its configured limit before allocating the table. A short table is rejected before any work, and `n + m` spans always suffice. See [the M1c ADR](spec/0004-m1c-reference-diff.md).
 

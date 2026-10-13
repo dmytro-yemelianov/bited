@@ -5,7 +5,7 @@
 pub mod roots {
     use vdiff_check::{
         plan::{CheckSession, ValidatedPlan},
-        vdp1::{Applier, Decoder},
+        vdp1::{Applier, Decoder, Stream},
     };
     use vdiff_contracts::{
         diff::DiffError,
@@ -72,8 +72,17 @@ pub mod roots {
     pub fn header_bytes(d: &Decoder) -> [u8; 144] {
         vdiff_check::vdp1::header_bytes(d)
     }
-    pub fn next(d: &mut Decoder, chunk: &[u8]) -> Result<(usize, Option<Event>), DecodeError> {
-        vdiff_check::vdp1::next(d, chunk)
+    pub fn stream(limits: Limits) -> Stream {
+        vdiff_check::vdp1::stream(limits)
+    }
+    pub fn stream_next(
+        s: &mut Stream,
+        chunk: &[u8],
+    ) -> Result<(usize, Option<Event>), DecodeError> {
+        vdiff_check::vdp1::stream_next(s, chunk)
+    }
+    pub fn stream_finish(s: &Stream) -> Result<(), DecodeError> {
+        vdiff_check::vdp1::stream_finish(s)
     }
     pub fn written(a: &Applier) -> usize {
         vdiff_check::vdp1::written(a)

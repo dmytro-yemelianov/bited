@@ -57,6 +57,14 @@ theorem vdp1_apply_events_append : VerifiedDiff.Statements.Vdp1ApplyEventsAppend
   VerifiedDiff.Spec.Vdp1.applyEvents_append
 theorem vdp1_finish_refines : VerifiedDiff.Statements.Vdp1FinishRefines :=
   VerifiedDiff.Refinement.finish_refines
+theorem vdp1_stream_decoder_init : VerifiedDiff.Statements.Vdp1StreamDecoderInit :=
+  VerifiedDiff.Refinement.stream_decoder_spec
+theorem vdp1_stream_latched : VerifiedDiff.Statements.Vdp1StreamLatched :=
+  VerifiedDiff.Refinement.stream_latched
+theorem vdp1_stream_next_refines : VerifiedDiff.Statements.Vdp1StreamNextRefines :=
+  VerifiedDiff.Refinement.stream_next_refines
+theorem vdp1_stream_finish_refines : VerifiedDiff.Statements.Vdp1StreamFinishRefines :=
+  VerifiedDiff.Refinement.stream_finish_refines
 theorem vdp1_apply_patch_refines : VerifiedDiff.Statements.Vdp1ApplyPatchRefines :=
   VerifiedDiff.Refinement.apply_patch_spec
 theorem vdp1_apply_patch_terminates : VerifiedDiff.Statements.Vdp1ApplyPatchTerminates :=
