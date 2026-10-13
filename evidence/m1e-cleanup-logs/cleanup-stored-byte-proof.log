@@ -1,0 +1,41 @@
+⚠ [1721/1723] Replayed VerifiedDiff.Proofs.Cleanup
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:39:62: Variable name `hi` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:46:40: 'simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:46:40: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:76:40: 'simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:76:40: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1722/1723] Built VerifiedDiff.Generated.VdiffVerify (3.2s)
+✖ [1723/1723] Building VerifiedDiff.Refinement.Cleanup (6.2s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/Cleanup.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Cleanup.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Cleanup.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Cleanup.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Cleanup.setup.json --json
+error: formal/VerifiedDiff/Refinement/Cleanup.lean:26:6: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: formal/VerifiedDiff/Refinement/Cleanup.lean:21:2: (deterministic) timeout at `«tactic execution»`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: formal/VerifiedDiff/Refinement/Cleanup.lean:9:0: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: formal/VerifiedDiff/Refinement/Cleanup.lean:65:8: (kernel) unknown constant 'VerifiedDiff.Refinement.scrub_loop_spec'
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Cleanup
+error: build failed

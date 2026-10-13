@@ -13,6 +13,7 @@ use vdiff_contracts::workspace::{
     ReferenceStorage, StorageError, WorkspaceLayout, WorkspaceLimits,
 };
 use vdiff_engine::sliced;
+use vdiff_kernel::cleanup::scrub;
 use vdiff_kernel::workspace::reference_storage;
 use vdiff_kernel::{coordinator, fuel, initialization};
 
@@ -25,6 +26,7 @@ pub enum WorkspaceFailure {
     Plan(PlanError),
     Fuel(FuelError),
     CleanupPhase,
+    CleanupIncomplete,
     Coordinator(CoordinatorError),
 }
 
@@ -491,6 +493,22 @@ impl JobCoordinator {
             .map_err(WorkspaceFailure::Coordinator)
     }
 
+    /// Enters the cleaning phase, which cannot be left once entered, and borrows
+    /// `buffer` for the scan. Only a fully scrubbed buffer can finish the job.
+    pub fn clean<'a>(
+        &'a mut self,
+        buffer: &'a mut [u8],
+    ) -> Result<JobCleaning<'a>, WorkspaceFailure> {
+        self.start_cleanup()?;
+        Ok(JobCleaning {
+            buffer,
+            next: 0,
+            coordinator: &mut self.coordinator,
+            job: self.job,
+            budget_fault: None,
+        })
+    }
+
     /// Latch a worker fault. Every reservation is settled inside its own
     /// step, so no grant can be outstanding here.
     pub fn fail(&mut self) -> Result<(), WorkspaceFailure> {
@@ -721,6 +739,68 @@ impl<'a> JobChecking<'a> {
             return Some(Err(WorkspaceFailure::Coordinator(error)));
         }
         plan::into_plan(self.session).map(|result| result.map_err(WorkspaceFailure::Plan))
+    }
+}
+
+/// The cleaning phase scrubs one job buffer, one cursor step per grant. Each
+/// pass reserves from the protected cleanup pool and charges the bytes it
+/// zeroed. The job finishes only when the whole buffer is scrubbed.
+pub struct JobCleaning<'a> {
+    buffer: &'a mut [u8],
+    next: usize,
+    coordinator: &'a mut coordinator::Coordinator,
+    job: JobRef,
+    budget_fault: Option<CoordinatorError>,
+}
+
+impl<'a> JobCleaning<'a> {
+    pub fn snapshot(&self) -> CoordinatorSnapshot {
+        coordinator::snapshot(self.coordinator)
+    }
+
+    /// Bytes zeroed so far; the buffer is clean when this equals its length.
+    pub fn scrubbed(&self) -> usize {
+        self.next
+    }
+
+    /// Reserves at most `requested` bytes of cleanup work, zeroes them and
+    /// settles the work actually used. A finished scan charges nothing.
+    pub fn advance(mut self, requested: usize) -> (Result<usize, WorkspaceFailure>, Self) {
+        if let Some(error) = self.budget_fault {
+            return (Err(WorkspaceFailure::Coordinator(error)), self);
+        }
+        if self.next == self.buffer.len() {
+            return (Ok(0), self);
+        }
+        let grant = match coordinator::reserve(self.coordinator, self.job, requested, 1) {
+            Ok(grant) => grant,
+            Err(error) => return (Err(WorkspaceFailure::Coordinator(error)), self),
+        };
+        let (used, next) = scrub(self.buffer, self.next, grant);
+        self.next = next;
+        // Settlement precedes observing the scan, as in the checking phase.
+        match coordinator::settle(self.coordinator, self.job, used) {
+            Ok(()) => (Ok(used), self),
+            Err(error) => {
+                self.budget_fault = Some(error);
+                (Err(WorkspaceFailure::Coordinator(error)), self)
+            }
+        }
+    }
+
+    /// Leaves the cleaning phase only when the whole buffer is scrubbed. An
+    /// incomplete scan, or a latched budget fault, returns the scan unchanged.
+    pub fn finish(self) -> Result<(), (WorkspaceFailure, Self)> {
+        if let Some(error) = self.budget_fault {
+            return Err((WorkspaceFailure::Coordinator(error), self));
+        }
+        if self.next < self.buffer.len() {
+            return Err((WorkspaceFailure::CleanupIncomplete, self));
+        }
+        match coordinator::finish(self.coordinator, self.job) {
+            Ok(()) => Ok(()),
+            Err(error) => Err((WorkspaceFailure::Coordinator(error), self)),
+        }
     }
 }
 
@@ -1699,5 +1779,83 @@ mod coordinator_tests {
             job_coord.start_checking(b"", b"", spans),
             Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase))
         ));
+    }
+    #[test]
+    fn cleanup_scan_zeroes_the_buffer_and_charges_only_the_bytes_used() {
+        let job = job();
+        let mut job_coord =
+            JobCoordinator::admit(job, 2, 2, limits(), 29, 4).unwrap_or_else(|_| panic!("admit"));
+        let mut buffer = vec![0xa5u8; 3];
+        let cleaning = job_coord
+            .clean(&mut buffer)
+            .unwrap_or_else(|_| panic!("clean"));
+        assert_eq!(fuel_view(cleaning.snapshot().fuel), (25, 4, 0, false, true));
+        // A grant larger than the bytes remaining is charged only those bytes.
+        let (r, cleaning) = cleaning.advance(100);
+        assert_eq!(r.ok(), Some(3));
+        assert_eq!(cleaning.scrubbed(), 3);
+        assert_eq!(fuel_view(cleaning.snapshot().fuel), (25, 1, 0, false, true));
+        // A finished scan charges nothing.
+        let (r, cleaning) = cleaning.advance(5);
+        assert_eq!(r.ok(), Some(0));
+        assert_eq!(fuel_view(cleaning.snapshot().fuel), (25, 1, 0, false, true));
+        assert!(cleaning.finish().is_ok());
+        assert_eq!(buffer, vec![0u8; 3]);
+        assert_eq!(phase_name(job_coord.snapshot().phase), "done");
+        // The cleaning flag is irreversible; the cleanup pool keeps its balance.
+        assert_eq!(
+            fuel_view(job_coord.snapshot().fuel),
+            (25, 1, 0, false, true)
+        );
+    }
+
+    #[test]
+    fn incomplete_cleanup_refuses_finish_and_resumes() {
+        let job = job();
+        let mut job_coord =
+            JobCoordinator::admit(job, 2, 2, limits(), 29, 4).unwrap_or_else(|_| panic!("admit"));
+        let mut buffer = vec![1u8; 3];
+        let cleaning = job_coord
+            .clean(&mut buffer)
+            .unwrap_or_else(|_| panic!("clean"));
+        let (r, cleaning) = cleaning.advance(1);
+        assert_eq!(r.ok(), Some(1));
+        let cleaning = match cleaning.finish() {
+            Err((WorkspaceFailure::CleanupIncomplete, cleaning)) => cleaning,
+            _ => panic!("an incomplete scan must not finish"),
+        };
+        let (r, cleaning) = cleaning.advance(2);
+        assert_eq!(r.ok(), Some(2));
+        assert!(cleaning.finish().is_ok());
+        assert_eq!(buffer, vec![0u8; 3]);
+        assert_eq!(phase_name(job_coord.snapshot().phase), "done");
+    }
+
+    #[test]
+    fn exhausted_cleanup_pool_is_typed_and_keeps_the_cursor() {
+        let job = job();
+        let mut job_coord =
+            JobCoordinator::admit(job, 2, 2, limits(), 29, 4).unwrap_or_else(|_| panic!("admit"));
+        let mut buffer = vec![7u8; 10];
+        let cleaning = job_coord
+            .clean(&mut buffer)
+            .unwrap_or_else(|_| panic!("clean"));
+        let (r, cleaning) = cleaning.advance(10);
+        assert_eq!(r.ok(), Some(4));
+        let (r, cleaning) = cleaning.advance(1);
+        assert!(matches!(
+            r,
+            Err(WorkspaceFailure::Coordinator(CoordinatorError::Fuel(
+                FuelError::Exhausted
+            )))
+        ));
+        assert_eq!(cleaning.scrubbed(), 4);
+        assert!(matches!(
+            cleaning.finish(),
+            Err((WorkspaceFailure::CleanupIncomplete, _))
+        ));
+        assert_eq!(buffer[..4], [0u8; 4]);
+        assert_eq!(buffer[4..], [7u8; 6]);
+        assert_eq!(phase_name(job_coord.snapshot().phase), "cleaning");
     }
 }

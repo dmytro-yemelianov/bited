@@ -1,5 +1,6 @@
 import VerifiedDiff.Refinement.Abstraction
 import VerifiedDiff.Spec.Plan
+import VerifiedDiff.Spec.Cleanup
 
 /-! The reviewed M0, M1a, M1b and M1c claims as propositions. This module imports only
     the generated model, the specification and the abstraction functions, so
@@ -205,6 +206,36 @@ def Vdp1StreamFinishRefines : Prop :=
     vdp1.stream_finish s ⦃ r => (match r with
       | .Ok () => .ok ()
       | .Err e => .error (absDecodeError e)) = VerifiedDiff.Spec.Vdp1.finish (absControl s.decoder) ⦄
+
+/-- One scan step is the specification's step: the buffer, the work used and the
+    cursor agree, and the work stays within the grant and the bytes remaining. -/
+def CleanupScrubRefines : Prop :=
+  ∀ (buf : Slice U8) (next grant : Usize),
+    vdiff_kernel.cleanup.scrub buf next grant ⦃ x =>
+      x.2.val.map (·.val) =
+          (VerifiedDiff.Spec.Cleanup.scrub (buf.val.map (·.val)) next.val grant.val).1 ∧
+      x.1.1.val = (VerifiedDiff.Spec.Cleanup.scrub (buf.val.map (·.val)) next.val grant.val).2.1 ∧
+      x.1.2.val = (VerifiedDiff.Spec.Cleanup.scrub (buf.val.map (·.val)) next.val grant.val).2.2 ∧
+      x.1.1.val ≤ grant.val ∧ x.1.1.val ≤ buf.val.length - next.val ⦄
+
+/-- Scans with grants that reach the end of the buffer leave every byte from the
+    start zero, with the cursor at the end and the work the bytes remaining. -/
+def CleanupDriveComplete : Prop :=
+  ∀ (buf : List Nat) (n : Nat) (gs : List Nat), n ≤ buf.length → buf.length ≤ n + gs.sum →
+    (VerifiedDiff.Spec.Cleanup.drive buf n gs).2.1 = buf.length ∧
+      (VerifiedDiff.Spec.Cleanup.drive buf n gs).2.2 = buf.length - n ∧
+      ∀ j, n ≤ j → j < buf.length → (VerifiedDiff.Spec.Cleanup.drive buf n gs).1.getD j 0 = 0
+
+/-- Grant sequences with the same total produce the same scan. -/
+def CleanupPartitionsEquivalent : Prop :=
+  ∀ (buf : List Nat) (n : Nat) (gs gs' : List Nat), gs.sum = gs'.sum →
+    VerifiedDiff.Spec.Cleanup.drive buf n gs = VerifiedDiff.Spec.Cleanup.drive buf n gs'
+
+/-- A scan never does more work than the grants given or the bytes remaining. -/
+def CleanupDriveBounded : Prop :=
+  ∀ (buf : List Nat) (n : Nat) (gs : List Nat),
+    (VerifiedDiff.Spec.Cleanup.drive buf n gs).2.2 ≤ gs.sum ∧
+      (VerifiedDiff.Spec.Cleanup.drive buf n gs).2.2 ≤ buf.length - n
 
 /-- Caller-driven application. A fresh applier is well formed for any staging
     buffer; applying an event that `next` reported, with the decoder it

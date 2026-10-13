@@ -481,6 +481,40 @@ scans, job-wide snapshot and staging, lifecycle and capabilities, publication an
 CLI, the full historical mutation suite and independent review remain pending.
 No M1e tag is present.
 
+## M1e bounded cleanup scan
+
+ADR 0016 makes the cleanup scan of one job buffer accounted work, as the spec
+requires for cleanup. `vdiff_kernel::cleanup::scrub` zeroes at most a grant of
+bytes from a cursor, one byte per unit, and returns the work and the new cursor.
+`JobCoordinator::clean(buffer)` enters the cleaning phase, which cannot be left
+once entered, and returns a `JobCleaning`. Its `advance(requested)` reserves from
+the protected cleanup pool, scrubs and settles the work used. A finished scan
+charges nothing. An exhausted pool is typed (`Coordinator(Fuel(Exhausted))`) and
+leaves the cursor in place. `finish` refuses an incomplete scan with
+`WorkspaceFailure::CleanupIncomplete` and returns the scan, so the job can resume.
+
+The Lean model is `Spec/Cleanup` (the cursor, the loop end, the zeroed range, one
+scan and the sequence of scans with its closed form), `Proofs/Cleanup` (complete,
+partition-equivalent and bounded sequences of scans) and `Refinement/Cleanup`,
+which proves the extracted loop by well-founded recursion, then the one-step
+`scrub`. Five obligations are in `evidence/proof-map.json`: `cleanup-scrub-refines`,
+`cleanup-scrub-loop`, `cleanup-drive-complete`, `cleanup-partitions-equivalent`
+and `cleanup-drive-bounded`. The sequence claims are about the specification's
+sequence of scans. The host's composition of extracted steps is native, because
+the host is not extracted.
+
+Evidence is in `evidence/m1e-cleanup.json` and `evidence/m1e-cleanup-logs/`:
+19 steps. They cover the clean control, three kernel mutants (grant comparison
+admitting one extra byte, a stored byte of 1, and a scan stopping one byte early),
+each rejected by a Lean goal in the scan refinement and by a native kernel test;
+two host mutants (settlement charging nothing, and the completion check removed),
+each failing a native host test; the restores; and the restored verify. The stored
+byte mutant is rejected by heartbeat exhaustion in its proof rather than by a clean
+unsolved goal. A cursor-step mutant was rejected for a rewrite-shape failure, so it
+was replaced. M1e remains open: codec and digest scans, job-wide snapshot and
+staging, lifecycle and capabilities, publication and CLI, the full historical
+mutation suite and independent review remain pending. No M1e tag is present.
+
 ## M1d foundation and Rust checker implemented
 
 - `Spec/Plan.lean` and `Proofs/Plan.lean` define and prove strict checking, exact coverage, the bridge from M1c reconstruction to strict validity, and lowering to the existing VDP1 `Document`.
@@ -649,7 +683,8 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
 - [x] Cumulative job coordinator owning one ledger across preparation and DP (ADR 0012).
 - [x] Bounded strict checking session with unit-by-unit proof and shared-precedence checks (ADR 0013).
 - [x] Checking phase under the job coordinator: owned ledger, composed DP and checking (ADR 0014).
-- [ ] Bounded codec/digest/cleanup scans, driven through the coordinator.
+- [ ] Bounded codec and digest scans, driven through the coordinator.
+- [x] Bounded cleanup scan of a job buffer, driven through the coordinator's cleanup pool (ADR 0016).
 - [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage.
 - [x] Latched decoder errors: the public `Stream` handle latches its first error (ADR 0015).
 - [ ] Pure lifecycle and generational capabilities; tentative versus final

@@ -191,9 +191,12 @@ enters the checking phase, every unit is reserved and settled, and only a comple
 session yields the validated handle. ADR 0015 latches decoder errors in the public
 `Stream` handle: the first `stream_next` error is repeated, with no progress, and
 `stream_finish` reports it; the stepping functions are crate-private, and the new
-obligations are wrapper lemmas over the closed core proofs. M1e remains open; next are
-bounded codec/digest/cleanup scans, job-wide snapshot/staging admission and kernel
-transitions. No M1e closure or release is claimed.
+obligations are wrapper lemmas over the closed core proofs. ADR 0016 makes the cleanup
+scan of a job buffer accounted work: `scrub` zeroes at most a grant from a cursor, is
+refined by its extracted loop, and runs through the cleaning phase's protected pool;
+an incomplete scan cannot finish (`evidence/m1e-cleanup.json`, 19 steps). M1e remains
+open; next are the codec and digest scans, job-wide snapshot/staging admission and
+kernel transitions. No M1e closure or release is claimed.
 
 M1b's streaming proof connects arbitrary chunk partitions to the semantic `PatchDocument`; large ADD literals never require a matching in-memory allocation. Test truncation and boundaries inside headers, length fields and literals. M1e distinguishes tentative header/plan admission from final artifact validation. Test cancellation before and after the single-use commit authorization, duplicate commit events and generation exhaustion.
 

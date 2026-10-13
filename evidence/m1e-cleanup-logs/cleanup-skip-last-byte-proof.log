@@ -1,0 +1,81 @@
+⚠ [1721/1723] Replayed VerifiedDiff.Proofs.Cleanup
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:39:62: Variable name `hi` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:46:40: 'simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:46:40: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:76:40: 'simp_all' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Cleanup.lean:76:40: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✔ [1722/1723] Built VerifiedDiff.Generated.VdiffVerify (3.2s)
+✖ [1723/1723] Building VerifiedDiff.Refinement.Cleanup (1.4s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/Cleanup.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Cleanup.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Cleanup.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Cleanup.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Cleanup.setup.json --json
+error: formal/VerifiedDiff/Refinement/Cleanup.lean:22:4: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case isTrue
+buf : Slice U8
+grant i used : Usize
+hlt : used < grant
+⊢ (do
+      let i1 ← i + 1#usize
+      if i1 < buf.len then do
+          let s ← buf.update i 0#u8
+          let used1 ← used + 1#usize
+          cleanup.scrub_loop s grant i1 used1
+        else ok (buf, i, used)) ⦃
+    x =>
+    List.map (fun x => ↑x) ↑x.1 =
+        Spec.Cleanup.zeroRange (List.map (fun x => ↑x) ↑buf) (↑i) (Spec.Cleanup.loopEnd (↑buf).length ↑grant ↑i ↑used) ∧
+      ↑x.2.1 = Spec.Cleanup.loopEnd (↑buf).length ↑grant ↑i ↑used ∧
+        ↑x.2.2 = ↑used + (Spec.Cleanup.loopEnd (↑buf).length ↑grant ↑i ↑used - ↑i) ⦄
+error: formal/VerifiedDiff/Refinement/Cleanup.lean:56:65: scalar_tac failed to prove the goal below.
+
+Note that scalar_tac is almost equivalent to:
+  scalar_tac_preprocess; omega
+
+Goal: 
+buf : Slice U8
+grant i used : Usize
+hge : ¬used < grant
+⊢ (↑buf).length ≤ ↑i
+error: formal/VerifiedDiff/Refinement/Cleanup.lean:57:4: `simp` made no progress
+
+Note: The target expression is not type-correct under the `instances` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    fun x =>
+      List.map (fun x => ↑x) ↑x.1 =
+          Spec.Cleanup.zeroRange (List.map (fun x => ↑x) ↑buf) (↑i)
+            (Spec.Cleanup.loopEnd (↑buf).length ↑grant ↑i ↑used) ∧
+        ↑x.2.1 = Spec.Cleanup.loopEnd (↑buf).length ↑grant ↑i ↑used ∧
+          ↑x.2.2 = ↑used + (Spec.Cleanup.loopEnd (↑buf).length ↑grant ↑i ↑used - ↑i)
+  has type
+    Slice U8 × Usize × Usize → Prop
+  but is expected to have type
+    Post (Slice U8 × Usize × Usize)
+  in the application
+    (do
+        let i1 ← i + 1#usize
+        if i1 < buf.len then ok (buf, i, used) else ok (buf, i, used)) ⦃
+      x =>
+      List.map (fun x => ↑x) ↑x.1 =
+          Spec.Cleanup.zeroRange (List.map (fun x => ↑x) ↑buf) (↑i)
+            (Spec.Cleanup.loopEnd (↑buf).length ↑grant ↑i ↑used) ∧
+        ↑x.2.1 = Spec.Cleanup.loopEnd (↑buf).length ↑grant ↑i ↑used ∧
+          ↑x.2.2 = ↑used + (Spec.Cleanup.loopEnd (↑buf).length ↑grant ↑i ↑used - ↑i) ⦄
+warning: formal/VerifiedDiff/Refinement/Cleanup.lean:60:0: unused termination hints, function is not recursive
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Cleanup
+error: build failed

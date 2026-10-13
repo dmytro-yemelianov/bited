@@ -843,6 +843,63 @@ def stream_mutations(dest, command):
     command("stream-restore-binding", ["lake", "build", "VerifiedDiff.Contract"], True)
 
 
+def cleanup_mutations(dest, command):
+    """Bounded cleanup: kernel mutants change one comparison, one stored byte or
+    the cursor step, keeping the loop structure, so a failure is a semantic goal
+    in the scan refinement and a failed native test. Host mutants change the
+    settlement and the completion check, and fail the host tests. The restored
+    tree must pass again."""
+    kernel = dest / "crates/vdiff-kernel/src/cleanup.rs"
+    host = dest / "crates/vdiff-host/src/lib.rs"
+    original_kernel, original_host = kernel.read_text(), host.read_text()
+    # A stored byte other than zero makes the refinement's byte equality unprovable;
+    # the elaborator reports that as heartbeat exhaustion at the same proof.
+    semantic = ("unsolved goals", "omega could not prove", "scalar_tac failed",
+                "maximum number of heartbeats")
+    kernel_tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+                    "-p", "vdiff-kernel", "--test", "cleanup"]
+    host_tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+                  "-p", "vdiff-host", "--lib", "coordinator_tests"]
+    kernel_cases = [
+        ("cleanup-overrun-grant", "    while i < buf.len() && used < grant {",
+         "    while i < buf.len() && used <= grant {"),
+        ("cleanup-stored-byte", "        buf[i] = 0;\n", "        buf[i] = 1;\n"),
+        ("cleanup-skip-last-byte", "    while i < buf.len() && used < grant {",
+         "    while i + 1 < buf.len() && used < grant {"),
+    ]
+    host_cases = [
+        ("cleanup-charge-nothing",
+         "        match coordinator::settle(self.coordinator, self.job, used) {\n            Ok(()) => (Ok(used), self),",
+         "        match coordinator::settle(self.coordinator, self.job, 0) {\n            Ok(()) => (Ok(used), self),"),
+        ("cleanup-finish-unchecked", "        if self.next < self.buffer.len() {\n",
+         "        if false {\n"),
+    ]
+    command("cleanup-control-tests", kernel_tests, True)
+    try:
+        for name, old, new in kernel_cases:
+            if original_kernel.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            kernel.write_text(original_kernel.replace(old, new))
+            command(name + "-extract", ["python3", "tools/verify.py", "extract"], True)
+            command(name + "-proof", ["lake", "build", "VerifiedDiff.Refinement.Cleanup"], False, semantic)
+            command(name + "-tests", kernel_tests, False, ("panicked at crates/vdiff-kernel/",))
+    finally:
+        kernel.write_text(original_kernel)
+    command("cleanup-restore-extract", ["python3", "tools/verify.py", "extract"], True)
+    command("cleanup-restore-proof", ["lake", "build", "VerifiedDiff.Refinement.Cleanup"], True)
+    command("cleanup-restore-tests", kernel_tests, True)
+    command("cleanup-control-host", host_tests, True)
+    try:
+        for name, old, new in host_cases:
+            if original_host.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            host.write_text(original_host.replace(old, new))
+            command(name + "-tests", host_tests, False, ("panicked at crates/vdiff-host/src/lib.rs",))
+    finally:
+        host.write_text(original_host)
+    command("cleanup-restore-host", host_tests, True)
+
+
 def run_mutations(root, logs, review_record):
     """Run every mutation, writing logs to `logs`, a milestone-specific directory."""
     records = []
@@ -1035,6 +1092,7 @@ def run_mutations(root, logs, review_record):
         normalization.write_text(original_normalization)
         normalizer.write_text(original_normalizer)
         stream_mutations(dest, command)
+        cleanup_mutations(dest, command)
         # M1b decoder and applier mutants, under the same three requirements.
         codec = dest / "crates/vdiff-check/src/vdp1.rs"
         original_codec = codec.read_text()

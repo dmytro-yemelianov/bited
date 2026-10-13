@@ -1,0 +1,47 @@
+   Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running tests/cleanup.rs (target/aarch64-apple-darwin/debug/deps/cleanup-5d43a034071d849f)
+
+running 4 tests
+test bytes_before_the_cursor_are_zero_and_later_bytes_are_unchanged ... FAILED
+test drive_zeroes_everything_and_charges_the_bytes_remaining ... FAILED
+test partitions_reach_the_same_final_buffer ... FAILED
+test zero_grant_and_cursor_past_end_do_nothing ... FAILED
+
+failures:
+
+---- bytes_before_the_cursor_are_zero_and_later_bytes_are_unchanged stdout ----
+
+thread 'bytes_before_the_cursor_are_zero_and_later_bytes_are_unchanged' panicked at crates/vdiff-kernel/tests/cleanup.rs:68:5:
+assertion `left == right` failed
+  left: (3, 5)
+ right: (2, 4)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- drive_zeroes_everything_and_charges_the_bytes_remaining stdout ----
+
+thread 'drive_zeroes_everything_and_charges_the_bytes_remaining' panicked at crates/vdiff-kernel/tests/cleanup.rs:13:9:
+bounded work
+
+---- partitions_reach_the_same_final_buffer stdout ----
+
+thread 'partitions_reach_the_same_final_buffer' panicked at crates/vdiff-kernel/tests/cleanup.rs:13:9:
+bounded work
+
+---- zero_grant_and_cursor_past_end_do_nothing stdout ----
+
+thread 'zero_grant_and_cursor_past_end_do_nothing' panicked at crates/vdiff-kernel/tests/cleanup.rs:58:5:
+assertion `left == right` failed
+  left: (1, 2)
+ right: (0, 1)
+
+
+failures:
+    bytes_before_the_cursor_are_zero_and_later_bytes_are_unchanged
+    drive_zeroes_everything_and_charges_the_bytes_remaining
+    partitions_reach_the_same_final_buffer
+    zero_grant_and_cursor_past_end_do_nothing
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vdiff-kernel --test cleanup`

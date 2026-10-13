@@ -84,6 +84,9 @@ pub mod roots {
     pub fn stream_finish(s: &Stream) -> Result<(), DecodeError> {
         vdiff_check::vdp1::stream_finish(s)
     }
+    pub fn scrub(buf: &mut [u8], next: usize, grant: usize) -> (usize, usize) {
+        vdiff_kernel::cleanup::scrub(buf, next, grant)
+    }
     pub fn written(a: &Applier) -> usize {
         vdiff_check::vdp1::written(a)
     }

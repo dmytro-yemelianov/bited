@@ -4,6 +4,8 @@ import VerifiedDiff.Refinement.Vdp1Apply
 import VerifiedDiff.Proofs.Diff
 import VerifiedDiff.Proofs.Checking
 import VerifiedDiff.Proofs.Coordinator
+import VerifiedDiff.Proofs.Cleanup
+import VerifiedDiff.Refinement.Cleanup
 
 /-! Each claimed theorem must prove its reviewed statement from
     `Statements.lean`, so weakening or otherwise changing a claim fails this
@@ -65,6 +67,14 @@ theorem vdp1_stream_next_refines : VerifiedDiff.Statements.Vdp1StreamNextRefines
   VerifiedDiff.Refinement.stream_next_refines
 theorem vdp1_stream_finish_refines : VerifiedDiff.Statements.Vdp1StreamFinishRefines :=
   VerifiedDiff.Refinement.stream_finish_refines
+theorem cleanup_scrub_refines : VerifiedDiff.Statements.CleanupScrubRefines :=
+  VerifiedDiff.Refinement.scrub_refines
+theorem cleanup_drive_complete : VerifiedDiff.Statements.CleanupDriveComplete :=
+  VerifiedDiff.Spec.Cleanup.drive_complete
+theorem cleanup_partitions_equivalent : VerifiedDiff.Statements.CleanupPartitionsEquivalent :=
+  VerifiedDiff.Spec.Cleanup.drive_partitions
+theorem cleanup_drive_bounded : VerifiedDiff.Statements.CleanupDriveBounded :=
+  VerifiedDiff.Spec.Cleanup.drive_bounded
 theorem vdp1_apply_patch_refines : VerifiedDiff.Statements.Vdp1ApplyPatchRefines :=
   VerifiedDiff.Refinement.apply_patch_spec
 theorem vdp1_apply_patch_terminates : VerifiedDiff.Statements.Vdp1ApplyPatchTerminates :=
