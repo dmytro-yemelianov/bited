@@ -1027,10 +1027,10 @@ def sha256_mutations(dest, command):
 
 
 def lifecycle_mutations(dest, command):
-    """Commit lifecycle: each kernel mutant changes one error label, guard, bound,
-    counter step or branch, keeping the shape of the extracted model. A failure is
-    a Lean goal over the refinement or a failed native lifecycle test, and the
-    restored tree must pass again."""
+    """Commit lifecycle and issuer: each kernel mutant changes one guard, bound,
+    counter step, binding or branch, keeping the shape of the extracted model. A
+    failure is a Lean goal over the refinement or a failed native lifecycle test,
+    and the restored tree must pass again."""
     kernel = dest / "crates/vdiff-kernel/src/lifecycle.rs"
     original = kernel.read_text()
     semantic = ("unsolved goals", "omega could not prove", "scalar_tac failed",
@@ -1040,12 +1040,15 @@ def lifecycle_mutations(dest, command):
     cases = [
         ("lifecycle-cutoff-label", "        Phase::Authorized => Err(Error::Cutoff),",
          "        Phase::Authorized => Err(Error::Phase),"),
-        ("lifecycle-binding-destination", "    if artifact != state.artifact || destination != state.destination {",
-         "    if artifact != state.artifact {"),
-        ("lifecycle-exhaustion-bound", "    if state.next < state.last {",
-         "    if state.next <= state.last {"),
-        ("lifecycle-identity-step", "            next: state.next + 1,",
-         "            next: state.next + 2,"),
+        ("lifecycle-binding-destination",
+         "    if artifact != state.identity || destination != state.destination {",
+         "    if artifact != state.identity {"),
+        ("lifecycle-length-check", "    if len != state.expected {",
+         "    if len == state.expected {"),
+        ("lifecycle-issue-bound", "    if issuer.next < issuer.last {",
+         "    if issuer.next <= issuer.last {"),
+        ("lifecycle-issue-step", "                next: issuer.next + 1,",
+         "                next: issuer.next + 2,"),
         ("lifecycle-rejection-branch", "    if ok {\n        Ok(moved(state, Phase::Validated))",
          "    if !ok {\n        Ok(moved(state, Phase::Validated))"),
     ]
@@ -1067,9 +1070,10 @@ def lifecycle_mutations(dest, command):
 
 def publication_mutations(dest, command):
     """Native no-clobber publication: each host mutant changes one outcome, one
-    cleanup, one sync or the commit gate, keeping the shape of the code. The
-    fault-injecting tests must reject it; no Lean goal is involved, since the
-    filesystem is outside the verified core (ADR 0022). The restored tree must pass."""
+    cleanup, one sync, the commit gate, the destination binding or the name limit,
+    keeping the shape of the code. The fault-injecting tests must reject it; no Lean
+    goal is involved, since the filesystem is outside the verified core (ADR 0022).
+    The restored tree must pass again."""
     publish = dest / "crates/vdiff-host/src/publish.rs"
     original = publish.read_text()
     tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
@@ -1081,12 +1085,18 @@ def publication_mutations(dest, command):
         ("publish-dir-sync-ignored",
          "    let dir_synced = store.sync_dir(dir).is_ok();",
          "    let _ = store.sync_dir(dir);\n    let dir_synced = true;"),
-        ("publish-stage-cleanup",
-         "        let _ = store.remove(&staged);\n        return Ok(Publication::StagingFailed);",
-         "        return Ok(Publication::StagingFailed);"),
-        ("publish-commit-gate",
-         "    if !matches!(committed.phase, Phase::Committed) {",
-         "    if !matches!(committed.phase, Phase::Committed) && false {"),
+        ("publish-failed-stage-cleanup",
+         "        if error.kind() != io::ErrorKind::AlreadyExists {\n            let _ = store.remove(&staged);\n        }",
+         "        if error.kind() != io::ErrorKind::AlreadyExists {\n        }"),
+        ("publish-ambiguous-cleanup",
+         "        Err(_) => {\n            let _ = store.remove(&staged);\n            return Ok(Publication::Ambiguous);",
+         "        Err(_) => {\n            return Ok(Publication::Ambiguous);"),
+        ("publish-destination-binding",
+         "    if lifecycle.destination() != destination {",
+         "    if false && lifecycle.destination() != destination {"),
+        ("publish-name-limit",
+         "    if staged.as_encoded_bytes().len() > NAME_MAX {",
+         "    if false && staged.as_encoded_bytes().len() > NAME_MAX {"),
     ]
     command("publish-control-tests", tests, True)
     try:
@@ -1101,9 +1111,10 @@ def publication_mutations(dest, command):
 
 
 def workflow_mutations(dest, command):
-    """Byte workflows: each mutant disables one digest check in apply or moves the
-    inclusive diff input limit by one byte. The workflow tests must reject it. The
-    restored tree must pass again. No Lean goal is involved (ADR 0023)."""
+    """Byte workflows: each mutant disables one digest check in apply, makes the
+    target check vacuous, moves the inclusive diff input limit by one byte, or swaps
+    the digests the diff hands to finalization. The workflow tests must reject it.
+    The restored tree must pass again. No Lean goal is involved (ADR 0023)."""
     workflow = dest / "crates/vdiff-host/src/workflow.rs"
     original = workflow.read_text()
     tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
@@ -1116,11 +1127,14 @@ def workflow_mutations(dest, command):
          "    if Sha256.digest(&patch[HEADER..HEADER + payload_length])[..] != patch[112..144] {",
          "    if false && Sha256.digest(&patch[HEADER..HEADER + payload_length])[..] != patch[112..144] {"),
         ("workflow-target-digest",
-         "    if Sha256.digest(&out)[..] != patch[80..112] {",
-         "    if false && Sha256.digest(&out)[..] != patch[80..112] {"),
+         "    let target_ok = Sha256.digest(&out)[..] == patch[80..112];",
+         "    let target_ok = true;"),
         ("workflow-input-limit",
          "    if source.len() > policy.max_input {\n        return Err(WorkflowError::TooLarge(Input::Source));\n    }\n    if target.len() > policy.max_input {",
          "    if source.len() >= policy.max_input {\n        return Err(WorkflowError::TooLarge(Input::Source));\n    }\n    if target.len() > policy.max_input {"),
+        ("workflow-diff-digest-wiring",
+         "        &[source_digest, target_digest, payload_digest],",
+         "        &[target_digest, source_digest, payload_digest],"),
     ]
     command("workflow-control-tests", tests, True)
     try:

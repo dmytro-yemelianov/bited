@@ -1,0 +1,256 @@
+⚠ [1735/1741] Replayed VerifiedDiff.Spec.Checking
+warning: formal/VerifiedDiff/Spec/Checking.lean:104:30: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [1738/1741] Built VerifiedDiff.Generated.VdiffVerify (3.3s)
+✔ [1739/1741] Built VerifiedDiff.Refinement.Abstraction (1.6s)
+✔ [1740/1741] Built VerifiedDiff.Refinement.LifecycleAbs (1.3s)
+✖ [1741/1741] Building VerifiedDiff.Refinement.Lifecycle (1.5s)
+trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/Lifecycle.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Lifecycle.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/Lifecycle.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Lifecycle.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/Lifecycle.setup.json --json
+error: formal/VerifiedDiff/Refinement/Lifecycle.lean:30:59: Unknown identifier `hj`
+error: formal/VerifiedDiff/Refinement/Lifecycle.lean:28:2: unsolved goals
+case hmax
+next last : Usize
+hlt : next ≤ last
+⊢ ↑next < Usize.max
+
+case a
+next last : Usize
+hlt : next ≤ last
+j : Usize
+hj : ↑j = ↑next + 1
+⊢ absIssueResult (core.result.Result.Ok (next, { next := j, last := last })) =
+    Lifecycle.issue (absIssuer { next := next, last := last })
+error: formal/VerifiedDiff/Refinement/Lifecycle.lean:31:2: unsolved goals
+case isFalse
+next last : Usize
+hlt : ¬next ≤ last
+⊢ ↑last ≤ ↑next
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:26:13: This simp argument is unused:
+  UScalar.lt_equiv
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵U̵S̵c̵a̵l̵a̵r̵.̵l̵t̵_̵e̵q̵u̵i̵v̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:30:10: This simp argument is unused:
+  absIssueResult
+
+Hint: Omit it from the simp argument list.
+  simp [absIssueR̵e̵s̵u̵l̵t̵,̵ ̵a̵b̵s̵I̵s̵s̵u̵e̵r, Lifecycle.issue, hlt, hj]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:30:26: This simp argument is unused:
+  absIssuer
+
+Hint: Omit it from the simp argument list.
+  simp [absIssueResult, a̵b̵s̵I̵s̵s̵u̵e̵r̵,̵ ̵Lifecycle.issue, hlt, hj]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:30:37: This simp argument is unused:
+  Lifecycle.issue
+
+Hint: Omit it from the simp argument list.
+  simp [absIssueResult, absIssuer, L̵i̵f̵e̵c̵y̵c̵l̵e̵.̵i̵s̵s̵u̵e̵,̵ ̵hlt, hj]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:30:54: This simp argument is unused:
+  hlt
+
+Hint: Omit it from the simp argument list.
+  simp [absIssueResult, absIssuer, Lifecycle.issue, hl̵t̵,̵ ̵h̵j]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:32:73: This simp argument is unused:
+  hlt
+
+Hint: Omit it from the simp argument list.
+  simp [absIssueResult, absIssuer, absLifecycleError, Lifecycle.issue,̵ ̵h̵l̵t̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:42:10: This simp argument is unused:
+  absLifecycleState
+
+Hint: Omit it from the simp argument list.
+  simp [̵a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵S̵t̵a̵t̵e̵,̵ ̵a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵P̵h̵a̵s̵e̵,̵[̲a̲b̲s̲L̲i̲f̲e̲c̲y̲c̲l̲e̲P̲h̲a̲s̲e̲,̲ absLifecycleResult, Lifecycle.step, vdiff_kernel.lifecycle.moved, *]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:42:29: This simp argument is unused:
+  absLifecyclePhase
+
+Hint: Omit it from the simp argument list.
+  simp [absLifecycleState, a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵P̵h̵a̵s̵e̵,̵ ̵absLifecycleResult, Lifecycle.step, vdiff_kernel.lifecycle.moved, *]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:42:48: This simp argument is unused:
+  absLifecycleResult
+
+Hint: Omit it from the simp argument list.
+  simp [absLifecycleState, absLifecyclePhase, a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵R̵e̵s̵u̵l̵t̵,̵ ̵Lifecycle.step, vdiff_kernel.lifecycle.moved, *]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:42:68: This simp argument is unused:
+  Lifecycle.step
+
+Hint: Omit it from the simp argument list.
+  simp [absLifecycleState, absLifecyclePhase, absLifecycleResult, L̵i̵f̵e̵c̵y̵c̵l̵e̵.̵s̵t̵e̵p̵,̵vdiff_kernel.lifecycle.moved,
+      *]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:44:10: This simp argument is unused:
+  absLifecycleState
+
+Hint: Omit it from the simp argument list.
+  simp [̵a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵S̵t̵a̵t̵e̵,̵ ̵a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵P̵h̵a̵s̵e̵,̵[̲a̲b̲s̲L̲i̲f̲e̲c̲y̲c̲l̲e̲P̲h̲a̲s̲e̲,̲ absLifecycleResult, absLifecycleError, Lifecycle.step, *]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:44:29: This simp argument is unused:
+  absLifecyclePhase
+
+Hint: Omit it from the simp argument list.
+  simp [absLifecycleState, a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵P̵h̵a̵s̵e̵,̵ ̵absLifecycleResult, absLifecycleError, Lifecycle.step, *]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:44:48: This simp argument is unused:
+  absLifecycleResult
+
+Hint: Omit it from the simp argument list.
+  simp [absLifecycleState, absLifecyclePhase, a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵R̵e̵s̵u̵l̵t̵,̵ ̵absLifecycleError, Lifecycle.step, *]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:44:68: This simp argument is unused:
+  absLifecycleError
+
+Hint: Omit it from the simp argument list.
+  simp [absLifecycleState, absLifecyclePhase, absLifecycleResult, a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵E̵r̵r̵o̵r̵,̵Lifecycle.step, *]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:45:6: This simp argument is unused:
+  Lifecycle.step
+
+Hint: Omit it from the simp argument list.
+  simp [absLifecycleState, absLifecyclePhase, absLifecycleResult, absLifecycleError, L̵i̵f̵e̵c̵y̵c̵l̵e̵.̵s̵t̵e̵p̵,̵ ̵*]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:54:32: This simp argument is unused:
+  absLifecycleState
+
+Hint: Omit it from the simp argument list.
+  simp_all [̵a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵S̵t̵a̵t̵e̵,̵ ̵a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵P̵h̵a̵s̵e̵,̵[̲a̲b̲s̲L̲i̲f̲e̲c̲y̲c̲l̲e̲P̲h̲a̲s̲e̲,̲ absLifecycleResult, absLifecycleError,
+  ̲  ̲ ̲ ̲Lifecycle.step, vdiff_kernel.lifecycle.moved]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:54:51: This simp argument is unused:
+  absLifecyclePhase
+
+Hint: Omit it from the simp argument list.
+  simp_all [absLifecycleState, a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵P̵h̵a̵s̵e̵,̵ ̵absLifecycleResult, absLifecycleError,
+  ̲  ̲ ̲ ̲Lifecycle.step, vdiff_kernel.lifecycle.moved]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:54:70: This simp argument is unused:
+  absLifecycleResult
+
+Hint: Omit it from the simp argument list.
+  simp_all [absLifecycleState, absLifecyclePhase, a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵R̵e̵s̵u̵l̵t̵,̵absLifecycleError,
+      Lifecycle.step, vdiff_kernel.lifecycle.moved]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:55:4: This simp argument is unused:
+  absLifecycleError
+
+Hint: Omit it from the simp argument list.
+  simp_all [absLifecycleState, absLifecyclePhase, absLifecycleResult,
+      a̵b̵s̵LifecycleE̵r̵r̵o̵r̵,̵ ̵L̵i̵f̵e̵c̵y̵c̵l̵e̵.step, vdiff_kernel.lifecycle.moved]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:55:23: This simp argument is unused:
+  Lifecycle.step
+
+Hint: Omit it from the simp argument list.
+  simp_all [absLifecycleState, absLifecyclePhase, absLifecycleResult,
+      absLifecycleError, L̵i̵f̵e̵c̵y̵c̵l̵e̵.̵s̵t̵e̵p̵,̵ ̵vdiff_kernel.lifecycle.moved]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:55:39: This simp argument is unused:
+  vdiff_kernel.lifecycle.moved
+
+Hint: Omit it from the simp argument list.
+  simp_all [absLifecycleState, absLifecyclePhase, absLifecycleResult,
+      absLifecycleError, Lifecycle.step,̵ ̵v̵d̵i̵f̵f̵_̵k̵e̵r̵n̵e̵l̵.̵l̵i̵f̵e̵c̵y̵c̵l̵e̵.̵m̵o̵v̵e̵d̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:84:22: This simp argument is unused:
+  absLifecycleState
+
+Hint: Omit it from the simp argument list.
+  simp_all [absLifecycleS̵t̵a̵t̵e̵,̵ ̵a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵Phase, absLifecycleResult,
+  ̵  ̵ ̵ ̵absLifecycleError, Lifecycle.step,
+  ̲  ̲ ̲ ̲vdiff_kernel.lifecycle.moved, UScalar.eq_equiv, bne_iff_ne]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:84:41: This simp argument is unused:
+  absLifecyclePhase
+
+Hint: Omit it from the simp argument list.
+  simp_all [absLifecycleState, absLifecycleP̵h̵a̵s̵e̵,̵ ̵a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵Result,
+  ̵  ̵ ̵ ̵absLifecycleError, Lifecycle.step,
+  ̲  ̲ ̲ ̲vdiff_kernel.lifecycle.moved, UScalar.eq_equiv, bne_iff_ne]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:84:60: This simp argument is unused:
+  absLifecycleResult
+
+Hint: Omit it from the simp argument list.
+  simp_all [absLifecycleState, absLifecyclePhase, absLifecycleR̵e̵s̵u̵l̵t̵,̵
+  ̵ ̵ ̵ ̵ ̵a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵Error, Lifecycle.step,
+  ̲  ̲ ̲ ̲vdiff_kernel.lifecycle.moved, UScalar.eq_equiv, bne_iff_ne]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:85:4: This simp argument is unused:
+  absLifecycleError
+
+Hint: Omit it from the simp argument list.
+  simp_all [absLifecycleState, absLifecyclePhase, absLifecycleResult, a̵b̵s̵L̵i̵f̵e̵c̵y̵c̵l̵e̵E̵r̵r̵o̵r̵,̵ ̵Lifecycle.step,
+  ̲  ̲ ̲ ̲vdiff_kernel.lifecycle.moved, UScalar.eq_equiv, bne_iff_ne]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:85:23: This simp argument is unused:
+  Lifecycle.step
+
+Hint: Omit it from the simp argument list.
+  simp_all [absLifecycleState, absLifecyclePhase, absLifecycleResult,
+  ̵  ̵ ̵ ̵absLifecycleError,
+  ̲ L̵i̵f̵e̵c̵y̵c̵l̵e̵.̵s̵t̵e̵p̵,̵  ̲ ̲vdiff_kernel.lifecycle.moved, UScalar.eq_equiv, bne_iff_ne]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:85:39: This simp argument is unused:
+  vdiff_kernel.lifecycle.moved
+
+Hint: Omit it from the simp argument list.
+  simp_all [absLifecycleState, absLifecyclePhase, absLifecycleResult, absLifecycleError,
+  ̲  ̲ ̲ ̲Lifecycle.step, v̵d̵i̵f̵f̵_̵k̵e̵r̵n̵e̵l̵.̵l̵i̵f̵e̵c̵y̵c̵l̵e̵.̵m̵o̵v̵e̵d̵,̵ ̵UScalar.eq_equiv, bne_iff_ne]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:85:69: This simp argument is unused:
+  UScalar.eq_equiv
+
+Hint: Omit it from the simp argument list.
+  simp_all [absLifecycleState, absLifecyclePhase, absLifecycleResult,
+  ̵  ̵ ̵ ̵absLifecycleError,
+  ̲  ̲ ̲ ̲Lifecycle.step, vdiff_kernel.lifecycle.moved, U̵S̵c̵a̵l̵a̵r̵.̵e̵q̵_̵e̵q̵u̵i̵v̵,̵ ̵bne_iff_ne]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:85:87: This simp argument is unused:
+  bne_iff_ne
+
+Hint: Omit it from the simp argument list.
+  simp_all [absLifecycleState, absLifecyclePhase, absLifecycleResult,
+  ̵  ̵ ̵ ̵absLifecycleError,
+  ̲  ̲ ̲ ̲Lifecycle.step, vdiff_kernel.lifecycle.moved, UScalar.eq_equiv,̵ ̵b̵n̵e̵_̵i̵f̵f̵_̵n̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Lean exited with code 1
+Some required targets logged failures:
+- VerifiedDiff.Refinement.Lifecycle
+error: build failed

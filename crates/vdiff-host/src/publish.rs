@@ -1,20 +1,28 @@
-//! Native no-clobber publication of a committed artifact (ADR 0022). The bytes are
-//! staged under a private name beside the destination, made durable, and published
-//! by a hard link, which fails rather than replacing an existing file. Each step's
-//! failure maps to one explicit outcome; no step overwrites a file.
+//! Native no-clobber publication of a committed artifact (ADR 0022). `publish` takes
+//! the `Committed` token, which it consumes, so one commit publishes at most once. It
+//! refuses a destination identity the commit did not authorize, before any filesystem
+//! operation. The bytes are staged under a private name beside the destination through
+//! one exclusive handle, which is written and synced; the stage is then published by a
+//! hard link, which fails rather than replacing an existing file. Every outcome is
+//! explicit, and the stage is removed on every outcome that does not publish it.
 
+use std::ffi::OsString;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-use vdiff_kernel::lifecycle::{Phase, State};
+use crate::workflow::Committed;
+
+/// The longest file name a common filesystem accepts.
+const NAME_MAX: usize = 255;
 
 /// Filesystem operations the publication uses. The standard implementation is
 /// `StdStorage`; tests inject faults through another implementation.
 pub trait Storage {
-    fn create_new(&mut self, path: &Path) -> io::Result<()>;
-    fn write_all(&mut self, path: &Path, bytes: &[u8]) -> io::Result<()>;
-    fn sync(&mut self, path: &Path) -> io::Result<()>;
+    /// Creates `path` exclusively, then writes and syncs `bytes` through that same
+    /// handle, so the bytes never pass through a second name. An `AlreadyExists`
+    /// error means the path was not created here.
+    fn stage(&mut self, path: &Path, bytes: &[u8]) -> io::Result<()>;
     /// Creates `to` as a second name for `from`; fails if `to` already exists.
     fn link_new(&mut self, from: &Path, to: &Path) -> io::Result<()>;
     fn remove(&mut self, path: &Path) -> io::Result<()>;
@@ -41,39 +49,55 @@ pub enum Publication {
 /// A publication refused before any filesystem operation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PublishError {
-    /// Only a committed lifecycle may publish.
-    NotCommitted,
+    /// The commit authorized another destination identity.
+    Binding,
     /// The destination has no file name to stage beside.
     NoFileName,
+    /// The private staged name would exceed the filesystem's name limit.
+    NameTooLong,
 }
 
-/// The private staged name for an artifact: the destination's file name, the
-/// artifact identity and a fixed marker, all in the destination's directory.
-fn staged_path(dest: &Path, artifact: usize) -> Result<PathBuf, PublishError> {
+/// The directory a destination lives in. A bare name lives in the current directory.
+fn parent_dir(dest: &Path) -> &Path {
+    match dest.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => parent,
+        _ => Path::new("."),
+    }
+}
+
+/// The private staged path for an artifact: a dot, the destination's file name, and
+/// the artifact identity, all in the destination's directory.
+fn staged_path(dest: &Path, identity: usize) -> Result<PathBuf, PublishError> {
     let name = dest.file_name().ok_or(PublishError::NoFileName)?;
-    let staged = format!(".{}.vdiff-stage-{}", name.to_string_lossy(), artifact);
-    Ok(dest.with_file_name(staged))
+    let mut staged = OsString::from(".");
+    staged.push(name);
+    staged.push(format!(".vdiff-stage-{identity}"));
+    if staged.as_encoded_bytes().len() > NAME_MAX {
+        return Err(PublishError::NameTooLong);
+    }
+    Ok(parent_dir(dest).join(staged))
 }
 
-/// Publishes `bytes` as `dest` if and only if the lifecycle is committed. The
-/// staged name is derived from the committed artifact identity, so a commit for
-/// one artifact cannot publish another.
+/// Publishes the committed bytes as `dest`, for the destination identity the commit
+/// authorized. The staged name is derived from the committed artifact identity, so a
+/// commit for one artifact cannot publish another.
 pub fn publish<S: Storage>(
     store: &mut S,
     dest: &Path,
-    committed: &State,
-    bytes: &[u8],
+    committed: Committed,
+    destination: usize,
 ) -> Result<Publication, PublishError> {
-    if !matches!(committed.phase, Phase::Committed) {
-        return Err(PublishError::NotCommitted);
+    let lifecycle = committed.lifecycle();
+    if lifecycle.destination() != destination {
+        return Err(PublishError::Binding);
     }
-    let staged = staged_path(dest, committed.artifact)?;
-    let dir = dest.parent().unwrap_or_else(|| Path::new("."));
-    if store.create_new(&staged).is_err() {
-        return Ok(Publication::StagingFailed);
-    }
-    if store.write_all(&staged, bytes).is_err() || store.sync(&staged).is_err() {
-        let _ = store.remove(&staged);
+    let staged = staged_path(dest, lifecycle.identity())?;
+    let dir = parent_dir(dest);
+    let (bytes, _) = committed.into_parts();
+    if let Err(error) = store.stage(&staged, &bytes) {
+        if error.kind() != io::ErrorKind::AlreadyExists {
+            let _ = store.remove(&staged);
+        }
         return Ok(Publication::StagingFailed);
     }
     match store.link_new(&staged, dest) {
@@ -82,7 +106,10 @@ pub fn publish<S: Storage>(
             let _ = store.remove(&staged);
             return Ok(Publication::Exists);
         }
-        Err(_) => return Ok(Publication::Ambiguous),
+        Err(_) => {
+            let _ = store.remove(&staged);
+            return Ok(Publication::Ambiguous);
+        }
     }
     let staged_removed = store.remove(&staged).is_ok();
     let dir_synced = store.sync_dir(dir).is_ok();
@@ -94,24 +121,15 @@ pub fn publish<S: Storage>(
 }
 
 /// The standard filesystem. Its operations are the ones the publication needs and
-/// nothing more: exclusive create, write, file sync, hard link, remove and directory sync.
+/// nothing more: an exclusive create that writes and syncs through its own handle, a
+/// hard link, a remove and a directory sync.
 pub struct StdStorage;
 
 impl Storage for StdStorage {
-    fn create_new(&mut self, path: &Path) -> io::Result<()> {
-        OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(path)
-            .map(drop)
-    }
-
-    fn write_all(&mut self, path: &Path, bytes: &[u8]) -> io::Result<()> {
-        OpenOptions::new().write(true).open(path)?.write_all(bytes)
-    }
-
-    fn sync(&mut self, path: &Path) -> io::Result<()> {
-        File::open(path)?.sync_all()
+    fn stage(&mut self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
+        file.write_all(bytes)?;
+        file.sync_all()
     }
 
     fn link_new(&mut self, from: &Path, to: &Path) -> io::Result<()> {

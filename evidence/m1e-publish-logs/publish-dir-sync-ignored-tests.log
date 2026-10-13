@@ -1,20 +1,23 @@
    Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
      Running tests/publish.rs (target/aarch64-apple-darwin/debug/deps/publish-7685affc4d93cf38)
 
-running 6 tests
-test refuses_unless_committed_without_touching_the_filesystem ... ok
-test link_failure_is_ambiguous_and_never_silently_published ... ok
+running 9 tests
+test an_existing_stage_is_not_removed_by_a_failed_create ... ok
+test refuses_a_destination_the_commit_did_not_authorize ... ok
+test a_bare_name_syncs_the_current_directory ... ok
+test link_failure_is_ambiguous_and_removes_the_stage ... ok
+test an_over_long_name_is_refused_before_any_operation ... ok
+test durability_and_stage_outcomes_are_explicit ... FAILED
 test staging_failures_leave_the_destination_untouched ... ok
 test publishes_once_then_refuses_to_clobber ... ok
-test durability_and_stage_outcomes_are_explicit ... FAILED
 test standard_filesystem_round_trip_never_overwrites ... ok
 
 failures:
 
 ---- durability_and_stage_outcomes_are_explicit stdout ----
 
-thread 'durability_and_stage_outcomes_are_explicit' panicked at crates/vdiff-host/tests/publish.rs:213:5:
+thread 'durability_and_stage_outcomes_are_explicit' panicked at crates/vdiff-host/tests/publish.rs:263:5:
 assertion `left == right` failed
   left: Ok(Published)
  right: Ok(PublishedNotDurable)
@@ -24,6 +27,6 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 failures:
     durability_and_stage_outcomes_are_explicit
 
-test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
 error: test failed, to rerun pass `-p vdiff-host --test publish`

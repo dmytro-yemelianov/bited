@@ -4,7 +4,7 @@
 
 - **Location:** worktree `/Users/dmytro/.superset/worktrees/tooled/futuristic-breakfast-95b91c5f`, branch `casual-greeting-95b91c5f`. The repository has no remote. Nothing has been pushed, and `main` is untouched.
 - **History:** the original handover is `c5545a1`; the M1d specification foundation is committed as `524e245`. The Rust validation slice is `3a90c5c`; the encoder-storage slice is `b3913c1`. The payload-spooling slice is `0bac1d3`; complete encoder finalization and milestone closure are at tag `m1d` on this branch. Local tags are `m0`, `m1a`, `m1b`, `m1c` and `m1d`.
-- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`), pure configured table-cell admission (`7b81e9a`), byte workspace admission with native reference-buffer allocation (`f3c3784`), the cumulative fuel ledger (`efb67b9`), the bounded DP/traceback session (`a12e622`), and the bounded reference preparation described below; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations. The coordinator slice (spec/0012) is implemented, verified and recorded in the coordinator section below; it is committed locally on top of `0ef9e26`. The newest slice is bounded header finalization (ADR 0019, its section below), committed on top of `a4969e7`.
+- **Current work:** M1e has the engine/checker extraction boundary (commit `085aa2d`), pure configured table-cell admission (`7b81e9a`), byte workspace admission with native reference-buffer allocation (`f3c3784`), the cumulative fuel ledger (`efb67b9`), the bounded DP/traceback session (`a12e622`), and the bounded reference preparation described below; see the M1e sections below. The tools target M1e and keep it open with explicit pending obligations. The coordinator slice (spec/0012) is implemented, verified and recorded in the coordinator section below; it is committed locally on top of `0ef9e26`. Committed after `a4969e7`, locally: bounded header finalization (ADR 0019, `4fd00f4`), native SHA-256 (ADR 0020, `bb28f4c`), the commit lifecycle (ADR 0021, `d2cad32`), no-clobber publication (ADR 0022, `4bfaf6e`), the byte workflows and the `vdiff` CLI (ADR 0023, `c1a7778`), and the author's report with the reduced pending list (`5180ecd`). Closure is not done: the pending list in `tools/verify.py` still has the cleaning phase and the full evidence and independent review. The independent review was requested at `5180ecd`, in a disposable copy; its record is not yet in the repository.
 - **Closed baseline gates:** M1d is closed at tag `m1d`. `cargo xtask evidence` passed the full historical and M1d suite; independent review is pinned and current, pending obligations are empty, and `evidence/m1d.json` reports `milestone_closed: true`. All source/configuration hashes and all 309 retained mutation-log hashes match. These are the historical M1d closure records; reproduce them from tag `m1d`. See `evidence/m1d-review.md` for the executed checks.
 
 | Milestone | Scope | Records |
@@ -626,105 +626,103 @@ review. M1e remains open. No M1e tag is present.
 
 ## M1e byte diff and apply workflows, and the `vdiff` CLI
 
-ADR 0023 adds `vdiff_host::workflow` and the `vdiff` binary (`crates/vdiff-cli`).
-`diff` runs the verified job pipeline under one coordinator ledger: admit under the
-policy's quotas, initialize, reference diff, check, copy the checked spans out, encode
-into a buffer sized by `encoding::storage`, digest the source, target and payload with
-the native SHA-256, finalize the header, then decode and apply the patch again and
-require the target before the lifecycle commits. `apply` parses the little-endian
-header, bounds the declared sizes by the policy, checks the source and payload digests
-before the verified applier, and checks the target digest after it. Both commit through
-the lifecycle of ADR 0021. Publication is `publish` (ADR 0022), so nothing overwrites.
+ADR 0023 adds `vdiff_host::workflow` and the `vdiff` binary (`crates/vdiff-cli`). `diff`
+takes the artifact identity and the destination identity from the host. It runs the
+verified job pipeline under one coordinator ledger: admit under the policy's quotas,
+initialize, reference diff, check, copy the checked spans out, encode into a buffer sized
+by `encoding::storage`, digest the source, target and payload with the native SHA-256,
+finalize the header, then apply its own patch with the verified applier, which checks all
+three digests, and require the target. Only then does the lifecycle commit. The lifecycle
+admits the expected length and seals the length actually produced. `apply` parses the
+little-endian header, bounds the declared sizes, checks the source and payload digests
+before the verified applier, and feeds the target digest check into the lifecycle as its
+validation. Publication is `publish` (ADR 0022), so nothing overwrites.
 
-Policy: `Policy::standard()` allows 64 KiB inputs, a 1 MiB patch and at most 4 Mi
-reference cells. The reference diff is quadratic, so the cell quota bounds its work.
+Policy: `Policy::standard()` allows 64 KiB per input, a 1 MiB patch and at most 4 Mi reference
+cells. The reference table holds `(n + 1) * (m + 1)` cells, so the cell quota is the effective
+bound: about 2 KiB per input, not 64 KiB. A refusal names the quota kinds, not their values.
 
 CLI exit codes: 0 written; 1 refused by a policy limit or workflow step; 2 usage or I/O;
 3 destination exists; 4 written but not fully confirmed; 5 not written and not confirmed.
+Arguments are OS strings, so a non-UTF-8 argument is a usage error. Each run takes one
+identity from a fresh issuer; identities are not persisted across runs.
 
-Tests: `crates/vdiff-host/tests/workflow.rs` (ten: round trip, identical and empty
-inputs, wrong source, corrupted payload, wrong target digest, truncation, inclusive input
-limit, cell quota, budget exhaustion); `crates/vdiff-cli/tests/cli.rs` (five: the binary on
-real files, no-clobber, a wrong source and a truncated patch writing nothing, an oversized
-input, and usage).
+Tests: `crates/vdiff-host/tests/workflow.rs` (ten) and `crates/vdiff-cli/tests/cli.rs`
+(seven), which run the built binary on real files, including a bare output name and a
+non-UTF-8 argument.
 
-Evidence is in `evidence/m1e-workflow.json` and `evidence/m1e-workflow-logs/`: 8 steps.
-Four mutants (the three apply digest checks disabled, and the inclusive input limit made
-exclusive) are each rejected by a panic in `tests/workflow.rs`.
+Evidence is in `evidence/m1e-workflow.json` and `evidence/m1e-workflow-logs/`: 9
+steps. Five mutants (the three apply digest checks, the target check made vacuous, the
+inclusive input limit made exclusive, and the digests handed to finalization swapped) are
+each rejected by a panic in `tests/workflow.rs`.
 
 Gaps, stated in ADR 0023: the cleaning phase is not run, because the staged buffer is the
 output and the reference workspace is dropped with the job; the scrub discipline of ADR
 0016 is not applied to it. Inputs are in-memory bounded snapshots; staged bytes are not
-spooled to files and inputs are not read from native file storage. Both belong to the
+spooled to files and inputs are not read from native file storage. These belong to the
 remaining job-wide storage item. M1e remains open. No M1e tag is present.
 
 ## M1e commit lifecycle
 
 ADR 0021 adds the commit lifecycle of one sealed artifact as a pure kernel machine,
-`vdiff_kernel::lifecycle::step(&State, Event) -> Result<State, Error>`. Tentative
-admission (`admit(expected, last)`) is not final. Sealing needs the admitted length
-and issues the next identity below the bound; exhaustion is a typed refusal and the
-counter never wraps. Final validation moves a sealed artifact to `Validated` or to the
-terminal `Rejected`. The single-use authorization records the destination and is only
-available from `Validated`. Cancellation is allowed before authorization and cut off
-once it is outstanding. Commit needs the exact sealed artifact identity and the
-authorized destination, and a second commit is `Duplicate`. A refused event returns its
-error and no state.
+`vdiff_kernel::lifecycle::step(&State, Event) -> Result<State, Error>`. The host admits a
+lifecycle with an identity and an expected length. Sealing needs the admitted length.
+Final validation moves a sealed artifact to `Validated` or to the terminal `Rejected`. The
+single-use authorization records the destination and is only available from `Validated`.
+Cancellation is allowed before authorization and cut off once it is outstanding. Commit
+needs the admitted identity and the authorized destination, and a second commit is
+`Duplicate`. A refused event returns its error and no state. The state's fields are
+private and it is not `Copy`, so only `admit` and `step` produce states. The `Issuer`
+gives out identities in `first..last`, consumes itself on each issue, and refuses with
+`Exhausted` when none remains.
 
-Lean: `Spec/Lifecycle` defines the machine, `Proofs/Lifecycle` proves the safety claims
-(commit requires authorization and binds, cancellation before authorization and cutoff,
-committed is final, authorization needs validation, validation needs a seal, seals issue
-the next identity, exhaustion is typed). `Refinement/LifecycleAbs` maps the extracted
-phases, events, errors and results into the spec without importing proofs, and
-`Refinement/Lifecycle` proves the extracted `step` and `admit` agree with the spec. Ten
-claims are bound in `Statements` and `Contract`, with proof-map rows `lifecycle-*`.
+Lean: `Spec/Lifecycle` defines the machine and the issuer. `Proofs/Lifecycle` proves that
+commit needs authorization and names the admitted identity, that cancellation is allowed
+only before authorization and cut off after it, that committed, rejected and cancelled
+states are final, that authorization needs validation and validation needs a seal, that a
+seal keeps the identity, and that issues are fresh, exhausted when expected, and strictly
+increasing. `Refinement/LifecycleAbs` maps the extracted phases, events, errors, results
+and issuer into the spec without importing proofs, and `Refinement/Lifecycle` proves the
+extracted `step`, `admit` and `issue` agree with the spec. Fifteen claims are bound in
+`Statements` and `Contract`, with proof-map rows `lifecycle-*`.
 
 Deviation, recorded in ADR 0021: this slice does not use the shared trace fixtures of ADR
 0012, because its claims are universal and the native table tests cover the transitions.
 
 Evidence is in `evidence/m1e-lifecycle.json` and `evidence/m1e-lifecycle-logs/`:
-21 steps. They cover the clean control (the project verify), the control tests,
-five kernel mutants (the cutoff error label, a commit that drops the destination check, an
-exhaustion bound of `<=`, an identity step of two, whose overflow bound the proof cannot establish, and an inverted
-validation branch), each
-rejected by a Lean goal in the refinement or by a panic in `tests/lifecycle.rs`, the restore,
-and the restored verify.
+24 steps. They cover the clean control (the project verify), the control tests,
+six kernel mutants (the cutoff error label, a commit that drops the destination check, an
+inverted length check, an issuer bound of `<=`, an issuer step of two, and an inverted
+validation branch), each rejected by a Lean goal in the refinement or by a panic in
+`tests/lifecycle.rs`, the restore, and the restored verify.
 
-Not in this slice: host publication and native staging, no-clobber file behavior and
-durability outcomes, the host wrapper that holds a lifecycle across a job, the byte CLI, the
-full historical mutation suite and the independent review. M1e remains open. No M1e tag is
-present.
+Not in this slice: identities persisted across processes, the host wrapper that holds a
+lifecycle across a job, the full historical mutation suite and the independent review.
+M1e remains open. No M1e tag is present.
 
 ## M1e native no-clobber publication
 
-ADR 0022 adds `vdiff_host::publish::publish`, the host publication of a committed
-artifact. The verified part is the gate: publication is refused unless the lifecycle of
-ADR 0021 is `Committed`, before any filesystem operation, and the staged name is derived
-from that lifecycle's sealed artifact identity. The steps are: create an exclusive stage
-beside the destination, write and sync it, publish with a hard link (which never
-overwrites), remove the stage and sync the directory. Each failure maps to an explicit
-outcome: `Published`, `PublishedNotDurable`, `PublishedWithStage`, `Exists`,
-`StagingFailed` or `Ambiguous`. The filesystem is behind a `Storage` trait; `StdStorage`
-is the standard one. These are native claims with no Lean obligation: the filesystem is
-outside the verified core.
+ADR 0022 adds `vdiff_host::publish::publish`, the host publication of a committed artifact.
+`publish` takes the `Committed` token by value, so one commit publishes at most once, and
+the token only exists from the byte workflows. The checks come before any filesystem
+operation: the lifecycle must be `Committed`, the destination identity must be the one the
+commit authorized, and the private stage name must fit 255 bytes. The steps are: create the
+stage exclusively beside the destination, write and sync it through the same handle,
+publish with a hard link (which never overwrites), remove the stage and sync the directory.
+A bare name syncs the current directory. Each outcome is explicit: `Published`,
+`PublishedNotDurable`, `PublishedWithStage`, `Exists`, `StagingFailed` or `Ambiguous`, and
+the stage is removed on every outcome that does not publish it. The filesystem is behind a
+`Storage` trait; `StdStorage` is the standard one. These are native claims with no Lean
+obligation, since the filesystem is outside the verified core.
 
-`crates/vdiff-host/tests/publish.rs` has six tests: publish once and refuse to clobber,
-with no stage left behind; refusal without any filesystem operation; staging faults; link
-failures with and without effect (reported ambiguous, never success); the directory-sync
-and stage-removal outcomes; and a round trip on the standard filesystem in a temporary
-directory.
+`crates/vdiff-host/tests/publish.rs` has nine tests. Evidence is in
+`evidence/m1e-publish.json` and `evidence/m1e-publish-logs/`: 10 steps, covering the
+clean control, the control tests, six host mutants (the exists outcome, the directory sync,
+the failed-stage cleanup, the ambiguous cleanup, the destination binding and the name limit), each rejected by a panic in `tests/publish.rs`, the restore and the restored
+verify.
 
-Evidence is in `evidence/m1e-publish.json` and `evidence/m1e-publish-logs/`: 8 steps. They
-cover the clean control (the project verify), the control tests, four host mutants (an
-exists outcome mapped to ambiguous, the directory sync ignored, the stage cleanup removed, and
-the commit gate disabled), each rejected by a panic in `tests/publish.rs`, the restore, and
-the restored verify.
-
-Not in this slice: the byte CLI that calls publication, job-wide staging and native file
-storage for inputs, end-to-end hostile tests of the CLI, the full historical mutation suite
-and the independent review. Durability beyond the directory sync is not claimed: the outcomes
-report what the calls returned, not what survives a power loss. M1e remains open. No M1e tag
-is present.
+Not in this slice: crash durability beyond the directory sync, which is not claimed, and
+reclamation of stage files left by a crash. M1e remains open. No M1e tag is present.
 
 ## M1e native SHA-256 digest provider
 

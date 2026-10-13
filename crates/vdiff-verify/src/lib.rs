@@ -192,8 +192,13 @@ pub mod roots {
         vdiff_kernel::fuel::snapshot(ledger)
     }
 
-    pub fn lifecycle_admit(expected: usize, last: usize) -> vdiff_kernel::lifecycle::State {
-        vdiff_kernel::lifecycle::admit(expected, last)
+    pub fn lifecycle_admit(identity: usize, expected: usize) -> vdiff_kernel::lifecycle::State {
+        vdiff_kernel::lifecycle::admit(identity, expected)
+    }
+    pub fn lifecycle_issue(
+        issuer: vdiff_kernel::lifecycle::Issuer,
+    ) -> Result<(usize, vdiff_kernel::lifecycle::Issuer), vdiff_kernel::lifecycle::Error> {
+        vdiff_kernel::lifecycle::issue(issuer)
     }
     pub fn lifecycle_step(
         state: &vdiff_kernel::lifecycle::State,

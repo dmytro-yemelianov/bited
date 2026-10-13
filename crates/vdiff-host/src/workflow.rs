@@ -1,8 +1,10 @@
 //! Byte diff and apply workflows (ADR 0023). `diff` runs the verified job pipeline
-//! under one coordinator ledger and validates its own output before the lifecycle
-//! commits it. `apply` checks the patch's digests before and after the verified
-//! applier. Both return the bytes and the committed lifecycle; publication is the
-//! caller's, through `publish` (ADR 0022).
+//! under one coordinator ledger, then applies its own patch with the verified
+//! applier and requires the target, digests included, before the lifecycle commits.
+//! `apply` checks the source and payload digests before applying and the target
+//! digest after. Both return a `Committed` token that only `publish` consumes
+//! (ADR 0022). The host supplies the artifact identity and the destination identity,
+//! and the lifecycle binds the commit to them.
 
 use vdiff_check::encoding;
 use vdiff_check::plan::validate;
@@ -22,8 +24,6 @@ use vdiff_kernel::lifecycle::{admit, step, Error as LifecycleError, Event, State
 use crate::sha256::Sha256;
 use crate::{JobCoordinator, WorkspaceFailure};
 
-/// The single destination this workflow authorizes.
-pub const DESTINATION: usize = 1;
 const HEADER: usize = 144;
 const JOB: JobRef = JobRef {
     job: 1,
@@ -32,7 +32,9 @@ const JOB: JobRef = JobRef {
 };
 const GRANT: usize = 4096;
 
-/// Caller quotas and the job's budget. Every quota is inclusive.
+/// Caller quotas and the job's budget. Every quota is inclusive. The reference table
+/// holds `(n + 1) * (m + 1)` cells for inputs of lengths `n` and `m`, so `max_cells`
+/// is the effective bound on the pair of input sizes.
 #[derive(Clone, Copy)]
 pub struct Policy {
     pub max_input: usize,
@@ -45,8 +47,9 @@ pub struct Policy {
 }
 
 impl Policy {
-    /// The standard CLI policy: 64 KiB inputs, a 1 MiB patch, and a reference table of
-    /// at most 4 Mi cells. The reference diff is quadratic, so this bounds its work.
+    /// The standard CLI policy. The cell quota of 4 Mi bounds the quadratic reference
+    /// table: two inputs of about 2 KiB each reach it, so `max_input` is the ceiling
+    /// and the cell quota is the effective bound.
     pub const fn standard() -> Self {
         Self {
             max_input: 1 << 16,
@@ -76,7 +79,7 @@ pub enum Input {
     Patch,
 }
 
-/// Every refusal names the step that failed. None of them publishes anything.
+/// Every refusal names the step that failed. None of them yields a committed value.
 pub enum WorkflowError {
     TooLarge(Input),
     Truncated,
@@ -118,7 +121,9 @@ impl WorkflowError {
 
 fn workspace_description(failure: &WorkspaceFailure) -> &'static str {
     match failure {
-        WorkspaceFailure::Admission(_) => "workspace admission refused the table",
+        WorkspaceFailure::Admission(_) => {
+            "reference workspace exceeds the policy quota (cells, spans or bytes)"
+        }
         WorkspaceFailure::Allocation => "workspace allocation failed",
         WorkspaceFailure::Initialization => "workspace initialization failed",
         WorkspaceFailure::InputLengths => "input lengths do not fit the workspace",
@@ -132,15 +137,37 @@ fn workspace_description(failure: &WorkspaceFailure) -> &'static str {
     }
 }
 
-/// The bytes a committed lifecycle approved for publication, with that lifecycle.
+/// A committed artifact: its bytes and the lifecycle that committed them. Only this
+/// module creates one, and `publish` consumes it, so it publishes at most once.
 pub struct Committed {
-    pub bytes: Vec<u8>,
-    pub lifecycle: State,
+    bytes: Vec<u8>,
+    lifecycle: State,
 }
 
-/// Diffs `source` to `target` and returns the VDP1 patch, once the lifecycle is
-/// committed. The patch is decoded and applied again before commitment.
-pub fn diff(source: &[u8], target: &[u8], policy: &Policy) -> Result<Committed, WorkflowError> {
+impl Committed {
+    pub fn bytes(&self) -> &[u8] {
+        &self.bytes
+    }
+
+    pub fn lifecycle(&self) -> &State {
+        &self.lifecycle
+    }
+
+    pub(crate) fn into_parts(self) -> (Vec<u8>, State) {
+        (self.bytes, self.lifecycle)
+    }
+}
+
+/// Diffs `source` to `target` and returns the VDP1 patch, committed under `identity`
+/// for `destination`. The patch is applied again with the verified applier, and the
+/// result, digests included, must be the target before the lifecycle commits.
+pub fn diff(
+    source: &[u8],
+    target: &[u8],
+    policy: &Policy,
+    identity: usize,
+    destination: usize,
+) -> Result<Committed, WorkflowError> {
     if source.len() > policy.max_input {
         return Err(WorkflowError::TooLarge(Input::Source));
     }
@@ -190,19 +217,27 @@ pub fn diff(source: &[u8], target: &[u8], policy: &Policy) -> Result<Committed, 
         &[source_digest, target_digest, payload_digest],
     )
     .map_err(WorkflowError::Workspace)?;
-    let mut replay = vec![0u8; m];
-    let replayed = matches!(apply_patch(source, &out, &mut replay, limits), Ok(len) if len == m);
-    let ok = replayed && replay == target;
-    let lifecycle = commit_lifecycle(sized.total, ok)?;
+    let replay = apply(source, &out, policy, identity, destination)
+        .map(|applied| applied.bytes() == target)
+        .unwrap_or(false);
+    let lifecycle = commit_lifecycle(identity, destination, sized.total, out.len(), replay)?;
     Ok(Committed {
         bytes: out,
         lifecycle,
     })
 }
 
-/// Applies a VDP1 patch to `source` and returns the target, once the lifecycle is
-/// committed. The source, payload and target digests in the header must all match.
-pub fn apply(source: &[u8], patch: &[u8], policy: &Policy) -> Result<Committed, WorkflowError> {
+/// Applies a VDP1 patch to `source` and returns the target, committed under
+/// `identity` for `destination`. The source and payload digests are checked before
+/// the verified applier runs, and the target digest after it, as the lifecycle's
+/// final validation.
+pub fn apply(
+    source: &[u8],
+    patch: &[u8],
+    policy: &Policy,
+    identity: usize,
+    destination: usize,
+) -> Result<Committed, WorkflowError> {
     if source.len() > policy.max_input {
         return Err(WorkflowError::TooLarge(Input::Source));
     }
@@ -238,10 +273,12 @@ pub fn apply(source: &[u8], patch: &[u8], policy: &Policy) -> Result<Committed, 
     if written != target_length {
         return Err(WorkflowError::Truncated);
     }
-    if Sha256.digest(&out)[..] != patch[80..112] {
-        return Err(WorkflowError::TargetDigest);
-    }
-    let lifecycle = commit_lifecycle(target_length, true)?;
+    let target_ok = Sha256.digest(&out)[..] == patch[80..112];
+    let lifecycle = commit_lifecycle(identity, destination, target_length, out.len(), target_ok)
+        .map_err(|error| match error {
+            WorkflowError::Rejected => WorkflowError::TargetDigest,
+            other => other,
+        })?;
     Ok(Committed {
         bytes: out,
         lifecycle,
@@ -249,6 +286,9 @@ pub fn apply(source: &[u8], patch: &[u8], policy: &Policy) -> Result<Committed, 
 }
 
 fn header_usize(patch: &[u8], at: usize, which: Input) -> Result<usize, WorkflowError> {
+    if patch.len() < at + 8 {
+        return Err(WorkflowError::Truncated);
+    }
     let mut bytes = [0u8; 8];
     bytes.copy_from_slice(&patch[at..at + 8]);
     usize::try_from(u64::from_le_bytes(bytes)).map_err(|_| WorkflowError::TooLarge(which))
@@ -359,22 +399,29 @@ fn digest_of(job: &mut JobCoordinator, bytes: &[u8]) -> Result<[u8; 32], Workflo
     }
 }
 
-/// Admits the artifact, seals its length, validates it, authorizes the one
-/// destination and commits. A failed validation ends in `Rejected`, which is terminal.
-fn commit_lifecycle(expected: usize, ok: bool) -> Result<State, WorkflowError> {
-    let admitted = admit(expected, usize::MAX);
-    let sealed = step(&admitted, Event::Seal(expected)).map_err(WorkflowError::Lifecycle)?;
+/// Admits the identity with the expected length, seals the bytes actually produced,
+/// validates with the computed check, authorizes the destination and commits. A
+/// failed validation ends in `Rejected`, which is terminal.
+fn commit_lifecycle(
+    identity: usize,
+    destination: usize,
+    expected: usize,
+    sealed_len: usize,
+    ok: bool,
+) -> Result<State, WorkflowError> {
+    let admitted = admit(identity, expected);
+    let sealed = step(&admitted, Event::Seal(sealed_len)).map_err(WorkflowError::Lifecycle)?;
     let validated = step(&sealed, Event::Validate(ok)).map_err(WorkflowError::Lifecycle)?;
     if !ok {
         return Err(WorkflowError::Rejected);
     }
     let authorized =
-        step(&validated, Event::Authorize(DESTINATION)).map_err(WorkflowError::Lifecycle)?;
-    step(&authorized, Event::Commit(authorized.artifact, DESTINATION))
-        .map_err(WorkflowError::Lifecycle)
+        step(&validated, Event::Authorize(destination)).map_err(WorkflowError::Lifecycle)?;
+    step(&authorized, Event::Commit(identity, destination)).map_err(WorkflowError::Lifecycle)
 }
 
-/// The coordinator error a budget refusal surfaces as, for callers that match on it.
+/// Whether a refusal is the job's budget running out, as opposed to a size or a
+/// structural refusal.
 pub fn is_budget_refusal(error: &WorkflowError) -> bool {
     matches!(
         error,

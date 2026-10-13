@@ -11,3 +11,4 @@ path = "src/main.rs"
 
 [dependencies]
 vdiff-host = { path = "../vdiff-host" }
+vdiff-kernel = { path = "../vdiff-kernel" }

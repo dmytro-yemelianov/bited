@@ -1,8 +1,9 @@
 import VerifiedDiff.Refinement.Abstraction
 import VerifiedDiff.Spec.Lifecycle
 
-/-! Abstraction of the commit lifecycle kernel into `Spec.Lifecycle` (ADR 0021). This
-    module imports no proofs, so reviewed statements may name these functions. -/
+/-! Abstraction of the commit lifecycle kernel and its issuer into `Spec.Lifecycle`
+    (ADR 0021). This module imports no proofs, so reviewed statements may name these
+    functions. -/
 
 open Aeneas Aeneas.Std Result WP
 open VerifiedDiffRust
@@ -21,8 +22,7 @@ def absLifecyclePhase : vdiff_kernel.lifecycle.Phase → Lifecycle.Phase
   | .Rejected => .rejected
 
 def absLifecycleState (s : vdiff_kernel.lifecycle.State) : Lifecycle.State :=
-  ⟨absLifecyclePhase s.phase, s.expected.val, s.next.val, s.last.val, s.artifact.val,
-    s.destination.val⟩
+  ⟨absLifecyclePhase s.phase, s.expected.val, s.identity.val, s.destination.val⟩
 
 def absLifecycleEvent : vdiff_kernel.lifecycle.Event → Lifecycle.Event
   | .Seal len => .seal len.val
@@ -44,6 +44,17 @@ def absLifecycleResult
     Except Lifecycle.Error Lifecycle.State :=
   match r with
   | .Ok s => .ok (absLifecycleState s)
+  | .Err e => .error (absLifecycleError e)
+
+def absIssuer (i : vdiff_kernel.lifecycle.Issuer) : Lifecycle.Issuer :=
+  ⟨i.next.val, i.last.val⟩
+
+def absIssueResult
+    (r : core.result.Result (Std.Usize × vdiff_kernel.lifecycle.Issuer)
+      vdiff_kernel.lifecycle.Error) :
+    Except Lifecycle.Error (Nat × Lifecycle.Issuer) :=
+  match r with
+  | .Ok (n, i) => .ok (n.val, absIssuer i)
   | .Err e => .error (absLifecycleError e)
 
 end VerifiedDiff.Refinement

@@ -1,8 +1,10 @@
-//! The commit lifecycle of one sealed artifact (ADR 0021). Tentative admission
-//! precedes sealing; final validation, the single-use authorization and the commit
-//! follow in that order. Each transition is a pure function of a state value: a
-//! refused transition returns its error and the caller keeps the state it passed,
-//! so no failure changes the lifecycle.
+//! The commit lifecycle of one sealed artifact (ADR 0021), and the issuer that gives
+//! each lifecycle a fresh identity. Tentative admission precedes sealing; final
+//! validation, the single-use authorization and the commit follow in that order.
+//! Each transition is a pure function of a state value: a refused transition returns
+//! its error and the caller keeps the state it passed. The state's fields are private
+//! and it is not `Copy`, so only `admit` and `step` produce states, and a committed
+//! state cannot be written by hand.
 
 /// Lifecycle phase. `Committed`, `Cancelled` and `Rejected` are terminal.
 #[derive(Clone, Copy)]
@@ -16,19 +18,34 @@ pub enum Phase {
     Rejected,
 }
 
-/// Lifecycle state. Identities are issued only while `next < last`, so the counter
-/// never wraps and an exhausted lifecycle refuses to seal.
-#[derive(Clone, Copy)]
+/// Lifecycle state. `identity` is the artifact identity the host supplied at
+/// admission; a commit must name it.
 pub struct State {
-    pub phase: Phase,
-    pub expected: usize,
-    pub next: usize,
-    pub last: usize,
-    pub artifact: usize,
-    pub destination: usize,
+    phase: Phase,
+    expected: usize,
+    identity: usize,
+    destination: usize,
 }
 
-/// One caller event. Commit names the artifact and destination it binds.
+impl State {
+    pub fn phase(&self) -> Phase {
+        self.phase
+    }
+
+    pub fn expected(&self) -> usize {
+        self.expected
+    }
+
+    pub fn identity(&self) -> usize {
+        self.identity
+    }
+
+    pub fn destination(&self) -> usize {
+        self.destination
+    }
+}
+
+/// One caller event. Commit names the artifact identity and destination it binds.
 #[derive(Clone, Copy)]
 pub enum Event {
     Seal(usize),
@@ -49,15 +66,41 @@ pub enum Error {
     Duplicate,
 }
 
-/// Tentative admission: the artifact length the lifecycle expects, and the
-/// identities it may issue below `last`.
-pub fn admit(expected: usize, last: usize) -> State {
+/// Identities for lifecycles, issued in `first..last`. An issuer is consumed by
+/// `issue`, so it cannot be copied into two sequences that would reuse identities.
+pub struct Issuer {
+    next: usize,
+    last: usize,
+}
+
+/// An issuer over `first..last`. Identities are never reused and never wrap.
+pub fn issuer(first: usize, last: usize) -> Issuer {
+    Issuer { next: first, last }
+}
+
+/// Issues the next identity and the issuer that continues after it. When no
+/// identity below `last` remains, the issue is refused with `Exhausted`.
+pub fn issue(issuer: Issuer) -> Result<(usize, Issuer), Error> {
+    if issuer.next < issuer.last {
+        Ok((
+            issuer.next,
+            Issuer {
+                next: issuer.next + 1,
+                last: issuer.last,
+            },
+        ))
+    } else {
+        Err(Error::Exhausted)
+    }
+}
+
+/// Tentative admission: the identity this lifecycle carries and the artifact length
+/// it expects. Nothing is sealed or valid yet.
+pub fn admit(identity: usize, expected: usize) -> State {
     State {
         phase: Phase::Tentative,
         expected,
-        next: 0,
-        last,
-        artifact: 0,
+        identity,
         destination: 0,
     }
 }
@@ -76,9 +119,7 @@ fn moved(state: &State, phase: Phase) -> State {
     State {
         phase,
         expected: state.expected,
-        next: state.next,
-        last: state.last,
-        artifact: state.artifact,
+        identity: state.identity,
         destination: state.destination,
     }
 }
@@ -90,18 +131,7 @@ fn seal(state: &State, len: usize) -> Result<State, Error> {
     if len != state.expected {
         return Err(Error::Length);
     }
-    if state.next < state.last {
-        Ok(State {
-            phase: Phase::Sealed,
-            expected: state.expected,
-            next: state.next + 1,
-            last: state.last,
-            artifact: state.next,
-            destination: state.destination,
-        })
-    } else {
-        Err(Error::Exhausted)
-    }
+    Ok(moved(state, Phase::Sealed))
 }
 
 fn validate(state: &State, ok: bool) -> Result<State, Error> {
@@ -122,9 +152,7 @@ fn authorize(state: &State, destination: usize) -> Result<State, Error> {
     Ok(State {
         phase: Phase::Authorized,
         expected: state.expected,
-        next: state.next,
-        last: state.last,
-        artifact: state.artifact,
+        identity: state.identity,
         destination,
     })
 }
@@ -144,7 +172,7 @@ fn commit(state: &State, artifact: usize, destination: usize) -> Result<State, E
     if !matches!(state.phase, Phase::Authorized) {
         return Err(Error::Phase);
     }
-    if artifact != state.artifact || destination != state.destination {
+    if artifact != state.identity || destination != state.destination {
         return Err(Error::Binding);
     }
     Ok(moved(state, Phase::Committed))

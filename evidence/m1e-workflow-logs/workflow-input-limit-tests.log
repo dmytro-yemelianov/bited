@@ -1,25 +1,26 @@
    Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
      Running tests/workflow.rs (target/aarch64-apple-darwin/debug/deps/workflow-219a0505bd0453f4)
 
 running 10 tests
 test cell_quota_refuses_the_table_before_work ... ok
 test exhausted_budget_is_a_typed_refusal ... ok
 test identical_inputs_round_trip ... ok
-test apply_refuses_a_wrong_source_without_output ... ok
-test apply_refuses_a_corrupted_payload ... ok
 test apply_refuses_truncated_patches ... ok
 test input_limits_are_inclusive ... FAILED
-test apply_refuses_a_wrong_target_digest ... ok
-test empty_inputs_round_trip ... ok
 test diff_then_apply_reproduces_the_target ... ok
+test apply_refuses_a_wrong_source_without_output ... ok
+test apply_refuses_a_corrupted_payload ... ok
+test empty_inputs_round_trip ... ok
+test apply_refuses_a_wrong_target_digest ... ok
 
 failures:
 
 ---- input_limits_are_inclusive stdout ----
 
-thread 'input_limits_are_inclusive' panicked at crates/vdiff-host/tests/workflow.rs:83:5:
-assertion failed: !matches!(diff(&[7; 8], &[9; 8], &policy), Err(WorkflowError::TooLarge(_)))
+thread 'input_limits_are_inclusive' panicked at crates/vdiff-host/tests/workflow.rs:111:5:
+assertion failed: !matches!(diff(&[7; 8], &[9; 8], &policy, IDENTITY, DESTINATION),
+        Err(WorkflowError::TooLarge(_)))
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 

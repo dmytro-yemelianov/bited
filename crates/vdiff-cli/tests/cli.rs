@@ -142,6 +142,45 @@ fn missing_files_and_bad_usage_exit_with_the_io_code() {
     assert_eq!(code(&run("diff", &[])), 2);
 }
 
+/// A bare output name is written into the working directory and reports a durable
+/// publication, exit 0, rather than a false directory-sync failure.
+#[test]
+fn a_bare_output_name_is_published_durably() {
+    let dir = Scratch::new("bare");
+    fs::write(dir.path("src"), SOURCE).unwrap_or_else(|_| panic!("write"));
+    fs::write(dir.path("tgt"), TARGET).unwrap_or_else(|_| panic!("write"));
+    let made = Command::new(env!("CARGO_BIN_EXE_vdiff"))
+        .current_dir(&dir.0)
+        .args(["diff", "src", "tgt", "patch.vdp"])
+        .output()
+        .unwrap_or_else(|_| panic!("run vdiff"));
+    assert_eq!(
+        code(&made),
+        0,
+        "diff: {}",
+        String::from_utf8_lossy(&made.stderr)
+    );
+    assert!(dir.path("patch.vdp").is_file());
+}
+
+/// A non-UTF-8 argument is a usage or I/O error with its code, not a panic.
+#[test]
+fn a_non_utf8_argument_exits_without_panicking() {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+    let dir = Scratch::new("bytes");
+    let bad = OsStr::from_bytes(b"p\xff");
+    let output = Command::new(env!("CARGO_BIN_EXE_vdiff"))
+        .arg("diff")
+        .arg(bad)
+        .arg(bad)
+        .arg(dir.path("out"))
+        .output()
+        .unwrap_or_else(|_| panic!("run vdiff"));
+    assert_eq!(code(&output), 2);
+    assert!(!String::from_utf8_lossy(&output.stderr).contains("panicked"));
+}
+
 fn p(path: &Path) -> &str {
     path.to_str().unwrap_or_else(|| panic!("utf-8 path"))
 }

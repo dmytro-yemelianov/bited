@@ -315,18 +315,25 @@ def LifecycleStepRefines : Prop :=
     vdiff_kernel.lifecycle.step s e ⦃ r =>
       absLifecycleResult r = Spec.Lifecycle.step (absLifecycleState s) (absLifecycleEvent e) ⦄
 
-/-- Tentative admission of the extracted lifecycle matches the specification. -/
+/-- Admission of the extracted lifecycle carries the host's identity and the expected
+    length, and nothing is sealed or valid yet. -/
 def LifecycleAdmitRefines : Prop :=
-  ∀ (expected last : Usize), vdiff_kernel.lifecycle.admit expected last ⦃ s =>
-    absLifecycleState s = Spec.Lifecycle.admit expected.val last.val ⦄
+  ∀ (identity expected : Usize), vdiff_kernel.lifecycle.admit identity expected ⦃ s =>
+    absLifecycleState s = Spec.Lifecycle.admit identity.val expected.val ⦄
 
-/-- A commit succeeds only from the authorized phase, and binds exactly the artifact
-    and destination the authorization recorded. -/
+/-- The extracted issuer agrees with the specification: it gives the next identity
+    below its bound and continues after it. -/
+def LifecycleIssueRefines : Prop :=
+  ∀ (i : vdiff_kernel.lifecycle.Issuer), vdiff_kernel.lifecycle.issue i ⦃ r =>
+    absIssueResult r = Spec.Lifecycle.issue (absIssuer i) ⦄
+
+/-- A commit succeeds only from the authorized phase, and names exactly the admitted
+    identity and the authorized destination. -/
 def LifecycleCommitRequiresAuthorization : Prop :=
   ∀ (s s' : Spec.Lifecycle.State) (artifact destination : Nat),
     Spec.Lifecycle.step s (.commit artifact destination) = .ok s' →
       s.phase = .authorized ∧ s'.phase = .committed ∧
-        artifact = s.artifact ∧ destination = s.destination
+        artifact = s.identity ∧ destination = s.destination
 
 /-- Cancellation succeeds only before the authorization is outstanding. -/
 def LifecycleCancelBeforeAuthorization : Prop :=
@@ -344,6 +351,16 @@ def LifecycleCommittedFinal : Prop :=
   ∀ (s : Spec.Lifecycle.State), s.phase = .committed →
     ∀ (e : Spec.Lifecycle.Event), ∃ err, Spec.Lifecycle.step s e = .error err
 
+/-- A rejected artifact is terminal: every event is refused. -/
+def LifecycleRejectedFinal : Prop :=
+  ∀ (s : Spec.Lifecycle.State), s.phase = .rejected →
+    ∀ (e : Spec.Lifecycle.Event), ∃ err, Spec.Lifecycle.step s e = .error err
+
+/-- A cancelled lifecycle is terminal: every event is refused. -/
+def LifecycleCancelledFinal : Prop :=
+  ∀ (s : Spec.Lifecycle.State), s.phase = .cancelled →
+    ∀ (e : Spec.Lifecycle.Event), ∃ err, Spec.Lifecycle.step s e = .error err
+
 /-- Authorization requires a validated artifact and records its destination. -/
 def LifecycleAuthorizeRequiresValidation : Prop :=
   ∀ (s s' : Spec.Lifecycle.State) (d : Nat), Spec.Lifecycle.step s (.authorize d) = .ok s' →
@@ -354,17 +371,26 @@ def LifecycleValidateRequiresSeal : Prop :=
   ∀ (s s' : Spec.Lifecycle.State) (ok : Bool), Spec.Lifecycle.step s (.validate ok) = .ok s' →
     s.phase = .sealed
 
-/-- A successful seal comes from the tentative phase with the admitted length and
-    issues the next identity below the bound. -/
-def LifecycleSealIssuesIdentity : Prop :=
+/-- A successful seal comes from the tentative phase with the admitted length, and
+    keeps the admitted identity. -/
+def LifecycleSealRequiresTentative : Prop :=
   ∀ (s s' : Spec.Lifecycle.State) (len : Nat), Spec.Lifecycle.step s (.seal len) = .ok s' →
-    s.phase = .tentative ∧ len = s.expected ∧ s.next < s.last ∧
-      s'.artifact = s.next ∧ s'.next = s.next + 1
+    s.phase = .tentative ∧ len = s.expected ∧ s'.phase = .sealed ∧ s'.identity = s.identity
 
-/-- An exhausted lifecycle refuses to seal with the typed exhaustion error. -/
-def LifecycleSealExhausted : Prop :=
-  ∀ (s : Spec.Lifecycle.State) (len : Nat), s.phase = .tentative → len = s.expected →
-    s.last ≤ s.next → Spec.Lifecycle.step s (.seal len) = .error .exhausted
+/-- An issue gives the next identity below the bound and continues after it. -/
+def LifecycleIssueFresh : Prop :=
+  ∀ (i : Spec.Lifecycle.Issuer) (n : Nat) (i' : Spec.Lifecycle.Issuer),
+    Spec.Lifecycle.issue i = .ok (n, i') →
+      n = i.next ∧ n < i.last ∧ i'.next = n + 1 ∧ i'.last = i.last
+
+/-- An exhausted issuer refuses to issue, with the typed exhaustion error. -/
+def LifecycleIssueExhausted : Prop :=
+  ∀ (i : Spec.Lifecycle.Issuer), i.last ≤ i.next → Spec.Lifecycle.issue i = .error .exhausted
+
+/-- Identities from one issuer strictly increase, so none is issued twice. -/
+def LifecycleIssuedIdentitiesIncrease : Prop :=
+  ∀ (i i' i'' : Spec.Lifecycle.Issuer) (a b : Nat),
+    Spec.Lifecycle.issue i = .ok (a, i') → Spec.Lifecycle.issue i' = .ok (b, i'') → a < b
 
 /-- One bounded digest advance reports the specification's chunk, the grant or the
     bytes left, and moves the offset by exactly that chunk. -/

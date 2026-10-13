@@ -28,6 +28,7 @@ SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 
          "M1e engine/checker separation, proved cell/byte workspace admission, native reference allocation, cumulative fuel ledger, bounded sliced DP/traceback, provider-backed initialization with native ledger adapters, the job coordinator owning one cumulative ledger and bounded strict checking (remaining kernel work pending)")
 # Boundary and admission slices preserve previous claims; they do not close M1e.
 PENDING_OBLIGATIONS = [
+    "job-wide bounded snapshots, file-backed spooling and native file storage for inputs (ADR 0023)",
     "reference workspace cleaning phase for the byte workflows (ADR 0023)",
     "full M1e mutation evidence and independent review",
 ]
@@ -51,7 +52,7 @@ REVIEWED = [
     "crates/vdiff-kernel/src/lifecycle.rs", "crates/vdiff-kernel/tests/lifecycle.rs",
     "spec/0022-m1e-native-publication.md", "crates/vdiff-host/src/publish.rs", "crates/vdiff-host/tests/publish.rs",
     "spec/0023-m1e-byte-workflows.md", "crates/vdiff-host/src/workflow.rs", "crates/vdiff-host/tests/workflow.rs",
-    "crates/vdiff-cli/src/main.rs", "crates/vdiff-cli/tests/cli.rs",
+    "crates/vdiff-cli/src/main.rs", "crates/vdiff-cli/tests/cli.rs", "crates/vdiff-cli/Cargo.toml",
     "crates/vdiff-kernel/src/digest.rs", "crates/vdiff-kernel/tests/digest.rs",
     "formal/VerifiedDiff/Spec/Digest.lean", "formal/VerifiedDiff/Proofs/Digest.lean",
     "formal/VerifiedDiff/Refinement/Digest.lean",
@@ -285,14 +286,19 @@ def coverage():
         "encode-finalize-short": "VerifiedDiff.Refinement.finalize_short_spec",
         "lifecycle-step": "VerifiedDiff.Refinement.lifecycle_step_refines",
         "lifecycle-admit": "VerifiedDiff.Refinement.lifecycle_admit_refines",
+        "lifecycle-issue": "VerifiedDiff.Refinement.lifecycle_issue_refines",
         "lifecycle-commit-authorization": "VerifiedDiff.Spec.Lifecycle.commit_requires_authorization",
         "lifecycle-cancel-before-authorization": "VerifiedDiff.Spec.Lifecycle.cancel_only_before_authorization",
         "lifecycle-authorized-cutoff": "VerifiedDiff.Spec.Lifecycle.authorized_cancel_cutoff",
         "lifecycle-committed-final": "VerifiedDiff.Spec.Lifecycle.committed_is_final",
+        "lifecycle-rejected-final": "VerifiedDiff.Spec.Lifecycle.rejected_is_final",
+        "lifecycle-cancelled-final": "VerifiedDiff.Spec.Lifecycle.cancelled_is_final",
         "lifecycle-authorize-validation": "VerifiedDiff.Spec.Lifecycle.authorize_requires_validation",
         "lifecycle-validate-seal": "VerifiedDiff.Spec.Lifecycle.validate_requires_seal",
-        "lifecycle-seal-identity": "VerifiedDiff.Spec.Lifecycle.seal_issues_next_identity",
-        "lifecycle-seal-exhausted": "VerifiedDiff.Spec.Lifecycle.seal_exhausted",
+        "lifecycle-seal-tentative": "VerifiedDiff.Spec.Lifecycle.seal_requires_tentative",
+        "lifecycle-issue-fresh": "VerifiedDiff.Spec.Lifecycle.issue_fresh",
+        "lifecycle-issue-exhausted": "VerifiedDiff.Spec.Lifecycle.issue_exhausted",
+        "lifecycle-issued-increase": "VerifiedDiff.Spec.Lifecycle.issued_identities_increase",
         "digest-scan-advance": "VerifiedDiff.Refinement.digest_advance_spec",
         "digest-scan-partition": "VerifiedDiff.Spec.Digest.fed_eq",
         "digest-scan-complete": "VerifiedDiff.Spec.Digest.fed_complete",

@@ -1,8 +1,9 @@
-/-! The commit lifecycle of one sealed artifact (ADR 0021). Tentative admission is
-    not final: sealing, final validation, the single-use authorization and the
-    commit are separate transitions in that order. Cancellation is allowed until
-    the authorization is outstanding. A refused event returns its error and no
-    state, so the caller keeps the state it passed. -/
+/-! The commit lifecycle of one sealed artifact (ADR 0021), and the issuer that gives
+    each lifecycle a fresh identity. Tentative admission is not final: sealing, final
+    validation, the single-use authorization and the commit are separate transitions
+    in that order. Cancellation is allowed until the authorization is outstanding. A
+    refused event returns its error and no state, so the caller keeps the state it
+    passed. -/
 
 namespace VerifiedDiff.Spec.Lifecycle
 
@@ -14,14 +15,12 @@ inductive Error where
   | length | exhausted | phase | cutoff | binding | duplicate
   deriving DecidableEq, Repr
 
-/-- `last` bounds the identities this lifecycle may issue: identity `i` is issued
-    only while `next = i < last`, so the counter never wraps. -/
+/-- `identity` is the artifact identity admitted with the lifecycle; a commit must
+    name it. `destination` is the destination the authorization recorded. -/
 structure State where
   phase : Phase
   expected : Nat
-  next : Nat
-  last : Nat
-  artifact : Nat
+  identity : Nat
   destination : Nat
   deriving DecidableEq, Repr
 
@@ -33,16 +32,14 @@ inductive Event where
   | commit (artifact destination : Nat)
   deriving DecidableEq, Repr
 
-def admit (expected last : Nat) : State :=
-  ⟨.tentative, expected, 0, last, 0, 0⟩
+def admit (identity expected : Nat) : State :=
+  ⟨.tentative, expected, identity, 0⟩
 
 def step (s : State) : Event → Except Error State
   | .seal len =>
     if s.phase ≠ .tentative then .error .phase
     else if len ≠ s.expected then .error .length
-    else if s.next < s.last then
-      .ok { s with phase := .sealed, next := s.next + 1, artifact := s.next }
-    else .error .exhausted
+    else .ok { s with phase := .sealed }
   | .validate ok =>
     if s.phase ≠ .sealed then .error .phase
     else if ok then .ok { s with phase := .validated }
@@ -58,7 +55,17 @@ def step (s : State) : Event → Except Error State
   | .commit artifact destination =>
     if s.phase = .committed then .error .duplicate
     else if s.phase ≠ .authorized then .error .phase
-    else if artifact ≠ s.artifact ∨ destination ≠ s.destination then .error .binding
+    else if artifact ≠ s.identity ∨ destination ≠ s.destination then .error .binding
     else .ok { s with phase := .committed }
+
+/-- An issuer hands out identities in `next..last`, and its successor starts after the
+    identity it gave. -/
+structure Issuer where
+  next : Nat
+  last : Nat
+  deriving DecidableEq, Repr
+
+def issue (i : Issuer) : Except Error (Nat × Issuer) :=
+  if i.next < i.last then .ok (i.next, ⟨i.next + 1, i.last⟩) else .error .exhausted
 
 end VerifiedDiff.Spec.Lifecycle

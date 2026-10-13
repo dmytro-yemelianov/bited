@@ -4,55 +4,70 @@ Status: implementation slice; M1e remains open.
 
 ## Decision
 
-A committed artifact is published by `vdiff_host::publish::publish`, which is host
-I/O outside the verified core. The verified part is the gate: publication is refused
-unless the lifecycle of ADR 0021 is in its `Committed` phase, and the staged name is
-derived from that lifecycle's sealed artifact identity, so a commit for one artifact
-cannot publish another. Refused calls perform no filesystem operation.
+`vdiff_host::publish::publish` publishes a committed artifact. It takes the `Committed`
+token by value, so one commit publishes at most once, and the token can only be made by
+the byte workflows (ADR 0023). The Lean lifecycle proves the commit's guarantees; the
+filesystem is outside the verified core and its claims are native.
 
-The publication itself runs in this order:
+The commit gate is the token itself: a `Committed` value exists only when the byte workflows
+have taken a lifecycle to `Committed`, so `publish` has no separate phase check. A check on
+the phase would be dead code through the public API, and a mutant on it would be equivalent.
 
-1. Create the staged name `.<file name>.vdiff-stage-<artifact>` in the destination's
-   directory, exclusively. A failure here, a write failure, or a sync failure removes
-   the stage best-effort and reports `StagingFailed`; the destination is untouched.
-2. Publish with a hard link from the stage to the destination. A link that finds the
-   destination already present reports `Exists`, removes the stage and overwrites
-   nothing. Any other link failure reports `Ambiguous`, because the link may have been
-   created before the error was reported; the host must check the destination.
+The checks that remain come before any filesystem operation:
+
+1. The destination identity the caller names must equal the one the commit authorized
+   (`Binding`).
+2. The private staged name `.<file name>.vdiff-stage-<identity>` must fit the name limit
+   of 255 bytes (`NameTooLong`).
+
+A bare destination name lives in the current directory, so its directory sync targets `.`.
+
+Then the publication runs in this order:
+
+1. Create the stage exclusively beside the destination and write and sync it through the
+   same handle (`Storage::stage`). If the create fails with `AlreadyExists`, the stage was
+   not created here and is left alone. Any other failure removes the stage and reports
+   `StagingFailed`; the destination is untouched.
+2. Publish with a hard link from the stage to the destination. `Exists` if the destination
+   is present: the stage is removed and nothing is overwritten. Any other link failure
+   reports `Ambiguous`, because the link may have been created before the error; the stage
+   is removed in every case.
 3. Remove the stage. A failure reports `PublishedWithStage`.
 4. Sync the directory. A failure reports `PublishedNotDurable`: the file exists but a
    crash may lose the directory entry.
 5. Otherwise `Published`.
 
-The filesystem is behind the `Storage` trait. `StdStorage` is the standard
-implementation: exclusive create, write, file sync, hard link, remove and directory sync.
-Tests use a fault-injecting in-memory filesystem that can fail any operation, with or
-without its effect.
+`StdStorage` implements the storage with an exclusive create, a write and a sync through
+one handle, a hard link, a remove and a directory sync. The fault-injecting test storage
+can fail any step, with or without its effect.
 
 ## What is claimed
 
-Native claims, with no Lean obligation: a destination is never overwritten; a staging
-failure leaves the destination absent; a link failure is never reported as success; the
-directory sync and the stage removal each report their own outcome; and publication is
-refused before any operation unless the lifecycle is committed.
+Native claims: a destination is never overwritten; a staging failure leaves the
+destination absent; a link failure is never a success and always removes the stage; a
+stage is never written through a second name; the directory sync and the stage removal
+each report their own outcome; a commit publishes at most once and only to the destination
+it authorized; an over-long name is refused before any operation.
 
 ## Acceptance
 
-`crates/vdiff-host/tests/publish.rs` has six tests: publish once and refuse to clobber,
-with no stage left behind; refusal without touching the filesystem; staging faults at
-create, write and sync; link failures with and without effect; directory-sync and
-stage-removal outcomes; and a round trip on the standard filesystem in a temporary
-directory that leaves only the destination.
+`crates/vdiff-host/tests/publish.rs` has nine tests: publish once and refuse to clobber,
+with no stage left behind; refusal of an unauthorized destination with no filesystem
+operation; staging faults, including a partial write; an existing stage that is not
+removed by a failed create; link failures with and without effect, both ambiguous, with
+the stage removed; directory-sync and stage-removal outcomes; a bare name that syncs `.`;
+an over-long name refused up front; and a round trip on the standard filesystem in a
+temporary directory.
 
-`tools/mutations.py::publication_mutations` runs four host mutants, each rejected by a
-panic in `tests/publish.rs`: the exists outcome mapped to ambiguous, the directory sync
-result ignored, the stage cleanup removed, and the commit gate disabled. The focused runner
-`evidence/m1e-publish-runner.py` records the clean control (the project verify), the control
-tests, the mutants, the restore and the restored verify.
+`tools/mutations.py::publication_mutations` runs six mutants, each rejected by a panic in
+`tests/publish.rs`: the exists outcome mapped to ambiguous, the directory sync ignored, the
+failed-stage cleanup removed, the ambiguous cleanup removed, the destination binding disabled,
+and the name limit disabled. The focused runner
+`evidence/m1e-publish-runner.py` records the clean control, the control tests, the mutants,
+the restore and the restored verify.
 
 ## Not in this slice
 
-The byte CLI that calls publication, job-wide staging and native file storage for inputs,
-end-to-end hostile tests of the CLI, the full historical mutation suite and the independent
-review remain part of the M1e goal. Crash durability beyond the directory sync is not
-claimed: the outcomes say what was reported, not what survives a power loss.
+Crash durability beyond the directory sync is not claimed: the outcomes report what the
+calls returned, not what survives a power loss. Stage files left by a crash are not
+reclaimed by this publication.
