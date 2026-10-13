@@ -1,0 +1,35 @@
+   Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running tests/sha256.rs (target/aarch64-apple-darwin/debug/deps/sha256-82cb3a86a3611f60)
+
+running 4 tests
+test encoded_header_carries_the_sha256_of_each_region ... ok
+test padding_boundaries_match_an_independent_reference ... FAILED
+test streaming_equals_one_shot_under_every_partition ... ok
+test nist_vectors ... FAILED
+
+failures:
+
+---- padding_boundaries_match_an_independent_reference stdout ----
+
+thread 'padding_boundaries_match_an_independent_reference' panicked at crates/vdiff-host/tests/sha256.rs:79:9:
+assertion `left == right` failed: 55 bytes
+  left: [43, 67, 22, 185, 159, 237, 45, 20, 70, 39, 67, 107, 78, 151, 212, 16, 110, 134, 202, 126, 115, 154, 34, 93, 142, 163, 239, 207, 75, 196, 235, 98]
+ right: [159, 67, 144, 248, 211, 12, 45, 217, 46, 201, 240, 149, 182, 94, 43, 154, 233, 176, 169, 37, 165, 37, 142, 36, 28, 159, 30, 145, 15, 115, 67, 24]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- nist_vectors stdout ----
+
+thread 'nist_vectors' panicked at crates/vdiff-host/tests/sha256.rs:35:9:
+assertion `left == right` failed: 0 bytes
+  left: [106, 9, 230, 103, 187, 103, 174, 133, 60, 110, 243, 114, 165, 79, 245, 58, 81, 14, 82, 127, 155, 5, 104, 140, 31, 131, 217, 171, 91, 224, 205, 25]
+ right: [227, 176, 196, 66, 152, 252, 28, 20, 154, 251, 244, 200, 153, 111, 185, 36, 39, 174, 65, 228, 100, 155, 147, 76, 164, 149, 153, 27, 120, 82, 184, 85]
+
+
+failures:
+    nist_vectors
+    padding_boundaries_match_an_independent_reference
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p vdiff-host --test sha256`

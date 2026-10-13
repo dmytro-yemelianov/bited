@@ -993,6 +993,39 @@ def digest_scan_mutations(dest, command):
     command("digest-restore-host", host_tests, True)
 
 
+def sha256_mutations(dest, command):
+    """Native SHA-256 provider: each host mutant changes one expression in the
+    provider and keeps its shape. The NIST vectors, the independent padding
+    references, the streaming partitions and the encoded header tests must reject
+    it; no Lean goal is involved, since the digest is a host assumption (ADR
+    0020). The restored tree must pass again."""
+    provider = dest / "crates/vdiff-host/src/sha256.rs"
+    original = provider.read_text()
+    tests = ["cargo", "test", "--locked", "--target", "aarch64-apple-darwin",
+             "-p", "vdiff-host", "--test", "sha256"]
+    cases = [
+        ("sha256-one-shot", "        state.update(bytes);\n        state.finish()",
+         "        state.update(&bytes[..bytes.len() / 2]);\n        state.finish()"),
+        ("sha256-update-tail", "        state.update(bytes)\n",
+         "        state.update(&bytes[..bytes.len().saturating_sub(1)])\n"),
+        ("sha256-finish-byte", "    fn finish(&self, state: Sha256State) -> [u8; 32] {\n        state.finish()\n",
+         "    fn finish(&self, state: Sha256State) -> [u8; 32] {\n        let mut out = state.finish();\n"
+         "        out[31] ^= 1;\n        out\n"),
+        ("sha256-padding-length", "        while self.filled != 56 {",
+         "        while self.filled != 55 {"),
+    ]
+    command("sha256-control-tests", tests, True)
+    try:
+        for name, old, new in cases:
+            if original.count(old) != 1:
+                raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
+            provider.write_text(original.replace(old, new))
+            command(name + "-tests", tests, False, ("panicked at crates/vdiff-host/tests/sha256.rs",))
+    finally:
+        provider.write_text(original)
+    command("sha256-restore-tests", tests, True)
+
+
 def run_mutations(root, logs, review_record):
     """Run every mutation, writing logs to `logs`, a milestone-specific directory."""
     records = []
@@ -1188,6 +1221,7 @@ def run_mutations(root, logs, review_record):
         cleanup_mutations(dest, command)
         encoding_session_mutations(dest, command)
         digest_scan_mutations(dest, command)
+        sha256_mutations(dest, command)
         # M1b decoder and applier mutants, under the same three requirements.
         codec = dest / "crates/vdiff-check/src/vdp1.rs"
         original_codec = codec.read_text()

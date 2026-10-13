@@ -624,6 +624,35 @@ provider crate, job-wide snapshot and staging, lifecycle and capabilities,
 publication and CLI, the full historical mutation suite and the independent
 review. M1e remains open. No M1e tag is present.
 
+## M1e native SHA-256 digest provider
+
+ADR 0020 adds the native digest. `vdiff_host::sha256::Sha256` implements the closed
+`DigestProvider` (used by the closed `encode` and the bounded finalization) and the
+host `StreamingDigest` (driven by the coordinator's digest scan). It is a hand-written
+FIPS 180-4 SHA-256 with no external crate. A pinned `sha2` was tried and withdrawn:
+`tools/verify.py` pins each native crate's dependencies to its inward path crates,
+so adding a crate is a policy change for the project owner (`NATIVE_CRATES`), not
+something this slice decides. The digest is the SHA-256 of exactly the bytes supplied,
+a host assumption (ADR 0005). No Lean obligation is added.
+
+`crates/vdiff-host/tests/sha256.rs` has four tests under `--locked`: the FIPS 180-4
+vectors (empty, `abc`, the 448- and 896-bit messages, one million `a` bytes); the
+padding boundaries (55, 56, 63, 64, 65, 119, 120, 128 bytes, and a mixed 300-byte
+message) against Python `hashlib`; streaming equal to one-shot under every chunking
+in the list, including empty chunks; and the encoded header carrying the SHA-256 of
+the source, target and staged payload at offsets 48, 80 and 112.
+
+Evidence is in `evidence/m1e-sha256.json` and `evidence/m1e-sha256-logs/`:
+8 steps. They cover the clean control (the project verify), the control
+tests, four host mutants (a one-shot digest of half the bytes, a streaming update
+that drops its last byte, a finish that flips the last digest byte, and a padding
+loop that stops one byte early), each rejected by a panic in `tests/sha256.rs`, the
+restore, and the restored verify.
+
+Not in this slice: publication and the CLI, the staging files and native file
+storage, lifecycle and capabilities, the full historical mutation suite and the
+independent review. M1e remains open. No M1e tag is present.
+
 ## M1d foundation and Rust checker implemented
 
 - `Spec/Plan.lean` and `Proofs/Plan.lean` define and prove strict checking, exact coverage, the bridge from M1c reconstruction to strict validity, and lowering to the existing VDP1 `Document`.
@@ -801,8 +830,9 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
 - [ ] Pure lifecycle and generational capabilities; tentative versus final
   validation, cancellation cutoff, checked identity exhaustion and single-use
   commit bound to the exact sealed artifact and destination authorization.
+- [x] SHA-256 digest provider for the closed and streaming contracts (ADR 0020).
 - [ ] Native safe staging/publication, no-clobber and explicit ambiguous/durability
-  outcomes, SHA-256 provider, byte diff/apply CLI and end-to-end hostile/fault tests.
+  outcomes, byte diff/apply CLI and end-to-end hostile/fault tests.
 - [ ] Full M1e semantic mutation evidence, separate independent review and fixes,
   current review pin, final evidence/coverage/docs, local commit and `m1e` tag.
 

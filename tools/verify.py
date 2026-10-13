@@ -48,6 +48,7 @@ REVIEWED = [
     "spec/0014-m1e-coordinator-checking.md", "spec/0015-m1e-latched-decoder.md",
     "spec/0016-m1e-bounded-cleanup.md", "spec/0017-m1e-bounded-encoding.md", "spec/0018-m1e-bounded-digest-scan.md",
     "spec/0019-m1e-bounded-finalize.md",
+    "spec/0020-m1e-sha256-provider.md", "crates/vdiff-host/src/sha256.rs", "crates/vdiff-host/tests/sha256.rs",
     "crates/vdiff-kernel/src/digest.rs", "crates/vdiff-kernel/tests/digest.rs",
     "formal/VerifiedDiff/Spec/Digest.lean", "formal/VerifiedDiff/Proofs/Digest.lean",
     "formal/VerifiedDiff/Refinement/Digest.lean",
