@@ -3,7 +3,7 @@
   "slice": "native no-clobber publication",
   "milestone_closed": false,
   "independent_review": "pending",
-  "generated_utc": "2026-10-13T10:55:44.613954+00:00",
+  "generated_utc": "2026-10-13T12:21:46.540389+00:00",
   "inputs_sha256": {
     ".cargo/config.toml": "470d789b0b63b2a32096007ea7d329dcc4e9a2c421b69cb9a1fa6c8ab7007608",
     "Cargo.lock": "aef975a2600e0bb5b0015185e7e246ae13c97958027ecd840633a7a8ed51d036",
@@ -60,7 +60,7 @@
     "crates/vdiff-host/src/lib.rs": "c3c021622eaed31d44b5c0ae343f82b912808cb63bd80316577f700699048ac8",
     "crates/vdiff-host/src/publish.rs": "600dfc12b226b6c9b9e19d766d2257bf3d99c584402619d8506151952c481415",
     "crates/vdiff-host/src/sha256.rs": "677cf5e18c97c75aa5492172d3d2abe553c880c64c43b0f1bc3c5f7a7eaf2c3f",
-    "crates/vdiff-host/src/workflow.rs": "e79b940105a483c15d58cd715f955e00b18900b4bbd06a6f930ab916a765e243",
+    "crates/vdiff-host/src/workflow.rs": "70ed75cc59c67015c76b34bb82278a8c206c2f67d0f9426eed5469f1468ea056",
     "crates/vdiff-host/tests/publish.rs": "25c6326bb6bc4ee609510cacfb0feca4c834ab5eef846af82165bc4a6625ee6c",
     "crates/vdiff-host/tests/sha256.rs": "3ae2962ec064a91c29f042cd436d49efe75869f8e7ce2ec8f1e8a1f23d854390",
     "crates/vdiff-host/tests/workflow.rs": "1a55fd90765e572f3961e1f7f0f6540ad85a1d31a45684a64b4f74a40746ed6d",
@@ -199,13 +199,14 @@
     "spec/0020-m1e-sha256-provider.md": "33f6f575b15ab85a5d8f99987208d5f5abd77b725aae99d294f3c3203a60b1e2",
     "spec/0021-m1e-commit-lifecycle.md": "170d4646332583559dcc44ddaeddce881ac1f6377653df3348dcb4332a91028f",
     "spec/0022-m1e-native-publication.md": "4e27ca735a3f1aa4b3b344787c7b96bf9686c89149086258274faf5595c7010e",
-    "spec/0023-m1e-byte-workflows.md": "bd6b78a16d32cbb46b72210d8685badb7a8677fa9a3b1231b869bda2444a5563",
+    "spec/0023-m1e-byte-workflows.md": "10ff9a787e2432f9e76bda2e59328195d246b8c8521511b904e7b3b4c823bdc4",
     "spec/0024-m1e-reference-cleanup.md": "fdac5e020a9ee4bacf1565a4aad1b425d0c91fcdc205952b2da8826339321574",
+    "spec/0025-m1e-storage-scope.md": "8e2b5af07f678d33736dfa3e6fa494e154653452c1ad3306be571997052f594d",
     "tools/bootstrap.py": "c6ce65b71bfe32d8b167660b6e98a84a3c27430532066940a40b159b327424d6",
     "tools/fixtures.py": "37060cd5871f5d8b508bf4e43c8ead77025b1445be1a93c9d75060fb9a479be4",
     "tools/mutations.py": "bf828f86b60962b9c902576e8cc432f7dcb466410d9c1e541fca944ed1337775",
     "tools/toolchain.env": "4c9cc1addda64b91bf7e8aaec52c8d3ff392b9222d6dc2fe0d01f4566fdb27c7",
-    "tools/verify.py": "24bfa602d866d0b399f63053207952020223b0db27701b58f649a8c05c343e84",
+    "tools/verify.py": "43e00969b02df5b883d2b2bd0e2cd34bbb7075c7a13511525bbc8fd08a1086c4",
     "xtask/Cargo.toml": "85b458ab2531f3feb0c65ca79f0e63b78275f888f4b1754bc88e892ea9a54623",
     "xtask/src/main.rs": "47d80e22accec23da6267cd447dbbe319ca35ba63bc8bf68bf8602e816674b2b"
   },
@@ -219,7 +220,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "48dd1e7e126ddff9da62f6dea0ae1d0a643dfcaa1b57ed407700a613dbc4484f"
+      "log_sha256": "e3918562fd9c10641bcc43e83bf6619f61860075ce2bff1e63feb3605387dbbe"
     },
     {
       "name": "publish-control-tests",
@@ -236,7 +237,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "204edda4835d74eabe4e5367e0784fb5b5f6959706492fbfea4166f440e34ea7"
+      "log_sha256": "bb436f7dbabe90c14965168de218e20532d42ede867d6e1d3e66ff2be78d6731"
     },
     {
       "name": "publish-exists-outcome-tests",
@@ -253,7 +254,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "6adbb656f1dd7782835b6acd1fec0124b7adccffa072898224770bcf949a3e72"
+      "log_sha256": "775f5232ed097caaffe54ebc62c31f1b9d79604833abba0beb2da7fc53d3af77"
     },
     {
       "name": "publish-dir-sync-ignored-tests",
@@ -270,7 +271,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "e9c68df3056d07e75e4f2127dcc8a190fabdabf804e29eba4c4b90e468f2e440"
+      "log_sha256": "0dcf3804e9c6199f03c2840fe067a047de99f761ffd1f38db5ff151dfc320de5"
     },
     {
       "name": "publish-failed-stage-cleanup-tests",
@@ -287,7 +288,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "580ebd4248d2fd6d2a4ebe0349f2e6c44e35bfb8c4cc83a08c1ce57084f3351e"
+      "log_sha256": "f3d211f79b87e333c869e91e1cccbfebbf3b4d83dddd439836de8acefcd697cf"
     },
     {
       "name": "publish-ambiguous-cleanup-tests",
@@ -304,7 +305,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "8c3f4583e09b8f531d3f0694992894de055c6f19628edde0286dfab3b4a81c7a"
+      "log_sha256": "46b8cace0869a8daba60ea788274e42bb2cf8b448ad42fccdaa5ce7bf7f519e6"
     },
     {
       "name": "publish-destination-binding-tests",
@@ -321,7 +322,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "6f00d75c533a9dcb4e4b9d9572083455ce02e10da49417a0561488d42387f250"
+      "log_sha256": "73086e0c91a112bd8c668c882c048134ff892370f87edb289d7c62f156fc9af0"
     },
     {
       "name": "publish-name-limit-tests",
@@ -338,7 +339,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "739396fe53fe8b7f800d83cd5b95121f0e2ec8a98c53bd426cc3683ef978d78c"
+      "log_sha256": "051885cb97927bca3c52dfae0a81b3f360d8d76d6bd106720151c78ad6a2517e"
     },
     {
       "name": "publish-restore-tests",
@@ -355,7 +356,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "58e91d8034a25ba90ccd7412a6351ab490876ce8e7cdf353bb442f57bfc28d53"
+      "log_sha256": "2387460fa60ea4d4c790e924dee9cb141643eb145bb6d2d147d346307bda5aa8"
     },
     {
       "name": "restored-verify",
@@ -366,11 +367,8 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "5384e3c6f5f83290c6cb32e5a472eac123269e2f94b3560ab0e00a79807c05d5"
+      "log_sha256": "de1889dfdacd9d041d300339640e684777e667842f02b0d4752c7d46600987e7"
     }
   ],
-  "pending_obligations": [
-    "job-wide bounded snapshots, file-backed spooling and native file storage for inputs (ADR 0023)",
-    "full M1e mutation evidence and independent review"
-  ]
+  "pending_obligations": []
 }

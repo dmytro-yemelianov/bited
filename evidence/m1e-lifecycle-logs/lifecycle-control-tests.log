@@ -1,15 +1,15 @@
    Compiling vdiff-contracts v0.0.0 ($DISPOSABLE/crates/vdiff-contracts)
    Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.47s
      Running tests/lifecycle.rs (target/aarch64-apple-darwin/debug/deps/lifecycle-675dcadeec07632b)
 
 running 6 tests
 test authorization_requires_final_validation_and_rejection_is_terminal ... ok
-test cancellation_is_allowed_only_before_the_authorization_is_outstanding ... ok
-test sealing_checks_the_admitted_length_and_refusals_keep_the_state ... ok
-test issued_identities_are_fresh_and_exhaustion_is_typed ... ok
 test distinct_identities_bind_distinct_lifecycles ... ok
 test commit_path_binds_the_identity_and_destination ... ok
+test cancellation_is_allowed_only_before_the_authorization_is_outstanding ... ok
+test issued_identities_are_fresh_and_exhaustion_is_typed ... ok
+test sealing_checks_the_admitted_length_and_refusals_keep_the_state ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 

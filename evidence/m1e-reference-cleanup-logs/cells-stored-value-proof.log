@@ -16,8 +16,8 @@ Note: This linter can be disabled with `set_option linter.unusedTactic false`
 warning: formal/VerifiedDiff/Proofs/Cleanup.lean:76:40: this tactic is never executed
 
 Note: This linter can be disabled with `set_option linter.unreachableTactic false`
-✔ [1722/1723] Built VerifiedDiff.Generated.VdiffVerify (3.5s)
-✖ [1723/1723] Building VerifiedDiff.Refinement.CleanupCells (6.6s)
+✔ [1722/1723] Built VerifiedDiff.Generated.VdiffVerify (3.3s)
+✖ [1723/1723] Building VerifiedDiff.Refinement.CleanupCells (5.0s)
 trace: .> LEAN_PATH=$WORKSPACE/.lake/packages/Cli/.lake/build/lib/lean:$WORKSPACE/.lake/packages/batteries/.lake/build/lib/lean:$WORKSPACE/.lake/packages/Qq/.lake/build/lib/lean:$WORKSPACE/.lake/packages/aesop/.lake/build/lib/lean:$WORKSPACE/.lake/packages/proofwidgets/.lake/build/lib/lean:$WORKSPACE/.lake/packages/importGraph/.lake/build/lib/lean:$WORKSPACE/.lake/packages/LeanSearchClient/.lake/build/lib/lean:$WORKSPACE/.lake/packages/plausible/.lake/build/lib/lean:$WORKSPACE/.lake/packages/mathlib/.lake/build/lib/lean:$WORKSPACE/.toolchains/aeneas/backends/lean/.lake/build/lib/lean:$DISPOSABLE/.lake/build/lib/lean /Users/dmytro/.elan/toolchains/leanprover--lean4---v4.31.0/bin/lean $DISPOSABLE/formal/VerifiedDiff/Refinement/CleanupCells.lean -o $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/CleanupCells.olean -i $DISPOSABLE/.lake/build/lib/lean/VerifiedDiff/Refinement/CleanupCells.ilean -c $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/CleanupCells.c --setup $DISPOSABLE/.lake/build/ir/VerifiedDiff/Refinement/CleanupCells.setup.json --json
 error: formal/VerifiedDiff/Refinement/CleanupCells.lean:29:6: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
 

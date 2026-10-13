@@ -1,17 +1,17 @@
    Compiling vdiff-contracts v0.0.0 ($DISPOSABLE/crates/vdiff-contracts)
    Compiling vdiff-check v0.0.0 ($DISPOSABLE/crates/vdiff-check)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.72s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.02s
      Running tests/encoding.rs (target/aarch64-apple-darwin/debug/deps/encoding-9bf9e230781139c2)
 
 running 9 tests
-test arithmetic_boundaries::header_preserves_every_digest_byte_and_full_width_length ... ok
 test arithmetic_boundaries::all_u64_bytes_and_output_boundaries ... ok
-test zero_grant_and_undersized_grant_write_nothing ... ok
-test finalize_writes_the_closed_header_and_refuses_short_output ... ok
-test spool_tracks_target_across_multiple_insertions_and_wide_counts ... ok
+test arithmetic_boundaries::header_preserves_every_digest_byte_and_full_width_length ... ok
 test bounded_spool_matches_spool_under_every_grant_partition ... ok
-test provider_panic_leaves_invalid_staging ... ok
+test finalize_writes_the_closed_header_and_refuses_short_output ... ok
 test arithmetic_boundaries::native_overflow_boundaries ... ok
+test zero_grant_and_undersized_grant_write_nothing ... ok
+test spool_tracks_target_across_multiple_insertions_and_wide_counts ... ok
+test provider_panic_leaves_invalid_staging ... ok
 test shared_storage_admission ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

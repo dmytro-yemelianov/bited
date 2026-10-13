@@ -16,6 +16,6 @@ Note: This linter can be disabled with `set_option linter.unusedTactic false`
 warning: formal/VerifiedDiff/Proofs/Cleanup.lean:76:40: this tactic is never executed
 
 Note: This linter can be disabled with `set_option linter.unreachableTactic false`
-✔ [1722/1723] Built VerifiedDiff.Generated.VdiffVerify (3.8s)
-✔ [1723/1723] Built VerifiedDiff.Refinement.Cleanup (1.6s)
+✔ [1722/1723] Built VerifiedDiff.Generated.VdiffVerify (3.3s)
+✔ [1723/1723] Built VerifiedDiff.Refinement.Cleanup (1.5s)
 Build completed successfully (1723 jobs).

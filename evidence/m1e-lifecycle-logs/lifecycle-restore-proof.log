@@ -2,10 +2,10 @@
 warning: formal/VerifiedDiff/Spec/Checking.lean:104:30: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
 
 Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
-✔ [1738/1741] Built VerifiedDiff.Generated.VdiffVerify (3.3s)
-✔ [1739/1741] Built VerifiedDiff.Refinement.Abstraction (1.6s)
-✔ [1740/1741] Built VerifiedDiff.Refinement.LifecycleAbs (1.3s)
-⚠ [1741/1741] Built VerifiedDiff.Refinement.Lifecycle (1.5s)
+✔ [1738/1741] Built VerifiedDiff.Generated.VdiffVerify (4.1s)
+✔ [1739/1741] Built VerifiedDiff.Refinement.Abstraction (3.9s)
+✔ [1740/1741] Built VerifiedDiff.Refinement.LifecycleAbs (1.4s)
+⚠ [1741/1741] Built VerifiedDiff.Refinement.Lifecycle (1.8s)
 warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:42:10: This simp argument is unused:
   absLifecycleState
 

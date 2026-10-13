@@ -1,5 +1,5 @@
    Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
      Running tests/cleanup_cells.rs (target/aarch64-apple-darwin/debug/deps/cleanup_cells-5293db0bf2fd1b89)
 
 running 3 tests

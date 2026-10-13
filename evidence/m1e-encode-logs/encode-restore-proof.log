@@ -6,11 +6,11 @@ Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus fa
 warning: formal/VerifiedDiff/Proofs/Encoding.lean:60:57: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
 
 Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
-✔ [1743/1752] Built VerifiedDiff.Generated.VdiffVerify (3.9s)
-✔ [1744/1752] Built VerifiedDiff.Refinement.Abstraction (1.0s)
-✔ [1745/1752] Built VerifiedDiff.Refinement.Normalization (3.2s)
-✔ [1746/1752] Built VerifiedDiff.Refinement.Apply (3.2s)
-⚠ [1747/1752] Built VerifiedDiff.Refinement.Encoding (5.3s)
+✔ [1743/1752] Built VerifiedDiff.Generated.VdiffVerify (3.4s)
+✔ [1744/1752] Built VerifiedDiff.Refinement.Abstraction (2.3s)
+✔ [1745/1752] Built VerifiedDiff.Refinement.Apply (2.9s)
+✔ [1746/1752] Built VerifiedDiff.Refinement.Normalization (2.0s)
+⚠ [1747/1752] Built VerifiedDiff.Refinement.Encoding (4.0s)
 warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:2: 'all_goals try split_ifs' tactic does nothing
 
 Note: This linter can be disabled with `set_option linter.unusedTactic false`
@@ -35,8 +35,8 @@ Note: This linter can be disabled with `set_option linter.unusedTactic false`
 warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:12: this tactic is never executed
 
 Note: This linter can be disabled with `set_option linter.unreachableTactic false`
-✔ [1748/1752] Built VerifiedDiff.Refinement.Vdp1 (10s)
-✔ [1749/1752] Built VerifiedDiff.Refinement.Vdp1Apply (2.2s)
+✔ [1748/1752] Built VerifiedDiff.Refinement.Vdp1 (8.6s)
+✔ [1749/1752] Built VerifiedDiff.Refinement.Vdp1Apply (2.1s)
 ⚠ [1750/1752] Built VerifiedDiff.Refinement.Spool (2.9s)
 warning: formal/VerifiedDiff/Refinement/Spool.lean:76:45: This simp argument is unused:
   Spec.Encoding.advance

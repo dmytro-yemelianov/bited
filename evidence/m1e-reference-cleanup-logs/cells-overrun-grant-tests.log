@@ -1,18 +1,13 @@
    Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
      Running tests/cleanup_cells.rs (target/aarch64-apple-darwin/debug/deps/cleanup_cells-5293db0bf2fd1b89)
 
 running 3 tests
-test partitions_reach_the_same_final_cells ... FAILED
 test drive_zeroes_every_cell_and_charges_the_cells_remaining ... FAILED
 test zero_grant_and_cursor_past_end_do_nothing ... FAILED
+test partitions_reach_the_same_final_cells ... FAILED
 
 failures:
-
----- partitions_reach_the_same_final_cells stdout ----
-
-thread 'partitions_reach_the_same_final_cells' panicked at crates/vdiff-kernel/tests/cleanup_cells.rs:13:9:
-bounded work
 
 ---- drive_zeroes_every_cell_and_charges_the_cells_remaining stdout ----
 
@@ -26,6 +21,11 @@ thread 'zero_grant_and_cursor_past_end_do_nothing' panicked at crates/vdiff-kern
 assertion `left == right` failed
   left: (1, 2)
  right: (0, 1)
+
+---- partitions_reach_the_same_final_cells stdout ----
+
+thread 'partitions_reach_the_same_final_cells' panicked at crates/vdiff-kernel/tests/cleanup_cells.rs:13:9:
+bounded work
 
 
 failures:

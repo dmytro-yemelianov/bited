@@ -6,28 +6,30 @@
    Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
    Compiling vdiff-check v0.0.0 ($DISPOSABLE/crates/vdiff-check)
    Compiling vdiff-verify v0.0.0 ($DISPOSABLE/crates/vdiff-verify)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.74s
-+ $DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest $DISPOSABLE/.work/fresh-kdbhqvuf $DISPOSABLE/.work/vdiff_verify.llbc
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.06s
++ $DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest $DISPOSABLE/.work/fresh-8ilrxpui $DISPOSABLE/.work/vdiff_verify.llbc
 [[92mInfo[39m ] Imported: $DISPOSABLE/.work/vdiff_verify.llbc
-[[92mInfo[39m ] Generated: $DISPOSABLE/.work/fresh-kdbhqvuf/VdiffVerify.lean
+[[92mInfo[39m ] Generated: $DISPOSABLE/.work/fresh-8ilrxpui/VdiffVerify.lean
 [[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
-[[92mInfo[39m ] Total execution time: 1.769376 seconds
+[[92mInfo[39m ] Total execution time: 10.503824 seconds
 + lake build
-✔ [1720/1806] Built VerifiedDiff.Spec.Cleanup (608ms)
-✔ [1721/1806] Built VerifiedDiff.Spec.Slicing (683ms)
-✔ [1722/1806] Built VerifiedDiff.Spec.Digest (646ms)
-✔ [1723/1806] Built VerifiedDiff.Spec.Fuel (981ms)
-✔ [1724/1806] Built VerifiedDiff.Spec.Lifecycle (1.0s)
-✔ [1725/1806] Built VerifiedDiff.Spec.Initialization (724ms)
-✔ [1726/1806] Built VerifiedDiff.Proofs.Digest (873ms)
-✔ [1727/1806] Built VerifiedDiff.Proofs.Lifecycle (627ms)
-✔ [1728/1806] Built VerifiedDiff.Spec.Coordinator (959ms)
-✔ [1729/1806] Built VerifiedDiff.Audit (4.0s)
-✔ [1730/1806] Built VerifiedDiff.Spec.Edit (4.2s)
-✔ [1731/1806] Built VerifiedDiff.Proofs.Slicing (4.9s)
-✔ [1732/1806] Built VerifiedDiff.Spec.Cost (1.4s)
-✔ [1733/1806] Built VerifiedDiff.Spec.Patch (1.5s)
-⚠ [1734/1806] Built VerifiedDiff.Proofs.Cleanup (5.4s)
+✔ [1720/1806] Built VerifiedDiff.Spec.Slicing (664ms)
+✔ [1721/1806] Built VerifiedDiff.Spec.Cleanup (668ms)
+✔ [1722/1806] Built VerifiedDiff.Spec.Digest (704ms)
+✔ [1723/1806] Built VerifiedDiff.Spec.Fuel (832ms)
+✔ [1724/1806] Built VerifiedDiff.Spec.Lifecycle (914ms)
+✔ [1725/1806] Built VerifiedDiff.Spec.Initialization (688ms)
+✔ [1726/1806] Built VerifiedDiff.Proofs.Digest (1.0s)
+✔ [1727/1806] Built VerifiedDiff.Proofs.Lifecycle (781ms)
+✔ [1728/1806] Built VerifiedDiff.Spec.Coordinator (1.2s)
+✔ [1729/1806] Built VerifiedDiff.Spec.Edit (2.3s)
+✔ [1730/1806] Built VerifiedDiff.Audit (2.3s)
+✔ [1731/1806] Built VerifiedDiff.Spec.Cost (1.5s)
+✔ [1732/1806] Built VerifiedDiff.Spec.Patch (1.7s)
+✔ [1733/1806] Built VerifiedDiff.Proofs.Slicing (5.0s)
+✔ [1734/1806] Built VerifiedDiff.Spec.Normalization (2.2s)
+✔ [1735/1806] Built VerifiedDiff.Fixtures (2.4s)
+⚠ [1736/1806] Built VerifiedDiff.Proofs.Cleanup (6.1s)
 warning: formal/VerifiedDiff/Proofs/Cleanup.lean:39:62: Variable name `hi` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
@@ -45,28 +47,36 @@ Note: This linter can be disabled with `set_option linter.unusedTactic false`
 warning: formal/VerifiedDiff/Proofs/Cleanup.lean:76:40: this tactic is never executed
 
 Note: This linter can be disabled with `set_option linter.unreachableTactic false`
-✔ [1735/1806] Built VerifiedDiff.Proofs.Fuel (5.8s)
-✔ [1736/1806] Built VerifiedDiff.Spec.Normalization (1.4s)
-✔ [1737/1806] Built VerifiedDiff.Fixtures (1.4s)
-✔ [1738/1806] Built VerifiedDiff.Proofs.Apply (2.3s)
-✔ [1739/1806] Built VerifiedDiff.Proofs.Initialization (2.6s)
-✔ [1740/1806] Built VerifiedDiff.Spec.Diff (1.4s)
-✔ [1741/1806] Built VerifiedDiff.Spec.Vdp1 (1.0s)
-✔ [1742/1806] Built VerifiedDiff.Proofs.Normalization (1.9s)
-✔ [1743/1806] Built VerifiedDiff.Generated.VdiffVerify (9.8s)
-✔ [1744/1806] Built VerifiedDiff.Proofs.Coordinator (3.3s)
-✔ [1745/1806] Built VerifiedDiff.Spec.Admission (1.7s)
-✔ [1746/1806] Built VerifiedDiff.DiffFixtures (1.8s)
-✔ [1747/1806] Built VerifiedDiff.Spec.SlicedDiff (1.8s)
-✔ [1748/1806] Built VerifiedDiff.Spec.Plan (1.8s)
-✔ [1749/1806] Built VerifiedDiff.Proofs.Diff (2.9s)
-✔ [1750/1806] Built VerifiedDiff.Spec.Workspace (3.1s)
-✔ [1751/1806] Built VerifiedDiff.Spec.Encoding (2.0s)
-⚠ [1752/1806] Built VerifiedDiff.Spec.Checking (3.0s)
+✔ [1737/1806] Built VerifiedDiff.Proofs.Apply (4.8s)
+✔ [1738/1806] Built VerifiedDiff.Spec.Diff (3.6s)
+✔ [1739/1806] Built VerifiedDiff.Proofs.Fuel (8.0s)
+✔ [1740/1806] Built VerifiedDiff.Proofs.Normalization (3.0s)
+✔ [1741/1806] Built VerifiedDiff.Spec.Vdp1 (4.3s)
+✔ [1742/1806] Built VerifiedDiff.Proofs.Initialization (5.0s)
+✔ [1743/1806] Built VerifiedDiff.Spec.Admission (2.2s)
+✔ [1744/1806] Built VerifiedDiff.Spec.SlicedDiff (2.4s)
+✔ [1745/1806] Built VerifiedDiff.DiffFixtures (2.4s)
+✔ [1746/1806] Built VerifiedDiff.Generated.VdiffVerify (12s)
+✔ [1747/1806] Built VerifiedDiff.Spec.Plan (2.8s)
+✔ [1748/1806] Built VerifiedDiff.Proofs.Diff (3.9s)
+✔ [1749/1806] Built VerifiedDiff.Spec.Workspace (3.5s)
+✔ [1750/1806] Built VerifiedDiff.Proofs.Coordinator (6.7s)
+⚠ [1751/1806] Built VerifiedDiff.Spec.Checking (3.6s)
 warning: formal/VerifiedDiff/Spec/Checking.lean:104:30: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
 
 Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
-⚠ [1753/1806] Built VerifiedDiff.Refinement.Digest (5.4s)
+✔ [1752/1806] Built VerifiedDiff.Spec.Encoding (3.2s)
+⚠ [1753/1806] Built VerifiedDiff.Proofs.Admission (6.3s)
+warning: formal/VerifiedDiff/Proofs/Admission.lean:11:25: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [1754/1806] Built VerifiedDiff.Refinement.Digest (6.2s)
 warning: formal/VerifiedDiff/Refinement/Digest.lean:21:4: 'all_goals (try simp_all)' tactic does nothing
 
 Note: This linter can be disabled with `set_option linter.unusedTactic false`
@@ -91,18 +101,9 @@ Note: This linter can be disabled with `set_option linter.unreachableTactic fals
 warning: formal/VerifiedDiff/Refinement/Digest.lean:25:14: this tactic is never executed
 
 Note: This linter can be disabled with `set_option linter.unreachableTactic false`
-⚠ [1754/1806] Built VerifiedDiff.Proofs.Admission (5.2s)
-warning: formal/VerifiedDiff/Proofs/Admission.lean:11:25: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
-
-Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
-warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: 'omega' tactic does nothing
-
-Note: This linter can be disabled with `set_option linter.unusedTactic false`
-warning: formal/VerifiedDiff/Proofs/Admission.lean:18:72: this tactic is never executed
-
-Note: This linter can be disabled with `set_option linter.unreachableTactic false`
-✔ [1755/1806] Built VerifiedDiff.Refinement.CleanupCells (5.5s)
-⚠ [1756/1806] Built VerifiedDiff.Proofs.SlicedDiff (4.2s)
+✔ [1755/1806] Built VerifiedDiff.Refinement.CleanupCells (6.5s)
+✔ [1756/1806] Built VerifiedDiff.Refinement.Cleanup (6.9s)
+⚠ [1757/1806] Built VerifiedDiff.Proofs.SlicedDiff (4.7s)
 warning: formal/VerifiedDiff/Proofs/SlicedDiff.lean:37:16: This simp argument is unused:
   hf
 
@@ -117,11 +118,10 @@ Hint: Omit it from the simp argument list.
   simp_all ̵[̵r̵a̵n̵k̵]̵
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-✔ [1757/1806] Built VerifiedDiff.Refinement.Cleanup (5.8s)
-✔ [1758/1806] Built VerifiedDiff.Refinement.Abstraction (3.6s)
-✔ [1759/1806] Built VerifiedDiff.Proofs.Workspace (8.3s)
-✔ [1760/1806] Built VerifiedDiff.Refinement.LifecycleAbs (4.6s)
-⚠ [1761/1806] Built VerifiedDiff.Refinement.Initialization (6.2s)
+✔ [1758/1806] Built VerifiedDiff.Refinement.Abstraction (4.4s)
+✔ [1759/1806] Built VerifiedDiff.Proofs.Workspace (7.8s)
+✔ [1760/1806] Built VerifiedDiff.Refinement.LifecycleAbs (4.3s)
+⚠ [1761/1806] Built VerifiedDiff.Refinement.Initialization (5.9s)
 warning: formal/VerifiedDiff/Refinement/Initialization.lean:35:2: 'all_goals scalar_tac' tactic does nothing
 
 Note: This linter can be disabled with `set_option linter.unusedTactic false`
@@ -142,9 +142,9 @@ Hint: Omit it from the simp argument list.
   simp_all [absInitialization,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-✔ [1762/1806] Built VerifiedDiff.Refinement.Admission (8.6s)
-✔ [1763/1806] Built VerifiedDiff.Refinement.Apply (8.8s)
-⚠ [1764/1806] Built VerifiedDiff.Refinement.Fuel (8.9s)
+✔ [1762/1806] Built VerifiedDiff.Refinement.Admission (7.0s)
+✔ [1763/1806] Built VerifiedDiff.Refinement.Apply (7.1s)
+⚠ [1764/1806] Built VerifiedDiff.Refinement.Fuel (7.2s)
 warning: formal/VerifiedDiff/Refinement/Fuel.lean:15:2: 'all_goals try split_ifs <;> simp_all' tactic does nothing
 
 Note: This linter can be disabled with `set_option linter.unusedTactic false`
@@ -163,8 +163,9 @@ Note: This linter can be disabled with `set_option linter.unusedTactic false`
 warning: formal/VerifiedDiff/Refinement/Fuel.lean:44:2: 'all_goals try simp_all' tactic does nothing
 
 Note: This linter can be disabled with `set_option linter.unusedTactic false`
-✔ [1765/1806] Built VerifiedDiff.Refinement.Normalization (9.1s)
-⚠ [1766/1806] Built VerifiedDiff.Refinement.Lifecycle (5.4s)
+✔ [1765/1806] Built VerifiedDiff.Refinement.Normalization (7.3s)
+✔ [1766/1806] Built VerifiedDiff.Proofs.Vdp1 (18s)
+⚠ [1767/1806] Built VerifiedDiff.Refinement.Lifecycle (4.3s)
 warning: formal/VerifiedDiff/Refinement/Lifecycle.lean:42:10: This simp argument is unused:
   absLifecycleState
 
@@ -347,8 +348,7 @@ Hint: Omit it from the simp argument list.
   ̲  ̲ ̲ ̲Lifecycle.step, vdiff_kernel.lifecycle.moved, UScalar.eq_equiv,̵ ̵b̵n̵e̵_̵i̵f̵f̵_̵n̵e̵]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-✔ [1767/1806] Built VerifiedDiff.Proofs.Vdp1 (18s)
-⚠ [1768/1806] Built VerifiedDiff.Statements (6.4s)
+⚠ [1768/1806] Built VerifiedDiff.Statements (5.8s)
 warning: formal/VerifiedDiff/Statements.lean:996:5: Variable name `ht` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
@@ -1284,15 +1284,14 @@ warning: formal/VerifiedDiff/Statements.lean:1834:45: Variable name `hg` is not 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-✔ [1769/1806] Built VerifiedDiff.FuelFixtures (4.1s)
-✔ [1770/1806] Built VerifiedDiff.Proofs.Plan (3.6s)
-⚠ [1771/1806] Built VerifiedDiff.Proofs.Encoding (3.0s)
+✔ [1769/1806] Built VerifiedDiff.Proofs.Plan (3.8s)
+✔ [1770/1806] Built VerifiedDiff.FuelFixtures (6.8s)
+⚠ [1771/1806] Built VerifiedDiff.Proofs.Encoding (4.2s)
 warning: formal/VerifiedDiff/Proofs/Encoding.lean:60:57: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
 
 Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
-✔ [1772/1806] Built VerifiedDiff.Refinement.Plan (4.9s)
-✔ [1773/1806] Built VerifiedDiff.Proofs.SpoolSession (2.5s)
-⚠ [1774/1806] Built VerifiedDiff.Proofs.Checking (5.7s)
+✔ [1772/1806] Built VerifiedDiff.Refinement.Plan (6.1s)
+⚠ [1773/1806] Built VerifiedDiff.Proofs.Checking (6.9s)
 warning: formal/VerifiedDiff/Proofs/Checking.lean:39:0: automatically included section variable(s) unused in theorem `VerifiedDiff.Spec.Checking.take_succ_of_getElem?`:
   [DecidableEq α]
 consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
@@ -1376,10 +1375,10 @@ consider restructuring your `variable` declarations so that the variables are no
   omit [DecidableEq α] in theorem ...
 
 Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
-✔ [1775/1806] Built VerifiedDiff.PlanFixtures (11s)
-✔ [1776/1806] Built VerifiedDiff.Refinement.Coordinator (17s)
-✔ [1777/1806] Built VerifiedDiff.Refinement.Diff (17s)
-⚠ [1778/1806] Built VerifiedDiff.Refinement.Encoding (11s)
+✔ [1774/1806] Built VerifiedDiff.Proofs.SpoolSession (2.6s)
+✔ [1775/1806] Built VerifiedDiff.PlanFixtures (12s)
+✔ [1776/1806] Built VerifiedDiff.Refinement.Coordinator (20s)
+⚠ [1777/1806] Built VerifiedDiff.Refinement.Encoding (12s)
 warning: formal/VerifiedDiff/Refinement/Encoding.lean:44:2: 'all_goals try split_ifs' tactic does nothing
 
 Note: This linter can be disabled with `set_option linter.unusedTactic false`
@@ -1404,9 +1403,10 @@ Note: This linter can be disabled with `set_option linter.unusedTactic false`
 warning: formal/VerifiedDiff/Refinement/Encoding.lean:87:12: this tactic is never executed
 
 Note: This linter can be disabled with `set_option linter.unreachableTactic false`
-✔ [1779/1806] Built VerifiedDiff.CoordinatorFixtures (4.1s)
-✔ [1780/1806] Built VerifiedDiff.Refinement.Vdp1 (21s)
-⚠ [1781/1806] Built VerifiedDiff.Refinement.SlicedDiff (5.4s)
+✔ [1778/1806] Built VerifiedDiff.Refinement.Diff (20s)
+✔ [1779/1806] Built VerifiedDiff.Refinement.Vdp1 (24s)
+✔ [1780/1806] Built VerifiedDiff.CoordinatorFixtures (4.5s)
+⚠ [1781/1806] Built VerifiedDiff.Refinement.SlicedDiff (6.1s)
 warning: formal/VerifiedDiff/Refinement/SlicedDiff.lean:45:12: 'simp_all' tactic does nothing
 
 Note: This linter can be disabled with `set_option linter.unusedTactic false`
@@ -1508,10 +1508,10 @@ Hint: Omit it from the simp argument list.
   simp [W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵,̵ ̵haf, hd, hout, List.slice, h.output haf]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-✔ [1782/1806] Built VerifiedDiff.Vdp1Fixtures (42s)
-✔ [1783/1806] Built VerifiedDiff.Refinement.Vdp1Apply (3.1s)
+✔ [1782/1806] Built VerifiedDiff.Refinement.Vdp1Apply (3.2s)
+✔ [1783/1806] Built VerifiedDiff.Vdp1Fixtures (46s)
 ✔ [1784/1806] Built VerifiedDiff.Refinement.Preparation (2.1s)
-⚠ [1785/1806] Built VerifiedDiff.Refinement.Checking (16s)
+⚠ [1785/1806] Built VerifiedDiff.Refinement.Checking (18s)
 warning: formal/VerifiedDiff/Refinement/Checking.lean:15:8: This simp argument is unused:
   List.isEmpty_iff
 
@@ -1625,7 +1625,7 @@ Hint: Omit it from the simp argument list.
   ̲  ̲ ̲ ̲Except.map]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-⚠ [1786/1806] Built VerifiedDiff.Refinement.Spool (4.0s)
+⚠ [1786/1806] Built VerifiedDiff.Refinement.Spool (3.6s)
 warning: formal/VerifiedDiff/Refinement/Spool.lean:76:45: This simp argument is unused:
   Spec.Encoding.advance
 
@@ -1679,7 +1679,7 @@ Hint: Omit it from the simp argument list.
   simp only [Spec.Encoding.spool, hf, absEncodeResult, and_self,̵ ̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-⚠ [1787/1806] Built VerifiedDiff.Refinement.Finalize (3.4s)
+⚠ [1787/1806] Built VerifiedDiff.Refinement.Finalize (3.7s)
 warning: formal/VerifiedDiff/Refinement/Finalize.lean:48:27: This simp argument is unused:
   List.map_cons
 
@@ -1729,7 +1729,7 @@ Hint: Omit it from the simp argument list.
   ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲hpayload, hpl, S̵l̵i̵c̵e̵.̵l̵e̵n̵,̵ ̵S̵l̵i̵c̵e̵.̵l̵e̵n̵g̵t̵h̵]̵S̲l̲i̲c̲e̲.̲l̲e̲n̲]̲
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-⚠ [1788/1806] Built VerifiedDiff.Refinement.SpoolSession (8.1s)
+⚠ [1788/1806] Built VerifiedDiff.Refinement.SpoolSession (8.4s)
 warning: formal/VerifiedDiff/Refinement/SpoolSession.lean:30:6: 'all_goals simp_all' tactic does nothing
 
 Note: This linter can be disabled with `set_option linter.unusedTactic false`
@@ -1848,7 +1848,7 @@ Hint: Omit it from the simp argument list.
   simp only ̵[̵W̵P̵.̵s̵p̵e̵c̵_̵o̵k̵]̵
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-⚠ [1789/1806] Built VerifiedDiff.Refinement.Workspace (47s)
+⚠ [1789/1806] Built VerifiedDiff.Refinement.Workspace (49s)
 warning: formal/VerifiedDiff/Refinement/Workspace.lean:31:42: This simp argument is unused:
   absStorageError
 
@@ -1870,11 +1870,11 @@ Hint: Omit it from the simp argument list.
   simp only [absFuelResult, Prod.mk.injEq,̵ ̵E̵x̵c̵e̵p̵t̵.̵o̵k̵.̵i̵n̵j̵E̵q̵] at h
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-✔ [1791/1806] Built VerifiedDiff.Contract (5.4s)
+✔ [1791/1806] Built VerifiedDiff.Contract (5.6s)
 ✔ [1792/1806] Built VerifiedDiff.AdmissionFixtures (5.6s)
-✔ [1793/1806] Built VerifiedDiff.NormalizeFixtures (5.7s)
-✔ [1794/1806] Built VerifiedDiff.PublicFixtures (6.2s)
-✔ [1795/1806] Built VerifiedDiff.WorkspaceFixtures (6.2s)
+✔ [1793/1806] Built VerifiedDiff.PublicFixtures (5.0s)
+✔ [1794/1806] Built VerifiedDiff.NormalizeFixtures (6.0s)
+✔ [1795/1806] Built VerifiedDiff.WorkspaceFixtures (6.0s)
 ⚠ [1796/1806] Built VerifiedDiff.InitializationFixtures (6.2s)
 warning: formal/VerifiedDiff/InitializationFixtures.lean:21:36: This simp argument is unused:
   InitializationSinkSpec
@@ -1884,9 +1884,9 @@ Hint: Omit it from the simp argument list.
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
 ✔ [1797/1806] Built VerifiedDiff.PlanPublicFixtures (6.6s)
-✔ [1798/1806] Built VerifiedDiff.SlicedFixtures (6.9s)
-✔ [1799/1806] Built VerifiedDiff.DiffPublicFixtures (7.1s)
-⚠ [1800/1806] Built VerifiedDiff.EncodingFixtures (2.9s)
+✔ [1798/1806] Built VerifiedDiff.DiffPublicFixtures (6.8s)
+✔ [1799/1806] Built VerifiedDiff.SlicedFixtures (6.8s)
+⚠ [1800/1806] Built VerifiedDiff.EncodingFixtures (2.5s)
 warning: formal/VerifiedDiff/EncodingFixtures.lean:35:15: This simp argument is unused:
   List.length_cons
 
@@ -1957,8 +1957,8 @@ Hint: Omit it from the simp argument list.
   simp only [̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵c̵o̵n̵s̵,̵ ̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵n̵i̵l̵,̵[̲L̲i̲s̲t̲.̲l̲e̲n̲g̲t̲h̲_̲n̲i̲l̲,̲ List.length_replicate]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-✔ [1801/1806] Built VerifiedDiff.Vdp1PublicFixtures (11s)
-⚠ [1802/1806] Built VerifiedDiff.FinalizedFixtures (2.6s)
+✔ [1801/1806] Built VerifiedDiff.Vdp1PublicFixtures (10s)
+⚠ [1802/1806] Built VerifiedDiff.FinalizedFixtures (2.4s)
 warning: formal/VerifiedDiff/FinalizedFixtures.lean:32:15: This simp argument is unused:
   List.length_cons
 
@@ -2022,12 +2022,12 @@ Hint: Omit it from the simp argument list.
   simp [validated, source, target, spans, out, absLimits, absSpan,̵ ̵a̵b̵s̵K̵i̵n̵d̵] at hr
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-✔ [1803/1806] Built VerifiedDiff (1.4s)
-ℹ [1805/1806] Built VerifiedDiffAudit (1.6s)
+✔ [1803/1806] Built VerifiedDiff (1.5s)
+ℹ [1805/1806] Built VerifiedDiffAudit (1.9s)
 info: formal/VerifiedDiffAudit.lean:4:0: module audit: all 83 project modules imported
 info: formal/VerifiedDiffAudit.lean:5:0: axiom audit: 11227 project declarations; allowed [propext, Classical.choice, Quot.sound]
 Build completed successfully (1806 jobs).
 + lake env lean formal/VerifiedDiffAudit.lean
 module audit: all 83 project modules imported
 axiom audit: 11227 project declarations; allowed [propext, Classical.choice, Quot.sound]
-+ lake env lean $DISPOSABLE/.work/tmpqnajh5cv.lean
++ lake env lean $DISPOSABLE/.work/tmpoyrnuiyj.lean
