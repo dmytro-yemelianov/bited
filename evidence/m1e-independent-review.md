@@ -22,3 +22,4 @@ confirmed the fixes.
 | 3c13a1f | pass with fixes | Documentation corrections in 5a3b149 |
 | 5a3b149 | pass with fixes | Closure-record wording in 52415a1 |
 | 52415a1 | pass | Confirmation of the closure-record wording |
+| 7085092 | pass | Harness fix: the mutation disposable root is resolved before the output substitution (one line in tools/mutations.py, reproduced by the reviewer) |
