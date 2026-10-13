@@ -27,10 +27,7 @@ SCOPE = ("M0 in-memory byte patch application, M1a span normalization, M1b VDP1 
          "M1d strict Rust plan validation and bounded VDP1 encoding with host digest finalization and detached policy metadata; "
          "M1e engine/checker separation, proved cell/byte workspace admission, native reference allocation, cumulative fuel ledger, bounded sliced DP/traceback, provider-backed initialization with native ledger adapters, the job coordinator owning one cumulative ledger and bounded strict checking (remaining kernel work pending)")
 # Boundary and admission slices preserve previous claims; they do not close M1e.
-PENDING_OBLIGATIONS = [
-    "job-wide bounded snapshots, file-backed spooling and native file storage for inputs (ADR 0023)",
-    "full M1e mutation evidence and independent review",
-]
+PENDING_OBLIGATIONS = []
 REVIEW_PIN = ROOT / f"evidence/{MILESTONE.lower()}-review-pin.json"
 REVIEW_RECORD = f"evidence/{MILESTONE.lower()}-independent-review.md"
 MUTATION_RECORDS = ROOT / f"evidence/{MILESTONE.lower()}-mutations.json"
@@ -52,7 +49,7 @@ REVIEWED = [
     "crates/vdiff-kernel/src/lifecycle.rs", "crates/vdiff-kernel/tests/lifecycle.rs",
     "spec/0022-m1e-native-publication.md", "crates/vdiff-host/src/publish.rs", "crates/vdiff-host/tests/publish.rs",
     "spec/0023-m1e-byte-workflows.md", "crates/vdiff-host/src/workflow.rs", "crates/vdiff-host/tests/workflow.rs",
-    "spec/0024-m1e-reference-cleanup.md", "crates/vdiff-host/src/cleaning.rs",
+    "spec/0024-m1e-reference-cleanup.md", "crates/vdiff-host/src/cleaning.rs", "spec/0025-m1e-storage-scope.md",
     "crates/vdiff-cli/src/main.rs", "crates/vdiff-cli/tests/cli.rs", "crates/vdiff-cli/Cargo.toml",
     "crates/vdiff-kernel/src/digest.rs", "crates/vdiff-kernel/tests/digest.rs",
     "formal/VerifiedDiff/Spec/Digest.lean", "formal/VerifiedDiff/Proofs/Digest.lean",

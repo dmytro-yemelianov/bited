@@ -121,6 +121,9 @@ impl WorkflowError {
 
 fn workspace_description(failure: &WorkspaceFailure) -> &'static str {
     match failure {
+        WorkspaceFailure::Admission(StorageError::SizeOverflow) => {
+            "reference table size is not representable"
+        }
         WorkspaceFailure::Admission(_) => {
             "reference workspace exceeds the policy quota (cells, spans or bytes)"
         }

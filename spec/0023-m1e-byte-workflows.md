@@ -88,6 +88,6 @@ the restore and the restored verify.
   pool before the lifecycle commits (ADR 0024). `apply` has no reference table, so it has
   nothing to clean.
 - Inputs are held in memory as bounded snapshots. Spooling staged bytes to files, and
-  native file storage for inputs, are not implemented.
+  native file storage for inputs, are not implemented; that scope decision is ADR 0025.
 - Identities are not persisted across runs.
 - The full historical mutation suite and the independent review remain part of the M1e goal.

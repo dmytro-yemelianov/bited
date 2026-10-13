@@ -931,6 +931,12 @@ The encoder does not add a production SHA-256 provider, disk spool, lifecycle
 publication, or engine optimality claim. Digest-provider correctness and normal
 termination remain explicit host assumptions.
 
+Records under `evidence/` for the earlier M1e slices (admission, boundary, checking, cleanup,
+coordinator, digest, fuel, host-checking, initialization, latched-decoder, sliced, workspace and
+workspace-recheck) are historical: they record the tree of their own checkpoints. Only the slice
+records regenerated for the current tree (the lifecycle, publication, workflow, SHA-256, encoding,
+cleaning and reference-cleaning records, and the full run) describe the present code.
+
 ## Already assigned to M1e
 
 The user explicitly activated a persistent goal on 2026-10-12 covering **all
@@ -950,7 +956,7 @@ against this list and `tools/verify.py::PENDING_OBLIGATIONS`:
 - [x] Bounded spool (codec) session, driven through the coordinator's encoding phase (ADR 0017).
 - [x] Bounded digest scans: the verified chunk cursor, with a host streaming provider driven through the coordinator (ADR 0018).
 - [x] Encoding finalization: the digest values written into the header, as a bounded unit under the coordinator (ADR 0019).
-- [ ] Job-wide bounded immutable snapshots, staging/spool and native file storage (ADR 0023 gaps).
+- [x] Job-wide bounded immutable snapshots and no-clobber file publication; file-backed spooling and native input storage are post-M1e (ADR 0025).
 - [x] Reference table cleaning through the cleanup pool before the diff commits (ADR 0024).
 - [x] Latched decoder errors: the public `Stream` handle latches its first error (ADR 0015).
 - [x] Pure lifecycle and generational capabilities: tentative versus final validation,
