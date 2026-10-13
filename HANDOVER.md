@@ -670,7 +670,7 @@ one cell per unit, bounded by the grant. `vdiff_host::cleaning` adds
 `JobCoordinator::clean_reference`, which enters the cleaning phase and borrows the table, and
 `JobTableCleaning`, whose `finish` refuses an incomplete table with `CleanupIncomplete` and keeps
 the scan. The cleanup pool is at least the table's cells, so every admissible table fits, and the
-phase-level `finish` is test-only: the only routes to `Done` are the byte and table scans. `apply` has no
+phase-level `finish` is test-only: the only routes to `Done` are the byte and table scans. The job's total budget must also cover the pool, which it does under `Policy::standard`. `apply` has no
 reference table, so it has nothing to clean. The spans are not cleared; the claim is about the
 table's cells, not about memory the allocator may retain (ADR 0024).
 

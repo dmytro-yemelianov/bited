@@ -6,9 +6,9 @@
    Compiling vdiff-kernel v0.0.0 ($DISPOSABLE/crates/vdiff-kernel)
    Compiling vdiff-engine v0.0.0 ($DISPOSABLE/crates/vdiff-engine)
    Compiling vdiff-verify v0.0.0 ($DISPOSABLE/crates/vdiff-verify)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.71s
-+ $DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpcjl1880_ $DISPOSABLE/.work/vdiff_verify.llbc
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.74s
++ $DISPOSABLE/.toolchains/aeneas/bin/aeneas -backend lean -loops-to-rec -abort-on-error -warnings-as-errors -no-progress-bar -namespace VerifiedDiffRust -dest /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpqhjqu8f2 $DISPOSABLE/.work/vdiff_verify.llbc
 [[92mInfo[39m ] Imported: $DISPOSABLE/.work/vdiff_verify.llbc
-[[92mInfo[39m ] Generated: /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpcjl1880_/VdiffVerify.lean
+[[92mInfo[39m ] Generated: /var/folders/d1/r2bpvclx19q4vd4c_8g42ddh0000gn/T/tmpqhjqu8f2/VdiffVerify.lean
 [[93mWarn[39m ] The crate contains extracted external, unknown definitions: we advise using the option -split-files to allow manually providing these definitions in separate files.
-[[92mInfo[39m ] Total execution time: 1.167955 seconds
+[[92mInfo[39m ] Total execution time: 1.211312 seconds

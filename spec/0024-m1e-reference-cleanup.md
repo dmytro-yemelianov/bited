@@ -22,7 +22,11 @@ coordinator's own tests; the only routes to `Done` are the byte and table scans.
 - The workflow runs the cleaning after the replay gate and before the lifecycle commits.
   The cleanup pool is at least the table's cells: `diff` takes the larger of the policy's
   cleanup quota and `(n + 1) * (m + 1)`, so every table the cell quota admits fits in the pool
-  whatever the policy's cleanup quota is.
+  whatever the policy's cleanup quota is. The job's total budget must also cover the pool; it
+  does under `Policy::standard` (2^32). A table larger than the total is refused at admission,
+  as a coordinator error, not a budget error.
+  The kernel's `finish` checks only the phase. The guarantee that the table is clear holds
+  because the host types keep the coordinator private and finish only through the scans.
 - `apply` has no reference table, so the cleaning phase does not apply to it.
 
 ## What is not cleared

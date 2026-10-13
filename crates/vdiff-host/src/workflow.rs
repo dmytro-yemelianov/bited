@@ -18,7 +18,7 @@ use vdiff_contracts::plan::{PlanError, PlanOutcome, PolicyId};
 use vdiff_contracts::slicing::DiffOutcome;
 use vdiff_contracts::span::Span;
 use vdiff_contracts::vdp1::{Limits, PatchError};
-use vdiff_contracts::workspace::WorkspaceLimits;
+use vdiff_contracts::workspace::{StorageError, WorkspaceLimits};
 use vdiff_kernel::lifecycle::{admit, step, Error as LifecycleError, Event, State};
 
 use crate::sha256::Sha256;
@@ -176,8 +176,15 @@ pub fn diff(
     }
     let (n, m) = (source.len(), target.len());
     // The cleaning phase clears every cell through the pool, so the pool is at least the
-    // table, whatever the policy's cleanup quota says.
-    let cleanup = policy.cleanup_fuel.max((n + 1) * (m + 1));
+    // table, whatever the policy's cleanup quota says. An overflowing table is refused as
+    // the storage admission refuses it, before any admission runs.
+    let table =
+        (n + 1)
+            .checked_mul(m + 1)
+            .ok_or(WorkflowError::Workspace(WorkspaceFailure::Admission(
+                StorageError::SizeOverflow,
+            )))?;
+    let cleanup = policy.cleanup_fuel.max(table);
     let mut job = JobCoordinator::admit(JOB, n, m, policy.workspace(), policy.total_fuel, cleanup)
         .map_err(WorkflowError::Workspace)?;
     initialize(&mut job)?;

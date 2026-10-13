@@ -7,12 +7,12 @@ test cell_quota_refuses_the_table_before_work ... ok
 test exhausted_budget_is_a_typed_refusal ... ok
 test input_limits_are_inclusive ... ok
 test apply_refuses_a_wrong_source_without_output ... ok
-test identical_inputs_round_trip ... FAILED
 test apply_refuses_truncated_patches ... ok
-test diff_then_apply_reproduces_the_target ... FAILED
+test identical_inputs_round_trip ... FAILED
 test empty_inputs_round_trip ... FAILED
 test apply_refuses_a_wrong_target_digest ... FAILED
 test apply_refuses_a_corrupted_payload ... FAILED
+test diff_then_apply_reproduces_the_target ... FAILED
 
 failures:
 
@@ -21,11 +21,6 @@ failures:
 thread 'identical_inputs_round_trip' panicked at crates/vdiff-host/tests/workflow.rs:37:25:
 apply
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
-
----- diff_then_apply_reproduces_the_target stdout ----
-
-thread 'diff_then_apply_reproduces_the_target' panicked at crates/vdiff-host/tests/workflow.rs:22:29:
-apply
 
 ---- empty_inputs_round_trip stdout ----
 
@@ -43,6 +38,11 @@ assertion failed: matches!(apply(SOURCE, &patch, &Policy::standard(), IDENTITY, 
 thread 'apply_refuses_a_corrupted_payload' panicked at crates/vdiff-host/tests/workflow.rs:57:5:
 assertion failed: matches!(apply(SOURCE, &patch, &Policy::standard(), IDENTITY, DESTINATION),
     Err(WorkflowError::PayloadDigest))
+
+---- diff_then_apply_reproduces_the_target stdout ----
+
+thread 'diff_then_apply_reproduces_the_target' panicked at crates/vdiff-host/tests/workflow.rs:22:29:
+apply
 
 
 failures:

@@ -1,36 +1,30 @@
    Compiling vdiff-host v0.0.0 ($DISPOSABLE/crates/vdiff-host)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
      Running unittests src/lib.rs (target/aarch64-apple-darwin/debug/deps/vdiff_host-109f5ea3220eafc3)
 
 running 20 tests
 test coordinator_tests::admission_binds_storage_ledger_and_job ... ok
-test coordinator_tests::digest_requires_its_phase ... ok
-test coordinator_tests::checking_requires_its_phase ... ok
 test coordinator_tests::checking_composes_with_dp_under_one_ledger ... ok
 test coordinator_tests::checking_exhaustion_is_typed_and_yields_no_plan ... ok
+test coordinator_tests::checking_requires_its_phase ... ok
 test coordinator_tests::correlation_and_phase_errors_preserve_the_coordinator ... ok
-test coordinator_tests::digest_feeds_each_input_once_in_order_under_one_ledger ... ok
-test coordinator_tests::encoding_exhaustion_is_typed_and_writes_nothing ... ok
-test coordinator_tests::encoding_refuses_a_grant_below_the_next_unit_and_keeps_its_state ... ok
-test coordinator_tests::encoding_start_requires_its_phase_and_admits_nothing_on_error ... ok
-test coordinator_tests::encoding_stages_the_closed_spool_bytes_under_one_ledger ... ok
+test coordinator_tests::digest_requires_its_phase ... ok
 test coordinator_tests::bounded_encoding_matches_the_closed_encode_end_to_end ... ok
+test coordinator_tests::encoding_exhaustion_is_typed_and_writes_nothing ... ok
+test coordinator_tests::digest_feeds_each_input_once_in_order_under_one_ledger ... ok
+test coordinator_tests::encoding_stages_the_closed_spool_bytes_under_one_ledger ... ok
+test coordinator_tests::encoding_refuses_a_grant_below_the_next_unit_and_keeps_its_state ... ok
+test coordinator_tests::cleanup_scan_zeroes_the_buffer_and_charges_only_the_bytes_used ... FAILED
 test coordinator_tests::exhausted_diff_never_exposes_partial_candidates ... ok
-test coordinator_tests::faults_at_each_reservation_position_preserve_state ... ok
+test coordinator_tests::encoding_start_requires_its_phase_and_admits_nothing_on_error ... ok
 test coordinator_tests::failed_preparation_settles_actual_work_and_cleanup_stays_reachable ... ok
 test coordinator_tests::incomplete_cleanup_refuses_finish_and_resumes ... ok
+test coordinator_tests::faults_at_each_reservation_position_preserve_state ... ok
 test coordinator_tests::exhausted_cleanup_pool_is_typed_and_keeps_the_cursor ... FAILED
-test coordinator_tests::cleanup_scan_zeroes_the_buffer_and_charges_only_the_bytes_used ... FAILED
-test coordinator_tests::one_ledger_covers_preparation_and_dp_without_replenishment ... ok
 test coordinator_tests::rejected_plan_reports_its_typed_error_after_its_work ... ok
+test coordinator_tests::one_ledger_covers_preparation_and_dp_without_replenishment ... ok
 
 failures:
-
----- coordinator_tests::exhausted_cleanup_pool_is_typed_and_keeps_the_cursor stdout ----
-
-thread 'coordinator_tests::exhausted_cleanup_pool_is_typed_and_keeps_the_cursor' panicked at crates/vdiff-host/src/lib.rs:2060:9:
-assertion failed: matches!(r,
-    Err(WorkspaceFailure::Coordinator(CoordinatorError::Fuel(FuelError::Exhausted))))
 
 ---- coordinator_tests::cleanup_scan_zeroes_the_buffer_and_charges_only_the_bytes_used stdout ----
 
@@ -39,6 +33,12 @@ assertion `left == right` failed
   left: (25, 4, 0, false, true)
  right: (25, 1, 0, false, true)
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- coordinator_tests::exhausted_cleanup_pool_is_typed_and_keeps_the_cursor stdout ----
+
+thread 'coordinator_tests::exhausted_cleanup_pool_is_typed_and_keeps_the_cursor' panicked at crates/vdiff-host/src/lib.rs:2060:9:
+assertion failed: matches!(r,
+    Err(WorkspaceFailure::Coordinator(CoordinatorError::Fuel(FuelError::Exhausted))))
 
 
 failures:

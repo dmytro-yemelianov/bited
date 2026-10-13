@@ -4,9 +4,9 @@
 
 running 4 tests
 test bytes_before_the_cursor_are_zero_and_later_bytes_are_unchanged ... FAILED
-test zero_grant_and_cursor_past_end_do_nothing ... FAILED
-test partitions_reach_the_same_final_buffer ... FAILED
 test drive_zeroes_everything_and_charges_the_bytes_remaining ... FAILED
+test partitions_reach_the_same_final_buffer ... FAILED
+test zero_grant_and_cursor_past_end_do_nothing ... FAILED
 
 failures:
 
@@ -18,22 +18,22 @@ assertion `left == right` failed
  right: (2, 4)
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
----- zero_grant_and_cursor_past_end_do_nothing stdout ----
+---- drive_zeroes_everything_and_charges_the_bytes_remaining stdout ----
 
-thread 'zero_grant_and_cursor_past_end_do_nothing' panicked at crates/vdiff-kernel/tests/cleanup.rs:58:5:
-assertion `left == right` failed
-  left: (1, 2)
- right: (0, 1)
+thread 'drive_zeroes_everything_and_charges_the_bytes_remaining' panicked at crates/vdiff-kernel/tests/cleanup.rs:13:9:
+bounded work
 
 ---- partitions_reach_the_same_final_buffer stdout ----
 
 thread 'partitions_reach_the_same_final_buffer' panicked at crates/vdiff-kernel/tests/cleanup.rs:13:9:
 bounded work
 
----- drive_zeroes_everything_and_charges_the_bytes_remaining stdout ----
+---- zero_grant_and_cursor_past_end_do_nothing stdout ----
 
-thread 'drive_zeroes_everything_and_charges_the_bytes_remaining' panicked at crates/vdiff-kernel/tests/cleanup.rs:13:9:
-bounded work
+thread 'zero_grant_and_cursor_past_end_do_nothing' panicked at crates/vdiff-kernel/tests/cleanup.rs:58:5:
+assertion `left == right` failed
+  left: (1, 2)
+ right: (0, 1)
 
 
 failures:

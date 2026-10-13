@@ -4,13 +4,13 @@
 
 running 9 tests
 test refuses_a_destination_the_commit_did_not_authorize ... ok
+test link_failure_is_ambiguous_and_removes_the_stage ... ok
 test an_existing_stage_is_not_removed_by_a_failed_create ... ok
 test a_bare_name_syncs_the_current_directory ... ok
-test durability_and_stage_outcomes_are_explicit ... ok
-test link_failure_is_ambiguous_and_removes_the_stage ... ok
 test staging_failures_leave_the_destination_untouched ... ok
 test publishes_once_then_refuses_to_clobber ... ok
 test an_over_long_name_is_refused_before_any_operation ... FAILED
+test durability_and_stage_outcomes_are_explicit ... ok
 test standard_filesystem_round_trip_never_overwrites ... ok
 
 failures:

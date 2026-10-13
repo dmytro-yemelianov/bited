@@ -3,7 +3,7 @@
   "slice": "commit lifecycle kernel",
   "milestone_closed": false,
   "independent_review": "pending",
-  "generated_utc": "2026-10-13T10:21:21.426869+00:00",
+  "generated_utc": "2026-10-13T10:52:17.924678+00:00",
   "inputs_sha256": {
     ".cargo/config.toml": "470d789b0b63b2a32096007ea7d329dcc4e9a2c421b69cb9a1fa6c8ab7007608",
     "Cargo.lock": "aef975a2600e0bb5b0015185e7e246ae13c97958027ecd840633a7a8ed51d036",
@@ -60,7 +60,7 @@
     "crates/vdiff-host/src/lib.rs": "c3c021622eaed31d44b5c0ae343f82b912808cb63bd80316577f700699048ac8",
     "crates/vdiff-host/src/publish.rs": "600dfc12b226b6c9b9e19d766d2257bf3d99c584402619d8506151952c481415",
     "crates/vdiff-host/src/sha256.rs": "677cf5e18c97c75aa5492172d3d2abe553c880c64c43b0f1bc3c5f7a7eaf2c3f",
-    "crates/vdiff-host/src/workflow.rs": "056a306b842b9785204efdf3ac3fa612f44a594d54df302a8b14018da44f7ee6",
+    "crates/vdiff-host/src/workflow.rs": "e79b940105a483c15d58cd715f955e00b18900b4bbd06a6f930ab916a765e243",
     "crates/vdiff-host/tests/publish.rs": "25c6326bb6bc4ee609510cacfb0feca4c834ab5eef846af82165bc4a6625ee6c",
     "crates/vdiff-host/tests/sha256.rs": "3ae2962ec064a91c29f042cd436d49efe75869f8e7ce2ec8f1e8a1f23d854390",
     "crates/vdiff-host/tests/workflow.rs": "1a55fd90765e572f3961e1f7f0f6540ad85a1d31a45684a64b4f74a40746ed6d",
@@ -200,7 +200,7 @@
     "spec/0021-m1e-commit-lifecycle.md": "170d4646332583559dcc44ddaeddce881ac1f6377653df3348dcb4332a91028f",
     "spec/0022-m1e-native-publication.md": "4e27ca735a3f1aa4b3b344787c7b96bf9686c89149086258274faf5595c7010e",
     "spec/0023-m1e-byte-workflows.md": "bd6b78a16d32cbb46b72210d8685badb7a8677fa9a3b1231b869bda2444a5563",
-    "spec/0024-m1e-reference-cleanup.md": "6f37762223364b995b7bb94294ecbcabe8838a8fc9d020761599061e71184171",
+    "spec/0024-m1e-reference-cleanup.md": "fdac5e020a9ee4bacf1565a4aad1b425d0c91fcdc205952b2da8826339321574",
     "tools/bootstrap.py": "c6ce65b71bfe32d8b167660b6e98a84a3c27430532066940a40b159b327424d6",
     "tools/fixtures.py": "37060cd5871f5d8b508bf4e43c8ead77025b1445be1a93c9d75060fb9a479be4",
     "tools/mutations.py": "bf828f86b60962b9c902576e8cc432f7dcb466410d9c1e541fca944ed1337775",
@@ -219,7 +219,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "da998bb3dbdde722026fc248af3534cc9594596bdddc934b0b2684c404272379"
+      "log_sha256": "275f0082939a9f0928052aa6b70baee725687da6b5fe855d4260469ed980b959"
     },
     {
       "name": "lifecycle-control-tests",
@@ -236,7 +236,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "4d9bc14532eaa493e7929075f5e6ed003199de4dfecbef296d0caff21acf91e6"
+      "log_sha256": "63186c060f478e171c80f38d5f5cf20c26f6a3eef24d9e6f7eeecf4b3aa9b1d7"
     },
     {
       "name": "lifecycle-cutoff-label-extract",
@@ -247,7 +247,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "2a9d4267b2bea13ce93e16a55ba18f77c4d83318551a5d6eb0e8956f1bed3269"
+      "log_sha256": "991cbec600cc7ca807ccd3ae28d79eddff0240bb46617c5d980b9bb451745757"
     },
     {
       "name": "lifecycle-cutoff-label-proof",
@@ -258,7 +258,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "4191e685efd72ad5015a0febad3c53a9fd65245bb9c3f4a3887ecce2fa8cbf8d"
+      "log_sha256": "b4f02c39afccef262a72f187bb1695b70b09a1892ba4d435c8e4a5d058a32eae"
     },
     {
       "name": "lifecycle-cutoff-label-tests",
@@ -275,7 +275,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "bdce20c93314e6f426a5e00b6b6759498a99ec7a578385c23486643c95b69ab9"
+      "log_sha256": "b3a0c70aa07da1fd2b9dd5794e703309483dade19e58be5391c33007d11686f7"
     },
     {
       "name": "lifecycle-binding-destination-extract",
@@ -286,7 +286,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "bd8f3a1d825e748da97dc38178e13c753e0ea31b9b2239985676d4d1e16934f1"
+      "log_sha256": "9bc7f386ede4261ba4d83a646be532d81be6916edff2f26da27c169b41c110e5"
     },
     {
       "name": "lifecycle-binding-destination-proof",
@@ -297,7 +297,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "55277ffe542d7ded5e9984bcda559a361470cbda7ddf96ef5f23d2bff5f773b6"
+      "log_sha256": "c25b11d76d87f31b07950f901495523e93542c346f3f6e729a1c200cf1878476"
     },
     {
       "name": "lifecycle-binding-destination-tests",
@@ -314,7 +314,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "509927a78c0922e37b8014b8cebd0db7242270445d9c55624aa699474e820940"
+      "log_sha256": "36dfd96c893739e777027b91370e3bf8c9f999cb06c86bb1449342d42ca86051"
     },
     {
       "name": "lifecycle-length-check-extract",
@@ -325,7 +325,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "369dd61324eab4ae391c7ea7b9c9861d5ec4fc5411640c38875d5c84ed86bfc6"
+      "log_sha256": "325ddd203d603b6819e8dfaea06dfb93c5ebed49060eadbbf8d01d2c880a61da"
     },
     {
       "name": "lifecycle-length-check-proof",
@@ -336,7 +336,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "ad44c77f1ed3a064fee05822332d84ab8eef10bf7f7960336a2df9bf0c92b95e"
+      "log_sha256": "3df165021a6a7e756e20de25b2b1b11989f461c2ce62b067ca63d7a94b1fce37"
     },
     {
       "name": "lifecycle-length-check-tests",
@@ -353,7 +353,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "20722ce9dbd1a0a0173e15a11cc47adce9d29639a26ba713cac890656bbad5e7"
+      "log_sha256": "4ca44237e5c10e808967df9e28f4fba2374eb967ec6e243065add5692c465f2b"
     },
     {
       "name": "lifecycle-issue-bound-extract",
@@ -364,7 +364,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "ec9edd00cfff3ad3df2dd578490164b87537030500a0317bd87e88191a90b2ae"
+      "log_sha256": "f4263f99b4aca9cd3eac020ab6795a693a0c4b06b11c7ed68b43973a7f5c597a"
     },
     {
       "name": "lifecycle-issue-bound-proof",
@@ -375,7 +375,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "7f0ac4fa6d7f3510bbce0cc4f53acb2c7e7f88b2689459fbcd35d7011f455e32"
+      "log_sha256": "9732793e3770bd3aca1a27f5b71ed12a70c5396498762dcdba9c4281be18092e"
     },
     {
       "name": "lifecycle-issue-bound-tests",
@@ -392,7 +392,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "ca2e8f4c70e5ce184fbcb4caa395dea404c37bb81b05877204d85c8530ccd72a"
+      "log_sha256": "c816415f5b9dd3f19fea068f3c02205c2c4400ac6e2cee319d82dc4a267679fd"
     },
     {
       "name": "lifecycle-issue-step-extract",
@@ -403,7 +403,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "c92f6d44366e07bd99e41505b7c41642a1b72b9b56041a221f90a57d036f3dcf"
+      "log_sha256": "5641be66df0f1ef8250a16a787ec57a7fb07a52da7eb5717ca5e9e80f748aa08"
     },
     {
       "name": "lifecycle-issue-step-proof",
@@ -414,7 +414,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "ce3da63631ac4194ba1a8001dcbc6d57dac0e6e30ec2ff490d04a434bdd3fe40"
+      "log_sha256": "2afda8b5f82c68a106aa3fff0bcd4c7ec77434b3e2fe01357de806bd77392cdc"
     },
     {
       "name": "lifecycle-issue-step-tests",
@@ -442,7 +442,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "70a0644c9b97c6c6db5d0cfeb6c5e8995d74326d21ac977c56390ff85b129f39"
+      "log_sha256": "827bc0717dc2e49df5d27764e60af7a40d948f58edd224d81f68d38245685086"
     },
     {
       "name": "lifecycle-rejection-branch-proof",
@@ -453,7 +453,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "bd4d5688b350c3b69d4f54f405a576cbc5726d07ebc3c6fe9d48f0a4b5b96eb2"
+      "log_sha256": "0805e3b8b4fda1230b5e1892aa3036f06051383a42faadb15db043ffa88005dc"
     },
     {
       "name": "lifecycle-rejection-branch-tests",
@@ -470,7 +470,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "2a58faad20d8fc5c3657e81c9f5beccedd80f13cae5f39a7e25427dba8332734"
+      "log_sha256": "f57e633286583e012107daba3493e3d4a6bf44d5aa8227f7c250ff47402bb569"
     },
     {
       "name": "lifecycle-restore-extract",
@@ -481,7 +481,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "05c6cc0b8406cbc375ed1cb3dd8e027fb12e402d170abd2c694f4db43a008e43"
+      "log_sha256": "c1c2848623c25a636dcada6012911e8bbee2ad58c955037b41b2e3785aa1328a"
     },
     {
       "name": "lifecycle-restore-proof",
@@ -492,7 +492,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "eb7cc71a6188c2a6a1a9867394414f3c442f0902debc7cf9858c954e965b078b"
+      "log_sha256": "374d5c5ffbbbcd4301e4d36da4280c77a9d12fafae177c9a8de0a220bd77b31d"
     },
     {
       "name": "lifecycle-restore-tests",
@@ -509,7 +509,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "f19115b9a9a46d0d43a2333582a943a39a4de0d2c462f0985cd2f6dec30373ac"
+      "log_sha256": "dce07eff02b685b9c9ed3b7e9283e5bd21e858be5661a3a68768c9477c2e9a7a"
     },
     {
       "name": "restored-verify",
@@ -520,7 +520,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "b60b03d07c00d57e2649dd49cbbfcf0b2a3b4caae642cc9c39da1f60e19eba95"
+      "log_sha256": "ce29f0fa81b764aca4a668314f961ca3ece6f97cfa1ebb428fd5ff1462a198eb"
     }
   ],
   "pending_obligations": [

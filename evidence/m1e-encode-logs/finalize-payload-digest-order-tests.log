@@ -1,5 +1,5 @@
    Compiling vdiff-check v0.0.0 ($DISPOSABLE/crates/vdiff-check)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.47s
      Running tests/encoding.rs (target/aarch64-apple-darwin/debug/deps/encoding-9bf9e230781139c2)
 
 running 9 tests

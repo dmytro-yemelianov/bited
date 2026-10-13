@@ -3,7 +3,7 @@
   "slice": "bounded cleanup scan",
   "milestone_closed": false,
   "independent_review": "pending",
-  "generated_utc": "2026-10-13T10:39:22.262188+00:00",
+  "generated_utc": "2026-10-13T11:15:57.291336+00:00",
   "inputs_sha256": {
     ".cargo/config.toml": "470d789b0b63b2a32096007ea7d329dcc4e9a2c421b69cb9a1fa6c8ab7007608",
     "Cargo.lock": "aef975a2600e0bb5b0015185e7e246ae13c97958027ecd840633a7a8ed51d036",
@@ -60,7 +60,7 @@
     "crates/vdiff-host/src/lib.rs": "c3c021622eaed31d44b5c0ae343f82b912808cb63bd80316577f700699048ac8",
     "crates/vdiff-host/src/publish.rs": "600dfc12b226b6c9b9e19d766d2257bf3d99c584402619d8506151952c481415",
     "crates/vdiff-host/src/sha256.rs": "677cf5e18c97c75aa5492172d3d2abe553c880c64c43b0f1bc3c5f7a7eaf2c3f",
-    "crates/vdiff-host/src/workflow.rs": "056a306b842b9785204efdf3ac3fa612f44a594d54df302a8b14018da44f7ee6",
+    "crates/vdiff-host/src/workflow.rs": "e79b940105a483c15d58cd715f955e00b18900b4bbd06a6f930ab916a765e243",
     "crates/vdiff-host/tests/publish.rs": "25c6326bb6bc4ee609510cacfb0feca4c834ab5eef846af82165bc4a6625ee6c",
     "crates/vdiff-host/tests/sha256.rs": "3ae2962ec064a91c29f042cd436d49efe75869f8e7ce2ec8f1e8a1f23d854390",
     "crates/vdiff-host/tests/workflow.rs": "1a55fd90765e572f3961e1f7f0f6540ad85a1d31a45684a64b4f74a40746ed6d",
@@ -200,7 +200,7 @@
     "spec/0021-m1e-commit-lifecycle.md": "170d4646332583559dcc44ddaeddce881ac1f6377653df3348dcb4332a91028f",
     "spec/0022-m1e-native-publication.md": "4e27ca735a3f1aa4b3b344787c7b96bf9686c89149086258274faf5595c7010e",
     "spec/0023-m1e-byte-workflows.md": "bd6b78a16d32cbb46b72210d8685badb7a8677fa9a3b1231b869bda2444a5563",
-    "spec/0024-m1e-reference-cleanup.md": "6f37762223364b995b7bb94294ecbcabe8838a8fc9d020761599061e71184171",
+    "spec/0024-m1e-reference-cleanup.md": "fdac5e020a9ee4bacf1565a4aad1b425d0c91fcdc205952b2da8826339321574",
     "tools/bootstrap.py": "c6ce65b71bfe32d8b167660b6e98a84a3c27430532066940a40b159b327424d6",
     "tools/fixtures.py": "37060cd5871f5d8b508bf4e43c8ead77025b1445be1a93c9d75060fb9a479be4",
     "tools/mutations.py": "bf828f86b60962b9c902576e8cc432f7dcb466410d9c1e541fca944ed1337775",
@@ -219,7 +219,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "6c4102cd934ca965743750643ff72dcfa6f76c79389dd6d323587a7801d68d0f"
+      "log_sha256": "4e55f222ac2cd14134e33eb0475217bbbe9c5daeafa6cfd16d383bf22eabd5b9"
     },
     {
       "name": "cleanup-control-tests",
@@ -236,7 +236,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "c62ce78f396c3224b88b2a500bfb227b6713c308caeffb786e8e4da181741a75"
+      "log_sha256": "2c27d227f32dfd4e28ab7cd0accc85aa92176969d528a22e8a6c14b7eda87018"
     },
     {
       "name": "cleanup-overrun-grant-extract",
@@ -247,7 +247,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "5d469b2c1e3576e097459fa6283177c328a238ca7b4cea4cf65f642817c44199"
+      "log_sha256": "d5f43cbfd82d21efdd2c6c1ca94ade045fa5c0707798a776a5b4efdc3c5d1c13"
     },
     {
       "name": "cleanup-overrun-grant-proof",
@@ -258,7 +258,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "8584aa26aa2722b25bf095f49d5f14398ea87e3739c699789e582ee3f0ec5601"
+      "log_sha256": "cee129e08a139331aa87ce7035014360633732e7003c5f46ef85e9c075e5f167"
     },
     {
       "name": "cleanup-overrun-grant-tests",
@@ -275,7 +275,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "c03cb0c99c18cc712037bb35f0e607d39de1f5f3baa3eead2c81423e83f8e7aa"
+      "log_sha256": "27896445f7c988eb9346fa17e6ddd548199293a21a02152396f27d5793e883ea"
     },
     {
       "name": "cleanup-stored-byte-extract",
@@ -286,7 +286,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "8f9e29cc384d930356e8a65ba173f7dac54422f0b221689c3aa0c54b2c303110"
+      "log_sha256": "d4c29cbde541eb121773f92439551a6acaaa59a6383ac23a91193b8ab3eacc24"
     },
     {
       "name": "cleanup-stored-byte-proof",
@@ -297,7 +297,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "ff5319d03b1519dd0ee1474ce9433d9fa577e79ae4cb616f75a56ce0c9298841"
+      "log_sha256": "8bf6bcc13457943b53478a5728e58350f3d2f021fd178f0b81a976898381acd3"
     },
     {
       "name": "cleanup-stored-byte-tests",
@@ -314,7 +314,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "8862a8f9c976d2923a630a09cc03f865998a592214dd4dc98e1e4d2459c3c0f8"
+      "log_sha256": "e118963da572ae22002e128fc7dec264bbea1d83589d17bf55a89745f471409b"
     },
     {
       "name": "cleanup-skip-last-byte-extract",
@@ -325,7 +325,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "3622c989698818b1b622b5092fb61df69676c2fd44cc7811d7601cf37fe1b063"
+      "log_sha256": "bc4014ee984646e06b230e9ca663efc4d8057e84247cd6bad9811808c4317478"
     },
     {
       "name": "cleanup-skip-last-byte-proof",
@@ -336,7 +336,7 @@
       ],
       "exit_code": 1,
       "expected_success": false,
-      "log_sha256": "a228f6fe3dcd99552707a33f7fef1f0c9ca1bbb50d8d70b67a37d049a15248d0"
+      "log_sha256": "ea965ff7d872a9b1522bf15ec29079301bb9be0f6bc37f745295ff8ae6c5b482"
     },
     {
       "name": "cleanup-skip-last-byte-tests",
@@ -353,7 +353,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "86eeebbf6dba6eacc43a590ee04b529124a269ae375e7fc1b8bc47547f939b2e"
+      "log_sha256": "52e97818a5f19c54be62f5087ac457946afd0500cf1f796aa05542bbdbb4ecff"
     },
     {
       "name": "cleanup-restore-extract",
@@ -364,7 +364,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "8786a3e31d0af75294cb2444c84af226a083462073316d5e81509ffc4ba3c0e9"
+      "log_sha256": "7d370533983263c7a2bb5d95fffc2684fc15337d95ca2bbe0e93e258205b7404"
     },
     {
       "name": "cleanup-restore-proof",
@@ -375,7 +375,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "1062d466861310ed73d5a85dad130b687eed80dc32c0e0daf212712e0fde7312"
+      "log_sha256": "430347fc8ec080736e57f18feda0e037e71dd873d163bae1e8e179870bf3b7f5"
     },
     {
       "name": "cleanup-restore-tests",
@@ -392,7 +392,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "388d5f5f8bc8d2e35b681c19438cee90129aaa5ce4d221d5544c482dd692121c"
+      "log_sha256": "f55d2cbe4863029a092fa3e3073192577cd3f5a011a916a2956edc583ac619ce"
     },
     {
       "name": "cleanup-control-host",
@@ -409,7 +409,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "85e9cdcea267d2d7d772ddcde2116a7ba2de011cb22b37be691c39290513f6d3"
+      "log_sha256": "6eb045ef03700d2541e1d95c62d3522528743790950a344b9991dc6dbd94e8d7"
     },
     {
       "name": "cleanup-charge-nothing-tests",
@@ -426,7 +426,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "21e4cf3c6914ceb170736ee898dcea7092c71ad599d54498372fd0c11dde2907"
+      "log_sha256": "70bfe988be24d303170b66fc01935ddc639680ee72f28e5b180f3baf1a3b5677"
     },
     {
       "name": "cleanup-finish-unchecked-tests",
@@ -443,7 +443,7 @@
       ],
       "exit_code": 101,
       "expected_success": false,
-      "log_sha256": "279e73d1d82a3d8af3953fdbb3d41e40381bdd0771b01f9c402ccac63961ea3f"
+      "log_sha256": "38cae2f396f01f6aa7657478d8f644fdf459768317b1eda4e305fce5154d5484"
     },
     {
       "name": "cleanup-restore-host",
@@ -460,7 +460,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "5b0cea11900b45cfc79063af86c720abe0d7f07a14946e39bd85f47a8bb10e4e"
+      "log_sha256": "6e539d44f95281f2131ece8f2c1f58efe73fee8ac726e294957fe08d9558ae12"
     },
     {
       "name": "restored-verify",
@@ -471,7 +471,7 @@
       ],
       "exit_code": 0,
       "expected_success": true,
-      "log_sha256": "4f374f251927d6245676ed00e10b18f789630960f54d871edc34ae2b4eefe9e1"
+      "log_sha256": "06f4ac7f4ac47c8fa0394ab911ad7b0127111213be6fd028f4f004ae96fc3519"
     }
   ],
   "pending_obligations": [
