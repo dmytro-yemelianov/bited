@@ -10,10 +10,18 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "=0.4.13"
 bited = { path = ".." }
+bited-mvck-parsers = { path = "../experiments/mvck/parsers" }
 
 [[bin]]
 name = "codec"
 path = "fuzz_targets/codec.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parsers"
+path = "fuzz_targets/parsers.rs"
 test = false
 doc = false
 bench = false

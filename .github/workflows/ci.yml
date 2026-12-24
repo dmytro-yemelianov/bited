@@ -42,6 +42,17 @@ jobs:
           cargo run --locked --offline --example buffer
           cargo run --locked --offline --example stream
           cargo run --locked --offline --example deltas
+          cargo run --locked --offline --example cursor
+      - name: Parser experiment
+        run: |
+          cargo fetch --locked --manifest-path experiments/mvck/parsers/Cargo.toml
+          cargo clippy --locked --offline --manifest-path experiments/mvck/parsers/Cargo.toml --all-targets -- -D warnings
+          cargo test --locked --offline --manifest-path experiments/mvck/parsers/Cargo.toml
+      - name: Script regression tests
+        run: |
+          for test in scripts/test_*.py; do
+            python3 "$test"
+          done
       - name: no_std target compilation
         run: |
           cargo check --locked --offline --lib --target wasm32-wasip1

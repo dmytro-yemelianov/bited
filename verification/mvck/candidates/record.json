@@ -1,0 +1,254 @@
+{
+  "$schema": "../kernel-record.schema.json",
+  "schema_version": "0.1.0",
+  "contract_version": "0.1.0",
+  "stage": "candidate",
+  "qualification": null,
+  "semantic_id": "mvck.protocol.experimental.taggedframe.atomic",
+  "family": "protocols",
+  "contract": {
+    "specification": {
+      "path": "docs/mvck/binary-core.md",
+      "sha256": "1895345b0ef14ead6821bf67de8209fb836086d31adfae1c6e3783d6253ad657"
+    },
+    "parameters": {
+      "format": "u8-tag ++ frame",
+      "policies": "canonical|bounded-noncanonical",
+      "failure_behavior": "whole-cursor-rollback",
+      "allocation": false
+    },
+    "preconditions": [
+      {
+        "id": "CUR-01",
+        "statement": "Cursor is obtained through the core public constructor/API; input is immutable and the private position is valid.",
+        "formal_refs": []
+      }
+    ],
+    "postconditions": [
+      {
+        "id": "CMP-01",
+        "statement": "Outcome, nested errors, header metadata and exact next state equal the independent list/Nat parser semantics.",
+        "formal_refs": []
+      }
+    ],
+    "errors": [
+      {
+        "id": "CMP-02",
+        "statement": "Every failure preserves the complete entry cursor; error offsets are absolute and nested decoder consumption is relative.",
+        "formal_refs": []
+      }
+    ],
+    "state_effects": [
+      "Commit exact wire extent only on success; preserve original input and trailing suffix.",
+      "Borrow payload contents without scanning or allocating."
+    ]
+  },
+  "assumptions": [
+    "Pinned Rust/Lean extraction and primitive semantics.",
+    "Checked token/semantic-attribute identity linking of the actual bited dependency.",
+    "Mechanical mapping of adapter operations to core source byte-read models; independent review pending."
+  ],
+  "implementation": {
+    "language": "Rust",
+    "crate": "bited-mvck-parsers",
+    "version": "0.0.0",
+    "source_commit": "9d4a6991d0eb19988a6768657a1f5146aba589cc",
+    "working_tree_dirty": true,
+    "inputs": [
+      {
+        "path": "src/api.rs",
+        "sha256": "65dcfed3dfee0636798412c692cea76206c3dfc64ffbbf168689b1b4da8bb026"
+      },
+      {
+        "path": "src/cursor.rs",
+        "sha256": "8f94e96dbfaaedd5c26651e7c9b102c0baaf0df607cf4e438c232f96eca6702a"
+      },
+      {
+        "path": "src/decode.rs",
+        "sha256": "faeb019aec03107b0c8858ecc004b77ca8e45fc8d08b1293bc26d9c7a0dc0c83"
+      },
+      {
+        "path": "src/encode.rs",
+        "sha256": "00aae6b36bf4d77bafde9fa2de31b52fa4477c5fa1cfbe6d9976051e0f4ce9fb"
+      },
+      {
+        "path": "src/lib.rs",
+        "sha256": "9836f38b2fe2d1a4b0a7bd9f79ae0a867709fe8e1c7d6810ff31f13368c79ec9"
+      },
+      {
+        "path": "src/stream.rs",
+        "sha256": "cbdf524a6f0680afa913ee7bf75c45cf4c197350343424d54145751937faec31"
+      },
+      {
+        "path": "src/zigzag.rs",
+        "sha256": "0da8df5e515c51d005cd2af1dc2cfbe588d88687b71e3d0e474ea7c21aaac674"
+      },
+      {
+        "path": "lean/Bited/Generated/Funs.lean",
+        "sha256": "aa865900190972af6868b06c9b3669cb6f0b0d7004cee389c098095544f1dbec"
+      },
+      {
+        "path": "lean/Bited/Generated/Types.lean",
+        "sha256": "80bb3d12315bf35101ce53e4a4b1197c820cd82fe408cb80a0e0deff451f4edc"
+      },
+      {
+        "path": "lean/Bited/Parsers/Accounting.lean",
+        "sha256": "316c2104ceb30eef89929b198bcb8a8f7e4e3d017feba803663dc69463de5a25"
+      },
+      {
+        "path": "lean/Bited/Parsers/Generated/Funs.lean",
+        "sha256": "82456c5441cb211c3b87dd13557cc474966fdeb3c4de72028d501f4f83e35754"
+      },
+      {
+        "path": "lean/Bited/Parsers/Generated/Types.lean",
+        "sha256": "5f504875e995baf336e6a1cfb111092359e13202074da0820d0b342329a7a44f"
+      },
+      {
+        "path": "lean/Bited/Parsers/GeneratedAccess.lean",
+        "sha256": "d932830abca0d037c948f1f07be3b1d4f70f420d92fe6c1be8b37fb6fd946255"
+      },
+      {
+        "path": "lean/Bited/Parsers/Public.lean",
+        "sha256": "e0711140f77fe318729f4393153a116246be57d19450a65ba6c64f7525532350"
+      },
+      {
+        "path": "lean/Bited/Parsers/Reference.lean",
+        "sha256": "1d9bfb257ceaee697486ecf06ac8c950b01aef35366fecb2301b9c6ba003a99a"
+      },
+      {
+        "path": "lean/Bited/Parsers/Refinement.lean",
+        "sha256": "00798f443e40e0daa4709acc55dbb8443cbeb47426b86cb6b663835215328d15"
+      },
+      {
+        "path": "lean/Bited/Parsers/Resources.lean",
+        "sha256": "678f1be13e0dbebd31bc0665f3c47180540b8cbb0b0372205a294c785a01f577"
+      },
+      {
+        "path": "experiments/mvck/parsers/Cargo.toml",
+        "sha256": "ef5644d78395e7d8ce182dc37029fd09bd5f5b2e70ff218d6809082528b42a41"
+      },
+      {
+        "path": "experiments/mvck/parsers/Cargo.lock",
+        "sha256": "e0fa0920e21995a791d3a12c1b5d02c9f64d8eba56c3d6aa34f9719ceae8a2a4"
+      },
+      {
+        "path": "experiments/mvck/parsers/src/lib.rs",
+        "sha256": "d02a1b313b8056cde00e1942ccbd4d8363f377af1f72b558b00356527496ccb7"
+      },
+      {
+        "path": "scripts/regenerate-parsers",
+        "sha256": "50305ca62074cae82fe05bddcf833c70d85502a9b09cf511238de8d202131315"
+      },
+      {
+        "path": "scripts/generate-parser-access-model",
+        "sha256": "bb5ba63305525d51b62f1f7b929d6875ba3e1afd2dbc9d2dafd7b1630b7b0330"
+      },
+      {
+        "path": "verification/toolchain-lock.json",
+        "sha256": "5d0e739d1238022e247e7acdd19bde2bee2c0c7e42ad658823d7318043ea962f"
+      }
+    ]
+  },
+  "proofs": [
+    {
+      "declaration": "Bited.Parsers.Refinement.read_record_refines",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Parsers/Refinement.lean",
+        "sha256": "00798f443e40e0daa4709acc55dbb8443cbeb47426b86cb6b663835215328d15"
+      }
+    },
+    {
+      "declaration": "Bited.Parsers.Refinement.read_record_error_atomic",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Parsers/Refinement.lean",
+        "sha256": "00798f443e40e0daa4709acc55dbb8443cbeb47426b86cb6b663835215328d15"
+      }
+    },
+    {
+      "declaration": "Bited.Parsers.Refinement.read_record_success_extent",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Parsers/Refinement.lean",
+        "sha256": "00798f443e40e0daa4709acc55dbb8443cbeb47426b86cb6b663835215328d15"
+      }
+    },
+    {
+      "declaration": "Bited.Parsers.Resources.record_erases",
+      "kind": "resource-refinement",
+      "source": {
+        "path": "lean/Bited/Parsers/Resources.lean",
+        "sha256": "678f1be13e0dbebd31bc0665f3c47180540b8cbb0b0372205a294c785a01f577"
+      }
+    },
+    {
+      "declaration": "Bited.Parsers.Resources.read_record_resource_contract",
+      "kind": "resource-refinement",
+      "source": {
+        "path": "lean/Bited/Parsers/Resources.lean",
+        "sha256": "678f1be13e0dbebd31bc0665f3c47180540b8cbb0b0372205a294c785a01f577"
+      }
+    }
+  ],
+  "resource_contract": {
+    "accounting_domain": "rust-source-accesses",
+    "bounds": [
+      "At most 13 source byte reads, including preliminary decoder reads.",
+      "Payload slicing adds zero byte-indexing events."
+    ],
+    "exclusions": [
+      "CPU loads, timing, machine-code correctness and stack size are outside the model.",
+      "Linking and accounting scripts are additional disclosed trust."
+    ]
+  },
+  "targets": [
+    {
+      "target": "aarch64-apple-darwin",
+      "pointer_bits": 64,
+      "formal": "declared",
+      "execution": "declared",
+      "compilation": "declared"
+    },
+    {
+      "target": "wasm32-wasip1",
+      "pointer_bits": 32,
+      "formal": "unsupported",
+      "execution": "declared",
+      "compilation": "declared"
+    },
+    {
+      "target": "riscv32imac-unknown-none-elf",
+      "pointer_bits": 32,
+      "formal": "unsupported",
+      "execution": "not-run",
+      "compilation": "declared"
+    }
+  ],
+  "dependencies": [
+    {
+      "semantic_id": "mvck.parsing.cursor.borrowed.atomic",
+      "contract_version": "0.1.0",
+      "record_sha256": "bf657266064491dfa0e8053c661459095de05dc97c76f9be90a5f83c40f68ce5"
+    },
+    {
+      "semantic_id": "mvck.protocol.experimental.lengthpayload.atomic",
+      "contract_version": "0.1.0",
+      "record_sha256": "b2187e7a1619a34caffbe8d95fe3d0b9df0c269bc40cb17cba2faa6c45af83b6"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "source-refinement",
+      "status": "declared",
+      "profile": "aarch64-apple-darwin",
+      "report": null,
+      "note": "Experimental source refinements and resource bounds exist; candidate admission and independent review are pending."
+    }
+  ],
+  "limitations": [
+    "Local experimental format; no external protocol compatibility claim.",
+    "Candidate dependency records are not qualified admissions.",
+    "No controlled development-cost, conventional-library, held-out transfer or code-size result is established."
+  ]
+}

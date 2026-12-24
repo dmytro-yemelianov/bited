@@ -2,6 +2,7 @@
 """Rebuild the archived Lean package in a fresh workspace with pinned dependency cache."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import tarfile
@@ -16,8 +17,12 @@ archive = ROOT / "target/package" / (metadata["lean_stem"] + ".tar.gz")
 archive.parent.mkdir(parents=True,exist_ok=True)
 paths = [ROOT/"lakefile.toml", ROOT/"lake-manifest.json", ROOT/"lean-toolchain", ROOT/"rust-toolchain.toml", ROOT/"README.md", ROOT/"LICENSE-MIT", ROOT/"CHANGELOG.md"]
 paths += sorted((ROOT/"lean").rglob("*.lean"))
+paths += [ROOT/'Cargo.toml', ROOT/'Cargo.lock']
+paths += [p for folder in ['src','tests','benches','examples','conformance','experiments/mvck/parsers']
+          for p in sorted((ROOT/folder).rglob('*')) if p.is_file() and
+          not any(part in ['target','__pycache__'] for part in p.relative_to(ROOT).parts)]
 paths += [p for folder in ["docs","verification","scripts","fuzz"] for p in sorted((ROOT/folder).rglob("*"))
-          if p.is_file() and not any(part in ["reports","__pycache__","history","target","corpus","artifacts"] for part in p.relative_to(ROOT).parts)]
+          if p.is_file() and not any(part in ["reports","__pycache__","history","target","corpus","artifacts","study"] for part in p.relative_to(ROOT).parts)]
 with tarfile.open(archive,"w:gz") as package:
     for path in paths:
         package.add(path,arcname=metadata["lean_stem"]+"/"+str(path.relative_to(ROOT)),recursive=False)
@@ -30,7 +35,9 @@ for dependency in lock["packages"]:
     if revision != dependency["rev"] or dirty:
         raise SystemExit(f"Pinned dependency cache differs: {dependency['name']}")
     cache_revisions[dependency["name"]]=revision
-commands = [["lake","build"], ["python3","scripts/check-proof-closure"], ["python3","scripts/check-stored-proofs"]]
+commands = [["python3","scripts/regenerate-parsers","--check"],
+            ["python3","scripts/generate-parser-access-model","--check"],
+            ["lake","build"], ["python3","scripts/check-proof-closure"], ["python3","scripts/check-stored-proofs"]]
 with tempfile.TemporaryDirectory(prefix="vvz-clean-lean-",dir=ROOT/"target") as temporary:
     temporary = Path(temporary)
     with tarfile.open(archive) as package:
@@ -40,7 +47,8 @@ with tempfile.TemporaryDirectory(prefix="vvz-clean-lean-",dir=ROOT/"target") as 
     # Dependencies are reused, but no project .olean or Lake build cache is copied.
     (fresh/".lake/packages").symlink_to(ROOT/".lake/packages",target_is_directory=True)
     for index, command in enumerate(commands):
-        result = subprocess.run(command,cwd=fresh,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        env = dict(os.environ, AENEAS_HOME=str(Path(os.environ.get('AENEAS_HOME', ROOT/'.toolchains/aeneas')).resolve()))
+        result = subprocess.run(command,cwd=fresh,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         (REPORTS/f"lean-package-{index}.log").write_text(result.stdout)
         if result.returncode:
             print(result.stdout)

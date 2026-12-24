@@ -1,0 +1,200 @@
+{
+  "schema": "bited-composition-ledger/0.1",
+  "status": "manual source composition prototype; no economic finding",
+  "components": [
+    {
+      "id": "cursor",
+      "kind": "kernel",
+      "package": "bited/0.2.0"
+    },
+    {
+      "id": "frame",
+      "kind": "experimental-adapter",
+      "package": "bited-mvck-parsers/0.0.0"
+    },
+    {
+      "id": "record",
+      "kind": "experimental-adapter",
+      "package": "bited-mvck-parsers/0.0.0"
+    }
+  ],
+  "edges": [
+    {
+      "from": "frame",
+      "to": "cursor",
+      "uses": [
+        "read_u64",
+        "position",
+        "remaining",
+        "take"
+      ],
+      "new_obligations": [
+        "FRM-01",
+        "FRM-02",
+        "FRM-03",
+        "FRM-04",
+        "FRM-05",
+        "FRM-06"
+      ]
+    },
+    {
+      "from": "record",
+      "to": "cursor",
+      "uses": [
+        "read_u8",
+        "position"
+      ],
+      "new_obligations": [
+        "CMP-01",
+        "CMP-02",
+        "CMP-03"
+      ]
+    },
+    {
+      "from": "record",
+      "to": "frame",
+      "uses": [
+        "read_frame_refines",
+        "read_frame_resource_contract"
+      ],
+      "new_obligations": [
+        "CMP-01",
+        "CMP-02",
+        "CMP-03"
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "FRM-01",
+      "status": "proved",
+      "theorems": [
+        "Bited.Parsers.Refinement.read_frame_refines"
+      ]
+    },
+    {
+      "id": "FRM-02",
+      "status": "proved",
+      "theorems": [
+        "Bited.Parsers.Refinement.read_frame_refines",
+        "Bited.Parsers.Refinement.read_frame_success_extent"
+      ]
+    },
+    {
+      "id": "FRM-03",
+      "status": "proved",
+      "theorems": [
+        "Bited.Parsers.Refinement.read_frame_success_extent",
+        "Bited.Parsers.Refinement.read_frame_refines"
+      ]
+    },
+    {
+      "id": "FRM-04",
+      "status": "proved",
+      "theorems": [
+        "Bited.Parsers.Refinement.read_frame_refines",
+        "Bited.Parsers.Refinement.read_frame_error_atomic"
+      ]
+    },
+    {
+      "id": "FRM-05",
+      "status": "proved",
+      "theorems": [
+        "Bited.Parsers.Refinement.read_length_refines",
+        "Bited.Parsers.Refinement.read_frame_refines"
+      ]
+    },
+    {
+      "id": "FRM-06",
+      "status": "proved",
+      "theorems": [
+        "Bited.Parsers.Resources.frame_erases",
+        "Bited.Parsers.Resources.read_frame_resource_contract"
+      ]
+    },
+    {
+      "id": "CMP-01",
+      "status": "proved",
+      "theorems": [
+        "Bited.Parsers.Refinement.read_record_refines",
+        "Bited.Parsers.Refinement.read_record_success_extent"
+      ]
+    },
+    {
+      "id": "CMP-02",
+      "status": "proved",
+      "theorems": [
+        "Bited.Parsers.Refinement.read_record_error_atomic"
+      ]
+    },
+    {
+      "id": "CMP-03",
+      "status": "proved",
+      "theorems": [
+        "Bited.Parsers.Resources.record_erases",
+        "Bited.Parsers.Resources.read_record_resource_contract",
+        "Bited.Parsers.Refinement.read_record_refines"
+      ]
+    }
+  ],
+  "reused_evidence": [
+    "Bited.Refinement.cursor_position_refines",
+    "Bited.Refinement.cursor_read_u64_refines",
+    "Bited.Refinement.cursor_remaining_refines",
+    "Bited.Refinement.cursor_take_refines",
+    "Bited.Refinement.cursor_read_u8_refines",
+    "Bited.Refinement.cursor_eq_of_view",
+    "Bited.Reference.decode_consumption_bounds",
+    "Bited.SourceAccess.cursor64_erases",
+    "Bited.SourceAccess.cursorByte_erases",
+    "Bited.SourceAccess.prefix64_reads"
+  ],
+  "new_shared_evidence": [
+    "Bited.Parsers.Accounting.erases_bind",
+    "Bited.Parsers.Accounting.bound_bind",
+    "Bited.Parsers.Accounting.total_bound"
+  ],
+  "resource_budgets": {
+    "unit": "successful source byte indexing events; not CPU loads",
+    "frame": 12,
+    "record": 13
+  },
+  "measurements": {
+    "validation_wall_time": "verification/reports/parser-checks.json",
+    "performance": "verification/reports/parser-benchmark.json",
+    "discovery_effort": null,
+    "implementation_effort": null,
+    "proof_authoring_effort": null,
+    "independent_review_effort": null,
+    "ai_model_version": null,
+    "ai_compute_budget": null,
+    "missing_data_reason": "These effort/model/budget fields were not prospectively captured for this session. Counts and validation times cannot substitute for a controlled development-cost comparison."
+  },
+  "controls": {
+    "manual_baseline": "Same-session integration using the same verified codec; final inlining hints matched on both sides.",
+    "conventional_library_baseline": "not-run",
+    "independent_specification_review": "not-run",
+    "held_out_application": "not-run",
+    "proof_maintenance_experiment": "not-run"
+  },
+  "failed_attempts": [
+    {
+      "attempt": "Global extraction of opaque dependency bodies",
+      "result": "Rejected by pinned translator on an unrelated standard-library loop; switched to explicit bited inclusion and ordinary recognized panic handling."
+    },
+    {
+      "attempt": "Default cross-crate inlining",
+      "result": "Short successful record parsing was 1.8-1.9x slower than the manual offset pilot. Raw timings retained."
+    },
+    {
+      "attempt": "Parser-only forced inlining",
+      "result": "Recovered call overhead, but comparator hints were unmatched. Retained as exploratory evidence; final pilot matches both sides."
+    }
+  ],
+  "limitations": [
+    "No proof-reuse percentage or engineering-cost saving is inferred from theorem count or source size.",
+    "No conventional-library or held-out generalization claim.",
+    "Source-linking and accounting scripts enlarge the explicitly disclosed trust boundary.",
+    "Inlining code-size and instruction-cache costs remain unmeasured."
+  ]
+}

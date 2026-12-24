@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Prepare or check the reviewed replacement B while preserving the original study snapshot."""
+from pathlib import Path
+import runpy
+
+module = runpy.run_path(str(Path(__file__).resolve().parent.parent / 'experiments/mvck/study/replacement.py'))
+try:
+    raise SystemExit(module['main']())
+except module['InvalidStudy'] as error:
+    raise SystemExit(str(error)) from error

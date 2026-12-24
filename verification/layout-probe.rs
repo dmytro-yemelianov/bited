@@ -9,3 +9,5 @@ pub extern "C" fn vvz_decoder_u64_size() -> usize { core::mem::size_of::<Decoder
 pub extern "C" fn vvz_encoded32_size() -> usize { core::mem::size_of::<Encoded32>() }
 #[no_mangle]
 pub extern "C" fn vvz_encoded64_size() -> usize { core::mem::size_of::<Encoded64>() }
+#[no_mangle]
+pub extern "C" fn vvz_cursor_size() -> usize { core::mem::size_of::<bited::Cursor<'static>>() }

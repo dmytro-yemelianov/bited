@@ -11,11 +11,24 @@ as the decoder. Its erased outcome is proved equal to `decodeAux`; its input rea
 are exactly the incorporated-byte count. The actual Rust decoder-body refinements
 prove one checked input-byte access and count increment per byte transition; whole
 outcome correspondence connects those counts to the trace. They are bounded by 5 or
-10 regardless of the supplied suffix length. The inline u64 fast path in front of the
-scan reads at most bytes 0 and 1 before returning or delegating; those reads fall
-outside this per-transition accounting, and a delegated decode re-reads them. Prefix
-charges are `64*reads+16` word operations and `12*reads+8` state accesses; exact adds
-one length comparison.
+10 regardless of the supplied suffix length. Those bounds concern the scan trace.
+The public u64 fast path can read bytes 0 and 1 before delegating, and the scan
+re-reads them. `u64PrefixCost(inputLength, consumed)` therefore adds
+`min(2, inputLength)` preliminary reads to the scan allowance. Its whole-call read
+allowance is at most 12, with `64*reads+16` word-operation charges and
+`12*reads+8` state-access charges; scan transitions remain bounded by 10.
+Successful fast paths can be overcharged because they do not run the scan.
+`u64ExactCost` adds one length comparison. The u32/reference `prefixCost` retains
+its five/ten scan-read bound, and `exactCost` is its exact-wrapper profile.
+
+These profiles are conservative source allowances. Their theorems bound the declared
+profiles; result correspondence alone is not a cost-preserving instrumentation
+proof. Exact source trace instrumentation and processor-load measurements remain
+separate evidence. The u64 word-operation allowance is now 784, rather than 656.
+The source-access check executes instrumented decoder source over every
+zero/one/two-byte input and every fifth/tenth terminal byte, under both policies.
+It checks the whole-call maximum against the compiled Lean profile, and observes
+the twelve-read fallback. This finite check supplements the declared cost model.
 
 Canonical emission writes exactly L payload bytes. Fixed-array storage initialization
 is charged separately: u64 initializes ten bytes; u32 uses that core and copies five
@@ -48,3 +61,9 @@ shortest encoded length and measured runtime speed remain separate claims.
 The leading-zero intrinsic is modeled as a fixed-word bit operation. Existing
 caller-buffer charges remain conservative allowances rather than exact hardware
 instruction counts; target lowering and object-code size are measured separately.
+
+Cursor CUR-10 has a separate [mechanically metered source-access model](mvck/source-access-model.md)
+with result erasure and universal per-call/sequence bounds. It counts byte indexing
+reads, including u64 preliminary fast-path reads; it does not upgrade the older
+word-operation allowances into exact traces. The additional instrumentation and
+reviewed zero-access inventory are explicit accounting trust.

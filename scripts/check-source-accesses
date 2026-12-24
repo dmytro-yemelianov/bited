@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Execute instrumented decoder source against the checked u64 read allowance."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parent.parent
+REPORTS = ROOT / "verification/reports"
+REPORTS.mkdir(parents=True, exist_ok=True)
+(REPORTS / "source-accesses.json").unlink(missing_ok=True)
+(ROOT / "target").mkdir(exist_ok=True)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+source = (ROOT / "src/decode.rs").read_text()
+instrumented, sites = re.subn(r"\binput\[([^\]\n]+)\]", r"observed_read(input, \1)", source)
+if sites != 4:
+    raise SystemExit("Decoder access sites changed; review and update the source instrumentation")
+cursor_source = (ROOT / "src/cursor.rs").read_text()
+cursor_sites = 0
+
+
+def cursor_read(match):
+    global cursor_sites
+    if ".." in match[1]:
+        return match[0]
+    cursor_sites += 1
+    return f"crate::observed_read(self.input, {match[1]})"
+
+
+cursor_instrumented = re.sub(r"self\.input\[([^\]\n]+)\]", cursor_read, cursor_source)
+if cursor_sites != 1:
+    raise SystemExit("Cursor access sites changed; review the source instrumentation")
+subprocess.run(["python3", "scripts/generate-access-model", "--check"], cwd=ROOT, check=True)
+parser_source = (ROOT / 'experiments/mvck/parsers/src/lib.rs').read_text()
+parser_instrumented = parser_source.replace('use bited::', 'use crate::')
+parser_instrumented = parser_instrumented.replace('#![no_std]\n', '').replace('#![forbid(unsafe_code)]\n', '')
+subprocess.run(["python3", "scripts/generate-parser-access-model", "--check"], cwd=ROOT, check=True)
+subprocess.run(["lake", "build", "Bited.Parsers.Resources"], cwd=ROOT, check=True,
+               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+with tempfile.TemporaryDirectory(prefix="bited-source-accesses-", dir=ROOT / "target") as temporary:
+    temporary = Path(temporary)
+    model = temporary / "ReadAllowance.lean"
+    model.write_text("import Bited.Cost.Cursor\n"
+                     "#eval IO.println (Bited.SourceAccess.actionBudget (.readU64 .Canonical))\n")
+    maximum = int(subprocess.check_output(["lake", "env", "lean", str(model)],
+                                         cwd=ROOT, text=True).strip())
+    prefix = r"""
+use std::sync::atomic::{AtomicUsize, Ordering};
+static READS: AtomicUsize = AtomicUsize::new(0);
+static MAX_READS: AtomicUsize = AtomicUsize::new(0);
+static INPUTS: AtomicUsize = AtomicUsize::new(0);
+static CURSOR_POSITIONS: AtomicUsize = AtomicUsize::new(0);
+static MAX_FRAME: AtomicUsize = AtomicUsize::new(0);
+static MAX_RECORD: AtomicUsize = AtomicUsize::new(0);
+fn observed_read(input: &[u8], index: usize) -> u8 {
+    READS.fetch_add(1, Ordering::Relaxed);
+    input[index]
+}
+"""
+    suffix = r"""
+fn consumed<T>(result: &Result<Decoded<T>, DecodeError>) -> usize {
+    match result { Ok(d) => d.consumed, Err(e) => e.consumed }
+}
+fn check(input: &[u8]) {
+    INPUTS.fetch_add(1, Ordering::Relaxed);
+    for policy in [DecodePolicy::Canonical, DecodePolicy::BoundedNonCanonical] {
+        READS.store(0, Ordering::Relaxed);
+        let result = decode_u64(input, policy);
+        let reads = READS.load(Ordering::Relaxed);
+        assert!(reads <= input.len().min(2) + consumed(&result));
+        assert!(reads <= MODEL_MAX_READS);
+        MAX_READS.fetch_max(reads, Ordering::Relaxed);
+        READS.store(0, Ordering::Relaxed);
+        let result = decode_u32(input, policy);
+        assert!(READS.load(Ordering::Relaxed) <= consumed(&result));
+    }
+    for position in 0..=input.len() {
+        CURSOR_POSITIONS.fetch_add(1, Ordering::Relaxed);
+        READS.store(0, Ordering::Relaxed);
+        let mut start = cursor::Cursor::new(input);
+        start.take(position).unwrap();
+        assert_eq!(start.position(), position);
+        assert_eq!(start.remaining(), input.len() - position);
+        assert_eq!(start.remaining_bytes(), &input[position..]);
+        assert!(start.take(usize::MAX).is_err());
+        assert_eq!(start.take(0).unwrap().len(), 0);
+        let mut take_all = start;
+        assert_eq!(take_all.take(take_all.remaining()).unwrap(), &input[position..]);
+        assert_eq!(READS.load(Ordering::Relaxed), 0);
+        let mut byte_cursor = start;
+        let byte = byte_cursor.read_u8();
+        assert_eq!(READS.load(Ordering::Relaxed), usize::from(position < input.len()));
+        if byte.is_err() { assert_eq!(byte_cursor, start); }
+        for policy in [DecodePolicy::Canonical, DecodePolicy::BoundedNonCanonical] {
+            READS.store(0, Ordering::Relaxed);
+            let _ = decode_u64(&input[position..], policy);
+            let expected = READS.load(Ordering::Relaxed);
+            for limit in [0, 16, u64::MAX] {
+                READS.store(0, Ordering::Relaxed);
+                let mut frame = start;
+                let result = parsers::read_frame(&mut frame, limit, policy);
+                let actual = READS.load(Ordering::Relaxed);
+                assert_eq!(actual, expected);
+                assert!(actual <= MODEL_MAX_READS);
+                MAX_FRAME.fetch_max(actual, Ordering::Relaxed);
+                if result.is_err() { assert_eq!(frame, start); }
+                READS.store(0, Ordering::Relaxed);
+                let expected_record = if position < input.len() {
+                    let _ = decode_u64(&input[position + 1..], policy);
+                    READS.load(Ordering::Relaxed) + 1
+                } else { 0 };
+                READS.store(0, Ordering::Relaxed);
+                let mut record = start;
+                let result = parsers::read_record(&mut record, limit, policy);
+                let actual = READS.load(Ordering::Relaxed);
+                assert_eq!(actual, expected_record);
+                assert!(actual <= MODEL_MAX_READS + 1);
+                MAX_RECORD.fetch_max(actual, Ordering::Relaxed);
+                if result.is_err() { assert_eq!(record, start); }
+            }
+            READS.store(0, Ordering::Relaxed);
+            let mut cursor = start;
+            let result = cursor.read_u64(policy);
+            assert_eq!(READS.load(Ordering::Relaxed), expected);
+            assert!(expected <= MODEL_MAX_READS);
+            if result.is_err() { assert_eq!(cursor, start); }
+            READS.store(0, Ordering::Relaxed);
+            let _ = decode_u32(&input[position..], policy);
+            let expected = READS.load(Ordering::Relaxed);
+            READS.store(0, Ordering::Relaxed);
+            let mut cursor = start;
+            let result = cursor.read_u32(policy);
+            assert_eq!(READS.load(Ordering::Relaxed), expected);
+            assert!(expected <= 5);
+            if result.is_err() { assert_eq!(cursor, start); }
+        }
+    }
+}
+fn main() {
+    check(&[]);
+    for first in 0..=255u8 {
+        check(&[first]);
+        for second in 0..=255u8 { check(&[first, second]); }
+    }
+    for last in 0..=255u8 {
+        for length in [5, 10] {
+            let mut bytes = [0x80; 12];
+            bytes[length - 1] = last;
+            check(&bytes[..length]);
+            check(&bytes);
+        }
+    }
+    assert_eq!(MAX_READS.load(Ordering::Relaxed), 12);
+    assert_eq!(MAX_FRAME.load(Ordering::Relaxed), 12);
+    assert_eq!(MAX_RECORD.load(Ordering::Relaxed), 13);
+    println!("{{\"max_u64_source_reads\":{},\"checked_inputs\":{},\"checked_cursor_positions\":{},\"max_frame_source_reads\":{},\"max_record_source_reads\":{}}}",
+             MAX_READS.load(Ordering::Relaxed), INPUTS.load(Ordering::Relaxed),
+             CURSOR_POSITIONS.load(Ordering::Relaxed), MAX_FRAME.load(Ordering::Relaxed),
+             MAX_RECORD.load(Ordering::Relaxed));
+}
+"""
+    text = prefix + f"\nconst MODEL_MAX_READS: usize = {maximum};\n" + instrumented
+    text += "\nmod cursor {\n" + cursor_instrumented + "\n}\n"
+    text += "\nuse cursor::{Cursor, CursorError, CursorErrorKind};\nmod parsers {\n" + parser_instrumented + "\n}\n" + suffix
+    probe = temporary / "probe.rs"
+    probe.write_text(text)
+    binary = temporary / "probe"
+    subprocess.run(["rustc", "--edition=2021", "-O", str(probe), "-o", str(binary)],
+                   cwd=ROOT, check=True)
+    result = json.loads(subprocess.check_output([str(binary)], text=True))
+    record = {
+        "status": "finite source-access instrumentation checks passed",
+        "instrumented_source_sha256": sha(probe),
+        "source_sha256": {name: sha(ROOT / name) for name in
+                          ["src/decode.rs", "src/cursor.rs", "lean/Bited/Cost/Monad.lean",
+                           "lean/Bited/Cost/Generated.lean", "lean/Bited/Cost/Decoder.lean",
+                           "lean/Bited/Cost/Cursor.lean", "verification/mvck/access-model.json",
+                           "scripts/generate-access-model", "scripts/check-source-accesses",
+                           "experiments/mvck/parsers/src/lib.rs", "scripts/generate-parser-access-model",
+                           "lean/Bited/Parsers/GeneratedAccess.lean", "lean/Bited/Parsers/Resources.lean",
+                           "rust-toolchain.toml"]},
+        "rustc": subprocess.check_output(["rustc", "-Vv"], cwd=ROOT, text=True).strip(),
+        "checked_u64_model_maximum": maximum,
+        **result,
+        "limits": "Finite execution of source rewritten with read counters; not a universal trace proof or machine-load count.",
+    }
+(REPORTS / "source-accesses.json").write_text(json.dumps(record, indent=2) + "\n")
+print(f"Checked {result['checked_inputs']} inputs under both policies; u64 maximum reads = {maximum}")

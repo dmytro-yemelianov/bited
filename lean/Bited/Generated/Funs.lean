@@ -661,6 +661,114 @@ def api.decode_i64_exact
   let i := Slice.len input
   api.exact r i
 
+/-- [bited::cursor::{bited::cursor::Cursor<'a>}::new]:
+    Source: 'src/cursor.rs', lines 37:4-39:5
+    Visibility: public -/
+def cursor.Cursor.new (input : Slice Std.U8) : Result cursor.Cursor := do
+  ok { input, position := 0#usize }
+
+/-- [bited::cursor::{bited::cursor::Cursor<'a>}::position]:
+    Source: 'src/cursor.rs', lines 43:4-45:5
+    Visibility: public -/
+def cursor.Cursor.impl.position (self : cursor.Cursor) : Result Std.Usize := do
+  ok self.position
+
+/-- [bited::cursor::{bited::cursor::Cursor<'a>}::remaining]:
+    Source: 'src/cursor.rs', lines 49:4-51:5
+    Visibility: public -/
+def cursor.Cursor.remaining (self : cursor.Cursor) : Result Std.Usize := do
+  let i := Slice.len self.input
+  i - self.position
+
+/-- [bited::cursor::{bited::cursor::Cursor<'a>}::remaining_bytes]:
+    Source: 'src/cursor.rs', lines 55:4-57:5
+    Visibility: public -/
+def cursor.Cursor.remaining_bytes
+  (self : cursor.Cursor) : Result (Slice Std.U8) := do
+  core.slice.index.Slice.index (core.slice.index.SliceIndexRangeFromUsizeSlice
+    Std.U8) self.input { start := self.position }
+
+/-- [bited::cursor::{bited::cursor::Cursor<'a>}::take]:
+    Source: 'src/cursor.rs', lines 62:4-77:5
+    Visibility: public -/
+def cursor.Cursor.take
+  (self : cursor.Cursor) (count : Std.Usize) :
+  Result ((core.result.Result (Slice Std.U8) cursor.CursorError) ×
+    cursor.Cursor)
+  := do
+  let remaining ← cursor.Cursor.remaining self
+  if count > remaining
+  then
+    ok (core.result.Result.Err
+      {
+        offset := self.position,
+        kind := (cursor.CursorErrorKind.Insufficient count remaining)
+      }, self)
+  else
+    let «end» ← self.position + count
+    let s ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) self.input { start := self.position, «end» }
+    ok (core.result.Result.Ok s, { self with position := «end» })
+
+/-- [bited::cursor::{bited::cursor::Cursor<'a>}::read_u8]:
+    Source: 'src/cursor.rs', lines 81:4-95:5
+    Visibility: public -/
+def cursor.Cursor.read_u8
+  (self : cursor.Cursor) :
+  Result ((core.result.Result Std.U8 cursor.CursorError) × cursor.Cursor)
+  := do
+  let remaining ← cursor.Cursor.remaining self
+  if remaining = 0#usize
+  then
+    ok (core.result.Result.Err
+      {
+        offset := self.position,
+        kind := (cursor.CursorErrorKind.Insufficient 1#usize remaining)
+      }, self)
+  else
+    let byte ← Slice.index_usize self.input self.position
+    let i ← self.position + 1#usize
+    ok (core.result.Result.Ok byte, { self with position := i })
+
+/-- [bited::cursor::{bited::cursor::Cursor<'a>}::read_u32]:
+    Source: 'src/cursor.rs', lines 99:4-110:5
+    Visibility: public -/
+def cursor.Cursor.read_u32
+  (self : cursor.Cursor) (policy : decode.DecodePolicy) :
+  Result ((core.result.Result (decode.Decoded Std.U32) cursor.CursorError) ×
+    cursor.Cursor)
+  := do
+  let s ← cursor.Cursor.remaining_bytes self
+  let r ← decode.decode_u32 s policy
+  match r with
+  | core.result.Result.Ok decoded =>
+    let i ← self.position + decoded.consumed
+    ok (core.result.Result.Ok decoded, { self with position := i })
+  | core.result.Result.Err error =>
+    ok (core.result.Result.Err
+      { offset := self.position, kind := (cursor.CursorErrorKind.Decode error)
+      }, self)
+
+/-- [bited::cursor::{bited::cursor::Cursor<'a>}::read_u64]:
+    Source: 'src/cursor.rs', lines 114:4-125:5
+    Visibility: public -/
+def cursor.Cursor.read_u64
+  (self : cursor.Cursor) (policy : decode.DecodePolicy) :
+  Result ((core.result.Result (decode.Decoded Std.U64) cursor.CursorError) ×
+    cursor.Cursor)
+  := do
+  let s ← cursor.Cursor.remaining_bytes self
+  let r ← decode.decode_u64 s policy
+  match r with
+  | core.result.Result.Ok decoded =>
+    let i ← self.position + decoded.consumed
+    ok (core.result.Result.Ok decoded, { self with position := i })
+  | core.result.Result.Err error =>
+    ok (core.result.Result.Err
+      { offset := self.position, kind := (cursor.CursorErrorKind.Decode error)
+      }, self)
+
 /-- [bited::encode::{bited::encode::Encoded32}::as_bytes]:
     Source: 'src/encode.rs', lines 26:4-28:5
     Visibility: public -/

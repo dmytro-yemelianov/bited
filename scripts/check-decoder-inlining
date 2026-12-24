@@ -3,9 +3,11 @@
 import re
 import subprocess
 from pathlib import Path
+from benchmark_env import check_benchmark_environment
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = ROOT / 'verification/performance'
+check_benchmark_environment(ROOT, PACKAGE/'Cargo.toml', debug_info=1)
 subprocess.run(['cargo', 'build', '--manifest-path', str(PACKAGE / 'Cargo.toml'), '--release',
                 '--locked', '--offline', '--bin', 'inline-probe'], cwd=ROOT, check=True)
 binary = PACKAGE / 'target/release/inline-probe'

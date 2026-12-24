@@ -29,6 +29,12 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def evidence_files():
+    # Study tools share this folder; their private records are not release evidence.
+    return [p for p in sorted(reports.iterdir()) if p.is_file() and p.name != "verification.json"
+            and not p.name.startswith(("study-", "replacement-", "runner-"))]
+
+
 def check(command, name):
     print(f"Checking {name}", flush=True)
     result = subprocess.run(command, cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -47,6 +53,9 @@ if ids != [f"P{i:02}" for i in range(1, 19)]:
     raise SystemExit("P01–P18 coverage inventory is incomplete or duplicated")
 lean_lock_before = sha(ROOT / "lake-manifest.json")
 check(["cargo", "fmt", "--check"], "format")
+check([sys.executable, "scripts/test_benchmark_env.py"], "benchmark-settings")
+for name in ["handoff", "pilot", "replacement", "runner", "study"]:
+    check([sys.executable, f"scripts/test_mvck_{name}.py"], "mvck-" + name)
 check(["cargo", "clippy", "--locked", "--offline", "--all-targets", "--", "-D", "warnings"], "clippy")
 check(["cargo", "test", "--locked", "--offline", "--", "--nocapture"], "rust-debug")
 check(["cargo", "test", "--release", "--locked", "--offline"], "rust-release")
@@ -59,20 +68,33 @@ if subprocess.check_output([runner["runner"], "--version"], text=True).strip() !
     raise SystemExit("32-bit execution runner version changed")
 check(["env", "CARGO_TARGET_WASM32_WASIP1_RUNNER=" + runner["runner"], "cargo", "test",
        "--locked", "--offline", "--target", runner["target"], "--", "--test-threads=1"], "rust-32-execution")
+check([sys.executable, "scripts/check-parsers"], "parser-checks-run")
 check([sys.executable, "scripts/regenerate-model", "--check"], "extraction")
 check(["lake", "build"], "lean")
 if sha(ROOT / "lake-manifest.json") != lean_lock_before:
     raise SystemExit("Lake dependency lock changed during verification")
 check([sys.executable, "scripts/check-proof-closure"], "proof-closure")
+check([sys.executable, "scripts/generate-access-model", "--check"], "access-model-drift")
+check([sys.executable, "scripts/test_access_model.py"], "access-model-guard")
+check([sys.executable, "scripts/check-source-accesses"], "source-accesses-run")
 check([sys.executable, "scripts/check-stored-proofs"], "stored-proofs")
 check([sys.executable, "scripts/fuzz"], "fuzz-run")
+check([sys.executable, "scripts/fuzz", "--target", "parsers"], "parser-fuzz-run")
 check([sys.executable, "scripts/benchmark"], "benchmark-run")
+check([sys.executable, "scripts/benchmark-cursor"], "cursor-benchmark-run")
+check([sys.executable, "scripts/benchmark-parsers"], "parser-benchmark-run")
 check([sys.executable, "scripts/check-package"] + (["--allow-dirty"] if args.development else []), "package")
 check([sys.executable, "scripts/check-lean-package"], "lean-package")
 pending = [o["id"] for o in coverage["obligations"] if o["status"] != "proved" or o["rust_refinement"] != "proved"]
 blockers = []
 if pending:
     blockers.append("Incomplete reference/refinement coverage: " + ", ".join(pending))
+cursor = coverage.get("mvck_cursor")
+if cursor is not None and cursor.get("resource_status") != "proved":
+    blockers.append("MVCK CUR-10 source-access composition evidence is incomplete")
+parsers = coverage.get('mvck_parsers')
+if parsers is not None and any(item['status'] != 'proved' for item in parsers['obligations']):
+    blockers.append('MVCK frame/record composition evidence is incomplete')
 for flag in ["m1_gate_passed", "release_ready", "publication_linkage_checked", "exact_wrapper_proved", "benchmarks_measured"]:
     if not coverage[flag]:
         blockers.append(f"{flag} is false")
@@ -92,7 +114,7 @@ report = {
     "schema": "bited-release-verification/0.1",
     "recorded_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "specification": coverage["specification"],
-    "status": "development checks passed; full release proof closure incomplete" if blockers else "release checks passed",
+    "status": "development checks passed; release gates incomplete" if blockers else "release checks passed",
     "release_ready": not blockers,
     "milestone": coverage["milestone"],
     "remaining_gates": blockers,
@@ -101,14 +123,15 @@ report = {
     "target_compile_checks": ["riscv32imac-unknown-none-elf"],
     "coverage": coverage,
     "tools": lock,
-    "evidence_sha256": {str(p.relative_to(ROOT)): sha(p) for p in sorted(reports.iterdir()) if p.is_file()},
+    "evidence_sha256": {str(p.relative_to(ROOT)): sha(p) for p in evidence_files()},
     "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip() if (ROOT / ".git").exists() else None,
     "working_tree_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip()) if (ROOT / ".git").exists() else None,
 }
 report["source_inputs_sha256"] = {str(p.relative_to(ROOT)): sha(p) for folder in
-    ["src", "lean", "tests", "benches", "examples", "scripts", "fuzz", "docs", "conformance", "verification", ".github"]
+    ["src", "lean", "tests", "benches", "examples", "scripts", "fuzz", "docs", "conformance", "verification", "experiments", ".github"]
     for p in sorted((ROOT / folder).rglob("*")) if p.is_file()
-    and not any(part in ["target", "reports", "corpus", "artifacts", "__pycache__", "history"] for part in p.relative_to(ROOT).parts)}
+    and not any(part in ["target", "reports", "corpus", "artifacts", "__pycache__", "history"] for part in p.relative_to(ROOT).parts)
+    and ROOT / "verification/mvck/study" not in p.parents}  # Private study records are not release inputs.
 report["source_inputs_sha256"].update({name:sha(ROOT/name) for name in
     ["Cargo.toml","Cargo.lock","lakefile.toml","lake-manifest.json","lean-toolchain","rust-toolchain.toml","README.md","LICENSE-MIT","CHANGELOG.md"]})
 package = json.loads((reports / "package.json").read_text())
@@ -117,7 +140,9 @@ audit = json.loads((reports / "axioms.json").read_text())
 replay = json.loads((reports / "stored-proofs.json").read_text())
 crate = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]
 claims = sorted(set(theorem for obligation in coverage["obligations"] for theorem in obligation["theorems"]) |
-                set(coverage["public_entrypoint_refinements"].values()))
+                set(coverage["public_entrypoint_refinements"].values()) |
+                set(coverage.get("mvck_cursor", {}).get("theorems", [])) |
+                set(coverage.get("mvck_parsers", {}).get("theorems", [])))
 report["identity"] = {"crate": {"name": crate["name"], "version": crate["version"], "archive": package["archive"], "sha256": package["sha256"]},
     "lean_package": {"name": "bited", "version": metadata["version"], "archive": lean_package["archive"], "sha256": lean_package["archive_sha256"]}}
 report["claims"] = {name: {"statement_sha256": audit[name]["statement_sha256"], "axioms": audit[name]["axioms"]} for name in claims}
@@ -125,17 +150,18 @@ report["compiled_proof_modules_sha256"] = replay["compiled_project_modules_sha25
 report["trust"] = {"formal_scope": "Rust source-level refinement under pinned extraction configuration",
     "allowed_axioms": sorted(set(axiom for declaration in audit.values() for axiom in declaration["axioms"])),
     "external_primitive_models": {"provider": "Aeneas pinned Lean backend", "revision": lock["aeneas"], "additional_project_models": []},
-    "resource_accounting": "declared conservative abstract Cost profiles, separated from compiler and runtime measurements",
+    "resource_accounting": "Declared abstract Cost profiles plus mechanically instrumented source byte-read model with result erasure and compositional bounds; distinct from compiler/runtime measurements",
     "checker": replay["trust"], "assumptions": ["Lean kernel and allowed logical axioms", "Rust extraction semantics and Charon/Aeneas translation", "Aeneas primitive models", "compiler/linker/runtime/target for executable behavior"],
+    "source_access_accounting_trust": ["scripts/generate-access-model", "reviewed byte-free callee inventory verification/mvck/access-model.json", "Aeneas byte-indexing primitive to Rust source event mapping"],
+    "adapter_linking_trust": "scripts/regenerate-parsers checks shared declaration token identity before namespace linking; scripts/generate-parser-access-model maps adapter calls to existing byte-read models",
     "exclusions": coverage["verification_profiles"]["exclusions"]}
 report["reproduction"] = {"command": "AENEAS_HOME=/absolute/path/to/pinned/aeneas ./scripts/verify",
     "instructions": "docs/reproduction.md", "lean_package_environment": lean_package["environment_scope"],
     "dependency_commits": lean_package["pinned_pristine_dependency_cache_revisions"]}
 evidence_archive = ROOT / "target/package" / (metadata["stem"] + "-evidence.tar.gz")
 with tarfile.open(evidence_archive, "w:gz") as evidence:
-    for path in sorted(reports.iterdir()):
-        if path.is_file() and path.name != "verification.json":
-            evidence.add(path, arcname=str(path.relative_to(ROOT)), recursive=False)
+    for path in evidence_files():
+        evidence.add(path, arcname=str(path.relative_to(ROOT)), recursive=False)
 report["evidence_archive"] = {"path": str(evidence_archive.relative_to(ROOT)), "sha256": sha(evidence_archive),
     "scope": "test/fuzz/benchmark/package/checker logs and inventories; excludes this self-referencing manifest"}
 (reports / "verification.json").write_text(json.dumps(report, indent=2) + "\n")

@@ -1,0 +1,35 @@
+{
+  "schema": "bited-source-access-model/0.1",
+  "event": "One successful Slice.index_usize on byte input corresponds to one Rust source byte indexing read. Slice views cost zero. Not CPU loads or cycles.",
+  "zero_access_callees": {
+    "cursor.Cursor.new": {
+      "sha256": "1ecabb8552e23d85b870fd085ee59dffd04902eab4a9198cc3684eeb0c844ed4",
+      "reason": "Reviewed: scalar operations and borrowed slice views, no byte-buffer read/write primitive."
+    },
+    "cursor.Cursor.impl.position": {
+      "sha256": "1574447261e68e7f4cfa6b9719a49f4da57c841c3f5fe03400aa953013793435",
+      "reason": "Reviewed: scalar operations and borrowed slice views, no byte-buffer read/write primitive."
+    },
+    "cursor.Cursor.remaining": {
+      "sha256": "71d068a82d8c20b0673bf32af4f4257877f35d573862ec9539c279f6efb69ffd",
+      "reason": "Reviewed: scalar operations and borrowed slice views, no byte-buffer read/write primitive."
+    },
+    "cursor.Cursor.remaining_bytes": {
+      "sha256": "33fa7f0cf386c89e7aa47b89b72e7149e7f04987b8b6f4ff3d2e576364393c0d",
+      "reason": "Reviewed: scalar operations and borrowed slice views, no byte-buffer read/write primitive."
+    },
+    "cursor.Cursor.take": {
+      "sha256": "0d0291fa598b0de47a09f096e08e867713f4854ac4a7fe2a392de4e2d0589b98",
+      "reason": "Reviewed: scalar operations and borrowed slice views, no byte-buffer read/write primitive."
+    },
+    "decode.transition": {
+      "sha256": "cb8fb135626baaba8a16787b476811ee328ad4cc7ed434c812ecbc81a3eecfcc",
+      "reason": "Reviewed: scalar operations and borrowed slice views, no byte-buffer read/write primitive."
+    },
+    "decode.DecodePolicy.Insts.CoreCmpPartialEqDecodePolicy.eq": {
+      "sha256": "9a4331faf7e8bdbfa80851d437ad89cbe9324511e625ba23d943c98eca40fc20",
+      "reason": "Reviewed: scalar operations and borrowed slice views, no byte-buffer read/write primitive."
+    }
+  },
+  "trust": "The instrumentation transformer, reviewed zero-access callee inventory and Aeneas primitive-to-source event mapping are additional accounting trust. Lean proves result erasure and universal bounds of that mechanically instrumented model."
+}

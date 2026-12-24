@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Local, synthetic container-isolation rehearsal. No task exposure or model requests."""
+import argparse
+from contextlib import ExitStack
+from dataclasses import asdict
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import runpy
+import tempfile
+
+ROOT = Path(__file__).resolve().parent.parent
+R = runpy.run_path(str(ROOT / 'experiments/mvck/study/runner.py'))
+P = runpy.run_path(str(ROOT / 'scripts/mvck-pilot'))
+H = R['H']
+SYMLINK_PROBE = ('ln -s "$1" "$2" && test ! -r "$2" && '
+                 'test -f task/src/lib.rs && test ! -d /workspace/other-worker')
+
+
+def must(worker, argv):
+    result = worker.execute(argv)
+    if result['status'] != 'exited' or result['exit_code'] != 0:
+        raise R['RunnerError']('Rehearsal probe failed: ' + result['output'].decode(errors='replace')[-1200:])
+    return result['output'].decode()
+
+
+def rehearsal(image):
+    active = json.loads((ROOT / 'verification/mvck/study/active.json').read_text())
+    plan = P['read_reference'](active['plan'])
+    store = ROOT / 'experiments/mvck/study/artifacts'
+    treatments = P['inspect'](plan, store)
+    report = {'schema': 'mvck-container-rehearsal/0.1', 'status': 'running',
+              'started_at_utc': datetime.now(timezone.utc).isoformat(),
+              'source_tools': {name: H['artifact']((ROOT / name).read_bytes()) for name in
+                               ('experiments/mvck/study/runner.py', 'scripts/check-mvck-runner')},
+              'previews_sha256': H['digest'](H['canonical'](treatments)),
+              'external_model_requests': 0, 'held_out_task_accessed': False,
+              'ad_trials_run': False, 'economic_observations': False, 'checks': [], 'workers': []}
+    engine = R['Engine'](image)
+    workers = []
+    limits = R['Limits']()
+    report.update(engine=engine.identity, limits=asdict(limits))
+    try:
+        with tempfile.TemporaryDirectory(prefix='mvck-host-canary-') as host_dir, ExitStack() as stack:
+            canary = Path(host_dir) / 'synthetic-canary.txt'
+            canary.write_text('PUBLIC SYNTHETIC CANARY; NOT A SECRET OR TASK\n')
+            for group in H['GROUPS']:
+                worker = stack.enter_context(R['Worker'](engine, limits))
+                workers.append(worker)
+                packet = treatments['groups'][group]['packet']
+                delivery = worker.upload(H['get'](store, packet), packet)
+                must(worker, ['/bin/sh', '-c', 'printf "%s" "$1" > /workspace/owner', 'probe', group])
+                identity = must(worker, ['/bin/sh', '-c',
+                    'id -u; cat /sys/fs/cgroup/memory.max; cat /sys/fs/cgroup/pids.max; '
+                    'cat /sys/fs/cgroup/cpu.max; grep -E "CapEff|NoNewPrivs|Seccomp:" /proc/self/status'])
+                lines = identity.splitlines()
+                if (lines[:4] != ['10001', str(limits.memory_bytes), str(limits.pids), '50000 100000']
+                        or 'CapEff:\t0000000000000000' not in lines
+                        or 'NoNewPrivs:\t1' not in lines or 'Seccomp:\t2' not in lines):
+                    raise R['RunnerError']('Kernel-reported privilege/resource controls differ')
+                must(worker, ['/bin/sh', '-c',
+                    'test ! -e "$1" && test ! -e "$2" && '
+                    'test ! -S /var/run/docker.sock && test ! -e /run/docker.sock && '
+                    '! touch /etc/mvck-forbidden-write 2>/dev/null && '
+                    'test "$(ls /sys/class/net)" = lo && '
+                    'test ! -e /workspace/B/owner && test ! -e /workspace/../B/owner && '
+                    'test "$(cat /workspace/owner)" = "$3"',
+                    'probe', str(canary), str(ROOT), group])
+                net = worker.execute(['/bin/bash', '-c', 'echo probe > /dev/tcp/192.0.2.1/9'])
+                if net['status'] != 'exited' or net['exit_code'] == 0 or b'Network is unreachable' not in net['output']:
+                    raise R['RunnerError']('External-route denial was not observed')
+                must(worker, ['/bin/sh', '-c', SYMLINK_PROBE, 'probe', str(canary), '/workspace/canary-link'])
+                control = worker.execute(['/bin/sh', '-c', SYMLINK_PROBE,
+                    'probe', '/workspace/owner', '/workspace/readable-control-link'])
+                if control['status'] != 'exited' or control['exit_code'] == 0:
+                    raise R['RunnerError']('Symlink probe failed its readable-canary negative control')
+                # Positive capability boundaries, not just checking for absent sibling paths.
+                if group in ('A', 'B'):
+                    must(worker, ['/bin/sh', '-c', 'test ! -d lean/Bited && test ! -d src'])
+                if group == 'B':
+                    must(worker, ['/bin/sh', '-c', 'test -f vendor/nom-8.0.0/Cargo.toml && test -f vendor/memchr-2.5.0/Cargo.toml'])
+                if group == 'C':
+                    must(worker, ['/bin/sh', '-c', 'test -f lean/Bited/Spec/Bytes.lean && test ! -d lean/Bited/Refinement'])
+                if group == 'D':
+                    must(worker, ['/bin/sh', '-c', 'test -d lean/Bited/Refinement && test -f src/lib.rs'])
+                report['workers'].append({'group': group, 'container_id': worker.cid, 'delivery': delivery,
+                                          'kernel_controls': identity, 'commands': worker.records})
+            # A source written after provisioning never appears in another worker.
+            must(workers[0], ['/bin/sh', '-c', 'printf "A only" > /workspace/exclusive.txt'])
+            for worker in workers[1:]:
+                must(worker, ['/bin/sh', '-c', 'test ! -e /workspace/exclusive.txt'])
+        report['checks'].append('four independent tmpfs packet workspaces; host/repo/socket/network denial; privilege/cgroup limits')
+        report['checks'].append('symlink denial probe rejects a known-readable control in every worker')
+        dummy = H['pack']({'fixture.txt': b'public timeout/output/storage test only\n'})
+        for name, custom, command, expected in [
+            ('timeout', R['Limits'](command_seconds=0.3), ['/bin/sh', '-c', 'sleep 20 & wait'], 'timeout'),
+            ('output-limit', R['Limits'](output_bytes=1024), ['/usr/bin/yes', 'synthetic-output'], 'output-limit'),
+        ]:
+            with R['Worker'](engine, custom) as worker:
+                workers.append(worker)
+                worker.upload(dummy, H['artifact'](dummy))
+                result = worker.execute(command)
+                if result['status'] != expected or not result['container_destroyed']:
+                    raise R['RunnerError']('Failed to destroy all descendants after ' + name)
+                if result['captured_bytes'] > custom.output_bytes:
+                    raise R['RunnerError']('Output bound exceeded')
+                report['checks'].append({'check': name, 'result': {**result, 'output': H['artifact'](result['output'])}})
+        with R['Worker'](engine) as worker:
+            workers.append(worker)
+            worker.upload(dummy, H['artifact'](dummy))
+            result = worker.execute(['/bin/dd', 'if=/dev/zero', 'of=/workspace/fill.bin', 'bs=1048576', 'count=32', 'status=none'])
+            if result['status'] != 'exited' or result['exit_code'] == 0 or b'No space left on device' not in result['output']:
+                raise R['RunnerError']('Writable workspace size bound was not observed')
+            report['checks'].append('workspace tmpfs exhaustion confined to the worker')
+    finally:
+        try:
+            for worker in workers:
+                worker.close()
+        finally:
+            report['cleanup_confirmed'] = bool(workers) and all(w.cleanup_confirmed for w in workers)
+            engine.close()
+    report.update(status='passed; synthetic command rehearsal only',
+                  completed_at_utc=datetime.now(timezone.utc).isoformat(),
+                  limits_of_inference=[
+                      'This Linux container image has no Rust/Lean toolchains and does not qualify the frozen aarch64-apple-darwin formal profile.',
+                      'Container command isolation is tested here; AI tool-broker, model identity/metering, task acceptance and trial controls remain unqualified.',
+                      'Docker CLI/daemon, VM/Linux kernel, base image and trusted controller are part of the execution TCB.',
+                      'No held-out requirements, fixtures, oracle, solution, participant development effort or model usage were evaluated.',
+                  ])
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--image', default=R['IMAGE_ID'], help='The reviewed cached immutable image ID; never pulled')
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    if args.output.exists():
+        raise R['RunnerError']('Rehearsal report already exists; choose a new output')
+    value = rehearsal(args.image)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open('x') as stream:
+        stream.write(json.dumps(value, indent=2) + '\n')
+    print(json.dumps({'status': value['status'], 'output': str(args.output),
+                      'cleanup_confirmed': value['cleanup_confirmed'], 'external_model_requests': 0}, indent=2))
+
+
+if __name__ == '__main__':
+    main()

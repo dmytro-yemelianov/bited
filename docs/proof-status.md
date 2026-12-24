@@ -2,7 +2,7 @@
 
 All P01–P18 have kernel-checkable proof families in the public import closure.
 [coverage.json](../verification/coverage.json) records exact theorem names and maps
-all 40 explicit public functions/methods to refinement theorems. The release workflow
+all 48 explicit public functions/methods to refinement theorems. The release workflow
 independently verifies those names, their statements, and their transitive axioms.
 
 | Obligations | Proof coverage |
@@ -40,6 +40,11 @@ SIMD, and compiler stack bounds are excluded.
 M0 pins the contract; M1 proves the vertical slice; M2 implements every scalar API;
 M3 requires this proof closure; M4 checks the packaged source, fresh package build,
 and release sidecar. The workflow records actual acceptance in
-`verification/reports/verification.json`. M5 has a measured scalar baseline with no
-additional fast path. Historical partial M1 evidence is retained under
+`verification/reports/verification.json`. M5 includes measured scalar specialization
+and the inline decoder fast path. Development 0.2.0 adds functional cursor
+refinement, finite-lifecycle totality and CUR-10 metered source byte-read bounds.
+The [accounting model](mvck/source-access-model.md) states its additional trust
+boundary. Registry admission remains pending; `release_ready` covers the crate
+and Lean package, not kernel admission.
+Historical partial M1 evidence is retained under
 `verification/history/` and does not describe the completed source.

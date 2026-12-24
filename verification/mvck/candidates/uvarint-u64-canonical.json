@@ -1,0 +1,186 @@
+{
+  "$schema": "../kernel-record.schema.json",
+  "schema_version": "0.1.0",
+  "contract_version": "0.1.0",
+  "stage": "candidate",
+  "qualification": null,
+  "semantic_id": "mvck.binary.uvarint.u64.prefix.canonical",
+  "family": "binary-representation",
+  "contract": {
+    "specification": {
+      "path": "docs/specification.md",
+      "sha256": "43372e7b28793d86130e1c0499026559a25993b5e28f10587e0a2f8645baf472"
+    },
+    "parameters": {
+      "width_bits": 64,
+      "payload_bits_per_byte": 7,
+      "group_order": "least-significant-first",
+      "policy": "canonical",
+      "input_style": "prefix",
+      "max_incorporated_bytes": 10
+    },
+    "preconditions": [
+      {
+        "id": "U64-01",
+        "statement": "Input is any valid borrowed Rust byte slice; no terminator or minimum length is required.",
+        "formal_refs": []
+      }
+    ],
+    "postconditions": [
+      {
+        "id": "U64-02",
+        "statement": "Success returns the represented u64 value, exact prefix consumption in 1..10, and canonical=true, independently of any suffix.",
+        "formal_refs": [
+          "Bited.Refinement.decode_u64_refines"
+        ]
+      }
+    ],
+    "errors": [
+      {
+        "id": "U64-03",
+        "statement": "Return Truncated, Overflow, TooLong or NonCanonical with exact logical consumption. At byte ten, excessive payload precedes continuation failure. Prefix decoding does not emit TrailingBytes.",
+        "formal_refs": [
+          "Bited.Refinement.decode_u64_refines"
+        ]
+      }
+    ],
+    "state_effects": [
+      "Input is immutable; the operation allocates no heap storage and maintains no mutable global state."
+    ]
+  },
+  "assumptions": [
+    "Lean kernel and inventoried allowed logical axioms.",
+    "Pinned Rust extraction semantics, Charon/Aeneas translation and Aeneas primitive models.",
+    "Formal extraction profile aarch64-apple-darwin with 64-bit usize and no features.",
+    "Compiler, linker, runtime and processor correctness for executable behavior."
+  ],
+  "implementation": {
+    "language": "Rust",
+    "crate": "bited",
+    "version": "0.2.0",
+    "source_commit": "9d4a6991d0eb19988a6768657a1f5146aba589cc",
+    "working_tree_dirty": true,
+    "inputs": [
+      {
+        "path": "src/api.rs",
+        "sha256": "65dcfed3dfee0636798412c692cea76206c3dfc64ffbbf168689b1b4da8bb026"
+      },
+      {
+        "path": "src/cursor.rs",
+        "sha256": "8f94e96dbfaaedd5c26651e7c9b102c0baaf0df607cf4e438c232f96eca6702a"
+      },
+      {
+        "path": "src/decode.rs",
+        "sha256": "faeb019aec03107b0c8858ecc004b77ca8e45fc8d08b1293bc26d9c7a0dc0c83"
+      },
+      {
+        "path": "src/encode.rs",
+        "sha256": "00aae6b36bf4d77bafde9fa2de31b52fa4477c5fa1cfbe6d9976051e0f4ce9fb"
+      },
+      {
+        "path": "src/lib.rs",
+        "sha256": "9836f38b2fe2d1a4b0a7bd9f79ae0a867709fe8e1c7d6810ff31f13368c79ec9"
+      },
+      {
+        "path": "src/stream.rs",
+        "sha256": "cbdf524a6f0680afa913ee7bf75c45cf4c197350343424d54145751937faec31"
+      },
+      {
+        "path": "src/zigzag.rs",
+        "sha256": "0da8df5e515c51d005cd2af1dc2cfbe588d88687b71e3d0e474ea7c21aaac674"
+      },
+      {
+        "path": "Cargo.toml",
+        "sha256": "a2ace11617aacf52a5cc318ce70f5977839aa2450a8fd26ea5b034a022e5acbc"
+      },
+      {
+        "path": "Cargo.lock",
+        "sha256": "2d88d58a2c4c59c30d4832b7e35ff443eb4c7e129c6413431a2a0201380d01ec"
+      },
+      {
+        "path": "rust-toolchain.toml",
+        "sha256": "6a3177dca3783745b00765ea571974808dad2644947fc0a8df5927048edf13a5"
+      },
+      {
+        "path": "verification/toolchain-lock.json",
+        "sha256": "5d0e739d1238022e247e7acdd19bde2bee2c0c7e42ad658823d7318043ea962f"
+      },
+      {
+        "path": "lean/Bited/Generated/Types.lean",
+        "sha256": "80bb3d12315bf35101ce53e4a4b1197c820cd82fe408cb80a0e0deff451f4edc"
+      },
+      {
+        "path": "lean/Bited/Generated/Funs.lean",
+        "sha256": "aa865900190972af6868b06c9b3669cb6f0b0d7004cee389c098095544f1dbec"
+      }
+    ]
+  },
+  "proofs": [
+    {
+      "declaration": "Bited.Refinement.decode_u64_refines",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/DecodeCorrespondence.lean",
+        "sha256": "69e23e50857b357cde7692edafc468de7ba7285802077e84c803ad47b027f50a"
+      }
+    },
+    {
+      "declaration": "Bited.Refinement.decode_u64_eq_scan",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/DecodeFastPath.lean",
+        "sha256": "cdeed7b08fbf61f2d6530e0107d51d55ef4169c0b74991ec91689ce19c4f71bc"
+      }
+    }
+  ],
+  "resource_contract": {
+    "accounting_domain": "reference-trace",
+    "bounds": [
+      "At most ten incorporated bytes and scan transitions.",
+      "The declared whole-u64 profile adds min(2, input length) preliminary reads, for an allowance of at most twelve; its profile bound is proved."
+    ],
+    "exclusions": [
+      "This conservative source allowance is not a universal event-trace instrumentation proof.",
+      "CPU cycles, machine-code correctness and compiler stack bounds."
+    ]
+  },
+  "targets": [
+    {
+      "target": "aarch64-apple-darwin",
+      "pointer_bits": 64,
+      "formal": "declared",
+      "execution": "declared",
+      "compilation": "declared"
+    },
+    {
+      "target": "wasm32-wasip1",
+      "pointer_bits": 32,
+      "formal": "unsupported",
+      "execution": "declared",
+      "compilation": "declared"
+    },
+    {
+      "target": "riscv32imac-unknown-none-elf",
+      "pointer_bits": 32,
+      "formal": "unsupported",
+      "execution": "not-run",
+      "compilation": "declared"
+    }
+  ],
+  "dependencies": [],
+  "evidence": [
+    {
+      "kind": "source-refinement",
+      "status": "declared",
+      "profile": "aarch64-apple-darwin",
+      "report": null,
+      "note": "Imported from verification/coverage.json and existing Lean sources; this candidate has not undergone MVCK admission."
+    }
+  ],
+  "limitations": [
+    "Development 0.2.0 source; no publication or MVCK admission is claimed.",
+    "The commit identifies the parent; working-tree input hashes identify this candidate snapshot.",
+    "Formal cross-target refinement and full-message canonicality are outside scope.",
+    "Qualification must bind complete proof closure, tools, target evidence and archive linkage."
+  ]
+}

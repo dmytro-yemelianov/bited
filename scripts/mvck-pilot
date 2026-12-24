@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Assess the active study or export one preview packet; never launch participants."""
+import argparse
+import json
+from pathlib import Path
+import runpy
+
+ROOT = Path(__file__).resolve().parent.parent
+M = runpy.run_path(str(ROOT / 'experiments/mvck/study/replacement.py'))
+H = M['H']
+InvalidStudy = H['InvalidStudy']
+
+
+def read_reference(reference):
+    data = (ROOT / reference['path']).read_bytes()
+    if H['digest'](data) != reference['sha256'] or ('bytes' in reference and len(data) != reference['bytes']):
+        raise InvalidStudy('Study evidence reference changed: ' + reference['path'])
+    return json.loads(data)
+
+
+def inspect(plan, store):
+    record = read_reference(plan['treatment_previews_record'])
+    M['check'](store, record)
+    record_sha = H['digest'](H['canonical'](record))
+    if plan['treatment_previews_sha256'] != record_sha:
+        raise InvalidStudy('Plan does not identify the active treatment packets')
+    replacement = plan['replacement_comparator']
+    approval = read_reference(replacement['build_approval'])
+    report = read_reference(replacement['preparation_report'])
+    if (report.get('status') != 'passed; no study run' or report['previews_sha256'] != record_sha
+            or report['approval_sha256'] != H['digest'](H['canonical'](approval))
+            or report['observed'] != record['observed'] or report['tools'] != record['compiler_info']
+            or report['target'] != 'aarch64-apple-darwin' or report['profile'] != 'release; overflow-checks=true'
+            or approval.get('authorized') is not True or approval['replacement_previews_sha256'] != record_sha
+            or approval['allowed_build_scripts'] != record['observed']['build_scripts']):
+        raise InvalidStudy('Scaffold report or build approval does not apply to the active packets')
+    H['get'](store, report['log'])
+    freeze = read_reference(plan['kernel_freeze'])
+    if (freeze['baseline_snapshot_sha256'] != record['baseline_snapshot_sha256']
+            or freeze['sealed_task_commitment_sha256'] != plan['sealed_task']['commitment_sha256']):
+        raise InvalidStudy('Active packets do not belong to the frozen kernel/task candidate')
+    return record
+
+
+def assess(plan, store):
+    record = inspect(plan, store)
+    missing = H['readiness'](plan)
+    rehearsal = plan.get('executor', {}).get('command_rehearsal')
+    if rehearsal:
+        qualification = read_reference(rehearsal)
+        if qualification.get('previews_sha256') != H['digest'](H['canonical'](record)):
+            raise InvalidStudy('Command rehearsal belongs to different treatment packets')
+        target = json.loads(H['get'](store, record['configuration']))['target']
+        if target not in qualification.get('supported_formal_targets', []):
+            missing.append('Command sandbox does not qualify the frozen formal target: ' + target)
+        if not qualification.get('ai_tool_broker_qualified'):
+            missing.append('AI tool access is not qualified by the container command rehearsal')
+        if not qualification.get('whole_trial_budget_qualified'):
+            missing.append('Whole-trial accounting and watchdog are not qualified by command deadlines')
+    return {'metadata_complete': not missing, 'execution_performed': False,
+            'previews_sha256': H['digest'](H['canonical'](record)), 'missing': missing,
+            'limits': 'Evidence/declared-metadata checks only; not identity authentication, isolation qualification or execution authorization.'}
+
+
+def export_packet(plan, store, group, output):
+    record = inspect(plan, store)
+    if group not in H['GROUPS']:
+        raise InvalidStudy('Unknown treatment group')
+    packet = record['groups'][group]['packet']
+    data = H['get'](store, packet)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open('xb') as stream:
+        stream.write(data)
+    return {'group': group, 'output': str(output), 'artifact': packet, 'execution_performed': False}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--store', type=Path, default=ROOT / 'experiments/mvck/study/artifacts')
+    parser.add_argument('--plan', type=Path)
+    sub = parser.add_subparsers(dest='command', required=True)
+    sub.add_parser('assess')
+    exporter = sub.add_parser('export')
+    exporter.add_argument('--group', choices=H['GROUPS'], required=True)
+    exporter.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    if args.plan:
+        plan = json.loads(args.plan.read_text())
+    else:
+        active = json.loads((ROOT / 'verification/mvck/study/active.json').read_text())
+        plan = read_reference(active['plan'])
+    if args.command == 'assess':
+        result = assess(plan, args.store)
+        print(json.dumps(result, indent=2))
+        return 0 if result['metadata_complete'] else 2
+    print(json.dumps(export_packet(plan, args.store, args.group, args.output), indent=2))
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        raise SystemExit(main())
+    except InvalidStudy as error:
+        raise SystemExit(str(error)) from error

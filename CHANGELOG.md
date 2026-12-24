@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.2.0 — bounded borrowed cursor
+
+- Add the proposed MVCK research contracts, registry schema and experimental protocol.
+- Add a bounded borrowed Cursor, atomic byte/extent/Varint reads, independent
+  reference semantics, eight public-entrypoint refinements, whole-state rollback
+  theorems and totality for arbitrary finite public call sequences. Registry records
+  remain candidates pending admission.
+- Add mechanically metered source byte reads, result-erasure proofs and universal
+  cursor sequence bounds (CUR-10), with an explicit accounting trust inventory.
+- Inline small cursor methods after a paired cursor/offset pilot exposed cross-crate
+  call overhead. Preserve raw timings, malformed inputs and longer noise checks.
+- Correct the u64 resource allowance for up to two preliminary fast-path reads:
+  the whole-call allowance is twelve reads, while scan transitions remain at ten.
+  The exported resource theorem now uses u64PrefixCost; this changes its Lean
+  statement and leaves integer wire behavior unchanged.
+- Check benchmark environment, inherited Cargo configuration, selected profiles
+  and actual compiler version before timing; add regression checks to verification.
+- Add the unpublished frame/record experiment with independent reference semantics,
+  source refinement, rollback, extent and 12/13-byte-read composition proofs.
+  Check shared dependency definition identity during extraction. Add WASI/RISC-V
+  checks, differential sequences, ASan fuzzing and a matched manual-offset pilot.
+- Force small parser adapters inline after observing cross-crate record overhead;
+  the extracted definitions remain byte-identical. Retain unsuccessful settings,
+  error-path overhead and the absence of a controlled engineering-cost finding.
+- Keep study custody records out of the Cargo and Lean archives, and reject packaged
+  files that contain the local home path.
+- Check omitted benchmark profile keys against Cargo defaults, disable configured
+  compiler wrappers for measurements and record the verified settings.
+- Run the cursor example, parser experiment and script regression tests in CI;
+  run the study-harness tests in `scripts/verify`.
+
 ## 0.1.1 — inline decoder fast path
 
 - `decode_u64` inlines one- and two-byte successes and keeps the verified scan

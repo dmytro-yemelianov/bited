@@ -35,7 +35,15 @@
     "bited::stream::DecoderU64::push",
     "bited::stream::DecoderU64::finish",
     "bited::stream::DecoderU64::reset",
-    "bited::stream::DecoderU64::bytes_seen"
+    "bited::stream::DecoderU64::bytes_seen",
+    "bited::cursor::Cursor::new",
+    "bited::cursor::Cursor::position",
+    "bited::cursor::Cursor::remaining",
+    "bited::cursor::Cursor::remaining_bytes",
+    "bited::cursor::Cursor::take",
+    "bited::cursor::Cursor::read_u8",
+    "bited::cursor::Cursor::read_u32",
+    "bited::cursor::Cursor::read_u64"
   ],
   "fixture_sha256": "b4b8310ba4a8da63780d86e8f6734b7d91ef75bf09e0e45a551783541618d662",
   "specification_sha256": "43372e7b28793d86130e1c0499026559a25993b5e28f10587e0a2f8645baf472",

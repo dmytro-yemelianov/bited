@@ -1,0 +1,21 @@
+[package]
+name = "bited-mvck-parsers"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.88"
+publish = false
+description = "Experimental transactional frame/record composition of bited kernels"
+license = "MIT"
+
+[dependencies]
+bited = { path = "../../..", version = "=0.2.0" }
+
+[dev-dependencies]
+serde_json = "=1.0.145"
+
+[profile.release]
+overflow-checks = true
+
+[[bench]]
+name = "composition"
+harness = false

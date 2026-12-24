@@ -2,12 +2,28 @@
 
 Rust Varint + ZigZag with a companion Lean 4 proof package. [Version 0.1.1](https://github.com/dmytro-yemelianov/bited/releases/tag/v0.1.1) is published on [crates.io](https://crates.io/crates/bited/0.1.1).
 
+This checkout develops **0.2.0**, adding a bounded borrowed cursor with atomic
+failure, source refinement and compositional source byte-read bounds. See the
+[resource accounting scope](docs/mvck/source-access-model.md) and
+[cursor/offset performance pilot](docs/mvck/cursor-pilot.md). This source
+is not yet published on crates.io.
+
 One small `no_std` Rust library for 32/64-bit base-128 varints and ZigZag,
 with a corresponding Lean 4 proof package. It has zero runtime dependencies,
 forbids unsafe code, and allocates no heap memory.
 
 Read [the bited engineering article](docs/articles/bited.md) for the contract,
 proof boundaries, benchmark charts, peer comparison, and weighted workload tradeoff.
+
+The proposed [Minimal Verified Computational Kernels research track](docs/mvck/README.md)
+specifies a bounded cursor, parser composition, semantic kernel records and controlled
+reuse-cost experiments for Verified Software Factory. Its roadmap distinguishes
+the existing codec evidence from planned APIs and research claims.
+
+The unpublished [frame/record experiment](docs/mvck/parser-prototype.md) composes
+the cursor and codec with extracted-source proofs, atomic rollback and bounded
+source byte reads. Its Rust source lives in `experiments/mvck/parsers/`, outside
+the core crate; the Lean/source archive includes the experiment for reproduction.
 
 The [specification](docs/specification.md) and all 351 original
 [conformance vectors](conformance/vectors.json) are preserved byte-for-byte.

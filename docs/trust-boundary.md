@@ -37,3 +37,16 @@ repair, complete message canonicalization or external protocol acceptance is cla
 Encoded length and early termination are value-dependent. Callers enforce application
 limits before using decoded values as lengths and preserve trailing bytes when parsing
 multiple payloads.
+
+The cursor source byte-read model additionally trusts the mechanical instrumentation
+transformer, a digest-pinned reviewed inventory of byte-free callees and the mapping
+from Aeneas byte indexing to Rust source read events. Lean checks result erasure and
+universal bounds of that instrumented model. Drift checks, mutation regressions and
+Rust counters supplement this mapping; see [its precise scope](mvck/source-access-model.md).
+
+Experimental parser proofs additionally use a checked source-linking pass: shared
+dependency declarations must have identical tokens and semantic attributes before
+their names are linked to the existing core definitions. A generated accounting
+adapter maps parser calls to the existing cursor read models. These scripts are
+explicit translation/accounting trust; their mutation guards supplement, rather
+than replace, independent review. See [the parser prototype](mvck/parser-prototype.md).

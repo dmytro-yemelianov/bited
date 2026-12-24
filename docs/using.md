@@ -36,6 +36,19 @@ minimal. Both policies process at most five bytes for u32 or ten for u64.
 Signed APIs mean ZigZag, rather than two's-complement or signed LEB128. A complete
 message format still needs its own field/frame handling around the numeric codec.
 
+## Bounded cursor in development 0.2.0
+
+Cursor holds immutable borrowed input and advances only when an operation succeeds.
+Use take for a borrowed extent, read_u8 for a byte, and read_u32/read_u64 for a
+Varint under the selected policy. A failed integer read keeps the cursor position
+and wraps the original error with an absolute entry offset; its nested consumed
+count remains relative to that attempt. Taking zero bytes succeeds at EOF.
+
+See examples/cursor.rs for a canonical failure followed by a bounded-policy retry.
+The functional refinements, finite lifecycle invariant and source byte-read bounds
+are covered in Lean. The [accounting model](mvck/source-access-model.md) and
+[performance pilot](mvck/cursor-pilot.md) describe their scope and limits.
+
 ## Incremental input
 
 Create `DecoderU32` or `DecoderU64`, then feed each incoming byte to `push`.

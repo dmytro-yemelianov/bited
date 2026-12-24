@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Extract the experimental adapter and link token-identical shared definitions."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def declarations(text):
+    """Pinned Aeneas output: each declaration has its own source doc block."""
+    blocks = re.split(r'(?=^/-- )', text, flags=re.M)
+    header, output = blocks[0], []
+    for block in blocks[1:]:
+        block = re.sub(r'\nend Bited\.[\w.]+\s*$', '\n', block)
+        match = re.search(r'^(?:def|structure|inductive)\s+([^\s(]+)', block, re.M)
+        if match is None:
+            raise ValueError('Unrecognized extracted declaration')
+        output.append((match[1], block, block[match.start():].strip()))
+    if not output:
+        raise ValueError('Empty extracted declaration inventory')
+    return header, output
+
+
+def semantic_tokens(body):
+    # Shared definitions contain no string literals or comments in their bodies.
+    # Ignore layout only, and remove the external crate qualifier consistently.
+    if '"' in body or '/-' in body or '--' in body:
+        raise ValueError('Shared declaration needs a token-linker review')
+    normalized = re.sub(r'\bbited\.', '', body)
+    if re.search(r'\bbited\b', normalized):
+        raise ValueError('A shared declaration binds or uses bare bited; review namespace linking')
+    # Preserve identifier boundaries: `f x` must never equal `fx`.
+    return tuple(re.findall(r'«[^»]+»|\w+|[^\w\s]', normalized))
+
+
+def semantic_attributes(block):
+    prefix = block[:re.search(r'^(?:def|structure|inductive)\s', block, re.M).start()]
+    prefix = re.sub(r'/--.*?-/', '', prefix, flags=re.S)
+    prefix = re.sub(r'\brust_(?:fun|type)\s+"[^"]*"', '', prefix)
+    return tuple(tuple(re.findall(r'\w+|[^\w\s]', item))
+                 for group in re.findall(r'@\[([^\]]*)\]', prefix)
+                 for item in group.split(',') if item.strip())
+
+
+def link(raw, core, kind):
+    header, blocks = declarations(raw)
+    _, core_blocks = declarations(core)
+    existing = {name: (block, body) for name, block, body in core_blocks}
+    shared, adapters = {}, []
+    for name, block, body in blocks:
+        if name.startswith('bited.'):
+            target = name.removeprefix('bited.')
+            if (target not in existing or semantic_tokens(body) != semantic_tokens(existing[target][1])
+                    or semantic_attributes(block) != semantic_attributes(existing[target][0])):
+                raise ValueError('Shared extracted definition differs from core: ' + name)
+            shared[target] = hashlib.sha256(repr((semantic_attributes(block), semantic_tokens(body))).encode()).hexdigest()
+        else:
+            adapters.append(re.sub(r'\bbited\.', 'Bited.Generated.', block))
+    expected = {'Types': {'Frame', 'FrameError', 'FrameErrorKind', 'Record', 'RecordError', 'RecordErrorKind'},
+                'Funs': {'read_length', 'read_frame', 'read_record'}}[kind]
+    actual = {name for name, _, _ in blocks if not name.startswith('bited.')}
+    if actual != expected:
+        raise ValueError('Unexpected adapter declaration inventory: ' + str(actual))
+    header = header.replace('Bited.Parsers.Raw', 'Bited.Parsers.Generated')
+    header = header.replace('import Aeneas\n', 'import Aeneas\nimport Bited.Generated.' + kind + '\n')
+    header = '-- Linked by scripts/regenerate-parsers; do not edit.\n' + header
+    return header + ''.join(adapters) + '\nend Bited.Parsers.Generated\n', shared
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    subprocess.run([sys.executable, str(ROOT / 'scripts/regenerate-model'), '--check'], cwd=ROOT, check=True)
+    lock = json.loads((ROOT / 'verification/toolchain-lock.json').read_text())
+    home = Path(os.environ.get('AENEAS_HOME', ROOT / '.toolchains/aeneas')).resolve()
+    package = ROOT / 'experiments/mvck/parsers'
+    env = dict(os.environ, RUSTUP_TOOLCHAIN=lock['extraction_rust'])
+    (ROOT / 'target').mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='mvck-parsers-', dir=ROOT / 'target') as temporary:
+        temporary = Path(temporary)
+        llbc = temporary / 'parsers.llbc'
+        command = [str(home / 'charon/bin/charon'), 'cargo', '--preset=aeneas', '--include', 'bited',
+                   '--targets', lock['extraction_target'], '--dest-file', str(llbc)]
+        for name in ['read_frame', 'read_record']:
+            command += ['--start-from', 'bited_mvck_parsers::' + name]
+        subprocess.run(command + ['--', '--lib', '--locked', '--offline'], cwd=package, env=env, check=True)
+        subprocess.run([str(home / 'bin/aeneas'), '-backend', 'lean', '-dest', str(temporary / 'lean'),
+                        '-subdir', 'Bited/Parsers/Raw', '-namespace', 'Bited.Parsers.Raw',
+                        '-use-lean-modules', 'false', '-split-files', '-abort-on-error',
+                        '-warnings-as-errors', '-no-progress-bar', str(llbc)], cwd=ROOT, check=True)
+        linked, shared, raw_hashes = {}, {}, {}
+        for kind in ['Types', 'Funs']:
+            path = temporary / f'lean/Bited/Parsers/Raw/{kind}.lean'
+            linked[kind], shared[kind] = link(path.read_text(), (ROOT / f'lean/Bited/Generated/{kind}.lean').read_text(), kind)
+            raw_hashes[kind] = sha(path)
+        output = ROOT / 'lean/Bited/Parsers/Generated'
+        if args.check and {p.name for p in output.glob('*.lean')} != {'Types.lean', 'Funs.lean'}:
+            raise SystemExit('Adapter generated-file inventory drift')
+        for kind, text in linked.items():
+            path = output / (kind + '.lean')
+            if args.check:
+                if not path.exists() or path.read_text() != text:
+                    raise SystemExit('Adapter model drift: ' + str(path.relative_to(ROOT)))
+            else:
+                output.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+        inputs = [*sorted((package / 'src').glob('*.rs')), package / 'Cargo.toml', package / 'Cargo.lock',
+                  ROOT / 'scripts/regenerate-parsers', ROOT / 'verification/toolchain-lock.json',
+                  ROOT / 'Cargo.toml', ROOT / 'Cargo.lock',
+                  *sorted((ROOT / 'src').glob('*.rs')),
+                  *sorted((ROOT / 'lean/Bited/Generated').glob('*.lean')),
+                  *sorted(output.glob('*.lean'))]
+        record = {'schema': 'bited-parser-extraction/0.1',
+                  'status': 'adapter source extracted; shared declaration token identity checked; not itself a correctness proof',
+                  'formal_target': lock['extraction_target'], 'llbc_sha256': sha(llbc),
+                  'raw_generated_sha256': raw_hashes, 'shared_definition_tokens_sha256': shared,
+                  'inputs_sha256': {str(p.relative_to(ROOT)): sha(p) for p in inputs},
+                  'linker_scope': 'Strip external bited qualifier and whitespace for shared-body token identity; replace adapter references with Bited.Generated; no shared body or primitive model is invented.'}
+    reports = ROOT / 'verification/reports'
+    reports.mkdir(exist_ok=True, parents=True)
+    (reports / 'parser-extraction.json').write_text(json.dumps(record, indent=2) + '\n')
+    print('Parser extraction and shared core definition identity checked')
+
+
+if __name__ == '__main__':
+    main()

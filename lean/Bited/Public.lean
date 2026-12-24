@@ -29,3 +29,6 @@ import Bited.Refinement.DecodeClosure
 import Bited.Refinement.StreamLifecycle
 import Bited.Proofs.Resources
 import Bited.Refinement.SignedNormalize
+import Bited.Refinement.CursorLifecycle
+import Bited.Cost.Cursor
+import Bited.Parsers.Public
