@@ -871,7 +871,7 @@ def cleanup_mutations(dest, command):
     kernel_tests = ["cargo", "test", "--locked", "--target", TARGET,
                     "-p", "vdiff-kernel", "--test", "cleanup"]
     host_tests = ["cargo", "test", "--locked", "--target", TARGET,
-                  "-p", "vdiff-host", "--lib", "coordinator_tests"]
+                  "-p", "vdiff-host", "--lib"]
     kernel_cases = [
         ("cleanup-overrun-grant", "    while i < buf.len() && used < grant {",
          "    while i < buf.len() && used <= grant {"),
@@ -885,6 +885,10 @@ def cleanup_mutations(dest, command):
          "        match coordinator::settle(self.coordinator, self.job, 0) {\n            Ok(()) => (Ok(used), self),"),
         ("cleanup-finish-unchecked", "        if self.next < self.buffer.len() {\n",
          "        if false {\n"),
+        ("cleanup-reference-clean-guard", "        if !*self.reference_clean {\n",
+         "        if false {\n"),
+        ("cleanup-reference-dirty", "        self.reference_clean = false;\n",
+         "        self.reference_clean = true;\n"),
     ]
     command("cleanup-control-tests", kernel_tests, True)
     try:
@@ -906,7 +910,8 @@ def cleanup_mutations(dest, command):
             if original_host.count(old) != 1:
                 raise RuntimeError(f"mutation anchor {name} is ambiguous or missing")
             host.write_text(original_host.replace(old, new))
-            command(name + "-tests", host_tests, False, ("panicked at crates/vdiff-host/src/lib.rs",))
+            command(name + "-tests", host_tests, False,
+                    ("panicked at crates/vdiff-host/src/lib.rs", "panicked at crates/vdiff-host/src/cleaning.rs"))
     finally:
         host.write_text(original_host)
     command("cleanup-restore-host", host_tests, True)
@@ -1133,13 +1138,13 @@ def workflow_mutations(dest, command):
              "-p", "vdiff-host", "--test", "workflow"]
     cases = [
         ("workflow-source-digest",
-         "    if Sha256.digest(source)[..] != patch[48..80] {",
-         "    if false && Sha256.digest(source)[..] != patch[48..80] {"),
+         "    if budget_digest(budget, source)?[..] != patch[48..80] {",
+         "    if false && budget_digest(budget, source)?[..] != patch[48..80] {"),
         ("workflow-payload-digest",
-         "    if Sha256.digest(&patch[HEADER..HEADER + payload_length])[..] != patch[112..144] {",
-         "    if false && Sha256.digest(&patch[HEADER..HEADER + payload_length])[..] != patch[112..144] {"),
+         "    if budget_digest(budget, &patch[HEADER..HEADER + payload_length])?[..] != patch[112..144] {",
+         "    if false && budget_digest(budget, &patch[HEADER..HEADER + payload_length])?[..] != patch[112..144] {"),
         ("workflow-target-digest",
-         "    let target_ok = Sha256.digest(&out)[..] == patch[80..112];",
+         "    let target_ok = budget_digest(budget, &out)?[..] == patch[80..112];",
          "    let target_ok = true;"),
         ("workflow-input-limit",
          "    if source.len() > policy.max_input {\n        return Err(WorkflowError::TooLarge(Input::Source));\n    }\n    if target.len() > policy.max_input {",
@@ -1150,8 +1155,19 @@ def workflow_mutations(dest, command):
         # The gate is observable only when the engine is faulty, so the gate-off change
         # is paired with a payload corruption that the gate would have refused.
         ("workflow-diff-gate-with-engine-fault",
-         "    let replay = apply(source, &out, policy, identity, destination)\n        .map(|applied| applied.bytes() == target)\n        .unwrap_or(false);",
+         "    let replay = replay_matches(&mut job, source, target, &out, policy)?;",
          "    let replay = {\n        if out.len() > HEADER {\n            out[HEADER] ^= 1;\n        }\n        true\n    };"),
+        ("workflow-apply-charge-nothing",
+         "fuel::settle(self, units)", "fuel::settle(self, 0)"),
+        ("workflow-replay-charge-nothing",
+         "coordinator::settle(&mut self.coordinator, self.job, units)",
+         "coordinator::settle(&mut self.coordinator, self.job, 0)"),
+        ("workflow-replay-fresh-budget",
+         "    let replay = replay_matches(&mut job, source, target, &out, policy)?;",
+         "    let replay = apply(source, &out, policy, identity, destination)\n"
+         "        .map(|applied| applied.bytes() == target).unwrap_or(false);"),
+        ("workflow-patch-quota", "    if sized.total > policy.max_patch {",
+         "    if false {"),
     ]
     command("workflow-control-tests", tests, True)
     try:

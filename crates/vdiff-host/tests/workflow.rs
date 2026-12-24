@@ -163,3 +163,80 @@ fn empty_inputs_round_trip() {
         assert_eq!(applied.bytes(), target);
     }
 }
+
+#[test]
+fn apply_enforces_the_cumulative_budget_and_protects_cleanup() {
+    let patch = patch_of(b"ab", b"ac");
+    assert_eq!(patch.len(), 172); // KEEP, DELETE, INSERT and one literal.
+                                  // 2 source + 28 payload + 2 target hash bytes; 3 hash finishes;
+                                  // 2 initialized + 172 decoded + 2 copied bytes; 5 events; 1 decoder finish.
+    const WORK: usize = 217;
+    for available in 0..=WORK {
+        let policy = Policy {
+            total_fuel: available + 7,
+            cleanup_fuel: 7,
+            ..Policy::standard()
+        };
+        let result = apply(b"ab", &patch, &policy, IDENTITY, DESTINATION);
+        if available < WORK {
+            assert!(result.as_ref().err().map_or(false, is_budget_refusal));
+        } else {
+            assert_eq!(
+                result.unwrap_or_else(|_| panic!("exact budget")).bytes(),
+                b"ac"
+            );
+        }
+    }
+}
+
+#[test]
+fn diff_replay_uses_the_remaining_job_budget() {
+    // 400 funds preparation, DP, checking, encoding and its digests for this
+    // pair, but cannot also fund decoding/reapplying and comparing the patch.
+    let mut policy = Policy {
+        total_fuel: 400,
+        cleanup_fuel: 0,
+        ..Policy::standard()
+    };
+    let refused = diff(b"", b"x", &policy, IDENTITY, DESTINATION);
+    assert!(refused.as_ref().err().map_or(false, is_budget_refusal));
+    policy.total_fuel = 600;
+    assert!(diff(b"", b"x", &policy, IDENTITY, DESTINATION).is_ok());
+}
+
+#[test]
+fn diff_admits_the_patch_quota_before_encoding_and_accepts_equality() {
+    for max_patch in [0, 143, 144, 153] {
+        let policy = Policy {
+            max_patch,
+            // Just enough for the table's cleanup pool and diff/check work.
+            // Starting encoding instead of refusing the size would exhaust it.
+            total_fuel: 10,
+            cleanup_fuel: 0,
+            ..Policy::standard()
+        };
+        assert!(matches!(
+            diff(b"", b"x", &policy, IDENTITY, DESTINATION),
+            Err(WorkflowError::TooLarge(Input::Patch))
+        ));
+    }
+    for (target, max_patch) in [(&b""[..], 144), (&b"x"[..], 154)] {
+        let policy = Policy {
+            max_patch,
+            ..Policy::standard()
+        };
+        let patch = diff(b"", target, &policy, IDENTITY, DESTINATION)
+            .unwrap_or_else(|_| panic!("inclusive patch quota"));
+        assert_eq!(patch.bytes().len(), max_patch);
+    }
+}
+
+#[test]
+fn budgeted_apply_handles_literals_across_hash_chunk_boundaries() {
+    let mut target = b"ab".to_vec();
+    target.extend(vec![0xa5; 4097]);
+    let patch = patch_of(b"ab", &target);
+    let applied = apply(b"ab", &patch, &Policy::standard(), IDENTITY, DESTINATION)
+        .unwrap_or_else(|_| panic!("large literal"));
+    assert_eq!(applied.bytes(), target);
+}

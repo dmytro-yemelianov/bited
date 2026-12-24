@@ -12,19 +12,34 @@ destination identity from the host, and returns a `Committed` token that only
 `diff(source, target, policy, identity, destination)` runs the verified job pipeline
 under one coordinator ledger. It admits the reference workspace under the policy's
 quotas, initializes it to completion, runs the reference diff to completion, checks the
-spans, copies the checked spans out of the job, encodes into a buffer sized exactly by
-`encoding::storage`, digests the source, the target and the payload with the native
+spans, copies the checked spans out of the job, checks the exact `encoding::storage`
+document size against `max_patch` before allocating staging, encodes into that buffer,
+digests the source, the target and the payload with the native
 SHA-256 (ADR 0020), and finalizes the header. It then applies the produced patch with the
-verified applier through `apply`, which checks all three digests, and requires the result
-to equal the target. Only then does the lifecycle commit (ADR 0021). The lifecycle admits
+verified streaming decoder and applier, checks all three digests, and requires the result
+to equal the target. Replay and the final byte comparison use the remaining computation
+pool of the same coordinator, without creating another ledger or commit token. Fuel
+exhaustion during replay remains a typed budget refusal. Only then does the lifecycle commit (ADR 0021). The lifecycle admits
 the expected length, seals the length actually produced, validates with that check, and
 authorizes the destination.
 
 `apply(source, patch, policy, identity, destination)` parses the little-endian header,
 bounds the declared sizes by the policy, and checks the source digest and the payload
-digest before the verified applier runs. It then feeds the target digest check into the
-lifecycle as its validation, so a mismatch is `TargetDigest` and nothing is committed. A
+digest before the verified applier runs. It requires the target digest before the
+lifecycle validates and commits, so a mismatch is `TargetDigest` and nothing is committed. A
 wrong source is refused before any byte is written.
+
+Standalone `apply` owns a ledger admitted from `total_fuel` and `cleanup_fuel`, with the
+cleanup allowance protected from computation. The native adapter reserves before each
+operation and settles afterwards: one unit per byte hashed, initialized, decoded or copied; one per applied
+event; and one per digest finalization or decoder finish. Digest updates contain at most
+4096 bytes. The decoder receives one byte per step, so a malformed byte is charged even
+when decoding fails, and literal events contain one byte. KEEP copies reserve their
+whole span's cost before copying. Output initialization is admitted before reserving its
+buffer; a failed allocation settles zero work and releases the grant. Replay comparisons
+charge each byte actually compared. An exhausted allowance yields no committed value, including with zero fuel.
+These are native orchestration claims over the existing verified primitives, tested
+here; the host adapter itself is not extracted or given a new refinement theorem.
 
 ## Policy
 
@@ -66,14 +81,18 @@ The SHA-256 provider is the host assumption of ADR 0020. No new Lean obligation 
 
 ## Acceptance
 
-`crates/vdiff-host/tests/workflow.rs` has ten tests. `crates/vdiff-cli/tests/cli.rs` has
+`crates/vdiff-host/tests/workflow.rs` also checks every insufficient budget and exact
+budget equality for a KEEP/DELETE/INSERT patch, protected cleanup fuel, exhaustion in
+diff replay, patch-quota admission before encoding and equality, and literals spanning
+digest chunk boundaries. `crates/vdiff-cli/tests/cli.rs` has
 seven: the binary on real files with no-clobber, a wrong source and a truncated patch
 writing nothing, an oversized input, missing files and usage, a bare output name, and a
-non-UTF-8 argument. `tools/mutations.py::workflow_mutations` runs six mutants, each
+non-UTF-8 argument. `tools/mutations.py::workflow_mutations` runs ten mutants, each
 rejected by a panic in `tests/workflow.rs`: the source digest check disabled, the payload
 digest check disabled, the target check made vacuous, the inclusive input limit made
 exclusive, the digests handed to finalization swapped, and the diff gate disabled together
-with a payload corruption. The source-digest test uses a wrong source of the same length, so only the source digest
+with a payload corruption, apply charging nothing, replay charging nothing or resetting
+its budget, and the patch quota being bypassed. The source-digest test uses a wrong source of the same length, so only the source digest
 reports `SourceDigest`, and it does so before the applier runs.
 
 The diff gate is not killed by disabling it alone. With a correct engine the replay never

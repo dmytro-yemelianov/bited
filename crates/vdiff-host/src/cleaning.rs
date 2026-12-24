@@ -21,6 +21,7 @@ impl JobCoordinator {
             coordinator: &mut self.coordinator,
             job,
             budget_fault: None,
+            reference_clean: &mut self.reference_clean,
         })
     }
 }
@@ -33,6 +34,7 @@ pub struct JobTableCleaning<'a> {
     coordinator: &'a mut kernel::Coordinator,
     job: JobRef,
     budget_fault: Option<vdiff_contracts::coordinator::CoordinatorError>,
+    reference_clean: &'a mut bool,
 }
 
 impl<'a> JobTableCleaning<'a> {
@@ -85,7 +87,10 @@ impl<'a> JobTableCleaning<'a> {
             return Err((WorkspaceFailure::CleanupIncomplete, self));
         }
         match kernel::finish(self.coordinator, self.job) {
-            Ok(()) => Ok(()),
+            Ok(()) => {
+                *self.reference_clean = true;
+                Ok(())
+            }
             Err(error) => Err((WorkspaceFailure::Coordinator(error), self)),
         }
     }
@@ -208,5 +213,57 @@ mod tests {
             Err((WorkspaceFailure::CleanupIncomplete, _))
         ));
         assert!(matches!(job.snapshot().phase, Phase::Cleaning));
+    }
+
+    #[test]
+    fn a_byte_scan_cannot_finish_with_a_dirty_reference_table() {
+        for length in [0, 3] {
+            let mut job = diffed(b"abc", b"abd", 100);
+            let table = job.pending.table.clone();
+            assert!(table.iter().any(|cell| *cell != 0));
+            let mut buffer = vec![0xa5; length];
+            let scan = job
+                .clean(&mut buffer)
+                .unwrap_or_else(|_| panic!("byte scan"));
+            let (used, scan) = scan.advance(usize::MAX);
+            assert_eq!(used.ok(), Some(length));
+            assert!(matches!(
+                scan.finish(),
+                Err((WorkspaceFailure::CleanupIncomplete, _))
+            ));
+            assert!(matches!(job.snapshot().phase, Phase::Cleaning));
+            assert_eq!(job.snapshot().fuel.cleanup, 100 - length);
+            assert_eq!(job.pending.table, table);
+            assert!(buffer.iter().all(|byte| *byte == 0));
+
+            let scan = job
+                .clean_reference()
+                .unwrap_or_else(|_| panic!("table scan"));
+            let (used, scan) = scan.advance(usize::MAX);
+            assert_eq!(used.ok(), Some(table.len()));
+            assert!(scan.finish().is_ok());
+            assert!(matches!(job.snapshot().phase, Phase::Done));
+            assert!(job.pending.table.iter().all(|cell| *cell == 0));
+        }
+    }
+
+    #[test]
+    fn a_partial_table_scan_cannot_be_finished_through_a_byte_scan() {
+        let mut job = diffed(b"abc", b"abd", 100);
+        let scan = job
+            .clean_reference()
+            .unwrap_or_else(|_| panic!("table scan"));
+        let (used, scan) = scan.advance(4);
+        assert_eq!(used.ok(), Some(4));
+        drop(scan);
+        assert!(job.pending.table.iter().any(|cell| *cell != 0));
+        assert!(matches!(
+            job.clean(&mut [])
+                .unwrap_or_else(|_| panic!("byte scan"))
+                .finish(),
+            Err((WorkspaceFailure::CleanupIncomplete, _))
+        ));
+        assert!(matches!(job.snapshot().phase, Phase::Cleaning));
+        assert_eq!(job.snapshot().fuel.cleanup, 96);
     }
 }

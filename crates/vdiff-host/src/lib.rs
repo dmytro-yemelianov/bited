@@ -415,6 +415,9 @@ pub struct JobCoordinator {
     coordinator: coordinator::Coordinator,
     pending: PendingWorkspace,
     budget_fault: Option<CoordinatorError>,
+    // Initialization writes only zeros. A DP session may dirty the table;
+    // an unrelated byte scan must not authorize completion afterwards.
+    reference_clean: bool,
 }
 
 impl JobCoordinator {
@@ -448,6 +451,7 @@ impl JobCoordinator {
             coordinator,
             pending,
             budget_fault: None,
+            reference_clean: true,
         })
     }
 
@@ -581,7 +585,7 @@ impl JobCoordinator {
     }
 
     /// Enters the cleaning phase, which cannot be left once entered, and borrows
-    /// `buffer` for the scan. Only a fully scrubbed buffer can finish the job.
+    /// `buffer` for the scan. Finishing also requires a clean reference table.
     pub fn clean<'a>(
         &'a mut self,
         buffer: &'a mut [u8],
@@ -593,6 +597,7 @@ impl JobCoordinator {
             coordinator: &mut self.coordinator,
             job: self.job,
             budget_fault: None,
+            reference_clean: &self.reference_clean,
         })
     }
 
@@ -642,6 +647,7 @@ impl JobCoordinator {
             return Err(WorkspaceFailure::Coordinator(CoordinatorError::Phase));
         }
         let session = self.pending.start_session(source, target)?;
+        self.reference_clean = false;
         Ok(JobExecution {
             session,
             source,
@@ -958,13 +964,14 @@ impl<'a, 'b, D: StreamingDigest> JobDigest<'a, 'b, D> {
 
 /// The cleaning phase scrubs one job buffer, one cursor step per grant. Each
 /// pass reserves from the protected cleanup pool and charges the bytes it
-/// zeroed. The job finishes only when the whole buffer is scrubbed.
+/// zeroed. Completion also requires the owned reference table to be clean.
 pub struct JobCleaning<'a> {
     buffer: &'a mut [u8],
     next: usize,
     coordinator: &'a mut coordinator::Coordinator,
     job: JobRef,
     budget_fault: Option<CoordinatorError>,
+    reference_clean: &'a bool,
 }
 
 impl<'a> JobCleaning<'a> {
@@ -1002,13 +1009,16 @@ impl<'a> JobCleaning<'a> {
         }
     }
 
-    /// Leaves the cleaning phase only when the whole buffer is scrubbed. An
-    /// incomplete scan, or a latched budget fault, returns the scan unchanged.
+    /// Leaves the cleaning phase only when the whole buffer and the owned
+    /// reference table are clean. Otherwise the scan is returned unchanged.
     pub fn finish(self) -> Result<(), (WorkspaceFailure, Self)> {
         if let Some(error) = self.budget_fault {
             return Err((WorkspaceFailure::Coordinator(error), self));
         }
         if self.next < self.buffer.len() {
+            return Err((WorkspaceFailure::CleanupIncomplete, self));
+        }
+        if !*self.reference_clean {
             return Err((WorkspaceFailure::CleanupIncomplete, self));
         }
         match coordinator::finish(self.coordinator, self.job) {

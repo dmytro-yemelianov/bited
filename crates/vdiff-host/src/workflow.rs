@@ -8,21 +8,22 @@
 
 use vdiff_check::encoding;
 use vdiff_check::plan::validate;
-use vdiff_check::vdp1::apply_patch;
+use vdiff_check::vdp1;
 use vdiff_contracts::coordinator::{CoordinatorError, JobRef};
 use vdiff_contracts::diff::DiffError;
-use vdiff_contracts::encoding::{DigestProvider, EncodeError};
+use vdiff_contracts::encoding::EncodeError;
 use vdiff_contracts::fuel::FuelError;
 use vdiff_contracts::initialization::InitOutcome;
 use vdiff_contracts::plan::{PlanError, PlanOutcome, PolicyId};
 use vdiff_contracts::slicing::DiffOutcome;
-use vdiff_contracts::span::Span;
-use vdiff_contracts::vdp1::{Limits, PatchError};
+use vdiff_contracts::span::{Kind, Span};
+use vdiff_contracts::vdp1::{Event as PatchEvent, Limits, PatchError};
 use vdiff_contracts::workspace::{StorageError, WorkspaceLimits};
 use vdiff_kernel::lifecycle::{admit, step, Error as LifecycleError, Event, State};
+use vdiff_kernel::{coordinator, fuel};
 
 use crate::sha256::Sha256;
-use crate::{JobCoordinator, WorkspaceFailure};
+use crate::{JobCoordinator, StreamingDigest, WorkspaceFailure};
 
 const HEADER: usize = 144;
 const JOB: JobRef = JobRef {
@@ -203,6 +204,9 @@ pub fn diff(
         },
     )
     .map_err(WorkflowError::Encode)?;
+    if sized.total > policy.max_patch {
+        return Err(WorkflowError::TooLarge(Input::Patch));
+    }
     let limits = Limits {
         source: n,
         target: m,
@@ -223,9 +227,7 @@ pub fn diff(
         &[source_digest, target_digest, payload_digest],
     )
     .map_err(WorkflowError::Workspace)?;
-    let replay = apply(source, &out, policy, identity, destination)
-        .map(|applied| applied.bytes() == target)
-        .unwrap_or(false);
+    let replay = replay_matches(&mut job, source, target, &out, policy)?;
     clean_reference(&mut job)?;
     let lifecycle = commit_lifecycle(identity, destination, sized.total, out.len(), replay)?;
     Ok(Committed {
@@ -245,6 +247,91 @@ pub fn apply(
     identity: usize,
     destination: usize,
 ) -> Result<Committed, WorkflowError> {
+    let mut ledger = fuel::new_ledger(policy.total_fuel, policy.cleanup_fuel)
+        .map_err(|error| WorkflowError::Workspace(WorkspaceFailure::Fuel(error)))?;
+    let out = apply_bytes(&mut ledger, source, patch, policy)?;
+    let lifecycle = commit_lifecycle(identity, destination, out.len(), out.len(), true)?;
+    Ok(Committed {
+        bytes: out,
+        lifecycle,
+    })
+}
+
+/// Native work is reserved before each bounded operation and settled afterwards.
+/// Units are one hashed,
+/// initialized, decoded or copied byte, one event, and one digest/decoder finish.
+/// This reuses the proved ledger without exposing or replenishing the job's pool.
+trait WorkBudget {
+    fn reserve(&mut self, units: usize) -> Result<(), WorkflowError>;
+    fn settle(&mut self, units: usize) -> Result<(), WorkflowError>;
+
+    fn perform<T>(&mut self, units: usize, work: impl FnOnce() -> T) -> Result<T, WorkflowError> {
+        if units == 0 {
+            return Ok(work());
+        }
+        self.reserve(units)?;
+        let result = work();
+        self.settle(units)?;
+        Ok(result)
+    }
+}
+
+impl WorkBudget for fuel::Ledger {
+    fn reserve(&mut self, units: usize) -> Result<(), WorkflowError> {
+        fuel::reserve(self, units, units)
+            .map(|_| ())
+            .map_err(|error| WorkflowError::Workspace(WorkspaceFailure::Fuel(error)))
+    }
+
+    fn settle(&mut self, units: usize) -> Result<(), WorkflowError> {
+        fuel::settle(self, units)
+            .map_err(|error| WorkflowError::Workspace(WorkspaceFailure::Fuel(error)))
+    }
+}
+
+impl WorkBudget for JobCoordinator {
+    fn reserve(&mut self, units: usize) -> Result<(), WorkflowError> {
+        if let Some(error) = self.budget_fault {
+            return Err(WorkflowError::Workspace(WorkspaceFailure::Coordinator(
+                error,
+            )));
+        }
+        if !matches!(
+            self.snapshot().phase,
+            vdiff_contracts::coordinator::Phase::Encoding
+        ) {
+            return Err(WorkflowError::Workspace(WorkspaceFailure::Coordinator(
+                CoordinatorError::Phase,
+            )));
+        }
+        coordinator::reserve(&mut self.coordinator, self.job, units, units)
+            .map(|_| ())
+            .map_err(|error| WorkflowError::Workspace(WorkspaceFailure::Coordinator(error)))
+    }
+
+    fn settle(&mut self, units: usize) -> Result<(), WorkflowError> {
+        coordinator::settle(&mut self.coordinator, self.job, units).map_err(|error| {
+            self.budget_fault = Some(error);
+            WorkflowError::Workspace(WorkspaceFailure::Coordinator(error))
+        })
+    }
+}
+
+fn budget_digest(budget: &mut impl WorkBudget, bytes: &[u8]) -> Result<[u8; 32], WorkflowError> {
+    let mut state = Sha256.begin();
+    for chunk in bytes.chunks(GRANT) {
+        budget.perform(chunk.len(), || Sha256.update(&mut state, chunk))?;
+    }
+    budget.perform(1, || Sha256.finish(state))
+}
+
+/// Returns validated bytes without creating another job, ledger or commit token.
+fn apply_bytes(
+    budget: &mut impl WorkBudget,
+    source: &[u8],
+    patch: &[u8],
+    policy: &Policy,
+) -> Result<Vec<u8>, WorkflowError> {
     if source.len() > policy.max_input {
         return Err(WorkflowError::TooLarge(Input::Source));
     }
@@ -263,10 +350,10 @@ pub fn apply(
     if payload_length > patch.len() - HEADER {
         return Err(WorkflowError::Truncated);
     }
-    if Sha256.digest(source)[..] != patch[48..80] {
+    if budget_digest(budget, source)?[..] != patch[48..80] {
         return Err(WorkflowError::SourceDigest);
     }
-    if Sha256.digest(&patch[HEADER..HEADER + payload_length])[..] != patch[112..144] {
+    if budget_digest(budget, &patch[HEADER..HEADER + payload_length])?[..] != patch[112..144] {
         return Err(WorkflowError::PayloadDigest);
     }
     let limits = Limits {
@@ -275,21 +362,86 @@ pub fn apply(
         operations,
         payload: payload_length,
     };
-    let mut out = vec![0u8; target_length];
-    let written = apply_patch(source, patch, &mut out, limits).map_err(WorkflowError::Patch)?;
+    if target_length > 0 {
+        budget.reserve(target_length)?;
+    }
+    let mut out = Vec::new();
+    if out.try_reserve_exact(target_length).is_err() {
+        if target_length > 0 {
+            budget.settle(0)?;
+        }
+        return Err(WorkflowError::Workspace(WorkspaceFailure::Allocation));
+    }
+    out.resize(target_length, 0);
+    if target_length > 0 {
+        budget.settle(target_length)?;
+    }
+    let mut stream = vdp1::stream(limits);
+    let mut applier = vdp1::applier();
+    // One byte per decoder step accounts for the inspected byte even on errors;
+    // literal events are consequently bounded to one byte as well.
+    for byte in patch.chunks(1) {
+        let (_, event) = budget
+            .perform(1, || vdp1::stream_next(&mut stream, byte))?
+            .map_err(|error| WorkflowError::Patch(PatchError::Decode(error)))?;
+        if let Some(event) = event {
+            let copied = match event {
+                PatchEvent::Span(Span {
+                    kind: Kind::Keep,
+                    len,
+                })
+                | PatchEvent::Literal { len, .. } => len,
+                _ => 0,
+            };
+            // The decoder has admitted each KEEP length against native slices;
+            // literal events contain one byte, so adding the event unit fits.
+            budget
+                .perform(1 + copied, || {
+                    vdp1::apply_event(
+                        &mut applier,
+                        stream.decoder(),
+                        source,
+                        &mut out,
+                        byte,
+                        event,
+                    )
+                })?
+                .map_err(|error| WorkflowError::Patch(PatchError::Apply(error)))?;
+        }
+    }
+    budget
+        .perform(1, || vdp1::stream_finish(&stream))?
+        .map_err(|error| WorkflowError::Patch(PatchError::Decode(error)))?;
+    let written = vdp1::written(&applier);
     if written != target_length {
         return Err(WorkflowError::Truncated);
     }
-    let target_ok = Sha256.digest(&out)[..] == patch[80..112];
-    let lifecycle = commit_lifecycle(identity, destination, target_length, out.len(), target_ok)
-        .map_err(|error| match error {
-            WorkflowError::Rejected => WorkflowError::TargetDigest,
-            other => other,
-        })?;
-    Ok(Committed {
-        bytes: out,
-        lifecycle,
-    })
+    let target_ok = budget_digest(budget, &out)?[..] == patch[80..112];
+    if !target_ok {
+        return Err(WorkflowError::TargetDigest);
+    }
+    Ok(out)
+}
+
+fn replay_matches(
+    job: &mut JobCoordinator,
+    source: &[u8],
+    target: &[u8],
+    patch: &[u8],
+    policy: &Policy,
+) -> Result<bool, WorkflowError> {
+    match apply_bytes(job, source, patch, policy) {
+        Ok(applied) => {
+            for (actual, expected) in applied.iter().zip(target) {
+                if !job.perform(1, || actual == expected)? {
+                    return Ok(false);
+                }
+            }
+            Ok(applied.len() == target.len())
+        }
+        Err(error) if is_budget_refusal(&error) => Err(error),
+        Err(_) => Ok(false),
+    }
 }
 
 fn header_usize(patch: &[u8], at: usize, which: Input) -> Result<usize, WorkflowError> {
@@ -453,4 +605,56 @@ pub fn is_budget_refusal(error: &WorkflowError) -> bool {
                 FuelError::Exhausted
             )))
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn empty_patch() -> Vec<u8> {
+        diff(b"", b"", &Policy::standard(), 1, 1)
+            .unwrap_or_else(|_| panic!("empty patch"))
+            .bytes()
+            .to_vec()
+    }
+
+    #[test]
+    fn allocation_failure_releases_the_initialization_reservation() {
+        let mut patch = empty_patch();
+        // Vec rejects this byte capacity before calling the allocator.
+        let unrepresentable_capacity = isize::MAX as usize + 1;
+        patch[24..32].copy_from_slice(&(unrepresentable_capacity as u64).to_le_bytes());
+        let policy = Policy {
+            max_input: usize::MAX,
+            total_fuel: usize::MAX,
+            cleanup_fuel: 0,
+            ..Policy::standard()
+        };
+        let mut ledger = fuel::new_ledger(usize::MAX, 0).unwrap_or_else(|_| panic!("ledger"));
+        assert!(matches!(
+            apply_bytes(&mut ledger, b"", &patch, &policy),
+            Err(WorkflowError::Workspace(WorkspaceFailure::Allocation))
+        ));
+        let after = fuel::snapshot(&ledger);
+        // Only the source and payload hash finalizations ran.
+        assert_eq!(after.computation, usize::MAX - 2);
+        assert!(!after.active);
+        assert_eq!(after.grant, 0);
+    }
+
+    #[test]
+    fn a_decoder_error_settles_the_attempted_byte() {
+        let mut patch = empty_patch();
+        patch[0] ^= 1;
+        let mut ledger = fuel::new_ledger(100, 0).unwrap_or_else(|_| panic!("ledger"));
+        assert!(matches!(
+            apply_bytes(&mut ledger, b"", &patch, &Policy::standard()),
+            Err(WorkflowError::Patch(PatchError::Decode(
+                vdiff_contracts::vdp1::DecodeError::BadMagic
+            )))
+        ));
+        let after = fuel::snapshot(&ledger);
+        assert_eq!(after.computation, 97); // Two hash finishes and one decoder byte.
+        assert!(!after.active);
+    }
 }

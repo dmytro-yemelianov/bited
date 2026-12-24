@@ -9,6 +9,10 @@ lifecycle commits, the job clears that table through its cleanup pool, so the ta
 zero when the job finishes. The job finishes only after every cell is cleared. The
 phase-level `finish` of `JobCoordinator` does not check the scan, so it is kept for the
 coordinator's own tests; the only routes to `Done` are the byte and table scans.
+Starting any DP session marks the owned reference table dirty. A byte scan's completion
+also checks that table's clean flag, so scrubbing an unrelated or empty byte buffer cannot
+finish a job after DP. Only completing the table scan restores the flag. Preparation
+only pushes zeros, so jobs that never start DP can still finish through a byte scan.
 
 - `vdiff_kernel::cleanup_cells::scrub_cells` is the word version of the byte scan of ADR
   0016: it zeroes at most `grant` cells from the cursor, one cell per unit, and reports the
@@ -52,10 +56,13 @@ implementation does not overwrite freed memory.
   over every length from zero to forty, and 64 and 255, checks that every cell is zeroed and that the work
   equals the cells remaining, and checks that partitions reach the same final cells and that
   a zero grant does nothing.
-- Host: `crates/vdiff-host/src/cleaning.rs` has two tests. One diffs real inputs, clears the
+- Host: `crates/vdiff-host/src/cleaning.rs` has four tests. One diffs real inputs, clears the
   table through the pool, refuses an incomplete finish, and checks the phase and one charge
   per cell. The other gives a pool smaller than the table, and checks that the scan stops
-  with a typed refusal and the job does not finish.
+  with a typed refusal and the job does not finish. The regressions also check that empty
+  and nonempty byte scans cannot bypass table cleanup, including after a partial table scan.
+  `cleanup_mutations` disables the clean flag guard or its invalidation at DP start;
+  each must fail these native host tests.
 - Mutants, `tools/mutations.py::reference_cleanup_mutations`: three kernel mutants (a stored
   value of one, an overrun grant, a skipped last cell), each rejected by the Lean build of the
   refinement and by a kernel test. For the stored value the elaborator reports heartbeat
