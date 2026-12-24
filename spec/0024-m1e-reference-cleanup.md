@@ -23,7 +23,8 @@ only pushes zeros, so jobs that never start DP can still finish through a byte s
   budget fault latches, as in the byte scan. `finish` leaves the cleaning phase only when
   every cell is cleared; an incomplete table is refused with `CleanupIncomplete` and the
   scan is kept.
-- The workflow runs the cleaning after the replay gate and before the lifecycle commits.
+- The workflow runs the cleaning on every exit after admission, refused runs included, and
+  before the lifecycle commits.
   The cleanup pool is at least the table's cells: `diff` takes the larger of the policy's
   cleanup quota and `(n + 1) * (m + 1)`, so every table the cell quota admits fits in the pool
   whatever the policy's cleanup quota is. The job's total budget must also cover the pool; it

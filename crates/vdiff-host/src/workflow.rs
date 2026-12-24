@@ -178,10 +178,21 @@ pub fn diff(
     if target.len() > policy.max_input {
         return Err(WorkflowError::TooLarge(Input::Target));
     }
-    let (n, m) = (source.len(), target.len());
-    // The cleaning phase clears every cell through the pool, so the pool is at least the
-    // table, whatever the policy's cleanup quota says. An overflowing table is refused as
-    // the storage admission refuses it, before any admission runs.
+    let mut job = admit_for(source.len(), target.len(), policy)?;
+    let (out, replay) = run_with_cleanup(&mut job, source, target, policy)?;
+    // `out` was sized to the staged total, so its length is the committed size.
+    let lifecycle = commit_lifecycle(identity, destination, out.len(), out.len(), replay)?;
+    Ok(Committed {
+        bytes: out,
+        lifecycle,
+    })
+}
+
+/// Admits the job for inputs of lengths `n` and `m`. The cleaning phase clears every cell
+/// through the pool, so the pool is at least the table, whatever the policy's cleanup quota
+/// says. An overflowing table is refused as the storage admission refuses it, before any
+/// admission runs.
+fn admit_for(n: usize, m: usize, policy: &Policy) -> Result<JobCoordinator, WorkflowError> {
     let table =
         (n + 1)
             .checked_mul(m + 1)
@@ -189,11 +200,38 @@ pub fn diff(
                 StorageError::SizeOverflow,
             )))?;
     let cleanup = policy.cleanup_fuel.max(table);
-    let mut job = JobCoordinator::admit(JOB, n, m, policy.workspace(), policy.total_fuel, cleanup)
-        .map_err(WorkflowError::Workspace)?;
-    initialize(&mut job)?;
+    JobCoordinator::admit(JOB, n, m, policy.workspace(), policy.total_fuel, cleanup)
+        .map_err(WorkflowError::Workspace)
+}
+
+/// Runs the job, then clears the reference table on every exit once admitted (ADR 0024),
+/// refused runs included. A refusal from the run takes precedence over a failed clean; the
+/// job commits only when both succeed.
+fn run_with_cleanup(
+    job: &mut JobCoordinator,
+    source: &[u8],
+    target: &[u8],
+    policy: &Policy,
+) -> Result<(Vec<u8>, bool), WorkflowError> {
+    let run = run_admitted(job, source, target, policy);
+    let cleaned = clean_reference(job);
+    let outcome = run?;
+    cleaned?;
+    Ok(outcome)
+}
+
+/// The DP run through the replay gate. Returns the staged patch and whether the replay
+/// reproduced the target. The caller owns the cleanup.
+fn run_admitted(
+    job: &mut JobCoordinator,
+    source: &[u8],
+    target: &[u8],
+    policy: &Policy,
+) -> Result<(Vec<u8>, bool), WorkflowError> {
+    let (n, m) = (source.len(), target.len());
+    initialize(job)?;
     job.enter_diffing().map_err(WorkflowError::Workspace)?;
-    let spans = diff_spans(&mut job, source, target)?;
+    let spans = diff_spans(job, source, target)?;
     let sized = encoding::storage(
         &validate(source, target, &spans, PolicyId::Unspecified).map_err(WorkflowError::Check)?,
         Limits {
@@ -214,10 +252,10 @@ pub fn diff(
         payload: sized.payload,
     };
     let mut out = vec![0u8; sized.total];
-    encode_into(&mut job, source, target, &spans, limits, &mut out)?;
-    let source_digest = digest_of(&mut job, source)?;
-    let target_digest = digest_of(&mut job, target)?;
-    let payload_digest = digest_of(&mut job, &out[HEADER..sized.total])?;
+    encode_into(job, source, target, &spans, limits, &mut out)?;
+    let source_digest = digest_of(job, source)?;
+    let target_digest = digest_of(job, target)?;
+    let payload_digest = digest_of(job, &out[HEADER..sized.total])?;
     let plan =
         validate(source, target, &spans, PolicyId::Unspecified).map_err(WorkflowError::Check)?;
     job.finalize(
@@ -227,13 +265,8 @@ pub fn diff(
         &[source_digest, target_digest, payload_digest],
     )
     .map_err(WorkflowError::Workspace)?;
-    let replay = replay_matches(&mut job, source, target, &out, policy)?;
-    clean_reference(&mut job)?;
-    let lifecycle = commit_lifecycle(identity, destination, sized.total, out.len(), replay)?;
-    Ok(Committed {
-        bytes: out,
-        lifecycle,
-    })
+    let replay = replay_matches(job, source, target, &out, policy)?;
+    Ok((out, replay))
 }
 
 /// Applies a VDP1 patch to `source` and returns the target, committed under
@@ -423,23 +456,26 @@ fn apply_bytes(
     Ok(out)
 }
 
+/// Re-applies the staged patch and compares it with the target. Workspace failures, budget
+/// refusals included, are not validation results and propagate; any other refusal means the
+/// patch does not reproduce the target.
 fn replay_matches(
-    job: &mut JobCoordinator,
+    budget: &mut impl WorkBudget,
     source: &[u8],
     target: &[u8],
     patch: &[u8],
     policy: &Policy,
 ) -> Result<bool, WorkflowError> {
-    match apply_bytes(job, source, patch, policy) {
+    match apply_bytes(budget, source, patch, policy) {
         Ok(applied) => {
             for (actual, expected) in applied.iter().zip(target) {
-                if !job.perform(1, || actual == expected)? {
+                if !budget.perform(1, || actual == expected)? {
                     return Ok(false);
                 }
             }
             Ok(applied.len() == target.len())
         }
-        Err(error) if is_budget_refusal(&error) => Err(error),
+        Err(error @ WorkflowError::Workspace(_)) => Err(error),
         Err(_) => Ok(false),
     }
 }
@@ -656,5 +692,99 @@ mod tests {
         let after = fuel::snapshot(&ledger);
         assert_eq!(after.computation, 97); // Two hash finishes and one decoder byte.
         assert!(!after.active);
+    }
+
+    #[test]
+    fn a_replay_allocation_failure_is_a_workspace_error_not_a_rejection() {
+        let mut patch = empty_patch();
+        // Vec rejects this byte capacity before calling the allocator.
+        let unrepresentable_capacity = isize::MAX as usize + 1;
+        patch[24..32].copy_from_slice(&(unrepresentable_capacity as u64).to_le_bytes());
+        let policy = Policy {
+            max_input: usize::MAX,
+            total_fuel: usize::MAX,
+            cleanup_fuel: 0,
+            ..Policy::standard()
+        };
+        let mut ledger = fuel::new_ledger(usize::MAX, 0).unwrap_or_else(|_| panic!("ledger"));
+        assert!(matches!(
+            replay_matches(&mut ledger, b"", b"", &patch, &policy),
+            Err(WorkflowError::Workspace(WorkspaceFailure::Allocation))
+        ));
+    }
+
+    #[test]
+    fn a_patch_that_does_not_reproduce_the_target_is_a_rejection() {
+        let mut patch = empty_patch();
+        patch[0] ^= 1;
+        let mut ledger = fuel::new_ledger(100, 0).unwrap_or_else(|_| panic!("ledger"));
+        assert!(matches!(
+            replay_matches(&mut ledger, b"", b"", &patch, &Policy::standard()),
+            Ok(false)
+        ));
+    }
+
+    const SOURCE: &[u8] = b"the quick brown fox jumps over the lazy dog";
+    const TARGET: &[u8] = b"the quick red fox leaps over the lazy cat";
+
+    /// A patch-quota refusal comes after the DP run, which leaves nonzero cells. The table
+    /// is still cleared before the refusal returns (ADR 0024).
+    #[test]
+    fn a_patch_quota_refusal_clears_the_reference_table() {
+        let policy = Policy {
+            max_patch: 0,
+            ..Policy::standard()
+        };
+        let mut probe =
+            admit_for(SOURCE.len(), TARGET.len(), &policy).unwrap_or_else(|_| panic!("admit"));
+        assert!(matches!(
+            run_admitted(&mut probe, SOURCE, TARGET, &policy),
+            Err(WorkflowError::TooLarge(Input::Patch))
+        ));
+        assert!(
+            probe.pending.table.iter().any(|cell| *cell != 0),
+            "the DP run left nonzero cells, so the refusal has something to clear"
+        );
+
+        let mut job =
+            admit_for(SOURCE.len(), TARGET.len(), &policy).unwrap_or_else(|_| panic!("admit"));
+        assert!(matches!(
+            run_with_cleanup(&mut job, SOURCE, TARGET, &policy),
+            Err(WorkflowError::TooLarge(Input::Patch))
+        ));
+        assert!(job.pending.table.iter().all(|cell| *cell == 0));
+        assert!(job.reference_clean);
+    }
+
+    /// Sweeps the computation budget across admission, initialization, the DP run and the
+    /// replay. Whichever step refuses, an admitted run leaves the reference table clear, and
+    /// some budgets refuse with the table still dirty, so the sweep is not vacuous.
+    #[test]
+    fn every_budget_refusal_clears_the_reference_table() {
+        let base = Policy::standard();
+        let mut dirty_refusals = 0;
+        for computation in (0..=40_000).step_by(500) {
+            let policy = Policy {
+                total_fuel: base.cleanup_fuel + computation,
+                ..base
+            };
+            let mut probe =
+                admit_for(SOURCE.len(), TARGET.len(), &policy).unwrap_or_else(|_| panic!("admit"));
+            if run_admitted(&mut probe, SOURCE, TARGET, &policy).is_err()
+                && probe.pending.table.iter().any(|cell| *cell != 0)
+            {
+                dirty_refusals += 1;
+            }
+
+            let mut job =
+                admit_for(SOURCE.len(), TARGET.len(), &policy).unwrap_or_else(|_| panic!("admit"));
+            let _ = run_with_cleanup(&mut job, SOURCE, TARGET, &policy);
+            assert!(
+                job.pending.table.iter().all(|cell| *cell == 0),
+                "budget {computation} left a dirty table"
+            );
+            assert!(job.reference_clean, "budget {computation}");
+        }
+        assert!(dirty_refusals > 0, "no budget refused with a dirty table");
     }
 }
