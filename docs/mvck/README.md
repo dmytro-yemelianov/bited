@@ -1,5 +1,8 @@
 # Minimal Verified Computational Kernels
 
+> **Paused since 2026-12-25**, together with the [bited freeze](../../README.md).
+> The controlled study has not been run.
+
 MVCK is the proposed RQ-07 research track of Verified Software Factory (VSF).
 This package specifies how bited becomes its first binary kernel case study and
 how subsequent components will measure the value of verified reuse.
@@ -27,7 +30,8 @@ wire contracts remain the baseline. Development 0.2.0 implements the cursor with
 eight explicit entrypoint refinements, whole-state rollback and finite lifecycle
 totality. CUR-10 adds metered source byte-read composition bounds. A separate
 experimental package implements and proves frame/record composition, including
-12/13-read budgets. The package is not release-ready. Proof claims retain the
+12/13-read budgets. That experimental package is unpublished and not release-ready;
+the `bited` crate is released separately. Proof claims retain the
 [documented extraction and trust boundary](../trust-boundary.md).
 
 ## Starting evidence

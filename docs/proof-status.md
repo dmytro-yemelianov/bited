@@ -41,7 +41,7 @@ M0 pins the contract; M1 proves the vertical slice; M2 implements every scalar A
 M3 requires this proof closure; M4 checks the packaged source, fresh package build,
 and release sidecar. The workflow records actual acceptance in
 `verification/reports/verification.json`. M5 includes measured scalar specialization
-and the inline decoder fast path. Development 0.2.0 adds functional cursor
+and the inline decoder fast path. Version 0.2.0 adds functional cursor
 refinement, finite-lifecycle totality and CUR-10 metered source byte-read bounds.
 The [accounting model](mvck/source-access-model.md) states its additional trust
 boundary. Registry admission remains pending; `release_ready` covers the crate
