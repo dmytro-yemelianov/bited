@@ -27,7 +27,8 @@ wire contracts remain the baseline. Development 0.2.0 implements the cursor with
 eight explicit entrypoint refinements, whole-state rollback and finite lifecycle
 totality. CUR-10 adds metered source byte-read composition bounds. A separate
 experimental package implements and proves frame/record composition, including
-12/13-read budgets. The package is not release-ready. Proof claims retain the
+12/13-read budgets. That experimental package is unpublished and not release-ready;
+the `bited` crate is released separately. Proof claims retain the
 [documented extraction and trust boundary](../trust-boundary.md).
 
 ## Starting evidence

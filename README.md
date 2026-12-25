@@ -1,12 +1,11 @@
 # bited
 
-Rust Varint + ZigZag with a companion Lean 4 proof package. [Version 0.1.1](https://github.com/dmytro-yemelianov/bited/releases/tag/v0.1.1) is published on [crates.io](https://crates.io/crates/bited/0.1.1).
+Rust Varint + ZigZag with a companion Lean 4 proof package. [Version 0.2.0](https://github.com/dmytro-yemelianov/bited/releases/tag/v0.2.0) is published on [crates.io](https://crates.io/crates/bited/0.2.0).
 
-This checkout develops **0.2.0**, adding a bounded borrowed cursor with atomic
+Version **0.2.0** adds a bounded borrowed cursor with atomic
 failure, source refinement and compositional source byte-read bounds. See the
 [resource accounting scope](docs/mvck/source-access-model.md) and
-[cursor/offset performance pilot](docs/mvck/cursor-pilot.md). This source
-is not yet published on crates.io.
+[cursor/offset performance pilot](docs/mvck/cursor-pilot.md).
 
 One small `no_std` Rust library for 32/64-bit base-128 varints and ZigZag,
 with a corresponding Lean 4 proof package. It has zero runtime dependencies,
@@ -181,7 +180,7 @@ short-input/code-size tradeoffs.
 Add the published package to your project:
 
 ```sh
-cargo add bited@0.1.1
+cargo add bited@0.2.0
 ```
 
 For a local source checkout, use a path dependency on this directory.
@@ -194,5 +193,5 @@ cargo run --example deltas
 
 Every public Rust item has API documentation. Generate it locally with
 `cargo doc --no-deps --open`. See [usage](docs/using.md),
-[changelog](CHANGELOG.md), [release notes](docs/releases/0.1.1.md) and
+[changelog](CHANGELOG.md), [release notes](docs/releases/0.2.0.md) and
 [release workflow](docs/releasing.md). Rust and Lean versions ship together.
