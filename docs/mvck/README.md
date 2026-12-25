@@ -1,5 +1,8 @@
 # Minimal Verified Computational Kernels
 
+> **Paused since 2026-12-25**, together with the [bited freeze](../../README.md).
+> The controlled study has not been run.
+
 MVCK is the proposed RQ-07 research track of Verified Software Factory (VSF).
 This package specifies how bited becomes its first binary kernel case study and
 how subsequent components will measure the value of verified reuse.

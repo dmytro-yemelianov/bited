@@ -1,5 +1,17 @@
 # bited
 
+> **Status: frozen since 2026-12-25.** 0.2.0 is the last planned version; no new
+> features or regular updates are planned.
+>
+> - **Proved in Lean 4, at Rust source level:** encoding and decoding correctness,
+>   canonical and shortest encodings, error and consumption results, streaming
+>   equivalence, and cursor refinement with rollback on failure.
+> - **Not proved:** compiler output and machine code, runtime speed, and the
+>   extraction tools themselves. See the [trust boundary](docs/trust-boundary.md).
+> - **MVCK research is paused.** Its controlled study has not been run.
+> - **Work resumes** when a specific user, or one of the author's own projects,
+>   needs it.
+
 Rust Varint + ZigZag with a companion Lean 4 proof package. [Version 0.2.0](https://github.com/dmytro-yemelianov/bited/releases/tag/v0.2.0) is published on [crates.io](https://crates.io/crates/bited/0.2.0).
 
 Version **0.2.0** adds a bounded borrowed cursor with atomic
