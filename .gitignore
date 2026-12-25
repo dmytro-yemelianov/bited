@@ -1,4 +1,6 @@
 /target/
+/.wrangler/
+/site/
 /.lake/
 /.toolchains/
 /verification/reports/
@@ -10,3 +12,6 @@ __pycache__/
 /fuzz/corpus/
 /fuzz/artifacts/
 /verification/performance/target/
+/experiments/mvck/parsers/target/
+/experiments/mvck/study/artifacts/
+/verification/mvck/study/

@@ -4,6 +4,12 @@ Run `./scripts/benchmark` or the complete `./scripts/verify` workflow. The compl
 
 The baseline was measured on Apple M5, rustc 1.88.0 (6b00bc388 2025-06-23), one thread, opt-level 3, overflow checks enabled, no LTO/features and the compiler default target CPU. Source and benchmark hashes are recorded. Dataset generation and allocation are outside timed regions; `black_box` protects inputs/results. Public buffer/prefix/exact checks remain in the measured path.
 
+New runs reject bench/release profile environment overrides, compiler wrappers,
+custom Rust flags and inherited Cargo profile/codegen configuration before timing.
+The guard checks the selected manifest and actual pinned compiler version; its
+regressions run through `scripts/test_benchmark_env.py`. Cargo reads ancestor and
+CARGO_HOME configuration as described in the [Cargo configuration reference](https://doc.rust-lang.org/cargo/reference/config.html).
+
 Each workload has nine repeats, raw ns/value samples, sample standard deviation, standard error and an approximate t(8) 95% interval. Shared-host noise is uncontrolled; the interval describes these samples rather than guaranteeing future performance. Latency includes loop and black-box overhead. Batch decoding uses concatenated ordinary varints.
 
 Workloads separately cover every encoded length, full-width values, an 80% one-byte / 15% two-byte / 5% full-width mixture, signed values around zero and at extremes, alternating lengths, sequential/shuffled values, and boundary errors under both policies. The seed is `766172696e743031`; distributions and input sizes are recorded. Hot inputs are warmed once. A large full-width traversal is reported separately, with uncontrolled cache state; no controlled cold-cache claim is made.

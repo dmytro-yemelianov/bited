@@ -1,0 +1,361 @@
+{
+  "$schema": "../kernel-record.schema.json",
+  "schema_version": "0.1.0",
+  "contract_version": "0.1.0",
+  "stage": "candidate",
+  "qualification": null,
+  "semantic_id": "mvck.parsing.cursor.borrowed.atomic",
+  "family": "parsing",
+  "contract": {
+    "specification": {
+      "path": "docs/mvck/binary-core.md",
+      "sha256": "1895345b0ef14ead6821bf67de8209fb836086d31adfae1c6e3783d6253ad657"
+    },
+    "parameters": {
+      "storage": "borrowed-immutable-byte-slice",
+      "failure_behavior": "whole-cursor-rollback",
+      "allocation": false
+    },
+    "preconditions": [
+      {
+        "id": "CUR-01",
+        "statement": "The cursor is constructed by new and then manipulated only through its public operations; the private position remains within input bounds.",
+        "formal_refs": []
+      }
+    ],
+    "postconditions": [
+      {
+        "id": "CUR-02",
+        "statement": "Observers and successful reads/takes return the specified suffix contents and exact next position.",
+        "formal_refs": []
+      }
+    ],
+    "errors": [
+      {
+        "id": "CUR-07",
+        "statement": "Every error preserves the complete cursor and reports the entry offset; nested decoder consumption remains relative to that attempt.",
+        "formal_refs": []
+      }
+    ],
+    "state_effects": [
+      "Successful take/read advances by exactly its returned extent; failures preserve entry state.",
+      "Input contents remain unchanged and returned slices retain the original input lifetime."
+    ]
+  },
+  "assumptions": [
+    "Safe Rust no_std implementation with immutable borrowed input.",
+    "Pinned 64-bit extraction profile, Lean kernel and Aeneas primitive semantics.",
+    "Source event accounting trusts scripts/generate-access-model and the reviewed verification/mvck/access-model.json inventory."
+  ],
+  "implementation": {
+    "language": "Rust",
+    "crate": "bited",
+    "version": "0.2.0",
+    "source_commit": "9d4a6991d0eb19988a6768657a1f5146aba589cc",
+    "working_tree_dirty": true,
+    "inputs": [
+      {
+        "path": "src/api.rs",
+        "sha256": "65dcfed3dfee0636798412c692cea76206c3dfc64ffbbf168689b1b4da8bb026"
+      },
+      {
+        "path": "src/cursor.rs",
+        "sha256": "8f94e96dbfaaedd5c26651e7c9b102c0baaf0df607cf4e438c232f96eca6702a"
+      },
+      {
+        "path": "src/decode.rs",
+        "sha256": "faeb019aec03107b0c8858ecc004b77ca8e45fc8d08b1293bc26d9c7a0dc0c83"
+      },
+      {
+        "path": "src/encode.rs",
+        "sha256": "00aae6b36bf4d77bafde9fa2de31b52fa4477c5fa1cfbe6d9976051e0f4ce9fb"
+      },
+      {
+        "path": "src/lib.rs",
+        "sha256": "9836f38b2fe2d1a4b0a7bd9f79ae0a867709fe8e1c7d6810ff31f13368c79ec9"
+      },
+      {
+        "path": "src/stream.rs",
+        "sha256": "cbdf524a6f0680afa913ee7bf75c45cf4c197350343424d54145751937faec31"
+      },
+      {
+        "path": "src/zigzag.rs",
+        "sha256": "0da8df5e515c51d005cd2af1dc2cfbe588d88687b71e3d0e474ea7c21aaac674"
+      },
+      {
+        "path": "Cargo.toml",
+        "sha256": "a2ace11617aacf52a5cc318ce70f5977839aa2450a8fd26ea5b034a022e5acbc"
+      },
+      {
+        "path": "Cargo.lock",
+        "sha256": "2d88d58a2c4c59c30d4832b7e35ff443eb4c7e129c6413431a2a0201380d01ec"
+      },
+      {
+        "path": "rust-toolchain.toml",
+        "sha256": "6a3177dca3783745b00765ea571974808dad2644947fc0a8df5927048edf13a5"
+      },
+      {
+        "path": "verification/toolchain-lock.json",
+        "sha256": "5d0e739d1238022e247e7acdd19bde2bee2c0c7e42ad658823d7318043ea962f"
+      },
+      {
+        "path": "lean/Bited/Generated/Types.lean",
+        "sha256": "80bb3d12315bf35101ce53e4a4b1197c820cd82fe408cb80a0e0deff451f4edc"
+      },
+      {
+        "path": "lean/Bited/Generated/Funs.lean",
+        "sha256": "aa865900190972af6868b06c9b3669cb6f0b0d7004cee389c098095544f1dbec"
+      },
+      {
+        "path": "lean/Bited/Cost/Monad.lean",
+        "sha256": "93e4d4a5ffb3a24d769a2ff06a15d81f9d603d17d0aed37057162c8dc695d103"
+      },
+      {
+        "path": "lean/Bited/Cost/Generated.lean",
+        "sha256": "1bdbd6c548ef70e21ff6fc96c89f3d13febd21748465a88f692cd31f9323d46e"
+      },
+      {
+        "path": "lean/Bited/Cost/Decoder.lean",
+        "sha256": "2f9688d7c13fcd5426839c3f13dfc2d5ac0cbb33dbe250e003c5c2e7f9b41943"
+      },
+      {
+        "path": "lean/Bited/Cost/Cursor.lean",
+        "sha256": "8cc06d6e57401f1dea429e39e43793dd7ffd0ddf5d2d9da1d7a88e7b4174c8a0"
+      },
+      {
+        "path": "scripts/generate-access-model",
+        "sha256": "48913129848747b43d9912cbac2eea849d8f09d7bd1c6d8b1acf0506f911aefd"
+      },
+      {
+        "path": "verification/mvck/access-model.json",
+        "sha256": "67412df74bffa522493b67f213507b9a1b235146aeba8e4106e7210c572a1259"
+      }
+    ]
+  },
+  "proofs": [
+    {
+      "declaration": "Bited.Refinement.cursor_new_refines",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/Cursor.lean",
+        "sha256": "841ace82e7f725c7b937279e128b6c1adae6d80a96fe709cb1f2929d01394e2a"
+      }
+    },
+    {
+      "declaration": "Bited.Refinement.cursor_position_refines",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/Cursor.lean",
+        "sha256": "841ace82e7f725c7b937279e128b6c1adae6d80a96fe709cb1f2929d01394e2a"
+      }
+    },
+    {
+      "declaration": "Bited.Refinement.cursor_remaining_refines",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/Cursor.lean",
+        "sha256": "841ace82e7f725c7b937279e128b6c1adae6d80a96fe709cb1f2929d01394e2a"
+      }
+    },
+    {
+      "declaration": "Bited.Refinement.cursor_remaining_bytes_refines",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/Cursor.lean",
+        "sha256": "841ace82e7f725c7b937279e128b6c1adae6d80a96fe709cb1f2929d01394e2a"
+      }
+    },
+    {
+      "declaration": "Bited.Refinement.cursor_take_refines",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/Cursor.lean",
+        "sha256": "841ace82e7f725c7b937279e128b6c1adae6d80a96fe709cb1f2929d01394e2a"
+      }
+    },
+    {
+      "declaration": "Bited.Refinement.cursor_read_u8_refines",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/Cursor.lean",
+        "sha256": "841ace82e7f725c7b937279e128b6c1adae6d80a96fe709cb1f2929d01394e2a"
+      }
+    },
+    {
+      "declaration": "Bited.Refinement.cursor_read_u32_refines",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/Cursor.lean",
+        "sha256": "841ace82e7f725c7b937279e128b6c1adae6d80a96fe709cb1f2929d01394e2a"
+      }
+    },
+    {
+      "declaration": "Bited.Refinement.cursor_read_u64_refines",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/Cursor.lean",
+        "sha256": "841ace82e7f725c7b937279e128b6c1adae6d80a96fe709cb1f2929d01394e2a"
+      }
+    },
+    {
+      "declaration": "Bited.Refinement.cursor_lifecycle_total",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/CursorLifecycle.lean",
+        "sha256": "58f2690c57955552ab8194b994cebb84d1d1008c27fe00eb670d2362f0734e8a"
+      }
+    },
+    {
+      "declaration": "Bited.Refinement.cursor_take_error_atomic",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/CursorLifecycle.lean",
+        "sha256": "58f2690c57955552ab8194b994cebb84d1d1008c27fe00eb670d2362f0734e8a"
+      }
+    },
+    {
+      "declaration": "Bited.Refinement.cursor_read_u8_error_atomic",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/CursorLifecycle.lean",
+        "sha256": "58f2690c57955552ab8194b994cebb84d1d1008c27fe00eb670d2362f0734e8a"
+      }
+    },
+    {
+      "declaration": "Bited.Refinement.cursor_read_u32_error_atomic",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/CursorLifecycle.lean",
+        "sha256": "58f2690c57955552ab8194b994cebb84d1d1008c27fe00eb670d2362f0734e8a"
+      }
+    },
+    {
+      "declaration": "Bited.Refinement.cursor_read_u64_error_atomic",
+      "kind": "source-refinement",
+      "source": {
+        "path": "lean/Bited/Refinement/CursorLifecycle.lean",
+        "sha256": "58f2690c57955552ab8194b994cebb84d1d1008c27fe00eb670d2362f0734e8a"
+      }
+    },
+    {
+      "declaration": "Bited.SourceAccess.cursorByte_erases",
+      "kind": "resource-refinement",
+      "source": {
+        "path": "lean/Bited/Cost/Cursor.lean",
+        "sha256": "8cc06d6e57401f1dea429e39e43793dd7ffd0ddf5d2d9da1d7a88e7b4174c8a0"
+      }
+    },
+    {
+      "declaration": "Bited.SourceAccess.cursor32_erases",
+      "kind": "resource-refinement",
+      "source": {
+        "path": "lean/Bited/Cost/Cursor.lean",
+        "sha256": "8cc06d6e57401f1dea429e39e43793dd7ffd0ddf5d2d9da1d7a88e7b4174c8a0"
+      }
+    },
+    {
+      "declaration": "Bited.SourceAccess.cursor64_erases",
+      "kind": "resource-refinement",
+      "source": {
+        "path": "lean/Bited/Cost/Cursor.lean",
+        "sha256": "8cc06d6e57401f1dea429e39e43793dd7ffd0ddf5d2d9da1d7a88e7b4174c8a0"
+      }
+    },
+    {
+      "declaration": "Bited.SourceAccess.cursorByte_reads",
+      "kind": "resource-refinement",
+      "source": {
+        "path": "lean/Bited/Cost/Cursor.lean",
+        "sha256": "8cc06d6e57401f1dea429e39e43793dd7ffd0ddf5d2d9da1d7a88e7b4174c8a0"
+      }
+    },
+    {
+      "declaration": "Bited.SourceAccess.cursor32_reads",
+      "kind": "resource-refinement",
+      "source": {
+        "path": "lean/Bited/Cost/Cursor.lean",
+        "sha256": "8cc06d6e57401f1dea429e39e43793dd7ffd0ddf5d2d9da1d7a88e7b4174c8a0"
+      }
+    },
+    {
+      "declaration": "Bited.SourceAccess.cursor64_reads",
+      "kind": "resource-refinement",
+      "source": {
+        "path": "lean/Bited/Cost/Cursor.lean",
+        "sha256": "8cc06d6e57401f1dea429e39e43793dd7ffd0ddf5d2d9da1d7a88e7b4174c8a0"
+      }
+    },
+    {
+      "declaration": "Bited.SourceAccess.cursorSequence_erases",
+      "kind": "resource-refinement",
+      "source": {
+        "path": "lean/Bited/Cost/Cursor.lean",
+        "sha256": "8cc06d6e57401f1dea429e39e43793dd7ffd0ddf5d2d9da1d7a88e7b4174c8a0"
+      }
+    },
+    {
+      "declaration": "Bited.SourceAccess.cursorSequence_reads",
+      "kind": "resource-refinement",
+      "source": {
+        "path": "lean/Bited/Cost/Cursor.lean",
+        "sha256": "8cc06d6e57401f1dea429e39e43793dd7ffd0ddf5d2d9da1d7a88e7b4174c8a0"
+      }
+    }
+  ],
+  "resource_contract": {
+    "accounting_domain": "rust-source-accesses",
+    "bounds": [
+      "Construction, observers and take: zero source byte reads.",
+      "read_u8 <= 1; read_u32 <= 5; read_u64 <= 12.",
+      "Every finite call sequence is bounded by the sum of its per-call budgets."
+    ],
+    "exclusions": [
+      "CPU loads, instructions, cycles, stack and allocation bounds are outside this event model.",
+      "Accounting additionally trusts the mechanical instrumentation, reviewed byte-free callee inventory and Aeneas primitive mapping."
+    ]
+  },
+  "targets": [
+    {
+      "target": "aarch64-apple-darwin",
+      "pointer_bits": 64,
+      "formal": "declared",
+      "execution": "declared",
+      "compilation": "declared"
+    },
+    {
+      "target": "wasm32-wasip1",
+      "pointer_bits": 32,
+      "formal": "unsupported",
+      "execution": "declared",
+      "compilation": "declared"
+    },
+    {
+      "target": "riscv32imac-unknown-none-elf",
+      "pointer_bits": 32,
+      "formal": "unsupported",
+      "execution": "not-run",
+      "compilation": "declared"
+    }
+  ],
+  "dependencies": [
+    {
+      "semantic_id": "mvck.binary.uvarint.u64.prefix.canonical",
+      "contract_version": "0.1.0",
+      "record_sha256": "cc6524173ec9b8a9fdc77e087a07cf70ff69e512df24206dd3256ff65cfee986"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "source-refinement",
+      "status": "declared",
+      "profile": "aarch64-apple-darwin",
+      "report": null,
+      "note": "Development functional and metered source-access theorem families are exported and inventoried; record admission remains pending."
+    }
+  ],
+  "limitations": [
+    "Development implementation with functional refinement and metered source byte-read composition; no release or MVCK admission is claimed.",
+    "Cursor/offset performance pilots are local and noisy; no optimality, cross-domain reuse or economic benefit is established.",
+    "The dependency list is an initial catalogue; u32 and bounded-policy records must be added before admission."
+  ]
+}

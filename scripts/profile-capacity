@@ -7,15 +7,13 @@ import os
 from pathlib import Path
 import platform
 import subprocess
+from benchmark_env import check_benchmark_environment
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = ROOT / 'verification/performance'
 REPORTS = ROOT / 'verification/reports'
 REPORTS.mkdir(exist_ok=True)
-for key in ['RUSTFLAGS', 'CARGO_ENCODED_RUSTFLAGS', 'CARGO_PROFILE_RELEASE_OPT_LEVEL',
-            'CARGO_PROFILE_RELEASE_LTO', 'CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS']:
-    if os.environ.get(key):
-        raise SystemExit(f'Unset {key} for matched settings')
+check_benchmark_environment(ROOT, PACKAGE/'Cargo.toml', debug_info=1)
 
 def run(command):
     return subprocess.check_output(command, cwd=ROOT, text=True)
@@ -41,6 +39,7 @@ report['flags'] = {'opt_level':3, 'overflow_checks':True, 'lto':False,
                    'debug_info':1, 'target_cpu':'compiler default', 'threads':1}
 inputs = [PACKAGE/'Cargo.toml', PACKAGE/'Cargo.lock', PACKAGE/'src/bin/capacity.rs',
           ROOT/'Cargo.toml', ROOT/'Cargo.lock', ROOT/'rust-toolchain.toml', ROOT/'scripts/profile-capacity', *sorted((ROOT/'src').glob('*.rs'))]
+inputs += [ROOT/'scripts/benchmark_env.py']
 report['source_sha256'] = {str(p.relative_to(ROOT)):sha(p) for p in inputs}
 binary = PACKAGE/'target/release/capacity'
 release = json.loads((REPORTS/'verification.json').read_text())

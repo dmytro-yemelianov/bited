@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Prepare and audit a controlled MVCK experiment without launching participants."""
+from pathlib import Path
+import runpy
+
+ROOT = Path(__file__).resolve().parent.parent
+module = runpy.run_path(str(ROOT / 'experiments/mvck/study/harness.py'))
+try:
+    raise SystemExit(module['main'](ROOT))
+except module['InvalidStudy'] as error:
+    raise SystemExit(str(error)) from error

@@ -58,6 +58,20 @@ structure Cost where
 
 def prefixCost (reads : Nat) : Cost := ⟨reads, 0, 64 * reads + 16, reads, 0, 12 * reads + 8⟩
 def exactCost (reads : Nat) : Cost := { prefixCost reads with wordOperations := 64 * reads + 17 }
+/-- Whole u64 prefix allowance, including up to two preliminary fast-path reads.
+    The incorporated-byte count bounds scan reads; successful fast paths can be
+    overcharged. This is a conservative source allowance, not an exact trace or
+    a processor-load count. The preliminary accesses are not scan transitions. -/
+def u64PrefixCost (inputLength consumed : Nat) : Cost :=
+  let preliminary := min 2 inputLength
+  { prefixCost consumed with
+    byteReads := consumed + preliminary
+    wordOperations := 64 * (consumed + preliminary) + 16
+    stateAccesses := 12 * (consumed + preliminary) + 8 }
+
+def u64ExactCost (inputLength consumed : Nat) : Cost :=
+  { u64PrefixCost inputLength consumed with
+    wordOperations := (u64PrefixCost inputLength consumed).wordOperations + 1 }
 def emissionCost (length : Nat) : Cost := ⟨length, length, 32 * length + 16, 0, length, 8 * length + 8⟩
 /-- Fixed-array initialization and the u32 adapter's five copied bytes are
     charged separately from canonical emission. -/
@@ -94,17 +108,19 @@ end Bited.Reference
 namespace Bited.Refinement
 open Aeneas Aeneas.Std
 
-/-- Extraction proves total checked access. The byte-read accounting is tied to
-    the reference transition trace by complete outcome correspondence and the
-    proved count increment at each actual decoder body transition. -/
+/-- The public u64 wrapper needs a preliminary-read allowance in addition to the
+    scan trace. Result equivalence alone does not preserve source access cost.
+    This theorem bounds the declared conservative profile; it is not a trace
+    instrumentation theorem or a count of compiled machine loads. -/
 theorem decode_u64_resource_contract (input : Slice U8) (policy : Generated.decode.DecodePolicy) :
     Generated.decode.decode_u64 input policy ⦃ result =>
-      let cost := Reference.prefixCost (Reference.consumed (referenceOutcome result))
-      cost.transitions ≤ 10 ∧ cost.byteReads ≤ 10 ∧ cost.wordOperations ≤ 656 ∧ cost.byteWrites = 0 ⦄ := by
+      let cost := Reference.u64PrefixCost input.length (Reference.consumed (referenceOutcome result))
+      cost.transitions ≤ 10 ∧ cost.byteReads ≤ 12 ∧ cost.wordOperations ≤ 784 ∧ cost.byteWrites = 0 ⦄ := by
   apply WP.spec_mono (decode_u64_consumption_bounded input policy)
   intro result h
-  dsimp [Reference.prefixCost]
-  exact ⟨h.1, h.1, by omega, rfl⟩
+  have hp : min 2 input.length ≤ 2 := Nat.min_le_left _ _
+  dsimp [Reference.u64PrefixCost, Reference.prefixCost]
+  exact ⟨h.1, by omega, by omega, rfl⟩
 
 theorem decode_u32_resource_contract (input : Slice U8) (policy : Generated.decode.DecodePolicy) :
     Generated.decode.decode_u32 input policy ⦃ result =>

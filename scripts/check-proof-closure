@@ -37,6 +37,10 @@ for theorem in coverage["partial_theorems"]:
 for entrypoint, theorem in coverage.get("public_entrypoint_refinements", {}).items():
     if theorem not in inventory or inventory[theorem]["kind"] != "theorem":
         raise SystemExit(f"Missing public-entrypoint refinement: {entrypoint}: {theorem}")
+for component in ['mvck_cursor', 'mvck_parsers']:
+    for theorem in coverage.get(component, {}).get("theorems", []):
+        if theorem not in inventory or inventory[theorem]["kind"] != "theorem":
+            raise SystemExit(f"Missing {component} theorem: {theorem}")
 reports = ROOT / "verification/reports"
 reports.mkdir(parents=True, exist_ok=True)
 (reports / "axioms.json").write_text(json.dumps(inventory, indent=2, sort_keys=True) + "\n")

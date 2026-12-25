@@ -72,6 +72,28 @@ structure decode.Decoded (T : Type) where
   consumed : Std.Usize
   canonical : Bool
 
+/-- [bited::cursor::CursorErrorKind]
+    Source: 'src/cursor.rs', lines 15:0-25:1
+    Visibility: public -/
+@[discriminant isize]
+inductive cursor.CursorErrorKind where
+| Insufficient : Std.Usize → Std.Usize → cursor.CursorErrorKind
+| Decode : decode.DecodeError → cursor.CursorErrorKind
+
+/-- [bited::cursor::CursorError]
+    Source: 'src/cursor.rs', lines 6:0-11:1
+    Visibility: public -/
+structure cursor.CursorError where
+  offset : Std.Usize
+  kind : cursor.CursorErrorKind
+
+/-- [bited::cursor::Cursor]
+    Source: 'src/cursor.rs', lines 29:0-32:1
+    Visibility: public -/
+structure cursor.Cursor where
+  input : Slice Std.U8
+  position : Std.Usize
+
 /-- [bited::stream::Step]
     Source: 'src/stream.rs', lines 7:0-16:1
     Visibility: public -/

@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""Run the paired cursor/offset pilot with the pinned benchmark settings guard."""
+import hashlib
+import json
+from pathlib import Path
+import platform
+import subprocess
+from benchmark_env import check_benchmark_environment
+
+ROOT = Path(__file__).resolve().parent.parent
+report = ROOT / 'verification/reports/cursor-benchmark.json'
+report.parent.mkdir(parents=True, exist_ok=True)
+report.unlink(missing_ok=True)
+settings = check_benchmark_environment(ROOT)
+output = subprocess.check_output(['cargo', 'bench', '--locked', '--offline', '--bench', 'cursor'],
+                                 cwd=ROOT, text=True)
+result = json.loads(output)
+result['host'] = platform.platform()
+result['rustc'] = subprocess.check_output(['rustc', '-Vv'], cwd=ROOT, text=True).strip()
+result['settings'] = settings
+result['inputs_sha256'] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in
+    ['benches/cursor.rs', 'src/cursor.rs', 'src/decode.rs', 'Cargo.toml', 'Cargo.lock',
+     'rust-toolchain.toml', 'scripts/benchmark-cursor', 'scripts/benchmark_env.py']}
+report.write_text(json.dumps(result, indent=2) + '\n')
+for row in result['results']:
+    print(f"{row['dataset']}: cursor / offset median = {row['paired_ratio_median']:.3f}")

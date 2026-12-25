@@ -21,12 +21,14 @@
 #![warn(missing_docs)]
 
 mod api;
+mod cursor;
 mod decode;
 mod encode;
 mod stream;
 mod zigzag;
 
 pub use api::*;
+pub use cursor::{Cursor, CursorError, CursorErrorKind};
 pub use decode::{decode_u32, decode_u64, DecodeError, DecodeErrorKind, DecodePolicy, Decoded};
 pub use encode::{
     encode_u32, encode_u32_into, encode_u64, encode_u64_into, encoded_len_u32, encoded_len_u64,

@@ -1,7 +1,7 @@
 {
   "schema": "bited-coverage/0.1",
   "specification": "VVZ-SPEC-0.1.0",
-  "milestone": "M4-ready, measured scalar M5 baseline",
+  "milestone": "MVCK cursor and frame/record source composition prototypes",
   "m1_gate_passed": true,
   "release_ready": true,
   "obligations": [
@@ -368,7 +368,15 @@
     "stream::DecoderU64::push",
     "stream::DecoderU64::finish",
     "stream::DecoderU64::reset",
-    "stream::DecoderU64::bytes_seen"
+    "stream::DecoderU64::bytes_seen",
+    "cursor::Cursor::new",
+    "cursor::Cursor::position",
+    "cursor::Cursor::remaining",
+    "cursor::Cursor::remaining_bytes",
+    "cursor::Cursor::take",
+    "cursor::Cursor::read_u8",
+    "cursor::Cursor::read_u32",
+    "cursor::Cursor::read_u64"
   ],
   "unextracted_public_methods": [],
   "unimplemented_api": [],
@@ -436,6 +444,143 @@
     "zigzag_i32_to_u32": "Bited.Refinement.zigzag32_refines",
     "zigzag_i64_to_u64": "Bited.Refinement.zigzag64_refines",
     "zigzag_u32_to_i32": "Bited.Refinement.unzigzag32_refines",
-    "zigzag_u64_to_i64": "Bited.Refinement.unzigzag64_refines"
+    "zigzag_u64_to_i64": "Bited.Refinement.unzigzag64_refines",
+    "Cursor::new": "Bited.Refinement.cursor_new_refines",
+    "Cursor::position": "Bited.Refinement.cursor_position_refines",
+    "Cursor::remaining": "Bited.Refinement.cursor_remaining_refines",
+    "Cursor::remaining_bytes": "Bited.Refinement.cursor_remaining_bytes_refines",
+    "Cursor::take": "Bited.Refinement.cursor_take_refines",
+    "Cursor::read_u8": "Bited.Refinement.cursor_read_u8_refines",
+    "Cursor::read_u32": "Bited.Refinement.cursor_read_u32_refines",
+    "Cursor::read_u64": "Bited.Refinement.cursor_read_u64_refines"
+  },
+  "mvck_cursor": {
+    "functional_obligations": "CUR-01 through CUR-09",
+    "status": "functional-and-source-access-proved",
+    "resource_obligation": "CUR-10: metered source byte-read bounds and result erasure",
+    "qualification": "candidate",
+    "theorems": [
+      "Bited.Refinement.cursor_lifecycle_total",
+      "Bited.Refinement.cursor_take_error_atomic",
+      "Bited.Refinement.cursor_read_u8_error_atomic",
+      "Bited.Refinement.cursor_read_u32_error_atomic",
+      "Bited.Refinement.cursor_read_u64_error_atomic",
+      "Bited.SourceAccess.body32_erases",
+      "Bited.SourceAccess.body64_erases",
+      "Bited.SourceAccess.scan32_erases",
+      "Bited.SourceAccess.prefix64_erases",
+      "Bited.SourceAccess.cursorByte_erases",
+      "Bited.SourceAccess.cursor32_erases",
+      "Bited.SourceAccess.cursor64_erases",
+      "Bited.SourceAccess.cursorByte_reads",
+      "Bited.SourceAccess.cursor32_reads",
+      "Bited.SourceAccess.cursor64_reads",
+      "Bited.SourceAccess.cursorAction_erases",
+      "Bited.SourceAccess.cursorSequence_erases",
+      "Bited.SourceAccess.cursorSequence_reads"
+    ],
+    "resource_status": "proved",
+    "accounting_scope": "Source byte indexing events under mechanically generated metering, reviewed byte-free callee inventory and Aeneas primitive mapping; not machine loads or timing."
+  },
+  "mvck_parsers": {
+    "rust_package": "experiments/mvck/parsers/Cargo.toml",
+    "version": "0.0.0",
+    "published": false,
+    "qualification": "candidate",
+    "status": "source-refinement-and-read-bounds-proved",
+    "entrypoints": {
+      "bited_mvck_parsers::read_frame": "Bited.Parsers.Refinement.read_frame_refines",
+      "bited_mvck_parsers::read_record": "Bited.Parsers.Refinement.read_record_refines"
+    },
+    "obligations": [
+      {
+        "id": "FRM-01",
+        "status": "proved",
+        "theorems": [
+          "Bited.Parsers.Refinement.read_frame_refines"
+        ]
+      },
+      {
+        "id": "FRM-02",
+        "status": "proved",
+        "theorems": [
+          "Bited.Parsers.Refinement.read_frame_refines",
+          "Bited.Parsers.Refinement.read_frame_success_extent"
+        ]
+      },
+      {
+        "id": "FRM-03",
+        "status": "proved",
+        "theorems": [
+          "Bited.Parsers.Refinement.read_frame_success_extent",
+          "Bited.Parsers.Refinement.read_frame_refines"
+        ]
+      },
+      {
+        "id": "FRM-04",
+        "status": "proved",
+        "theorems": [
+          "Bited.Parsers.Refinement.read_frame_refines",
+          "Bited.Parsers.Refinement.read_frame_error_atomic"
+        ]
+      },
+      {
+        "id": "FRM-05",
+        "status": "proved",
+        "theorems": [
+          "Bited.Parsers.Refinement.read_length_refines",
+          "Bited.Parsers.Refinement.read_frame_refines"
+        ]
+      },
+      {
+        "id": "FRM-06",
+        "status": "proved",
+        "theorems": [
+          "Bited.Parsers.Resources.frame_erases",
+          "Bited.Parsers.Resources.read_frame_resource_contract"
+        ]
+      },
+      {
+        "id": "CMP-01",
+        "status": "proved",
+        "theorems": [
+          "Bited.Parsers.Refinement.read_record_refines",
+          "Bited.Parsers.Refinement.read_record_success_extent"
+        ]
+      },
+      {
+        "id": "CMP-02",
+        "status": "proved",
+        "theorems": [
+          "Bited.Parsers.Refinement.read_record_error_atomic"
+        ]
+      },
+      {
+        "id": "CMP-03",
+        "status": "proved",
+        "theorems": [
+          "Bited.Parsers.Resources.record_erases",
+          "Bited.Parsers.Resources.read_record_resource_contract",
+          "Bited.Parsers.Refinement.read_record_refines"
+        ]
+      }
+    ],
+    "theorems": [
+      "Bited.Parsers.Refinement.read_frame_error_atomic",
+      "Bited.Parsers.Refinement.read_frame_refines",
+      "Bited.Parsers.Refinement.read_frame_success_extent",
+      "Bited.Parsers.Refinement.read_length_contract",
+      "Bited.Parsers.Refinement.read_length_refines",
+      "Bited.Parsers.Refinement.read_record_error_atomic",
+      "Bited.Parsers.Refinement.read_record_refines",
+      "Bited.Parsers.Refinement.read_record_success_extent",
+      "Bited.Parsers.Resources.frame_erases",
+      "Bited.Parsers.Resources.length_erases",
+      "Bited.Parsers.Resources.read_frame_resource_contract",
+      "Bited.Parsers.Resources.read_record_resource_contract",
+      "Bited.Parsers.Resources.record_erases"
+    ],
+    "formal_scope": "Pinned source extraction; dependency token/attribute identity checked before namespace linking; no machine-code or economic claim.",
+    "research_status": "E2 composition prototype; controlled baselines, engineering effort, independent review and held-out transfer pending"
   }
 }

@@ -62,6 +62,17 @@ fn all_public_families_allocate_zero_times() {
             let _ = black_box(encode_i32_into(value as i32, &mut buffer[..capacity]));
         }
         for policy in [DecodePolicy::Canonical, DecodePolicy::BoundedNonCanonical] {
+            let mut cursor = Cursor::new(black_box(e64.as_bytes()));
+            black_box((
+                cursor.position(),
+                cursor.remaining(),
+                cursor.remaining_bytes(),
+            ));
+            let _ = black_box(cursor.take(0));
+            let _ = black_box(cursor.take(usize::MAX));
+            let _ = black_box(cursor.read_u32(policy));
+            let _ = black_box(cursor.read_u64(policy));
+            let _ = black_box(cursor.read_u8());
             let _ = black_box(decode_u64(e64.as_bytes(), policy));
             let _ = black_box(decode_u32(e32.as_bytes(), policy));
             let _ = black_box(decode_i64(s64.as_bytes(), policy));
@@ -88,10 +99,11 @@ fn all_public_families_allocate_zero_times() {
     ACTIVE.with(|active| active.set(false));
     assert_eq!(COUNT.with(Cell::get), 0);
     println!(
-        "state sizes: DecoderU32={}, DecoderU64={}, Encoded32={}, Encoded64={}; allocations=0",
+        "state sizes: DecoderU32={}, DecoderU64={}, Encoded32={}, Encoded64={}, Cursor={}; allocations=0",
         std::mem::size_of::<DecoderU32>(),
         std::mem::size_of::<DecoderU64>(),
         std::mem::size_of::<Encoded32>(),
-        std::mem::size_of::<Encoded64>()
+        std::mem::size_of::<Encoded64>(),
+        std::mem::size_of::<Cursor<'static>>()
     );
 }

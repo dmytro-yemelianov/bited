@@ -24,6 +24,8 @@ paths = ["Cargo.toml", "Cargo.lock", "README.md", "LICENSE-MIT", "CHANGELOG.md",
 paths += [str(p.relative_to(ROOT)) for folder in ["src", "tests", "benches", "examples"]
           for p in sorted((ROOT / folder).glob("*.rs"))]
 paths += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "docs").rglob("*.md"))]
+paths += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "verification/mvck").rglob("*.json"))
+          if "study" not in p.relative_to(ROOT).parts]  # Study custody records stay out of the crate.
 paths += [str(p.relative_to(ROOT)) for p in sorted((ROOT / "docs/articles/assets").glob("*"))
           if p.suffix in {".svg", ".png"}]
 with tarfile.open(archive) as package:
@@ -43,6 +45,9 @@ with tarfile.open(archive) as package:
         packaged = package.extractfile(contents[packaged_name]).read()
         if packaged != (ROOT / name).read_bytes():
             raise SystemExit(f"Package source mismatch: {name}")
+    for name, member in contents.items():
+        if str(Path.home()).encode() in package.extractfile(member).read():
+            raise SystemExit(f"Packaged file exposes a local home path: {name}")
 with tempfile.TemporaryDirectory(prefix="vvz-published-rust-", dir=ROOT / "target") as temporary:
     temporary = Path(temporary)
     with tarfile.open(archive) as package:

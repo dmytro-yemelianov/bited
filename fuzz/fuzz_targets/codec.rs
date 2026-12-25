@@ -1,6 +1,6 @@
 #![no_main]
-use libfuzzer_sys::fuzz_target;
 use bited::*;
+use libfuzzer_sys::fuzz_target;
 
 // A separate widened arithmetic oracle, never the encoder under test.
 fn oracle(bytes: &[u8], width: usize, policy: DecodePolicy) -> Result<Decoded<u64>, DecodeError> {
@@ -44,6 +44,75 @@ fn cast32(result: Result<Decoded<u64>, DecodeError>) -> Result<Decoded<u32>, Dec
 }
 fuzz_target!(|input: &[u8]| {
     for policy in [DecodePolicy::Canonical, DecodePolicy::BoundedNonCanonical] {
+        let mut cursor = Cursor::new(input);
+        let mut position = 0;
+        for pair in input.chunks(2) {
+            let saved = cursor;
+            match pair[0] % 4 {
+                0 => {
+                    let count = pair.get(1).copied().unwrap_or(0);
+                    let count = if count == 255 {
+                        usize::MAX
+                    } else {
+                        usize::from(count)
+                    };
+                    let remaining = input.len() - position;
+                    if count <= remaining {
+                        assert_eq!(cursor.take(count), Ok(&input[position..position + count]));
+                        position += count;
+                    } else {
+                        assert_eq!(
+                            cursor.take(count),
+                            Err(CursorError {
+                                offset: position,
+                                kind: CursorErrorKind::Insufficient {
+                                    requested: count,
+                                    remaining
+                                }
+                            })
+                        );
+                        assert_eq!(cursor, saved);
+                    }
+                }
+                1 => {
+                    if let Some(&byte) = input.get(position) {
+                        assert_eq!(cursor.read_u8(), Ok(byte));
+                        position += 1;
+                    } else {
+                        assert!(cursor.read_u8().is_err());
+                        assert_eq!(cursor, saved);
+                    }
+                }
+                operation => {
+                    let width = if operation == 2 { 32 } else { 64 };
+                    let expected = oracle(&input[position..], width, policy);
+                    let actual = if width == 32 {
+                        cursor.read_u32(policy).map(|d| Decoded {
+                            value: u64::from(d.value),
+                            consumed: d.consumed,
+                            canonical: d.canonical,
+                        })
+                    } else {
+                        cursor.read_u64(policy)
+                    };
+                    assert_eq!(
+                        actual,
+                        expected.map_err(|error| CursorError {
+                            offset: position,
+                            kind: CursorErrorKind::Decode(error)
+                        })
+                    );
+                    if let Ok(decoded) = expected {
+                        position += decoded.consumed;
+                    } else {
+                        assert_eq!(cursor, saved);
+                    }
+                }
+            }
+            assert_eq!(cursor.position(), position);
+            assert_eq!(cursor.remaining(), input.len() - position);
+            assert_eq!(cursor.remaining_bytes(), &input[position..]);
+        }
         assert_eq!(decode_u64(input, policy), oracle(input, 64, policy));
         assert_eq!(decode_u32(input, policy), cast32(oracle(input, 32, policy)));
         // Operation grammar includes pushes, finish, reset and changed policy.

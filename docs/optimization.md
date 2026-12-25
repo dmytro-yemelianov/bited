@@ -4,7 +4,8 @@
 every other input, including every error, to the unchanged verified scan, kept
 out of line as a cold function. The fast path computes exactly the scan's first
 one or two iterations; Lean proves `decode_u64_eq_scan`, so every existing
-refinement, totality, value and resource theorem carries over unchanged.
+result refinement, totality and value theorem carries over. Resource accounting
+separately includes preliminary fast-path reads; see [resource model](resources.md).
 Decode wrappers and ZigZag mappings are now `#[inline]`.
 
 The audit found the per-value call boundary, not the loop, dominating short

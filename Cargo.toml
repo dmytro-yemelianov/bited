@@ -1,6 +1,6 @@
 [package]
 name = "bited"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.88"
 description = "Allocation-free base-128 varints and ZigZag with Lean 4 source refinement"
@@ -9,7 +9,7 @@ readme = "README.md"
 repository = "https://github.com/dmytro-yemelianov/bited"
 keywords = ["varint", "zigzag", "leb128", "no-std", "lean"]
 categories = ["encoding", "no-std", "embedded", "algorithms"]
-include = ["/src/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE-*", "/CHANGELOG.md", "/examples/**", "/docs/**", "/conformance/**", "/tests/**", "/benches/**", "/rust-toolchain.toml", "/verification/coverage.json", "/verification/toolchain-lock.json", "/verification/axioms-allowlist.json"]
+include = ["/src/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE-*", "/CHANGELOG.md", "/examples/**", "/docs/**", "/conformance/**", "/tests/**", "/benches/**", "/rust-toolchain.toml", "/verification/coverage.json", "/verification/toolchain-lock.json", "/verification/axioms-allowlist.json", "/verification/mvck/*.json", "/verification/mvck/candidates/*.json", "/verification/mvck/measurements/*.json"]
 
 [dependencies]
 
@@ -22,4 +22,8 @@ overflow-checks = true
 
 [[bench]]
 name = "baseline"
+harness = false
+
+[[bench]]
+name = "cursor"
 harness = false
